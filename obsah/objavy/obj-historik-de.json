@@ -1,0 +1,858 @@
+{
+ "zastavky": {
+  "kelti": {
+   "nazov": "Die Kelten",
+   "kedy": "1. Jahrhundert v. Chr.",
+   "veci": {
+    "brana": {
+     "nazov": "Keltische Stadt",
+     "text": "Die Kelten bauten befestigte Städte, sogenannte Oppida. Eines stand dort, wo heute Bratislava liegt."
+    },
+    "biatec": {
+     "nazov": "Silbermünze",
+     "text": "Die Kelten prägten hier die ersten Münzen. Auf einigen steht der Name BIATEC."
+    },
+    "hrnciar": {
+     "nazov": "Töpferscheibe",
+     "text": "Die Kelten nutzten hier als Erste die Töpferscheibe. Die Gefäße wurden dünner und gleichmäßiger."
+    }
+   }
+  },
+  "samo": {
+   "nazov": "Das Reich des Samo",
+   "kedy": "um 623",
+   "veci": {
+    "samo": {
+     "nazov": "Der Kaufmann Samo",
+     "text": "Der fränkische Kaufmann Samo half den Slawen gegen die Awaren. Sie wählten ihn zu ihrem Herrscher."
+    },
+    "zemnica": {
+     "nazov": "Grubenhaus",
+     "text": "Die Slawen wohnten in kleinen Häusern, die halb in der Erde lagen. In der Ecke stand ein Ofen."
+    },
+    "slovan": {
+     "nazov": "Slawischer Krieger",
+     "text": "Samos Leute wehrten bei Wogastisburg auch die Franken ab. Wo genau es lag, weiß bis heute niemand."
+    }
+   }
+  },
+  "morava": {
+   "nazov": "Großmähren",
+   "kedy": "863",
+   "veci": {
+    "kostolik": {
+     "nazov": "Steinkirche",
+     "text": "In Großmähren standen gemauerte Kirchen. In Mikulčice fanden Archäologen viele ihrer Fundamente."
+    },
+    "solunski": {
+     "nazov": "Konstantin und Method",
+     "text": "Die Brüder aus Thessaloniki kamen 863. Konstantin schuf für die Slawen eine Schrift, die Glagoliza."
+    },
+    "svatopluk": {
+     "nazov": "Fürst Svatopluk",
+     "text": "Er herrschte von 871 bis 894. Unter ihm war Großmähren am größten."
+    },
+    "gombik": {
+     "nazov": "Zierknopf",
+     "text": "Reiche Leute trugen hohle Zierknöpfe aus Metall. Goldschmiede verzierten sie mit feinen Mustern."
+    }
+   }
+  },
+  "hrady": {
+   "nazov": "Burgen und Städte",
+   "kedy": "13. Jahrhundert",
+   "veci": {
+    "hrad": {
+     "nazov": "Steinburg",
+     "text": "Nach dem Mongoleneinfall von 1241 entstanden mehr feste Steinburgen. Die Zipser Burg gehört zu den größten in Mitteleuropa."
+    },
+    "listina": {
+     "nazov": "Sizilianische Goldene Bulle",
+     "text": "Sie bestätigte 1212 den böhmischen Königen den erblichen Titel. Přemysl Otakar I. hat sie bekommen."
+    },
+    "mesto": {
+     "nazov": "Freie Königsstadt",
+     "text": "Städte bekamen vom König Vorrechte. Trnava hat sie seit 1238, als erste in der heutigen Slowakei."
+    }
+   }
+  },
+  "karol": {
+   "nazov": "Das Prag Karls IV.",
+   "kedy": "1348",
+   "veci": {
+    "karol": {
+     "nazov": "Karl IV.",
+     "text": "König von Böhmen und römischer Kaiser. Unter ihm wurde Prag eine der größten Städte Europas."
+    },
+    "most": {
+     "nazov": "Karlsbrücke",
+     "text": "Der Grundstein wurde 1357 gelegt. Die Statuen kamen erst Jahrhunderte später."
+    },
+    "ucenec": {
+     "nazov": "Student",
+     "text": "Karl IV. gründete 1348 in Prag eine Universität. Sie war die erste in Mitteleuropa."
+    }
+   }
+  },
+  "husiti": {
+   "nazov": "Die Hussiten",
+   "kedy": "1419",
+   "veci": {
+    "kazatel": {
+     "nazov": "Jan Hus",
+     "text": "Er predigte tschechisch und forderte Reformen der Kirche. 1415 wurde er in Konstanz verbrannt."
+    },
+    "kalich": {
+     "nazov": "Kelch auf der Fahne",
+     "text": "Der Kelch war das Zeichen der Hussiten. Beim Abendmahl sollten alle Wein trinken, nicht nur die Priester."
+    },
+    "husvoz": {
+     "nazov": "Wagenburg",
+     "text": "Mit Ketten verbundene Wagen bildeten eine bewegliche Mauer. Berühmt machte sie der Heerführer Jan Žižka."
+    }
+   }
+  },
+  "pevnosti": {
+   "nazov": "Festungen und Krönungen",
+   "kedy": "16. Jahrhundert",
+   "veci": {
+    "dommartin": {
+     "nazov": "Martinsdom",
+     "text": "In Bratislava wurden von 1563 bis 1830 ungarische Könige gekrönt. Auf dem Domturm sitzt bis heute eine Krone."
+    },
+    "bastion": {
+     "nazov": "Festung mit Basteien",
+     "text": "Nach der Schlacht bei Mohács 1526 besetzten die Osmanen einen großen Teil Ungarns. Nové Zámky bekam deshalb eine sternförmige Festung."
+    },
+    "vartovka": {
+     "nazov": "Wachturm",
+     "text": "Nahte Gefahr, zündete der Wächter ein Feuer an. So lief die Warnung von Turm zu Turm."
+    }
+   }
+  },
+  "bane": {
+   "nazov": "Bergstädte",
+   "kedy": "1627",
+   "veci": {
+    "gapel": {
+     "nazov": "Pferdegöpel",
+     "text": "Pferde gingen im Kreis und drehten eine Seiltrommel. So kamen Erz und Wasser aus dem tiefen Schacht."
+    },
+    "banik": {
+     "nazov": "Bergmann",
+     "text": "In Banská Štiavnica (Schemnitz) sprengte man 1627 das Gestein mit Schwarzpulver. Das war eines der ersten Male auf der Welt."
+    },
+    "dukat": {
+     "nazov": "Kremnitzer Dukaten",
+     "text": "Die Münzstätte in Kremnica entstand 1328 und arbeitet bis heute. Ihre Golddukaten kannte ganz Europa."
+    }
+   }
+  },
+  "terezia": {
+   "nazov": "Maria Theresia",
+   "kedy": "1774",
+   "veci": {
+    "skola": {
+     "nazov": "Dorfschule",
+     "text": "In den böhmischen Ländern begann 1774 die Schulpflicht. Die Schulen in Ungarn ordnete eine Vorschrift von 1777."
+    },
+    "cisarovna": {
+     "nazov": "Maria Theresia",
+     "text": "Sie regierte vierzig Jahre, von 1740 bis 1780. Ihre Reformen veränderten Schulen, Ämter und Dörfer."
+    },
+    "zemiaky": {
+     "nazov": "Kartoffeln",
+     "text": "Sie stammen aus Amerika. Bei uns baute man sie erst ab dem 18. Jahrhundert häufiger an."
+    }
+   }
+  },
+  "obrodenie": {
+   "nazov": "Nationale Wiedergeburt",
+   "kedy": "1843",
+   "veci": {
+    "stur": {
+     "nazov": "Ľudovít Štúr",
+     "text": "1843 einigte er sich mit Hurban und Hodža auf ein neues Schriftslowakisch. Es ist die Grundlage des heutigen."
+    },
+    "slovnik": {
+     "nazov": "Bücher über die Sprache",
+     "text": "Das erste Schriftslowakisch legte 1787 Anton Bernolák fest. Ein großes tschechisch-deutsches Wörterbuch schuf Josef Jungmann."
+    },
+    "sedliak": {
+     "nazov": "Freier Bauer",
+     "text": "1848 endete die Untertänigkeit. Die Bauern mussten nicht mehr umsonst für den Herrn arbeiten."
+    }
+   }
+  },
+  "para": {
+   "nazov": "Das Zeitalter des Dampfes",
+   "kedy": "1872",
+   "veci": {
+    "vlak": {
+     "nazov": "Dampfzug",
+     "text": "Die Kaschau-Oderberger Bahn verband 1872 Košice mit Schlesien. Nach Bratislava fuhr der Dampfzug schon seit 1848."
+    },
+    "divadlo": {
+     "nazov": "Nationaltheater in Prag",
+     "text": "Menschen aus dem ganzen Land spendeten für den Bau. Nach einem Brand öffnete es 1883 neu."
+    },
+    "vystahovalec": {
+     "nazov": "Reise nach Amerika",
+     "text": "Hunderttausende gingen um 1900 zum Arbeiten nach Übersee. Viele schickten Geld an ihre Familien."
+    }
+   }
+  },
+  "republika": {
+   "nazov": "Gründung der Tschechoslowakei",
+   "kedy": "1918",
+   "veci": {
+    "vlajka1918": {
+     "nazov": "Die erste Fahne",
+     "text": "Die Tschechoslowakei entstand am 28. Oktober 1918. Die erste Fahne war weiß-rot, der blaue Keil kam 1920 dazu."
+    },
+    "dvojplosnik": {
+     "nazov": "Štefánik",
+     "text": "Milan Rastislav Štefánik war Astronom, Flieger und General. Mit Masaryk und Beneš arbeitete er an der Gründung des Staates."
+    },
+    "urna": {
+     "nazov": "Wahlrecht für alle",
+     "text": "Nach der Verfassung von 1920 durften auch Frauen wählen. In vielen Ländern galt das damals noch nicht."
+    }
+   }
+  },
+  "vojna": {
+   "nazov": "Zweiter Weltkrieg",
+   "kedy": "1939 – 1945",
+   "veci": {
+    "kamen": {
+     "nazov": "Gedenkstein",
+     "text": "Die Nationalsozialisten und ihre Verbündeten ermordeten Millionen Juden und viele Roma. Auch von hier wurden Zehntausende verschleppt, die meisten kehrten nie zurück."
+    },
+    "zemlanka": {
+     "nazov": "Versteck in den Bergen",
+     "text": "Der Slowakische Nationalaufstand begann am 29. August 1944. Nach seiner Niederschlagung versteckten sich viele in den Bergen."
+    },
+    "zvonica": {
+     "nazov": "Friedensglocke",
+     "text": "Der Krieg in Europa endete am 8. Mai 1945. Weltweit starben Dutzende Millionen Menschen."
+    }
+   }
+  },
+  "osmasedem": {
+   "nazov": "Das Jahr 1968",
+   "kedy": "1968",
+   "veci": {
+    "panelak": {
+     "nazov": "Plattenbausiedlung",
+     "text": "Ab den 1950er-Jahren wuchsen Siedlungen aus Betonplatten. Viele Familien bekamen dort ihre erste eigene Wohnung."
+    },
+    "tank": {
+     "nazov": "August 1968",
+     "text": "Der Prager Frühling brachte den Menschen mehr Freiheit. In der Nacht zum 21. August beendete ihn der Einmarsch der Truppen des Warschauer Pakts."
+    },
+    "plot": {
+     "nazov": "Eiserner Vorhang",
+     "text": "Stacheldraht sicherte die Grenze zum Westen. Wer ohne Erlaubnis gehen wollte, riskierte Gefängnis oder das Leben."
+    }
+   }
+  },
+  "november": {
+   "nazov": "November 1989",
+   "kedy": "1989",
+   "veci": {
+    "kluce": {
+     "nazov": "Klingelnde Schlüssel",
+     "text": "Die Samtene Revolution begann am 17. November 1989. Auf den Plätzen klingelten die Menschen mit Schlüsseln: Die Herrschaft einer Partei ging zu Ende."
+    },
+    "sviecky": {
+     "nazov": "Kerzen und Blumen",
+     "text": "Als Erste gingen Studenten auf die Straße. Kerzen und Blumen zeigten, dass sie ohne Gewalt protestierten."
+    },
+    "zavora": {
+     "nazov": "Offene Grenze",
+     "text": "Im Dezember 1989 begann man, die Grenzzäune zu zerschneiden. Plötzlich konnten alle frei reisen."
+    }
+   }
+  },
+  "dvastaty": {
+   "nazov": "Zwei Staaten",
+   "kedy": "1. 1. 1993",
+   "veci": {
+    "vlajkacz": {
+     "nazov": "Tschechische Republik",
+     "text": "Sie entstand am 1. Januar 1993. Ihre Fahne war vorher die der Tschechoslowakei."
+    },
+    "vlajkask": {
+     "nazov": "Slowakische Republik",
+     "text": "Sie entstand am 1. Januar 1993. Im Wappen trägt sie ein Doppelkreuz auf drei Bergen."
+    },
+    "ustava": {
+     "nazov": "Verfassung",
+     "text": "Die slowakische Verfassung wurde am 1. September 1992 beschlossen, die tschechische am 16. Dezember. Das Land teilte sich friedlich."
+    }
+   }
+  },
+  "europa": {
+   "nazov": "Gemeinsam in Europa",
+   "kedy": "2004",
+   "veci": {
+    "vlajkaeu": {
+     "nazov": "Europäische Union",
+     "text": "Die Slowakei und Tschechien traten am 1. Mai 2004 bei. Die zwölf Sterne stehen für Einheit, nicht für die Zahl der Länder."
+    },
+    "mosteu": {
+     "nazov": "Reisen ohne Kontrollen",
+     "text": "Im Dezember 2007 kamen wir in den Schengen-Raum. Regelmäßige Kontrollen an den Grenzen fielen weg."
+    },
+    "euro": {
+     "nazov": "Der Euro",
+     "text": "In der Slowakei zahlt man seit 2009 mit dem Euro. In Tschechien zahlt man mit der Krone."
+    }
+   }
+  }
+ },
+ "udalosti": {
+  "biatec": {
+   "nazov": "Kelten prägen BIATEC-Münzen",
+   "text": "Damals stand im heutigen Bratislava eine keltische Stadt."
+  },
+  "laugaricio": {
+   "nazov": "Römische Inschrift in Trenčín",
+   "text": "Römische Soldaten schlugen sie in den Fels. Den Ort nannten sie Laugaricio."
+  },
+  "samo": {
+   "nazov": "Samo wird Herrscher der Slawen",
+   "text": "Der Kaufmann Samo half den Slawen gegen die Awaren."
+  },
+  "morava": {
+   "nazov": "Großmähren entsteht",
+   "text": "Fürst Mojmír vereinte Mähren mit dem Fürstentum Nitra."
+  },
+  "solunski": {
+   "nazov": "Ankunft von Konstantin und Method",
+   "text": "Sie brachten die glagolitische Schrift und Gottesdienste in verständlicher Sprache."
+  },
+  "biskupstvo": {
+   "nazov": "Bistum Prag",
+   "text": "Prag bekam einen eigenen Bischof und wurde zum Mittelpunkt des Landes."
+  },
+  "stefan": {
+   "nazov": "Stephan I., erster König von Ungarn",
+   "text": "Ungarn war ein Königreich vieler Völker, auch die heutige Slowakei gehörte dazu."
+  },
+  "zobor": {
+   "nazov": "Urkunde von Zobor",
+   "text": "Die älteste erhaltene Urkunde aus der Slowakei, geschrieben für ein Kloster bei Nitra."
+  },
+  "bula": {
+   "nazov": "Sizilianische Goldene Bulle",
+   "text": "Die böhmischen Könige bekamen den erblichen Königstitel."
+  },
+  "trnava": {
+   "nazov": "Trnava wird freie Königsstadt",
+   "text": "Als erste Stadt in der Slowakei bekam sie solche Vorrechte."
+  },
+  "tatari": {
+   "nazov": "Mongolen fallen in Ungarn ein",
+   "text": "Danach baute man festere Steinburgen."
+  },
+  "kremnica": {
+   "nazov": "Die Münzstätte Kremnica",
+   "text": "Sie gehört zu den ältesten Münzstätten der Welt, die noch arbeiten."
+  },
+  "univerzita": {
+   "nazov": "Karls-Universität in Prag",
+   "text": "Karl IV. gründete sie als erste in Mitteleuropa."
+  },
+  "most": {
+   "nazov": "Baubeginn der Karlsbrücke",
+   "text": "Sie ersetzte eine ältere Brücke, die ein Hochwasser zerstört hatte."
+  },
+  "tabor": {
+   "nazov": "Hussiten gründen Tábor",
+   "text": "In der Stadt sollten alle gleich sein, wie Brüder und Schwestern."
+  },
+  "tlac": {
+   "nazov": "Die Gutenberg-Bibel",
+   "text": "Ein großes Buch, mit beweglichen Lettern gedruckt. Bücher wurden danach billiger."
+  },
+  "istropolitana": {
+   "nazov": "Academia Istropolitana",
+   "text": "In Bratislava begann der Unterricht an der ersten Universität der heutigen Slowakei."
+  },
+  "kolumbus": {
+   "nazov": "Kolumbus erreicht Amerika",
+   "text": "Danach kamen Kartoffeln, Mais, Tomaten und Kakao nach Europa."
+  },
+  "mohac": {
+   "nazov": "Schlacht bei Mohács",
+   "text": "Die Osmanen besiegten das ungarische Heer. Die Habsburger bekamen den böhmischen und den ungarischen Thron."
+  },
+  "korunovacia": {
+   "nazov": "Erste Krönung in Bratislava",
+   "text": "Im Martinsdom wurde Maximilian von Habsburg gekrönt."
+  },
+  "defenestracia": {
+   "nazov": "Prager Fenstersturz",
+   "text": "Böhmische Adlige warfen kaiserliche Beamte aus dem Burgfenster. Der Dreißigjährige Krieg begann."
+  },
+  "prach": {
+   "nazov": "Schwarzpulver im Schemnitzer Bergwerk",
+   "text": "In Banská Štiavnica sprengte man damit Gestein, mit als Erste auf der Welt."
+  },
+  "trnavska": {
+   "nazov": "Universität in Trnava",
+   "text": "Péter Pázmány gründete sie. Wegen ihrer Kirchen heißt Trnava auch Klein-Rom."
+  },
+  "orbis": {
+   "nazov": "Das Bilderbuch des Comenius",
+   "text": "Johann Amos Comenius lehrte Kinder darin Wörter mit Bildern."
+  },
+  "terezia": {
+   "nazov": "Maria Theresia besteigt den Thron",
+   "text": "Sie regierte vierzig Jahre und veränderte Schulen, Ämter und Dörfer."
+  },
+  "akademia": {
+   "nazov": "Bergakademie in Banská Štiavnica",
+   "text": "Eine der ersten Schulen der Welt für Bergbauingenieure."
+  },
+  "skola": {
+   "nazov": "Die Schulpflicht",
+   "text": "In den böhmischen Ländern sollten Kinder ab sechs Jahren zur Schule gehen."
+  },
+  "tolerancia": {
+   "nazov": "Toleranzpatent",
+   "text": "Joseph II. erlaubte auch den evangelischen und den orthodoxen Glauben."
+  },
+  "bernolak": {
+   "nazov": "Bernoláks Slowakisch",
+   "text": "Anton Bernolák legte das erste Schriftslowakisch fest."
+  },
+  "stur": {
+   "nazov": "Štúrs Slowakisch",
+   "text": "Štúr, Hurban und Hodža einigten sich auf die Sprache, aus der das heutige Slowakisch entstand."
+  },
+  "poddanstvo": {
+   "nazov": "Ende der Untertänigkeit",
+   "text": "Die Bauern mussten nicht mehr umsonst für den Herrn arbeiten."
+  },
+  "matica": {
+   "nazov": "Gründung der Matica slovenská",
+   "text": "In Martin gab sie Bücher heraus und sammelte Kulturgut."
+  },
+  "kosicka": {
+   "nazov": "Die Kaschau-Oderberger Bahn",
+   "text": "Die Hauptstrecke durch die Nordslowakei war fertig. Züge fahren dort bis heute."
+  },
+  "telefon": {
+   "nazov": "Patent für das Telefon",
+   "text": "Alexander Graham Bell bekam es. Die Stimme reiste nun durch den Draht."
+  },
+  "ziarovka": {
+   "nazov": "Edisons Glühlampe",
+   "text": "Sie leuchtete stundenlang und ließ sich für Haushalte herstellen."
+  },
+  "divadlo": {
+   "nazov": "Nationaltheater in Prag",
+   "text": "Nach einem Brand öffnete es neu mit Smetanas Oper Libuše."
+  },
+  "auto": {
+   "nazov": "Patent für das Automobil",
+   "text": "Karl Benz baute einen dreirädrigen Wagen mit Benzinmotor."
+  },
+  "lietadlo": {
+   "nazov": "Erster Motorflug",
+   "text": "Die Brüder Wright blieben zwölf Sekunden in der Luft."
+  },
+  "padak": {
+   "nazov": "Baničs Fallschirm",
+   "text": "Štefan Banič aus Smolenice bekam in Amerika ein Patent auf seinen Fallschirm."
+  },
+  "republika": {
+   "nazov": "Gründung der Tschechoslowakei",
+   "text": "Sie wurde am 28. Oktober in Prag ausgerufen. Zwei Tage später schlossen sich die Slowaken in Martin an."
+  },
+  "volby": {
+   "nazov": "Frauen wählen hier erstmals das Parlament",
+   "text": "Die tschechoslowakische Verfassung gab ihnen das gleiche Wahlrecht."
+  },
+  "rozhlas": {
+   "nazov": "Der Rundfunk beginnt",
+   "text": "In Prag begann der regelmäßige Sendebetrieb, das erste Studio war ein Zelt."
+  },
+  "snp": {
+   "nazov": "Slowakischer Nationalaufstand",
+   "text": "Er begann am 29. August, sein Zentrum war Banská Bystrica."
+  },
+  "mier": {
+   "nazov": "Kriegsende in Europa",
+   "text": "Am 8. Mai schwiegen die Waffen. Die Tschechoslowakei wurde erneuert."
+  },
+  "februar": {
+   "nazov": "Die Kommunisten übernehmen die Macht",
+   "text": "Ab Februar 1948 regierte in der Tschechoslowakei über vierzig Jahre lang eine einzige Partei."
+  },
+  "televizia": {
+   "nazov": "Das Fernsehen beginnt",
+   "text": "Das tschechoslowakische Fernsehen begann in Prag. Die Bildschirme waren klein und schwarz-weiß."
+  },
+  "gagarin": {
+   "nazov": "Der erste Mensch im Weltall",
+   "text": "Juri Gagarin umrundete die Erde in knapp zwei Stunden."
+  },
+  "august": {
+   "nazov": "Einmarsch des Warschauer Pakts",
+   "text": "Im August beendete er den Prager Frühling, eine Zeit größerer Freiheit."
+  },
+  "mesiac": {
+   "nazov": "Menschen auf dem Mond",
+   "text": "Neil Armstrong und Buzz Aldrin landeten im Juli mit Apollo 11."
+  },
+  "kozmonaut": {
+   "nazov": "Erster Tschechoslowake im All",
+   "text": "Die Tschechoslowakei hatte als drittes Land der Welt einen Menschen im All."
+  },
+  "november": {
+   "nazov": "Samtene Revolution",
+   "text": "Die Menschen beendeten friedlich die Herrschaft einer Partei."
+  },
+  "vznik": {
+   "nazov": "Slowakei und Tschechien: zwei Staaten",
+   "text": "Die Tschechoslowakei teilte sich am 1. Januar friedlich."
+  },
+  "unia": {
+   "nazov": "Beitritt zur Europäischen Union",
+   "text": "Die Slowakei und Tschechien traten am 1. Mai mit acht weiteren Ländern bei."
+  },
+  "schengen": {
+   "nazov": "Grenzen ohne Kontrollen",
+   "text": "Die Slowakei und Tschechien wurden Teil des Schengen-Raums."
+  },
+  "euro": {
+   "nazov": "Der Euro in der Slowakei",
+   "text": "Er löste am 1. Januar die slowakische Krone ab. Ein Euro kostete 30,126 Kronen."
+  }
+ },
+ "vyjavy": {
+  "hradisko": {
+   "nazov": "Großmährische Burg",
+   "veci": {
+    "moriak": {
+     "nazov": "Truthahn",
+     "text": "Truthühner stammen aus Amerika. Nach Europa kamen sie erst im 16. Jahrhundert."
+    },
+    "delo": {
+     "nazov": "Kanone",
+     "text": "Kanonen tauchten in Europa erst im 14. Jahrhundert auf."
+    },
+    "slnecnica": {
+     "nazov": "Sonnenblume",
+     "text": "Auch die Sonnenblume kommt aus Amerika. In Europa wächst sie erst seit dem 16. Jahrhundert."
+    },
+    "okuliare": {
+     "nazov": "Brille",
+     "text": "Die ersten Brillen entstanden Ende des 13. Jahrhunderts in Italien."
+    },
+    "kostolik": {
+     "nazov": "Steinkirche",
+     "text": "Sie gehört hierher. Großmähren hatte schon im 9. Jahrhundert gemauerte Kirchen."
+    },
+    "sliepka": {
+     "nazov": "Huhn",
+     "text": "Es gehört hierher. Hühner hielten die Menschen in Europa schon lange vorher."
+    },
+    "kniznica": {
+     "nazov": "Handschrift",
+     "text": "Sie gehört hierher. Bücher schrieb man von Hand auf Pergament."
+    }
+   }
+  },
+  "trh": {
+   "nazov": "Mittelalterlicher Markt",
+   "veci": {
+    "zemiaky": {
+     "nazov": "Kartoffeln",
+     "text": "Sie stammen aus Amerika. Bei uns baute man sie erst ab dem 18. Jahrhundert häufiger an."
+    },
+    "kukurica": {
+     "nazov": "Mais",
+     "text": "Er kam erst nach der Fahrt des Kolumbus 1492 nach Europa."
+    },
+    "bicykel": {
+     "nazov": "Fahrrad",
+     "text": "Das Fahrrad mit Kette und gleich großen Rädern gibt es erst seit den 1880er-Jahren."
+    },
+    "igelitka": {
+     "nazov": "Plastiktüte",
+     "text": "Sie verbreitete sich erst nach 1950. Zum Markt ging man mit einem Korb."
+    },
+    "sud": {
+     "nazov": "Holzfass",
+     "text": "Es gehört hierher. Fässer konnten schon die Kelten bauen."
+    },
+    "dzbany": {
+     "nazov": "Tonkrüge",
+     "text": "Sie gehören hierher. Ein Töpfer fehlte auf keinem Markt."
+    },
+    "hus": {
+     "nazov": "Gans",
+     "text": "Sie gehört hierher. Gänse hielt man wegen Fleisch, Federn und Schreibkielen."
+    }
+   }
+  },
+  "trieda": {
+   "nazov": "Klassenzimmer um 1777",
+   "veci": {
+    "fotografia": {
+     "nazov": "Fotografie",
+     "text": "Die erste Fotografie entstand erst in den 1820er-Jahren. Vorher wurden Porträts gemalt."
+    },
+    "pisacistroj": {
+     "nazov": "Schreibmaschine",
+     "text": "Verkauft wurde sie erst ab den 1870er-Jahren."
+    },
+    "kalkulacka": {
+     "nazov": "Taschenrechner",
+     "text": "Taschenrechner kamen erst um 1970."
+    },
+    "lampaziar": {
+     "nazov": "Elektrische Lampe",
+     "text": "Glühlampen gibt es erst seit dem Ende des 19. Jahrhunderts. Man lernte bei Tageslicht."
+    },
+    "tabula": {
+     "nazov": "Tafel und Kreide",
+     "text": "Sie gehört hierher. In die Schulen kam sie gerade im 18. Jahrhundert."
+    },
+    "globus": {
+     "nazov": "Globus",
+     "text": "Er gehört hierher. Der älteste erhaltene Globus stammt von 1492."
+    },
+    "atrament": {
+     "nazov": "Federkiel und Tinte",
+     "text": "Sie gehören hierher. Man schrieb mit Gänsekielen, Stahlfedern kamen später."
+    }
+   }
+  },
+  "dedina": {
+   "nazov": "Ein Dorf im Jahr 1848",
+   "veci": {
+    "lietadlo": {
+     "nazov": "Flugzeug",
+     "text": "Das erste Motorflugzeug flog erst 1903."
+    },
+    "telefon": {
+     "nazov": "Telefon",
+     "text": "Es wurde erst 1876 patentiert. Bis dahin schickte man Briefe."
+    },
+    "auto": {
+     "nazov": "Auto",
+     "text": "Das erste Auto mit Benzinmotor gibt es erst seit 1886."
+    },
+    "radio": {
+     "nazov": "Radio",
+     "text": "In der Tschechoslowakei wurde erst ab 1923 regelmäßig gesendet."
+    },
+    "vlak": {
+     "nazov": "Dampfzug",
+     "text": "Er gehört hierher. Genau 1848 kam der erste nach Bratislava."
+    },
+    "studna": {
+     "nazov": "Brunnen",
+     "text": "Er gehört hierher. Eine Wasserleitung hatte kaum ein Dorf."
+    },
+    "koc": {
+     "nazov": "Pferdekutsche",
+     "text": "Sie gehört hierher. Wer Geld hatte, reiste mit der Kutsche."
+    }
+   }
+  },
+  "ulica": {
+   "nazov": "Eine Stadtstraße im Jahr 1920",
+   "veci": {
+    "panelak": {
+     "nazov": "Plattenbau",
+     "text": "Häuser aus Betonplatten baute man bei uns erst ab den 1950er-Jahren."
+    },
+    "televizor": {
+     "nazov": "Fernseher",
+     "text": "Das tschechoslowakische Fernsehen begann erst 1953."
+    },
+    "skejtbord": {
+     "nazov": "Skateboard",
+     "text": "Es wurde Mitte des 20. Jahrhunderts in Amerika erfunden."
+    },
+    "smartfon": {
+     "nazov": "Smartphone",
+     "text": "Telefone mit Touchscreen verbreiteten sich erst nach 2007."
+    },
+    "elektricka": {
+     "nazov": "Straßenbahn",
+     "text": "Sie gehört hierher. Elektrische Bahnen fuhren in Prag und Bratislava schon im 19. Jahrhundert."
+    },
+    "noviny2": {
+     "nazov": "Zeitungskiosk",
+     "text": "Er gehört hierher. Nachrichten kamen aus der Zeitung, Radio gab es noch nicht."
+    },
+    "bicykel": {
+     "nazov": "Fahrrad",
+     "text": "Es gehört hierher. 1920 war es schon alltäglich."
+    }
+   }
+  },
+  "obyvacka": {
+   "nazov": "Wohnzimmer im Jahr 1975",
+   "veci": {
+    "cd": {
+     "nazov": "CD",
+     "text": "CDs kamen erst 1982 in den Handel."
+    },
+    "vysavac": {
+     "nazov": "Saugroboter",
+     "text": "In die Haushalte kam er erst nach 2000."
+    },
+    "notebook": {
+     "nazov": "Laptop",
+     "text": "Tragbare Computer gab es erst ab den 1980er-Jahren zu kaufen."
+    },
+    "euro": {
+     "nazov": "Euromünze",
+     "text": "In der Tschechoslowakei zahlte man mit Kronen. Den Euro hat die Slowakei erst seit 2009."
+    },
+    "televizor": {
+     "nazov": "Fernseher",
+     "text": "Er gehört hierher. In den 1970er-Jahren hatten ihn die meisten Familien."
+    },
+    "gramofon": {
+     "nazov": "Plattenspieler",
+     "text": "Er gehört hierher. Musik hörte man zu Hause von Schallplatten."
+    },
+    "telefon": {
+     "nazov": "Telefon mit Wählscheibe",
+     "text": "Es gehört hierher. Die Nummer wählte man mit dem Finger auf der Scheibe."
+    }
+   }
+  }
+ },
+ "kviz": [
+  {
+   "id": "q1",
+   "otazka": "Wer brachte den Slawen die glagolitische Schrift?",
+   "moznosti": [
+    "Konstantin und Method",
+    "Samo",
+    "Karl IV."
+   ],
+   "preco": "Nach Großmähren kamen sie 863."
+  },
+  {
+   "id": "q2",
+   "otazka": "Was war zuerst?",
+   "moznosti": [
+    "Großmähren",
+    "Die Karlsbrücke",
+    "Die Hussiten"
+   ],
+   "preco": "Großmähren gehört ins 9. Jahrhundert, die Brücke ins 14. und die Hussiten ins 15."
+  },
+  {
+   "id": "q3",
+   "otazka": "Warum gab es auf dem mittelalterlichen Markt keine Kartoffeln?",
+   "moznosti": [
+    "Sie wuchsen nur in Amerika",
+    "Sie waren zu teuer",
+    "Sie schmeckten niemandem"
+   ],
+   "preco": "Nach Europa kamen sie erst nach 1492."
+  },
+  {
+   "id": "q4",
+   "otazka": "Welche Stadt bekam 1348 die erste Universität Mitteleuropas?",
+   "moznosti": [
+    "Prag",
+    "Bratislava",
+    "Wien"
+   ],
+   "preco": "Karl IV. gründete sie. Wien hat seine seit 1365."
+  },
+  {
+   "id": "q5",
+   "otazka": "Wo wurden von 1563 bis 1830 ungarische Könige gekrönt?",
+   "moznosti": [
+    "In Bratislava",
+    "In Košice",
+    "In Prag"
+   ],
+   "preco": "Gekrönt wurde im Martinsdom."
+  },
+  {
+   "id": "q6",
+   "otazka": "Wofür ist Kremnica bekannt?",
+   "moznosti": [
+    "Sie prägt seit 1328 Münzen",
+    "Sie hat einen Seehafen",
+    "Dort steht die Karlsbrücke"
+   ],
+   "preco": "Ihre Münzstätte arbeitet bis heute."
+  },
+  {
+   "id": "q7",
+   "otazka": "Wer einigte sich 1843 auf das Slowakisch, aus dem das heutige entstand?",
+   "moznosti": [
+    "Štúr, Hurban und Hodža",
+    "Konstantin und Method",
+    "Masaryk und Beneš"
+   ],
+   "preco": "Anton Bernolák versuchte es schon 1787."
+  },
+  {
+   "id": "q8",
+   "otazka": "Wann entstand die Tschechoslowakei?",
+   "moznosti": [
+    "Am 28. Oktober 1918",
+    "Am 1. Januar 1993",
+    "Am 8. Mai 1945"
+   ],
+   "preco": "Das war am Ende des Ersten Weltkriegs."
+  },
+  {
+   "id": "q9",
+   "otazka": "Was war Milan Rastislav Štefánik außer General?",
+   "moznosti": [
+    "Astronom und Flieger",
+    "Maler und Schauspieler",
+    "Bergmann"
+   ],
+   "preco": "Er beobachtete den Himmel sogar vom Mont Blanc aus."
+  },
+  {
+   "id": "q10",
+   "otazka": "Warum klingelten die Menschen im November 1989 mit Schlüsseln?",
+   "moznosti": [
+    "Als Zeichen für das Ende der Einparteienherrschaft",
+    "Sie hatten ihre Wohnungen verloren",
+    "Um Neujahr zu feiern"
+   ],
+   "preco": "Die Proteste waren friedlich, darum heißt die Revolution die Samtene."
+  },
+  {
+   "id": "q11",
+   "otazka": "Wie viele Sterne hat die Fahne der Europäischen Union?",
+   "moznosti": [
+    "Zwölf",
+    "Zehn",
+    "So viele wie Mitgliedsländer"
+   ],
+   "preco": "Der Kreis aus zwölf Sternen steht für Einheit. Die Zahl ändert sich nicht."
+  },
+  {
+   "id": "q12",
+   "otazka": "Was davon ist am jüngsten?",
+   "moznosti": [
+    "Der Fernseher",
+    "Das Telefon",
+    "Der Buchdruck"
+   ],
+   "preco": "Der Buchdruck stammt aus dem 15. Jahrhundert, das Telefon aus dem 19. und das Fernsehen aus dem 20."
+  }
+ ]
+}

@@ -1,0 +1,858 @@
+{
+ "zastavky": {
+  "kelti": {
+   "nazov": "The Celts",
+   "kedy": "1st century BC",
+   "veci": {
+    "brana": {
+     "nazov": "A Celtic town",
+     "text": "The Celts built fortified towns called oppida. One stood where Bratislava is today."
+    },
+    "biatec": {
+     "nazov": "Silver coin",
+     "text": "The Celts struck the first coins in our lands. Some bear the name BIATEC."
+    },
+    "hrnciar": {
+     "nazov": "Potter’s wheel",
+     "text": "The Celts brought the potter’s wheel here. Pots became thinner and more even."
+    }
+   }
+  },
+  "samo": {
+   "nazov": "Samo’s Realm",
+   "kedy": "around 623",
+   "veci": {
+    "samo": {
+     "nazov": "Samo the merchant",
+     "text": "Samo, a Frankish merchant, helped the Slavs against the Avars. They chose him as their ruler."
+    },
+    "zemnica": {
+     "nazov": "Pit house",
+     "text": "The Slavs lived in small houses partly sunk into the ground. A stove stood in the corner."
+    },
+    "slovan": {
+     "nazov": "Slavic warrior",
+     "text": "Samo’s people also held off the Franks at Wogastisburg. Nobody knows exactly where it stood."
+    }
+   }
+  },
+  "morava": {
+   "nazov": "Great Moravia",
+   "kedy": "863",
+   "veci": {
+    "kostolik": {
+     "nazov": "Stone church",
+     "text": "Great Moravia had churches built of stone. Archaeologists found the foundations of many at Mikulčice."
+    },
+    "solunski": {
+     "nazov": "Constantine and Methodius",
+     "text": "The brothers from Thessalonica came in 863. Constantine created a script for the Slavs, the Glagolitic."
+    },
+    "svatopluk": {
+     "nazov": "Prince Svatopluk",
+     "text": "He ruled from 871 to 894. Great Moravia was largest in his time."
+    },
+    "gombik": {
+     "nazov": "Ornamental button",
+     "text": "Wealthy people wore hollow metal buttons. Jewellers decorated them with fine patterns."
+    }
+   }
+  },
+  "hrady": {
+   "nazov": "Castles and towns",
+   "kedy": "13th century",
+   "veci": {
+    "hrad": {
+     "nazov": "Stone castle",
+     "text": "After the Mongol invasion of 1241, more strong stone castles were built. Spiš Castle is among the largest in Central Europe."
+    },
+    "listina": {
+     "nazov": "Golden Bull of Sicily",
+     "text": "In 1212 it confirmed that the Bohemian royal title was hereditary. It was given to Ottokar I of Bohemia."
+    },
+    "mesto": {
+     "nazov": "Free royal town",
+     "text": "Kings granted towns special rights. Trnava got them in 1238, the first in today’s Slovakia."
+    }
+   }
+  },
+  "karol": {
+   "nazov": "The Prague of Charles IV",
+   "kedy": "1348",
+   "veci": {
+    "karol": {
+     "nazov": "Charles IV",
+     "text": "King of Bohemia and Holy Roman Emperor. Under him Prague became one of Europe’s largest cities."
+    },
+    "most": {
+     "nazov": "Charles Bridge",
+     "text": "The foundation stone was laid in 1357. The statues came centuries later."
+    },
+    "ucenec": {
+     "nazov": "University student",
+     "text": "Charles IV founded a university in Prague in 1348. It was the first in Central Europe."
+    }
+   }
+  },
+  "husiti": {
+   "nazov": "The Hussites",
+   "kedy": "1419",
+   "veci": {
+    "kazatel": {
+     "nazov": "Jan Hus",
+     "text": "He preached in Czech and called for Church reform. In 1415 he was burned at the stake in Constance."
+    },
+    "kalich": {
+     "nazov": "Chalice on a banner",
+     "text": "The chalice was the Hussite symbol. They wanted everyone, not only priests, to drink the wine at communion."
+    },
+    "husvoz": {
+     "nazov": "War wagon",
+     "text": "Wagons chained together made a moving wall. The commander Jan Žižka made them famous."
+    }
+   }
+  },
+  "pevnosti": {
+   "nazov": "Fortresses and coronations",
+   "kedy": "16th century",
+   "veci": {
+    "dommartin": {
+     "nazov": "St Martin’s Cathedral",
+     "text": "Hungarian kings were crowned in Bratislava from 1563 to 1830. A crown still tops the cathedral tower."
+    },
+    "bastion": {
+     "nazov": "Bastion fortress",
+     "text": "After the Battle of Mohács in 1526 the Ottomans held much of Hungary. So Nové Zámky got a star-shaped fortress."
+    },
+    "vartovka": {
+     "nazov": "Watchtower",
+     "text": "When danger came near, the guard lit a fire. The warning passed from tower to tower."
+    }
+   }
+  },
+  "bane": {
+   "nazov": "Mining towns",
+   "kedy": "1627",
+   "veci": {
+    "gapel": {
+     "nazov": "Horse-powered hoist",
+     "text": "Horses walked in a circle and turned a drum with a rope. It lifted ore and water from deep shafts."
+    },
+    "banik": {
+     "nazov": "Miner",
+     "text": "In 1627 miners in Banská Štiavnica broke rock with gunpowder. They were among the first in the world."
+    },
+    "dukat": {
+     "nazov": "Kremnica ducat",
+     "text": "The Kremnica mint was founded in 1328 and still works today. Its gold ducats were known across Europe."
+    }
+   }
+  },
+  "terezia": {
+   "nazov": "Maria Theresa",
+   "kedy": "1774",
+   "veci": {
+    "skola": {
+     "nazov": "Village school",
+     "text": "School became compulsory in the Czech lands in 1774. A decree of 1777 reorganised schools in Hungary."
+    },
+    "cisarovna": {
+     "nazov": "Maria Theresa",
+     "text": "She ruled for forty years, from 1740 to 1780. Her reforms changed schools, offices and villages."
+    },
+    "zemiaky": {
+     "nazov": "Potatoes",
+     "text": "They come from America. Here they were widely grown only from the 18th century."
+    }
+   }
+  },
+  "obrodenie": {
+   "nazov": "National revival",
+   "kedy": "1843",
+   "veci": {
+    "stur": {
+     "nazov": "Ľudovít Štúr",
+     "text": "In 1843 he, Hurban and Hodža agreed on a new standard Slovak. It is the basis of today’s language."
+    },
+    "slovnik": {
+     "nazov": "Books about language",
+     "text": "Anton Bernolák set down the first standard Slovak in 1787. Josef Jungmann wrote a great Czech–German dictionary."
+    },
+    "sedliak": {
+     "nazov": "Free farmer",
+     "text": "Serfdom ended in 1848. Farmers no longer had to work the lord’s land for free."
+    }
+   }
+  },
+  "para": {
+   "nazov": "The age of steam",
+   "kedy": "1872",
+   "veci": {
+    "vlak": {
+     "nazov": "Steam train",
+     "text": "In 1872 the Košice–Bohumín railway linked Košice with Silesia. Steam trains had reached Bratislava by 1848."
+    },
+    "divadlo": {
+     "nazov": "National Theatre in Prague",
+     "text": "People from all over the country gave money for it. After a fire it reopened in 1883."
+    },
+    "vystahovalec": {
+     "nazov": "Journey to America",
+     "text": "Around 1900 hundreds of thousands left to work overseas. Many sent money home to their families."
+    }
+   }
+  },
+  "republika": {
+   "nazov": "Czechoslovakia is born",
+   "kedy": "1918",
+   "veci": {
+    "vlajka1918": {
+     "nazov": "The first flag",
+     "text": "Czechoslovakia was founded on 28 October 1918. Its first flag was white and red; the blue wedge came in 1920."
+    },
+    "dvojplosnik": {
+     "nazov": "Štefánik",
+     "text": "Milan Rastislav Štefánik was an astronomer, pilot and general. With Masaryk and Beneš he worked to found the state."
+    },
+    "urna": {
+     "nazov": "Votes for all",
+     "text": "Under the 1920 constitution women could vote too. In many countries they still could not."
+    }
+   }
+  },
+  "vojna": {
+   "nazov": "Second World War",
+   "kedy": "1939 – 1945",
+   "veci": {
+    "kamen": {
+     "nazov": "Memorial stone",
+     "text": "The Nazis and their allies murdered millions of Jews and many Roma. Tens of thousands were taken from our lands too; most never returned."
+    },
+    "zemlanka": {
+     "nazov": "Mountain hideout",
+     "text": "The Slovak National Uprising began on 29 August 1944. After it was crushed, many hid in the mountains."
+    },
+    "zvonica": {
+     "nazov": "Bell of peace",
+     "text": "The war in Europe ended on 8 May 1945. Tens of millions of people died worldwide."
+    }
+   }
+  },
+  "osmasedem": {
+   "nazov": "The year 1968",
+   "kedy": "1968",
+   "veci": {
+    "panelak": {
+     "nazov": "Housing estate",
+     "text": "From the 1950s estates of concrete panels grew up. Many families got their first flat there."
+    },
+    "tank": {
+     "nazov": "August 1968",
+     "text": "The Prague Spring brought people more freedom. In the night before 21 August, Warsaw Pact troops invaded and ended it."
+    },
+    "plot": {
+     "nazov": "Iron Curtain",
+     "text": "Barbed wire guarded the border with the West. Anyone leaving without permission risked prison or their life."
+    }
+   }
+  },
+  "november": {
+   "nazov": "November 1989",
+   "kedy": "1989",
+   "veci": {
+    "kluce": {
+     "nazov": "Jingling keys",
+     "text": "The Velvet Revolution began on 17 November 1989. People in the squares jingled their keys: one-party rule was over."
+    },
+    "sviecky": {
+     "nazov": "Candles and flowers",
+     "text": "Students were the first in the streets. Candles and flowers showed their protest was peaceful."
+    },
+    "zavora": {
+     "nazov": "Open border",
+     "text": "In December 1989 people began cutting the border wire. Suddenly everyone could travel freely."
+    }
+   }
+  },
+  "dvastaty": {
+   "nazov": "Two countries",
+   "kedy": "1 January 1993",
+   "veci": {
+    "vlajkacz": {
+     "nazov": "Czech Republic",
+     "text": "It was founded on 1 January 1993. It kept the flag once used by Czechoslovakia."
+    },
+    "vlajkask": {
+     "nazov": "Slovak Republic",
+     "text": "It was founded on 1 January 1993. Its coat of arms shows a double cross on three hills."
+    },
+    "ustava": {
+     "nazov": "Constitution",
+     "text": "The Slovak constitution was adopted on 1 September 1992, the Czech one on 16 December. The country split peacefully."
+    }
+   }
+  },
+  "europa": {
+   "nazov": "Together in Europe",
+   "kedy": "2004",
+   "veci": {
+    "vlajkaeu": {
+     "nazov": "European Union",
+     "text": "Slovakia and Czechia joined on 1 May 2004. The twelve stars stand for unity, not the number of members."
+    },
+    "mosteu": {
+     "nazov": "Roads without checks",
+     "text": "We joined the Schengen area in December 2007. Regular border checks with our neighbours ended."
+    },
+    "euro": {
+     "nazov": "The euro",
+     "text": "Slovakia has used the euro since 2009. Czechia uses the koruna."
+    }
+   }
+  }
+ },
+ "udalosti": {
+  "biatec": {
+   "nazov": "Celts strike BIATEC coins",
+   "text": "A Celtic town stood where Bratislava is today."
+  },
+  "laugaricio": {
+   "nazov": "Roman inscription in Trenčín",
+   "text": "Roman soldiers carved it into the rock. They called the place Laugaricio."
+  },
+  "samo": {
+   "nazov": "Samo becomes ruler of the Slavs",
+   "text": "The merchant Samo helped the Slavs against the Avars."
+  },
+  "morava": {
+   "nazov": "Great Moravia is founded",
+   "text": "Prince Mojmír joined the Principality of Nitra to Moravia."
+  },
+  "solunski": {
+   "nazov": "Constantine and Methodius arrive",
+   "text": "They brought the Glagolitic script and services in a language people understood."
+  },
+  "biskupstvo": {
+   "nazov": "Bishopric of Prague",
+   "text": "Prague got its own bishop and became the centre of the country."
+  },
+  "stefan": {
+   "nazov": "Stephen I, first King of Hungary",
+   "text": "Hungary was a kingdom of many nations; today’s Slovakia belonged to it."
+  },
+  "zobor": {
+   "nazov": "Zobor Charter",
+   "text": "The oldest surviving charter from Slovakia, written for a monastery near Nitra."
+  },
+  "bula": {
+   "nazov": "Golden Bull of Sicily",
+   "text": "It made the Bohemian royal title hereditary."
+  },
+  "trnava": {
+   "nazov": "Trnava, a free royal town",
+   "text": "It was the first in Slovakia to get such rights."
+  },
+  "tatari": {
+   "nazov": "Mongols invade Hungary",
+   "text": "Afterwards stronger stone castles were built."
+  },
+  "kremnica": {
+   "nazov": "The mint in Kremnica",
+   "text": "It is among the oldest mints in the world still at work."
+  },
+  "univerzita": {
+   "nazov": "Charles University in Prague",
+   "text": "Founded by Charles IV, it was the first in Central Europe."
+  },
+  "most": {
+   "nazov": "Work begins on Charles Bridge",
+   "text": "It replaced an older bridge destroyed by a flood."
+  },
+  "tabor": {
+   "nazov": "Hussites found the town of Tábor",
+   "text": "In the town all were meant to be equal, as brothers and sisters."
+  },
+  "tlac": {
+   "nazov": "The Gutenberg Bible",
+   "text": "A great book printed with movable type. Books soon became cheaper."
+  },
+  "istropolitana": {
+   "nazov": "Academia Istropolitana",
+   "text": "Teaching began in Bratislava at the first university in today’s Slovakia."
+  },
+  "kolumbus": {
+   "nazov": "Columbus reaches America",
+   "text": "Potatoes, maize, tomatoes and cocoa then came to Europe."
+  },
+  "mohac": {
+   "nazov": "Battle of Mohács",
+   "text": "The Ottomans defeated the Hungarian army. The Habsburgs took the Bohemian and Hungarian thrones."
+  },
+  "korunovacia": {
+   "nazov": "First coronation in Bratislava",
+   "text": "Maximilian of Habsburg was crowned in St Martin’s Cathedral."
+  },
+  "defenestracia": {
+   "nazov": "Defenestration of Prague",
+   "text": "Bohemian nobles threw imperial officials out of a castle window. The Thirty Years’ War began."
+  },
+  "prach": {
+   "nazov": "Gunpowder in a Štiavnica mine",
+   "text": "Miners in Banská Štiavnica were among the first in the world to break rock with it."
+  },
+  "trnavska": {
+   "nazov": "University of Trnava",
+   "text": "Founded by Péter Pázmány. For its churches, Trnava is called Little Rome."
+  },
+  "orbis": {
+   "nazov": "Comenius’s picture textbook",
+   "text": "John Amos Comenius used pictures to teach children words."
+  },
+  "terezia": {
+   "nazov": "Maria Theresa comes to the throne",
+   "text": "She ruled for forty years and changed schools, offices and villages."
+  },
+  "akademia": {
+   "nazov": "Mining Academy in Banská Štiavnica",
+   "text": "One of the first schools in the world to train mining engineers."
+  },
+  "skola": {
+   "nazov": "Compulsory schooling",
+   "text": "In the Czech lands children were to attend school from the age of six."
+  },
+  "tolerancia": {
+   "nazov": "Patent of Toleration",
+   "text": "Joseph II allowed the Protestant and Orthodox faiths."
+  },
+  "bernolak": {
+   "nazov": "Bernolák’s Slovak",
+   "text": "Anton Bernolák set down the first standard Slovak."
+  },
+  "stur": {
+   "nazov": "Štúr’s Slovak",
+   "text": "Štúr, Hurban and Hodža agreed on the language that grew into today’s Slovak."
+  },
+  "poddanstvo": {
+   "nazov": "The end of serfdom",
+   "text": "Farmers stopped working for the lords for free."
+  },
+  "matica": {
+   "nazov": "Matica slovenská is founded",
+   "text": "In Martin it began to publish books and collect cultural treasures."
+  },
+  "kosicka": {
+   "nazov": "The Košice–Bohumín railway",
+   "text": "The main line across northern Slovakia was complete. Trains still run on it."
+  },
+  "telefon": {
+   "nazov": "Patent for the telephone",
+   "text": "It went to Alexander Graham Bell. Now a voice could travel along a wire."
+  },
+  "ziarovka": {
+   "nazov": "Edison’s light bulb",
+   "text": "It glowed for hours and could be made for homes."
+  },
+  "divadlo": {
+   "nazov": "National Theatre in Prague",
+   "text": "After a fire it reopened with Smetana’s opera Libuše."
+  },
+  "auto": {
+   "nazov": "Patent for the motor car",
+   "text": "Karl Benz built a three-wheeled car with a petrol engine."
+  },
+  "lietadlo": {
+   "nazov": "First powered flight",
+   "text": "The Wright brothers stayed in the air for twelve seconds."
+  },
+  "padak": {
+   "nazov": "Banič’s parachute",
+   "text": "Štefan Banič from Smolenice got an American patent for his parachute."
+  },
+  "republika": {
+   "nazov": "Czechoslovakia is founded",
+   "text": "It was declared in Prague on 28 October. Two days later Slovaks joined it in Martin."
+  },
+  "volby": {
+   "nazov": "Women here first vote for parliament",
+   "text": "The Czechoslovak constitution gave them equal voting rights."
+  },
+  "rozhlas": {
+   "nazov": "Radio broadcasting begins",
+   "text": "Regular broadcasts began in Prague; the first studio was in a tent."
+  },
+  "snp": {
+   "nazov": "Slovak National Uprising",
+   "text": "It began on 29 August, with its centre in Banská Bystrica."
+  },
+  "mier": {
+   "nazov": "The war in Europe ends",
+   "text": "The guns fell silent on 8 May. Czechoslovakia was restored."
+  },
+  "februar": {
+   "nazov": "The Communists take power",
+   "text": "From February 1948 one party ruled Czechoslovakia for more than forty years."
+  },
+  "televizia": {
+   "nazov": "Television broadcasts begin",
+   "text": "Czechoslovak Television started in Prague. Screens were small and black and white."
+  },
+  "gagarin": {
+   "nazov": "First human in space",
+   "text": "Yuri Gagarin circled the Earth in under two hours."
+  },
+  "august": {
+   "nazov": "Warsaw Pact invasion",
+   "text": "In August it ended the Prague Spring, a time of greater freedom."
+  },
+  "mesiac": {
+   "nazov": "People on the Moon",
+   "text": "Neil Armstrong and Buzz Aldrin landed in July with Apollo 11."
+  },
+  "kozmonaut": {
+   "nazov": "First Czechoslovak in space",
+   "text": "Czechoslovakia became the third country in the world with a citizen in space."
+  },
+  "november": {
+   "nazov": "Velvet Revolution",
+   "text": "People peacefully ended one-party rule."
+  },
+  "vznik": {
+   "nazov": "Slovakia and Czechia, two states",
+   "text": "Czechoslovakia split peacefully on 1 January."
+  },
+  "unia": {
+   "nazov": "Joining the European Union",
+   "text": "Slovakia and Czechia joined on 1 May with eight other countries."
+  },
+  "schengen": {
+   "nazov": "Borders without checks",
+   "text": "Slovakia and Czechia became part of the Schengen area."
+  },
+  "euro": {
+   "nazov": "The euro in Slovakia",
+   "text": "It replaced the Slovak koruna on 1 January. One euro cost 30.126 korunas."
+  }
+ },
+ "vyjavy": {
+  "hradisko": {
+   "nazov": "Great Moravian hillfort",
+   "veci": {
+    "moriak": {
+     "nazov": "Turkey",
+     "text": "Turkeys come from America. They reached Europe only in the 16th century."
+    },
+    "delo": {
+     "nazov": "Cannon",
+     "text": "Cannons appeared in Europe only in the 14th century."
+    },
+    "slnecnica": {
+     "nazov": "Sunflower",
+     "text": "Sunflowers are from America too. They have grown in Europe since the 16th century."
+    },
+    "okuliare": {
+     "nazov": "Glasses",
+     "text": "The first glasses were made in Italy in the late 13th century."
+    },
+    "kostolik": {
+     "nazov": "Stone church",
+     "text": "It belongs here. Great Moravia had stone churches in the 9th century."
+    },
+    "sliepka": {
+     "nazov": "Hen",
+     "text": "It belongs here. People in Europe had kept hens long before."
+    },
+    "kniznica": {
+     "nazov": "Handwritten book",
+     "text": "It belongs here. Books were written by hand on parchment."
+    }
+   }
+  },
+  "trh": {
+   "nazov": "Medieval market",
+   "veci": {
+    "zemiaky": {
+     "nazov": "Potatoes",
+     "text": "They come from America. Here they were widely grown only from the 18th century."
+    },
+    "kukurica": {
+     "nazov": "Maize",
+     "text": "It came to Europe only after Columbus sailed in 1492."
+    },
+    "bicykel": {
+     "nazov": "Bicycle",
+     "text": "The bicycle with a chain and equal wheels dates only from the 1880s."
+    },
+    "igelitka": {
+     "nazov": "Plastic bag",
+     "text": "It spread only after 1950. People went to market with a basket."
+    },
+    "sud": {
+     "nazov": "Wooden barrel",
+     "text": "It belongs here. Even the Celts knew how to make barrels."
+    },
+    "dzbany": {
+     "nazov": "Clay jugs",
+     "text": "They belong here. No market was without a potter."
+    },
+    "hus": {
+     "nazov": "Goose",
+     "text": "It belongs here. Geese were kept for meat, feathers and writing quills."
+    }
+   }
+  },
+  "trieda": {
+   "nazov": "Classroom under Maria Theresa",
+   "veci": {
+    "fotografia": {
+     "nazov": "Photograph",
+     "text": "The first photograph was taken in the 1820s. Until then portraits were painted."
+    },
+    "pisacistroj": {
+     "nazov": "Typewriter",
+     "text": "It went on sale only in the 1870s."
+    },
+    "kalkulacka": {
+     "nazov": "Calculator",
+     "text": "Pocket calculators came only around 1970."
+    },
+    "lampaziar": {
+     "nazov": "Electric lamp",
+     "text": "Light bulbs date from the late 19th century. Lessons were held in daylight."
+    },
+    "tabula": {
+     "nazov": "Blackboard and chalk",
+     "text": "It belongs here. Blackboards were coming into schools in the 18th century."
+    },
+    "globus": {
+     "nazov": "Globe",
+     "text": "It belongs here. The oldest surviving globe is from 1492."
+    },
+    "atrament": {
+     "nazov": "Quill and ink",
+     "text": "They belong here. People wrote with goose quills; steel nibs came later."
+    }
+   }
+  },
+  "dedina": {
+   "nazov": "A village in 1848",
+   "veci": {
+    "lietadlo": {
+     "nazov": "Aeroplane",
+     "text": "The first powered aeroplane flew only in 1903."
+    },
+    "telefon": {
+     "nazov": "Telephone",
+     "text": "It was patented only in 1876. Until then people sent letters."
+    },
+    "auto": {
+     "nazov": "Motor car",
+     "text": "The first petrol car dates only from 1886."
+    },
+    "radio": {
+     "nazov": "Radio",
+     "text": "Regular broadcasts in Czechoslovakia began only in 1923."
+    },
+    "vlak": {
+     "nazov": "Steam train",
+     "text": "It belongs here. The first one reached Bratislava that very year."
+    },
+    "studna": {
+     "nazov": "Well",
+     "text": "It belongs here. Very few villages had running water."
+    },
+    "koc": {
+     "nazov": "Horse and carriage",
+     "text": "It belongs here. Those with money travelled by carriage."
+    }
+   }
+  },
+  "ulica": {
+   "nazov": "A city street in 1920",
+   "veci": {
+    "panelak": {
+     "nazov": "Concrete tower block",
+     "text": "Concrete panel blocks were built here only from the 1950s."
+    },
+    "televizor": {
+     "nazov": "Television",
+     "text": "Czechoslovak Television began only in 1953."
+    },
+    "skejtbord": {
+     "nazov": "Skateboard",
+     "text": "It was invented in America in the mid-20th century."
+    },
+    "smartfon": {
+     "nazov": "Smartphone",
+     "text": "Touchscreen phones spread only after 2007."
+    },
+    "elektricka": {
+     "nazov": "Tram",
+     "text": "It belongs here. Electric trams ran in Prague and Bratislava in the 19th century."
+    },
+    "noviny2": {
+     "nazov": "Newspaper stand",
+     "text": "It belongs here. News came from papers; there was no radio yet."
+    },
+    "bicykel": {
+     "nazov": "Bicycle",
+     "text": "It belongs here. By 1920 it was common."
+    }
+   }
+  },
+  "obyvacka": {
+   "nazov": "Living room in 1975",
+   "veci": {
+    "cd": {
+     "nazov": "Compact disc",
+     "text": "CDs went on sale only in 1982."
+    },
+    "vysavac": {
+     "nazov": "Robot vacuum cleaner",
+     "text": "It came into homes only after 2000."
+    },
+    "notebook": {
+     "nazov": "Laptop",
+     "text": "Portable computers went on sale only in the 1980s."
+    },
+    "euro": {
+     "nazov": "Euro coin",
+     "text": "Czechoslovakia used the koruna. Slovakia has had the euro only since 2009."
+    },
+    "televizor": {
+     "nazov": "Television",
+     "text": "It belongs here. Most families had one in the 1970s."
+    },
+    "gramofon": {
+     "nazov": "Record player",
+     "text": "It belongs here. Music at home came from records."
+    },
+    "telefon": {
+     "nazov": "Rotary phone",
+     "text": "It belongs here. You dialled by turning the disc with a finger."
+    }
+   }
+  }
+ },
+ "kviz": [
+  {
+   "id": "q1",
+   "otazka": "Who brought the Glagolitic script to the Slavs?",
+   "moznosti": [
+    "Constantine and Methodius",
+    "Samo",
+    "Charles IV"
+   ],
+   "preco": "They came to Great Moravia in 863."
+  },
+  {
+   "id": "q2",
+   "otazka": "Which came first?",
+   "moznosti": [
+    "Great Moravia",
+    "Charles Bridge",
+    "The Hussites"
+   ],
+   "preco": "Great Moravia is from the 9th century, the bridge from the 14th and the Hussites from the 15th."
+  },
+  {
+   "id": "q3",
+   "otazka": "Why were there no potatoes at a medieval market?",
+   "moznosti": [
+    "They grew only in America",
+    "They were too expensive",
+    "Nobody liked them"
+   ],
+   "preco": "They reached Europe only after 1492."
+  },
+  {
+   "id": "q4",
+   "otazka": "Which city got Central Europe’s first university in 1348?",
+   "moznosti": [
+    "Prague",
+    "Bratislava",
+    "Vienna"
+   ],
+   "preco": "Charles IV founded it. Vienna’s dates from 1365."
+  },
+  {
+   "id": "q5",
+   "otazka": "Where were Hungarian kings crowned from 1563 to 1830?",
+   "moznosti": [
+    "In Bratislava",
+    "In Košice",
+    "In Prague"
+   ],
+   "preco": "It happened in St Martin’s Cathedral."
+  },
+  {
+   "id": "q6",
+   "otazka": "What is Kremnica famous for?",
+   "moznosti": [
+    "It has struck coins since 1328",
+    "It has a seaport",
+    "Charles Bridge is there"
+   ],
+   "preco": "Its mint is still at work."
+  },
+  {
+   "id": "q7",
+   "otazka": "Who agreed in 1843 on the Slovak that became today’s language?",
+   "moznosti": [
+    "Štúr, Hurban and Hodža",
+    "Constantine and Methodius",
+    "Masaryk and Beneš"
+   ],
+   "preco": "Anton Bernolák had tried in 1787."
+  },
+  {
+   "id": "q8",
+   "otazka": "When was Czechoslovakia founded?",
+   "moznosti": [
+    "28 October 1918",
+    "1 January 1993",
+    "8 May 1945"
+   ],
+   "preco": "It was at the end of the First World War."
+  },
+  {
+   "id": "q9",
+   "otazka": "What was Milan Rastislav Štefánik besides a general?",
+   "moznosti": [
+    "An astronomer and a pilot",
+    "A painter and an actor",
+    "A miner"
+   ],
+   "preco": "He even observed the sky from Mont Blanc."
+  },
+  {
+   "id": "q10",
+   "otazka": "Why did people jingle keys in November 1989?",
+   "moznosti": [
+    "To signal the end of one-party rule",
+    "They had lost their homes",
+    "To welcome the New Year"
+   ],
+   "preco": "The protests were peaceful, so it is called the Velvet Revolution."
+  },
+  {
+   "id": "q11",
+   "otazka": "How many stars are on the EU flag?",
+   "moznosti": [
+    "Twelve",
+    "Ten",
+    "As many as its members"
+   ],
+   "preco": "A circle of twelve stars stands for unity. The number never changes."
+  },
+  {
+   "id": "q12",
+   "otazka": "Which of these is the newest?",
+   "moznosti": [
+    "Television",
+    "The telephone",
+    "Printing"
+   ],
+   "preco": "Printing is from the 15th century, the telephone from the 19th and television from the 20th."
+  }
+ ]
+}

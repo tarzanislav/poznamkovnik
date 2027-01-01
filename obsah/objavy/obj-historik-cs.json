@@ -1,0 +1,858 @@
+{
+ "zastavky": {
+  "kelti": {
+   "nazov": "Keltové",
+   "kedy": "1. století př. Kr.",
+   "veci": {
+    "brana": {
+     "nazov": "Keltské město",
+     "text": "Keltové stavěli opevněná města, oppida. Jedno stálo na místě dnešní Bratislavy."
+    },
+    "biatec": {
+     "nazov": "Stříbrná mince",
+     "text": "Keltové u nás razili první mince. Na některých je jméno BIATEC."
+    },
+    "hrnciar": {
+     "nazov": "Hrnčířský kruh",
+     "text": "Keltové u nás začali používat hrnčířský kruh. Nádoby byly od té doby tenčí a rovnější."
+    }
+   }
+  },
+  "samo": {
+   "nazov": "Sámova říše",
+   "kedy": "kolem roku 623",
+   "veci": {
+    "samo": {
+     "nazov": "Kupec Sámo",
+     "text": "Franský kupec Sámo pomohl Slovanům v boji proti Avarům. Zvolili si ho za vládce."
+    },
+    "zemnica": {
+     "nazov": "Zemnice",
+     "text": "Slované bydleli v malých domech, které byly zčásti zapuštěné do země. V rohu byla pec."
+    },
+    "slovan": {
+     "nazov": "Slovanský bojovník",
+     "text": "Sámovi lidé odrazili i Franky u Vogastisburgu. Kde přesně ležel, se dodnes neví."
+    }
+   }
+  },
+  "morava": {
+   "nazov": "Velká Morava",
+   "kedy": "863",
+   "veci": {
+    "kostolik": {
+     "nazov": "Kamenný kostel",
+     "text": "Na Velké Moravě stály zděné kostely. Základy mnohých našli archeologové v Mikulčicích."
+    },
+    "solunski": {
+     "nazov": "Konstantin a Metoděj",
+     "text": "Bratři ze Soluně přišli v roce 863. Konstantin sestavil pro Slovany písmo, hlaholici."
+    },
+    "svatopluk": {
+     "nazov": "Kníže Svatopluk",
+     "text": "Vládl v letech 871 až 894. Velká Morava byla za něj největší."
+    },
+    "gombik": {
+     "nazov": "Ozdobný knoflík",
+     "text": "Bohatí lidé nosili duté ozdobné knoflíky z kovu. Šperkaři je zdobili jemnými vzory."
+    }
+   }
+  },
+  "hrady": {
+   "nazov": "Hrady a města",
+   "kedy": "13. století",
+   "veci": {
+    "hrad": {
+     "nazov": "Kamenný hrad",
+     "text": "Po vpádu Mongolů v roce 1241 přibývaly pevné kamenné hrady. Spišský hrad patří k největším ve střední Evropě."
+    },
+    "listina": {
+     "nazov": "Zlatá bula sicilská",
+     "text": "V roce 1212 potvrdila českým králům dědičný titul. Dostal ji Přemysl Otakar I."
+    },
+    "mesto": {
+     "nazov": "Svobodné královské město",
+     "text": "Města dostávala od krále výsady. Trnava je má od roku 1238, jako první na dnešním Slovensku."
+    }
+   }
+  },
+  "karol": {
+   "nazov": "Praha Karla IV.",
+   "kedy": "1348",
+   "veci": {
+    "karol": {
+     "nazov": "Karel IV.",
+     "text": "Český král a římský císař. Praha se za něj stala jedním z největších měst Evropy."
+    },
+    "most": {
+     "nazov": "Karlův most",
+     "text": "Základní kámen položili v roce 1357. Sochy přibyly až o staletí později."
+    },
+    "ucenec": {
+     "nazov": "Student univerzity",
+     "text": "Karel IV. založil v roce 1348 v Praze univerzitu. Byla první ve střední Evropě."
+    }
+   }
+  },
+  "husiti": {
+   "nazov": "Husité",
+   "kedy": "1419",
+   "veci": {
+    "kazatel": {
+     "nazov": "Jan Hus",
+     "text": "Kázal česky a žádal nápravu církve. V roce 1415 ho v Kostnici upálili."
+    },
+    "kalich": {
+     "nazov": "Kalich na korouhvi",
+     "text": "Kalich byl znakem husitů. Chtěli, aby při přijímání pili víno všichni, nejen kněží."
+    },
+    "husvoz": {
+     "nazov": "Bojový vůz",
+     "text": "Vozy spojené řetězy tvořily pohyblivou hradbu. Proslavil je vojevůdce Jan Žižka."
+    }
+   }
+  },
+  "pevnosti": {
+   "nazov": "Pevnosti a korunovace",
+   "kedy": "16. století",
+   "veci": {
+    "dommartin": {
+     "nazov": "Dóm svatého Martina",
+     "text": "V Bratislavě korunovali uherské krále od roku 1563 do roku 1830. Věž dómu dodnes zdobí koruna."
+    },
+    "bastion": {
+     "nazov": "Pevnost s baštami",
+     "text": "Po bitvě u Moháče v roce 1526 obsadili Turci velkou část Uher. Nové Zámky proto dostaly pevnost ve tvaru hvězdy."
+    },
+    "vartovka": {
+     "nazov": "Strážní věž",
+     "text": "Když se blížilo nebezpečí, strážce zapálil oheň. Zpráva tak letěla od věže k věži."
+    }
+   }
+  },
+  "bane": {
+   "nazov": "Horní města",
+   "kedy": "1627",
+   "veci": {
+    "gapel": {
+     "nazov": "Těžní stroj na koně",
+     "text": "Koně chodili dokola a otáčeli buben s lanem. Z hluboké šachty tak tahali rudu i vodu."
+    },
+    "banik": {
+     "nazov": "Horník",
+     "text": "V Banské Štiavnici v roce 1627 lámali skálu střelným prachem. Byli mezi prvními na světě."
+    },
+    "dukat": {
+     "nazov": "Kremnický dukát",
+     "text": "Mincovna v Kremnici vznikla v roce 1328 a pracuje dodnes. Její zlaté dukáty znala celá Evropa."
+    }
+   }
+  },
+  "terezia": {
+   "nazov": "Marie Terezie",
+   "kedy": "1774",
+   "veci": {
+    "skola": {
+     "nazov": "Vesnická škola",
+     "text": "V českých zemích začala v roce 1774 povinná školní docházka. Školy v Uhrách upravil předpis z roku 1777."
+    },
+    "cisarovna": {
+     "nazov": "Marie Terezie",
+     "text": "Vládla čtyřicet let, od roku 1740 do roku 1780. Její reformy změnily školy, úřady i vesnice."
+    },
+    "zemiaky": {
+     "nazov": "Brambory",
+     "text": "Pocházejí z Ameriky. U nás se začaly víc pěstovat až v 18. století."
+    }
+   }
+  },
+  "obrodenie": {
+   "nazov": "Národní obrození",
+   "kedy": "1843",
+   "veci": {
+    "stur": {
+     "nazov": "Ľudovít Štúr",
+     "text": "V roce 1843 se s Hurbanem a Hodžou dohodl na nové spisovné slovenštině. Je základem té dnešní."
+    },
+    "slovnik": {
+     "nazov": "Knihy o jazyce",
+     "text": "První spisovnou slovenštinu uzákonil v roce 1787 Anton Bernolák. Velký česko-německý slovník sestavil Josef Jungmann."
+    },
+    "sedliak": {
+     "nazov": "Svobodný rolník",
+     "text": "V roce 1848 skončilo poddanství. Rolníci už nemuseli zadarmo pracovat na panském."
+    }
+   }
+  },
+  "para": {
+   "nazov": "Století páry",
+   "kedy": "1872",
+   "veci": {
+    "vlak": {
+     "nazov": "Parní vlak",
+     "text": "Košicko-bohumínská dráha spojila v roce 1872 Košice se Slezskem. Do Bratislavy jezdil parní vlak už od roku 1848."
+    },
+    "divadlo": {
+     "nazov": "Národní divadlo v Praze",
+     "text": "Na stavbu přispěli lidé z celé země. Po požáru ho v roce 1883 otevřeli znovu."
+    },
+    "vystahovalec": {
+     "nazov": "Cesta do Ameriky",
+     "text": "Statisíce lidí odešly na přelomu století za prací za moře. Mnozí posílali peníze rodinám domů."
+    }
+   }
+  },
+  "republika": {
+   "nazov": "Vznik Československa",
+   "kedy": "1918",
+   "veci": {
+    "vlajka1918": {
+     "nazov": "První vlajka",
+     "text": "Československo vzniklo 28. října 1918. První vlajka byla bílo-červená, modrý klín přibyl v roce 1920."
+    },
+    "dvojplosnik": {
+     "nazov": "Štefánik",
+     "text": "Milan Rastislav Štefánik byl hvězdář, letec a generál. S Masarykem a Benešem pracoval na vzniku státu."
+    },
+    "urna": {
+     "nazov": "Volby pro všechny",
+     "text": "Podle ústavy z roku 1920 mohly volit i ženy. V mnoha zemích to tehdy ještě neplatilo."
+    }
+   }
+  },
+  "vojna": {
+   "nazov": "Druhá světová válka",
+   "kedy": "1939 – 1945",
+   "veci": {
+    "kamen": {
+     "nazov": "Pamětní kámen",
+     "text": "Nacisté a jejich spojenci zavraždili miliony Židů a mnoho Romů. I od nás odvlekli do táborů desetitisíce lidí, většina se nevrátila."
+    },
+    "zemlanka": {
+     "nazov": "Úkryt v horách",
+     "text": "Slovenské národní povstání začalo 29. srpna 1944. Když ho potlačili, mnozí se ukrývali v horách."
+    },
+    "zvonica": {
+     "nazov": "Zvon míru",
+     "text": "Válka v Evropě skončila 8. května 1945. Na celém světě v ní zemřely desítky milionů lidí."
+    }
+   }
+  },
+  "osmasedem": {
+   "nazov": "Rok 1968",
+   "kedy": "1968",
+   "veci": {
+    "panelak": {
+     "nazov": "Panelové sídliště",
+     "text": "Od 50. let rostla sídliště z betonových panelů. Mnohé rodiny v nich dostaly první vlastní byt."
+    },
+    "tank": {
+     "nazov": "Srpen 1968",
+     "text": "Pražské jaro přineslo lidem víc svobody. V noci na 21. srpna ho ukončil vpád vojsk Varšavské smlouvy."
+    },
+    "plot": {
+     "nazov": "Železná opona",
+     "text": "Hranici se Západem střežil ostnatý drát. Kdo chtěl odejít bez povolení, riskoval vězení i život."
+    }
+   }
+  },
+  "november": {
+   "nazov": "Listopad 1989",
+   "kedy": "1989",
+   "veci": {
+    "kluce": {
+     "nazov": "Cinkání klíči",
+     "text": "Sametová revoluce začala 17. listopadu 1989. Lidé na náměstích cinkali klíči na znamení, že vláda jedné strany končí."
+    },
+    "sviecky": {
+     "nazov": "Svíčky a květiny",
+     "text": "Jako první vyšli do ulic studenti. Svíčky a květiny ukazovaly, že protestují bez násilí."
+    },
+    "zavora": {
+     "nazov": "Otevřená hranice",
+     "text": "V prosinci 1989 se začaly stříhat dráty na hranicích. Lidé mohli najednou volně cestovat."
+    }
+   }
+  },
+  "dvastaty": {
+   "nazov": "Dva státy",
+   "kedy": "1. 1. 1993",
+   "veci": {
+    "vlajkacz": {
+     "nazov": "Česká republika",
+     "text": "Vznikla 1. ledna 1993. Má vlajku, kterou předtím používalo Československo."
+    },
+    "vlajkask": {
+     "nazov": "Slovenská republika",
+     "text": "Vznikla 1. ledna 1993. Ve znaku má dvojitý kříž na třech vrších."
+    },
+    "ustava": {
+     "nazov": "Ústava",
+     "text": "Slovenskou ústavu schválili 1. září 1992, českou 16. prosince 1992. Země se rozdělila v klidu."
+    }
+   }
+  },
+  "europa": {
+   "nazov": "Spolu v Evropě",
+   "kedy": "2004",
+   "veci": {
+    "vlajkaeu": {
+     "nazov": "Evropská unie",
+     "text": "Slovensko i Česko vstoupily 1. května 2004. Dvanáct hvězd znamená jednotu, ne počet zemí."
+    },
+    "mosteu": {
+     "nazov": "Cesta bez kontrol",
+     "text": "V prosinci 2007 jsme vstoupili do schengenského prostoru. Na hranicích sousedů zmizely pravidelné kontroly."
+    },
+    "euro": {
+     "nazov": "Euro",
+     "text": "Na Slovensku se eurem platí od roku 2009. V Česku se platí korunou."
+    }
+   }
+  }
+ },
+ "udalosti": {
+  "biatec": {
+   "nazov": "Keltové razí mince BIATEC",
+   "text": "Na území dnešní Bratislavy tehdy stálo keltské město."
+  },
+  "laugaricio": {
+   "nazov": "Římský nápis v Trenčíně",
+   "text": "Římští vojáci ho vytesali do skály. Místo nazývali Laugaricio."
+  },
+  "samo": {
+   "nazov": "Sámo se stal vládcem Slovanů",
+   "text": "Kupec Sámo pomohl Slovanům v boji proti Avarům."
+  },
+  "morava": {
+   "nazov": "Vznikla Velká Morava",
+   "text": "Kníže Mojmír připojil k Moravě Nitranské knížectví."
+  },
+  "solunski": {
+   "nazov": "Příchod Konstantina a Metoděje",
+   "text": "Přinesli písmo hlaholici a bohoslužby ve srozumitelné řeči."
+  },
+  "biskupstvo": {
+   "nazov": "Biskupství v Praze",
+   "text": "Praha dostala vlastního biskupa a stala se střediskem země."
+  },
+  "stefan": {
+   "nazov": "Štěpán I. prvním králem Uher",
+   "text": "Uhry byly královstvím mnoha národů, patřilo k nim i dnešní Slovensko."
+  },
+  "zobor": {
+   "nazov": "Zoborská listina",
+   "text": "Nejstarší zachovaná listina z území Slovenska. Vznikla pro klášter u Nitry."
+  },
+  "bula": {
+   "nazov": "Zlatá bula sicilská",
+   "text": "Čeští králové dostali dědičný královský titul."
+  },
+  "trnava": {
+   "nazov": "Trnava svobodným královským městem",
+   "text": "Jako první na území Slovenska dostala taková privilegia."
+  },
+  "tatari": {
+   "nazov": "Vpád Mongolů do Uher",
+   "text": "Po něm se začaly stavět pevnější kamenné hrady."
+  },
+  "kremnica": {
+   "nazov": "Mincovna v Kremnici",
+   "text": "Patří k nejstarším mincovnám světa, které stále pracují."
+  },
+  "univerzita": {
+   "nazov": "Univerzita Karlova v Praze",
+   "text": "Založil ji Karel IV. Byla první ve střední Evropě."
+  },
+  "most": {
+   "nazov": "Začátek stavby Karlova mostu",
+   "text": "Nahradil starší most, který strhla povodeň."
+  },
+  "tabor": {
+   "nazov": "Husité založili Tábor",
+   "text": "Ve městě si měli být všichni rovni jako bratři a sestry."
+  },
+  "tlac": {
+   "nazov": "Gutenbergova Bible",
+   "text": "Velká kniha vytištěná pohyblivými písmeny. Knihy od té doby zlevnily."
+  },
+  "istropolitana": {
+   "nazov": "Academia Istropolitana",
+   "text": "V Bratislavě začala výuka na první univerzitě na dnešním Slovensku."
+  },
+  "kolumbus": {
+   "nazov": "Kolumbus doplul do Ameriky",
+   "text": "Potom se do Evropy dostaly brambory, kukuřice, rajčata i kakao."
+  },
+  "mohac": {
+   "nazov": "Bitva u Moháče",
+   "text": "Turci porazili uherské vojsko. Na český i uherský trůn přišli Habsburkové."
+  },
+  "korunovacia": {
+   "nazov": "První korunovace v Bratislavě",
+   "text": "V Dómu svatého Martina korunovali Maxmiliána Habsburského."
+  },
+  "defenestracia": {
+   "nazov": "Pražská defenestrace",
+   "text": "Čeští páni vyhodili císařské úředníky z okna hradu. Začala třicetiletá válka."
+  },
+  "prach": {
+   "nazov": "Střelný prach ve štiavnickém dole",
+   "text": "V Banské Štiavnici jím lámali skálu mezi prvními na světě."
+  },
+  "trnavska": {
+   "nazov": "Univerzita v Trnavě",
+   "text": "Založil ji Petr Pázmány. Trnavě se pro její kostely říká i malý Řím."
+  },
+  "orbis": {
+   "nazov": "Komenského obrázková učebnice",
+   "text": "Jan Amos Komenský v ní učil děti slova pomocí obrázků."
+  },
+  "terezia": {
+   "nazov": "Marie Terezie nastoupila na trůn",
+   "text": "Vládla čtyřicet let a změnila školy, úřady i vesnice."
+  },
+  "akademia": {
+   "nazov": "Hornická akademie v Banské Štiavnici",
+   "text": "Jedna z prvních škol na světě, která připravovala důlní inženýry."
+  },
+  "skola": {
+   "nazov": "Povinná školní docházka",
+   "text": "V českých zemích měly děti chodit do školy od šesti let."
+  },
+  "tolerancia": {
+   "nazov": "Toleranční patent",
+   "text": "Josef II. dovolil vyznávat i evangelickou a pravoslavnou víru."
+  },
+  "bernolak": {
+   "nazov": "Bernolákova slovenština",
+   "text": "Anton Bernolák uzákonil první spisovnou slovenštinu."
+  },
+  "stur": {
+   "nazov": "Štúrova slovenština",
+   "text": "Štúr, Hurban a Hodža se dohodli na jazyce, z něhož vyrostla dnešní slovenština."
+  },
+  "poddanstvo": {
+   "nazov": "Konec poddanství",
+   "text": "Rolníci přestali zadarmo pracovat pro panství."
+  },
+  "matica": {
+   "nazov": "Vznikla Matice slovenská",
+   "text": "V Martině začala vydávat knihy a sbírat kulturní památky."
+  },
+  "kosicka": {
+   "nazov": "Košicko-bohumínská dráha",
+   "text": "Hlavní trať přes sever Slovenska byla hotová. Vlaky po ní jezdí dodnes."
+  },
+  "telefon": {
+   "nazov": "Patent na telefon",
+   "text": "Získal ho Alexander Graham Bell. Hlas od té doby cestoval po drátě."
+  },
+  "ziarovka": {
+   "nazov": "Edisonova žárovka",
+   "text": "Svítila celé hodiny a dala se vyrábět pro domácnosti."
+  },
+  "divadlo": {
+   "nazov": "Národní divadlo v Praze",
+   "text": "Po požáru ho znovu otevřeli Smetanovou operou Libuše."
+  },
+  "auto": {
+   "nazov": "Patent na automobil",
+   "text": "Karl Benz postavil tříkolové auto s benzínovým motorem."
+  },
+  "lietadlo": {
+   "nazov": "První let letadla s motorem",
+   "text": "Bratři Wrightové byli ve vzduchu dvanáct sekund."
+  },
+  "padak": {
+   "nazov": "Baničův padák",
+   "text": "Štefan Banič ze Smolenic dostal v Americe patent na svůj padák."
+  },
+  "republika": {
+   "nazov": "Vznik Československa",
+   "text": "Vyhlásili ho 28. října v Praze. O dva dny později se k němu v Martině přihlásili Slováci."
+  },
+  "volby": {
+   "nazov": "Ženy u nás poprvé volí parlament",
+   "text": "Stejné volební právo jim dala československá ústava."
+  },
+  "rozhlas": {
+   "nazov": "Začátek rozhlasu",
+   "text": "V Praze se začalo pravidelně vysílat, první studio bylo ve stanu."
+  },
+  "snp": {
+   "nazov": "Slovenské národní povstání",
+   "text": "Začalo 29. srpna, jeho střediskem byla Banská Bystrica."
+  },
+  "mier": {
+   "nazov": "Konec války v Evropě",
+   "text": "Zbraně utichly 8. května. Československo bylo obnoveno."
+  },
+  "februar": {
+   "nazov": "Komunisté převzali moc",
+   "text": "Od února 1948 vládla v Československu jedna strana, a to víc než čtyřicet let."
+  },
+  "televizia": {
+   "nazov": "Začátek televizního vysílání",
+   "text": "Československá televize začala v Praze. Obrazovky byly malé a černobílé."
+  },
+  "gagarin": {
+   "nazov": "První člověk ve vesmíru",
+   "text": "Jurij Gagarin obletěl Zemi za necelé dvě hodiny."
+  },
+  "august": {
+   "nazov": "Vpád vojsk Varšavské smlouvy",
+   "text": "V srpnu ukončil Pražské jaro, období větší svobody."
+  },
+  "mesiac": {
+   "nazov": "Lidé na Měsíci",
+   "text": "Neil Armstrong a Buzz Aldrin přistáli v červenci s Apollem 11."
+  },
+  "kozmonaut": {
+   "nazov": "První československý kosmonaut",
+   "text": "Československo mělo jako třetí země světa svého člověka ve vesmíru."
+  },
+  "november": {
+   "nazov": "Sametová revoluce",
+   "text": "Lidé pokojně ukončili vládu jedné strany."
+  },
+  "vznik": {
+   "nazov": "Slovensko a Česko dvěma státy",
+   "text": "Československo se 1. ledna klidně rozdělilo."
+  },
+  "unia": {
+   "nazov": "Vstup do Evropské unie",
+   "text": "Slovensko i Česko vstoupily 1. května s dalšími osmi zeměmi."
+  },
+  "schengen": {
+   "nazov": "Hranice bez kontrol",
+   "text": "Slovensko i Česko se staly součástí schengenského prostoru."
+  },
+  "euro": {
+   "nazov": "Euro na Slovensku",
+   "text": "Slovenskou korunu nahradilo 1. ledna. Jedno euro stálo 30,126 koruny."
+  }
+ },
+ "vyjavy": {
+  "hradisko": {
+   "nazov": "Velkomoravské hradiště",
+   "veci": {
+    "moriak": {
+     "nazov": "Krocan",
+     "text": "Krůty pocházejí z Ameriky. Do Evropy přišly až v 16. století."
+    },
+    "delo": {
+     "nazov": "Dělo",
+     "text": "Děla se v Evropě objevila až ve 14. století."
+    },
+    "slnecnica": {
+     "nazov": "Slunečnice",
+     "text": "I slunečnice je z Ameriky. V Evropě roste až od 16. století."
+    },
+    "okuliare": {
+     "nazov": "Brýle",
+     "text": "První brýle vyrobili v Itálii koncem 13. století."
+    },
+    "kostolik": {
+     "nazov": "Kamenný kostel",
+     "text": "Patří sem. Velká Morava měla zděné kostely už v 9. století."
+    },
+    "sliepka": {
+     "nazov": "Slepice",
+     "text": "Patří sem. Slepice chovali lidé v Evropě už dávno předtím."
+    },
+    "kniznica": {
+     "nazov": "Psaná kniha",
+     "text": "Patří sem. Knihy se psaly ručně na pergamen."
+    }
+   }
+  },
+  "trh": {
+   "nazov": "Středověký trh",
+   "veci": {
+    "zemiaky": {
+     "nazov": "Brambory",
+     "text": "Pocházejí z Ameriky. U nás se začaly víc pěstovat až v 18. století."
+    },
+    "kukurica": {
+     "nazov": "Kukuřice",
+     "text": "Do Evropy se dostala až po Kolumbově plavbě v roce 1492."
+    },
+    "bicykel": {
+     "nazov": "Jízdní kolo",
+     "text": "Kolo s řetězem a stejně velkými koly je až z 80. let 19. století."
+    },
+    "igelitka": {
+     "nazov": "Igelitka",
+     "text": "Rozšířila se až v druhé polovině 20. století. Na trh se chodilo s košíkem."
+    },
+    "sud": {
+     "nazov": "Dřevěný sud",
+     "text": "Patří sem. Sudy uměli vyrábět už Keltové."
+    },
+    "dzbany": {
+     "nazov": "Hliněné džbány",
+     "text": "Patří sem. Hrnčíř nechyběl na žádném trhu."
+    },
+    "hus": {
+     "nazov": "Husa",
+     "text": "Patří sem. Husy chovali pro maso, peří i brka na psaní."
+    }
+   }
+  },
+  "trieda": {
+   "nazov": "Třída za Marie Terezie",
+   "veci": {
+    "fotografia": {
+     "nazov": "Fotografie",
+     "text": "První fotografie vznikla až ve 20. letech 19. století. Do té doby se portréty malovaly."
+    },
+    "pisacistroj": {
+     "nazov": "Psací stroj",
+     "text": "Prodávat se začal až v 70. letech 19. století."
+    },
+    "kalkulacka": {
+     "nazov": "Kalkulačka",
+     "text": "Kapesní kalkulačky přišly až kolem roku 1970."
+    },
+    "lampaziar": {
+     "nazov": "Elektrická lampa",
+     "text": "Žárovka je z konce 19. století. Ve škole se učilo za denního světla."
+    },
+    "tabula": {
+     "nazov": "Tabule a křída",
+     "text": "Patří sem. Do škol přicházela právě v 18. století."
+    },
+    "globus": {
+     "nazov": "Glóbus",
+     "text": "Patří sem. Nejstarší zachovaný glóbus je z roku 1492."
+    },
+    "atrament": {
+     "nazov": "Brk a inkoust",
+     "text": "Patří sem. Psalo se husím brkem, ocelová pera přišla později."
+    }
+   }
+  },
+  "dedina": {
+   "nazov": "Vesnice v roce 1848",
+   "veci": {
+    "lietadlo": {
+     "nazov": "Letadlo",
+     "text": "První letadlo s motorem vzlétlo až v roce 1903."
+    },
+    "telefon": {
+     "nazov": "Telefon",
+     "text": "Patentovali ho až v roce 1876. Do té doby se posílaly dopisy."
+    },
+    "auto": {
+     "nazov": "Automobil",
+     "text": "První auto s benzínovým motorem je až z roku 1886."
+    },
+    "radio": {
+     "nazov": "Rádio",
+     "text": "V Československu se začalo pravidelně vysílat až v roce 1923."
+    },
+    "vlak": {
+     "nazov": "Parní vlak",
+     "text": "Patří sem. Právě v roce 1848 přijel první do Bratislavy."
+    },
+    "studna": {
+     "nazov": "Studna",
+     "text": "Patří sem. Vodovod tehdy mívala jen málokterá vesnice."
+    },
+    "koc": {
+     "nazov": "Kočár s koněm",
+     "text": "Patří sem. Kdo měl peníze, cestoval kočárem."
+    }
+   }
+  },
+  "ulica": {
+   "nazov": "Městská ulice v roce 1920",
+   "veci": {
+    "panelak": {
+     "nazov": "Panelový dům",
+     "text": "Domy z betonových panelů se u nás stavěly až od 50. let 20. století."
+    },
+    "televizor": {
+     "nazov": "Televizor",
+     "text": "Československá televize začala vysílat až v roce 1953."
+    },
+    "skejtbord": {
+     "nazov": "Skateboard",
+     "text": "Vymysleli ho v polovině 20. století v Americe."
+    },
+    "smartfon": {
+     "nazov": "Chytrý telefon",
+     "text": "Telefony s dotykovou obrazovkou se rozšířily až po roce 2007."
+    },
+    "elektricka": {
+     "nazov": "Tramvaj",
+     "text": "Patří sem. Elektrické tramvaje jezdily v Praze i Bratislavě už v 19. století."
+    },
+    "noviny2": {
+     "nazov": "Stánek s novinami",
+     "text": "Patří sem. Noviny byly hlavním zdrojem zpráv, rozhlas ještě nevysílal."
+    },
+    "bicykel": {
+     "nazov": "Jízdní kolo",
+     "text": "Patří sem. V roce 1920 už bylo běžné."
+    }
+   }
+  },
+  "obyvacka": {
+   "nazov": "Obývák v roce 1975",
+   "veci": {
+    "cd": {
+     "nazov": "Kompaktní disk",
+     "text": "CD se začala prodávat až v roce 1982."
+    },
+    "vysavac": {
+     "nazov": "Robotický vysavač",
+     "text": "Do domácností přišel až po roce 2000."
+    },
+    "notebook": {
+     "nazov": "Notebook",
+     "text": "Přenosné počítače se začaly prodávat až v 80. letech."
+    },
+    "euro": {
+     "nazov": "Eurová mince",
+     "text": "V Československu se platilo korunou. Euro má Slovensko až od roku 2009."
+    },
+    "televizor": {
+     "nazov": "Televizor",
+     "text": "Patří sem. V 70. letech ho měla většina rodin."
+    },
+    "gramofon": {
+     "nazov": "Gramofon",
+     "text": "Patří sem. Hudba se doma pouštěla z desek."
+    },
+    "telefon": {
+     "nazov": "Telefon s číselníkem",
+     "text": "Patří sem. Při volání se číslo vytáčelo prstem na číselníku."
+    }
+   }
+  }
+ },
+ "kviz": [
+  {
+   "id": "q1",
+   "otazka": "Kdo přinesl Slovanům písmo hlaholici?",
+   "moznosti": [
+    "Konstantin a Metoděj",
+    "Sámo",
+    "Karel IV."
+   ],
+   "preco": "Na Velkou Moravu přišli v roce 863."
+  },
+  {
+   "id": "q2",
+   "otazka": "Co bylo dřív?",
+   "moznosti": [
+    "Velká Morava",
+    "Karlův most",
+    "Husité"
+   ],
+   "preco": "Velká Morava je z 9. století, most ze 14. a husité z 15. století."
+  },
+  {
+   "id": "q3",
+   "otazka": "Proč na středověkém trhu nebyly brambory?",
+   "moznosti": [
+    "Rostly jen v Americe",
+    "Byly příliš drahé",
+    "Nikomu nechutnaly"
+   ],
+   "preco": "Do Evropy se dostaly až po roce 1492."
+  },
+  {
+   "id": "q4",
+   "otazka": "Které město dostalo v roce 1348 první univerzitu ve střední Evropě?",
+   "moznosti": [
+    "Praha",
+    "Bratislava",
+    "Vídeň"
+   ],
+   "preco": "Založil ji Karel IV. Vídeň ji má od roku 1365."
+  },
+  {
+   "id": "q5",
+   "otazka": "Kde korunovali uherské krále od roku 1563 do roku 1830?",
+   "moznosti": [
+    "V Bratislavě",
+    "V Košicích",
+    "V Praze"
+   ],
+   "preco": "Korunovalo se v Dómu svatého Martina."
+  },
+  {
+   "id": "q6",
+   "otazka": "Čím je známá Kremnica?",
+   "moznosti": [
+    "Razí mince od roku 1328",
+    "Má mořský přístav",
+    "Stojí v ní Karlův most"
+   ],
+   "preco": "Její mincovna pracuje dodnes."
+  },
+  {
+   "id": "q7",
+   "otazka": "Kdo se v roce 1843 dohodl na slovenštině, z níž vyrostla ta dnešní?",
+   "moznosti": [
+    "Štúr, Hurban a Hodža",
+    "Konstantin a Metoděj",
+    "Masaryk a Beneš"
+   ],
+   "preco": "Anton Bernolák to zkusil už v roce 1787."
+  },
+  {
+   "id": "q8",
+   "otazka": "Kdy vzniklo Československo?",
+   "moznosti": [
+    "28. října 1918",
+    "1. ledna 1993",
+    "8. května 1945"
+   ],
+   "preco": "Bylo to na konci první světové války."
+  },
+  {
+   "id": "q9",
+   "otazka": "Kým byl Milan Rastislav Štefánik kromě generála?",
+   "moznosti": [
+    "Hvězdářem a letcem",
+    "Malířem a hercem",
+    "Horníkem"
+   ],
+   "preco": "Hvězdy pozoroval i na vrcholu Mont Blancu."
+  },
+  {
+   "id": "q10",
+   "otazka": "Proč lidé v listopadu 1989 cinkali klíči?",
+   "moznosti": [
+    "Na znamení konce vlády jedné strany",
+    "Ztratili byty",
+    "Vítali Nový rok"
+   ],
+   "preco": "Protesty byly klidné, proto se revoluce jmenuje sametová."
+  },
+  {
+   "id": "q11",
+   "otazka": "Kolik hvězd má vlajka Evropské unie?",
+   "moznosti": [
+    "Dvanáct",
+    "Deset",
+    "Tolik, kolik má zemí"
+   ],
+   "preco": "Kruh dvanácti hvězd znamená jednotu. Počet se nemění."
+  },
+  {
+   "id": "q12",
+   "otazka": "Co z toho je nejmladší?",
+   "moznosti": [
+    "Televizor",
+    "Telefon",
+    "Knihtisk"
+   ],
+   "preco": "Knihtisk je z 15. století, telefon z 19. a televize z 20. století."
+  }
+ ]
+}

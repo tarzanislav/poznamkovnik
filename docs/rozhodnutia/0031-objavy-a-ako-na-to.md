@@ -41,6 +41,18 @@ Obe sú stavebnice s úlohami a voľným stolom; zoznam úloh a lístok po splne
 ## Astronóm
 
 Obloha je skutočná: `astronom/obloha.ts` ráta Slnko, Mesiac a planéty z dátumu (približné prvky JPL, hlavné členy Meeusovho radu, presnosť asi desatina stupňa) a testy ich porovnávajú so zatmeniami a stretnutiami planét, ktoré sa naozaj stali. Nič sa nesťahuje. Miesto je obec z Prehľadu (`m15.obec`), ak ju má človek vybranú; inak stred Slovenska. Obec sa len číta v zariadení. Slabé hviezdy medzi súhvezdiami sú ozdoba a nedá sa na ne ťuknúť; 130 jasných hviezd a 16 súhvezdí je z katalógu (`hviezdy.ts`). V slnečnej sústave sú smery planét pravdivé, veľkosti a vzdialenosti nie, a návod to hovorí. Pri zatmení Slnka kvíz pripomína okuliare.
+
+## Historik
+
+Štyri činnosti nad jedným zoznamom údajov (`historik/logika.ts`): Rieka času, Zoraď dejiny, Čo sem nepatrí a zbierka; kvíz je spoločný. Roky sú len v `logika.ts`, slová len v obsahu, test stráži, že sedia k sebe.
+
+- **Rieka času** je obyčajný vodorovný posun prehliadača a pod ním plátno (`krajina.ts`), preto má zotrvačnosť ako všade inde. Každá zo 17 zastávok má svoju náladu (nebo, kopce, tráva, voda, závoj) a medzi nimi sa farby miešajú. Na plátne sú neviditeľné tlačidlá, aby fungovala klávesnica a čítačka.
+- **Kresby** sú v `stavby.ts`, `ludske.ts` a `predmety.ts`: jedna vec, jedna funkcia, nohy na (0, 0). Tá istá kresba je na rieke, na karte udalosti, vo výjave aj v zbierke. Osobnosti sú len naznačené dobovým odevom, nie sú to podobizne; živí politici tu nie sú. Vlajky a znak majú pravdivé farby a pomery.
+- **Ťažké obdobia** (`ticha`: vojna, 1968, vpády, bitky) nemajú iskry, konfety za ne ani veselý zvuk, v texte je len vec a dátum.
+- **Zoraď dejiny:** sedem kôl s čoraz menším rozostupom rokov a hra bez konca s tromi chybami. Zle vložená karta si na svoje miesto preletí sama. Dve karty s tým istým rokom sa v kole nestretnú.
+- **Čo sem nepatrí:** vec nepatrí, keď je jej `rok` väčší než rok výjavu. Plodiny a zvieratá z Ameriky majú rok príchodu do Európy, nie vzniku.
+- Postup je v zariadení pod `m17.historik`. Id zastávok, vecí, udalostí, kôl a výjavov sa po vydaní nemenia.
+
 ## Prvá pomoc a Praktické rady (skupina Ako na to)
 
 Obe sú kroky po jednom (`moduly/hry/kroky/Krokovanie.svelte`): kresba, veľký text, vpred a späť, šípky na klávesnici a displej, ktorý nezhasne. Kresby sú údaje (`kroky/tvary.ts`, plátno 320 × 220), nie obrázky: postava je skladačka z hrubých oblých čiar, modrá je ten, komu sa pomáha, oranžová ten, kto pomáha.
