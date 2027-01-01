@@ -32,6 +32,8 @@ export interface Hra {
   readonly volby?: readonly VolbaHry[]
   /** Koľkí smú hrať pri jednom zariadení; 1 znamená sám alebo proti zariadeniu. Bez tohto hrá jeden. */
   readonly hraci?: readonly number[]
+  /** Čo platí len proti počítaču: `obtaznost` a id volieb. Pri viacerých hráčoch sa to neponúka a výber hráčov je prvý. */
+  readonly lenSam?: readonly string[]
   /** Čo sa pamätá ako najlepšie. Pri čase a ťahoch je lepšie menej, pri bodoch viac. */
   readonly vysledok?: 'cas' | 'tahy' | 'body'
   /** Beží v skutočnom čase: má tlačidlo Prestávka a po návrate čaká, kým človek ťukne. */

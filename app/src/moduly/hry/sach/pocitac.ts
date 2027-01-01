@@ -225,11 +225,11 @@ export function* najdiTah(tahyDoteraz: readonly Tah[], uroven: Uroven, r: Nahoda
     const sum = lahky ? 130 : 36
     return v.map((x) => ({ t: x.t, v: x.v + (r() - 0.5) * 2 * sum })).reduce((a, b) => (b.v > a.v ? b : a)).t
   }
-  // Prvé ťahy nech nie sú stále rovnaké.
+  // Prvé ťahy nech nie sú stále rovnaké; na kraj dosky sa však nezačína.
   if (tahyDoteraz.length < 4) {
     const v = yield* h.vsetky(2)
     const naj = Math.max(...v.map((x) => x.v))
-    const dobre = v.filter((x) => x.v >= naj - 18 && Math.abs(s.d[odkial(x.t)]!) !== KRAL)
+    const dobre = v.filter((x) => x.v >= naj - 18 && Math.abs(s.d[odkial(x.t)]!) !== KRAL && (kam(x.t) & 7) % 7 !== 0)
     if (dobre.length > 0) return dobre[cele(dobre.length, r)]!.t
   }
   let najlepsi: Tah = 0

@@ -209,7 +209,7 @@
     <button class="tl-ikona" aria-label={txt().spolocne.spat} onclick={() => spat('hry')}><Ikona meno="dozadu" /></button>
     <div class="nazov">
       <h1>{nazvy.nazov}</h1>
-      {#if beh && nazvy.obtaznosti?.[beh.obtaznost]}<span class="male tlmene">{nazvy.obtaznosti[beh.obtaznost]}</span>{/if}
+      {#if beh && nazvy.obtaznosti?.[beh.obtaznost] && !(beh.idHracov.length > 1 && hra.lenSam?.includes('obtaznost'))}<span class="male tlmene">{nazvy.obtaznosti[beh.obtaznost]}</span>{/if}
     </div>
     {#if hra.nazivo && beh && !skoncene}
       <button class="tl-ikona" aria-label={prestavka ? t.pokracovat : t.prestavka} onclick={() => (prestavka = !prestavka)}><IkonaHry meno={prestavka ? 'hrat' : 'prestavka'} /></button>

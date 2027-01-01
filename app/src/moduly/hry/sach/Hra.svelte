@@ -6,6 +6,7 @@
   import { premysli } from '../hladanie'
   import Hrac from '../doska/Hrac.svelte'
   import Stolik from '../doska/Stolik.svelte'
+  import { superNaTahu } from '../doska/super.svelte'
   import { vybuch } from '../iskry'
   import { novyZarodok, nahodaZo } from '../nahoda'
   import Nastroj from '../Nastroj.svelte'
@@ -29,6 +30,7 @@
   const s = $derived(htxt().stol)
 
   const { hraci, ulozene, obtaznost, volby } = untrack(() => stol)
+  const uroven = obtaznost as Uroven
   const sam = hraci.length === 1
   /** Farba človeka, keď hrá proti počítaču. */
   const ja: Farba = sam && volby['farba'] === 'cierna' ? -1 : 1
@@ -39,16 +41,11 @@
   let vybrane = $state<number>()
   let rada = $state.raw<Tah>()
   let premenaTahu = $state.raw<readonly Tah[]>()
-  let premysla = $state(false)
   let posledna = $state<number>()
   let padol = $state(false)
   let stolik: HTMLElement
   let zije = true
-  let kolo = 0
-  onDestroy(() => {
-    zije = false
-    kolo++
-  })
+  onDestroy(() => (zije = false))
 
   const FIGURY = [1, 2, 3, 4, 5, 6].flatMap((f) => [f, -f])
   const MENA = ['', 'pesiak', 'jazdec', 'strelec', 'veza', 'dama', 'kral'] as const
@@ -89,7 +86,6 @@
     const pred = partia.zobrate.length
     const nova = prehraj([...partia.tahy, m])
     if (!nova) return
-    kolo++
     partia = nova
     posledna = ide.id
     vybrane = undefined
@@ -102,7 +98,7 @@
         zahrajSilno('poloz', 14)
         iskry(na, partia.zobrate.at(-1)! > 0 ? ['#f6d79a', '#e0b063'] : ['#b56b3f', '#7a3f22'])
       } else zahraj('poloz')
-      if (partia.vSachu && !partia.koniec) zahrajSilno('zle', [20, 40, 20])
+      if (partia.vSachu && !partia.koniec) zahrajSilno('pomoc', [20, 40, 20])
       if (premena(m)) {
         zahraj('hviezda')
         iskry(na)
@@ -157,29 +153,17 @@
     return true
   }
 
-  // Na ťahu je počítač.
-  $effect(() => {
-    if (!sam || partia.koniec || partia.naTahu === ja || !stol.bezi) return
-    const moje = ++kolo
-    const { tahy } = partia
-    premysla = true
-    void (async () => {
-      const [m] = await Promise.all([pockaj(350).then(() => premysli(najdiTah(tahy, obtaznost as Uroven, r), CAS[obtaznost as Uroven], () => moje !== kolo)), pockaj(750)])
-      if (moje !== kolo) return
-      premysla = false
-      if (m !== undefined) urob(m)
-    })()
-    return () => {
-      if (moje === kolo) kolo++
-      premysla = false
-    }
+  const pc = superNaTahu<Tah>({
+    naTahu: () => sam && !partia.koniec && partia.naTahu !== ja && stol.bezi,
+    hladaj: () => najdiTah(partia.tahy, uroven, r),
+    limit: CAS[uroven],
+    urob,
   })
 
   function vrat() {
     let n = partia.tahy.length - 1
     // Proti počítaču sa vracia až po vlastný ťah.
     if (sam) while (n > 0 && (n % 2 === 0 ? 1 : -1) !== ja) n--
-    kolo++
     posledna = undefined
     vybrane = undefined
     rada = undefined
@@ -218,7 +202,7 @@
 {#snippet pas(f: Farba)}
   {@const h = hracFarby(f)}
   {@const n = naskok * f}
-  <Hrac hrac={h} pocitac={sam && f !== ja} naTahu={!partia.koniec && partia.naTahu === f} premysla={premysla && f !== ja} popis={s.naTahu(h.meno)}>
+  <Hrac hrac={h} pocitac={sam && f !== ja} naTahu={!partia.koniec && partia.naTahu === f} premysla={pc.premysla && f !== ja} popis={s.naTahu(h.meno)}>
     <span class="zobrate" role="img" aria-label={t.zobrate(zobral(f).length)}>
       {#each zobral(f) as x, i (i)}<span class:nova={x !== zobral(f)[i - 1]}><Figura f={x} /></span>{/each}
     </span>
