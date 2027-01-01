@@ -164,11 +164,14 @@
     stroke-linecap: round;
     stroke-linejoin: round;
   }
+  :global([data-rezim='noc']) .remen {
+    stroke: #7a7284;
+  }
   .remen.tien {
     fill: none;
-    stroke: rgb(10 24 34 / 0.24);
+    stroke: rgb(10 24 34 / 0.24) !important;
   }
-  .remen.pruh {
+  .remen.pruh.pruh {
     stroke: #ffd774;
     stroke-width: 2.6;
     stroke-dasharray: 5 7;
@@ -266,7 +269,7 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .toci {
-      animation: kyv 1.5s ease-in-out infinite alternate;
+      animation: kyv calc(var(--pohyb) * 8) ease-in-out infinite alternate;
     }
   }
 </style>

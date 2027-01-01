@@ -173,7 +173,8 @@ export function novySvet(scena: Scena, stroj: readonly Suciastka[]): Svet {
     kvader(SIRKA + 20, VYSKA / 2, 20, VYSKA),
     kvader(kx - KOSIK.hw, ky - KOSIK.v / 2, KOSIK.stena, KOSIK.v / 2, 0, 0.12, 0.7),
     kvader(kx + KOSIK.hw, ky - KOSIK.v / 2, KOSIK.stena, KOSIK.v / 2, 0, 0.12, 0.7),
-    kvader(kx, ky - 0.6, KOSIK.hw, 0.6, 0, 0, 1),
+    // Dno je vystlané, aby loptička z košíka vykúkala.
+    kvader(kx, ky - 1.6, KOSIK.hw, 1.6, 0, 0, 1),
     ...(scena.steny ?? []).map(([x, y, w, h, u = 0]) => kvader(x, y, w / 2, h / 2, u)),
   ]
   const telesa = [teleso('lopta', scena.lopta[0], scena.lopta[1], LOPTA_R, 1), ...(scena.zavazia ?? []).map(([x, y]) => teleso('zavazie', x, y, ZAVAZIE_R, 4))]

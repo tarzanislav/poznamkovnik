@@ -67,7 +67,7 @@ export const LEVELY: readonly Level[] = [
   },
   {
     scena: { lopta: [12, 14], kosik: [84, 84], steny: [[84, 86, 28, 4], [58, 110, 4, 32]] },
-    riesenie: r(['rampa', 19, 43, 45], ['vetrak', 40, 105, 315]),
+    riesenie: r(['rampa', 14, 76, 30], ['vetrak', 43, 104, 315]),
     navyse: { rampa: 1 },
   },
   {

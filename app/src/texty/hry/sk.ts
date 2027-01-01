@@ -122,7 +122,7 @@ export const sk = {
     pustit: 'Pustiť',
     zastavit: 'Zastaviť',
     otocit: 'Otočiť',
-    vyprazdnit: 'Vyprázdniť',
+    vyprazdnit: 'Zmazať',
     zacni: 'Potiahni súčiastku na stenu',
     skoro: 'Ešte nie. Posuň niečo a skús to znova.',
     sedi: 'Všetko je na mieste, pusti loptičku',

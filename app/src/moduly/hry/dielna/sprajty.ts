@@ -144,7 +144,7 @@ function kosikSprajt(k: Platno, predok: boolean): void {
   const kraj = () => {
     k.beginPath()
     k.moveTo(-hw, -v)
-    k.quadraticCurveTo(0, -v + 7.6, hw, -v)
+    k.quadraticCurveTo(0, -v + 9.6, hw, -v)
     k.lineTo(hw - 0.9, 0)
     k.quadraticCurveTo(0, 0.7, -hw + 0.9, 0)
     k.closePath()
@@ -184,7 +184,7 @@ function kosikSprajt(k: Platno, predok: boolean): void {
     k.lineWidth = hrubka
     k.beginPath()
     k.moveTo(-hw + 0.3, -v)
-    k.quadraticCurveTo(0, -v + 7.6, hw - 0.3, -v)
+    k.quadraticCurveTo(0, -v + 9.6, hw - 0.3, -v)
     k.stroke()
   }
 }
@@ -227,7 +227,6 @@ const NAVRHY = {
   },
   trampolinaRam: { hw: 10, hh: 3, kresli: trampolinaRam },
   koleso: { hw: 3, hh: 3, kresli: (k) => ozubene(k, 3, 12, MOSADZ) },
-  koliesko: { hw: 4.4, hh: 4.4, kresli: (k) => ozubene(k, 4.4, 14, OCEL, 4) },
   vetrak: { hw: 4, hh: 7, kresli: (k) => (vetrakTelo(k), lopatky(k, 0.9), vetrakKos(k)) },
   vetrakTelo: { hw: 4, hh: 7, kresli: vetrakTelo },
   vetrakKos: { hw: 4, hh: 7, kresli: vetrakKos },
@@ -403,7 +402,6 @@ const NAVRHY = {
       k.restore()
     },
   },
-  kladka: { hw: 4, hh: 4, kresli: (k) => ozubene(k, 4, 10, MOSADZ) },
 } satisfies Readonly<Record<string, Navrh>>
 export type MenoSprajtu = keyof typeof NAVRHY
 

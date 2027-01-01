@@ -9,7 +9,7 @@ import type { MenoSprajtu } from './sprajty'
 /** Sprajt → meno súboru `hra-<meno>.webp`. */
 const SUBORY: Partial<Readonly<Record<MenoSprajtu, string>>> = {
   lopta: 'lopticka', rampa: 'rampa', pruzina: 'pruzina', trampolina: 'trampolina', koleso: 'koleso', vetrak: 'vetrak',
-  kocka: 'kocka', balonik: 'balonik', tlacidlo: 'tlacidlo', kosik: 'kosik', doska: 'raketka', kladka: 'kladka',
+  kocka: 'kocka', balonik: 'balonik', tlacidlo: 'tlacidlo', kosik: 'kosik', doska: 'raketka',
 }
 export const POZADIE = 'dielna'
 

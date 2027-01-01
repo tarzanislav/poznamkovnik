@@ -117,7 +117,7 @@
     mierka = m * ostrost
     noc = document.documentElement.dataset.rezim === 'noc'
     sprajty = new Sprajty(mierka, obrazky)
-    nakresliStenu(podklad, scena, typeof kde === 'number' ? kde : 99, m * jemne, noc, pozadie)
+    nakresliStenu(podklad, scena, typeof kde === 'number' ? kde : 100, m * jemne, noc, pozadie)
     kresli()
   }
 
@@ -289,11 +289,11 @@
     obnov()
     uloz()
   }
-  const bezVybranej = (s = vybrana) => stroj.filter((x) => x !== s)
+  const okrem = (s: Suciastka | undefined) => stroj.filter((x) => x !== s)
   const opis = (s: Suciastka) => t.polozene(t.suciastky[s.druh], s.uhol)
 
   function poloz(s: Suciastka, povodna?: Suciastka): boolean {
-    const ostatne = bezVybranej(povodna)
+    const ostatne = okrem(povodna)
     // Pri pomoci stačí trafiť približne, súčiastka sadne presne aj s otočením.
     const blizko = duch && duch.druh === s.druh && Math.abs(duch.x - s.x) < 9 && Math.abs(duch.y - s.y) < 9 && zmestiSa(scena, ostatne, duch)
     const nova = blizko ? { ...duch! } : najblizsie(scena, ostatne, s)
@@ -309,7 +309,7 @@
   }
   function otoc(s: Suciastka | undefined, smer: 1 | -1 = 1) {
     if (!s) return
-    const ostatne = bezVybranej(s)
+    const ostatne = okrem(s)
     const nova = otocena(scena, ostatne, s, smer)
     if (!nova) return TVARY[s.druh].po === 0 ? undefined : zahraj('zle')
     zmen([...ostatne, nova], nova)
@@ -317,7 +317,7 @@
     zahraj('vyber')
   }
   function vrat(s: Suciastka) {
-    zmen(bezVybranej(s))
+    zmen(okrem(s))
     sprava = t.vratene(t.suciastky[s.druh])
     zahraj('spat')
   }
@@ -406,8 +406,8 @@
       const u0 = Math.atan2(r[1] - s.y, r[0] - s.x) - (s.uhol * Math.PI) / 180
       const uhol = srovnaj(s.druh, ((Math.atan2(y - s.y, x - s.x) - u0) * 180) / Math.PI)
       const nova = { ...s, uhol }
-      if (uhol === s.uhol || Math.hypot(x - s.x, y - s.y) < Math.min(hw, hh) + 1 || !zmestiSa(scena, bezVybranej(s), nova)) return
-      zmen([...bezVybranej(s), nova], nova)
+      if (uhol === s.uhol || Math.hypot(x - s.x, y - s.y) < Math.min(hw, hh) + 1 || !zmestiSa(scena, okrem(s), nova)) return
+      zmen([...okrem(s), nova], nova)
       otaca = { id: e.pointerId, s: nova }
       zahraj('vyber')
       return
@@ -429,7 +429,7 @@
     const zaciatok = !tah.nova
     const [x, y] = naStene(e)
     const s: Suciastka = { druh: tah.druh, uhol: tah.uhol, x: x + tah.dx, y: y + tah.dy }
-    const ostatne = bezVybranej(tah.povodna)
+    const ostatne = okrem(tah.povodna)
     const nad = s.x > -6 && s.x < SIRKA + 6 && s.y > -6 && s.y < STOL + 4
     tah = { ...tah, nova: true, pristatie: nad ? najblizsie(scena, ostatne, s) : undefined }
     if (zaciatok) {
@@ -512,13 +512,13 @@
       for (let n = 1; n <= 14; n++) {
         // Cez prekážku preskočí na najbližšie voľné miesto za ňou.
         const nova = { ...vybrana, x: vybrana.x + sipka[0] * (o + n - 1), y: vybrana.y + sipka[1] * (o + n - 1) }
-        if (!zmestiSa(scena, bezVybranej(), nova)) continue
-        return zmen([...bezVybranej(), nova], nova)
+        if (!zmestiSa(scena, okrem(vybrana), nova)) continue
+        return zmen([...okrem(vybrana), nova], nova)
       }
       zahraj('zle')
-    } else if (e.code === 'KeyR') {
+    } else if (e.code === 'KeyR' || ['+', '=', '-'].includes(e.key)) {
       e.preventDefault()
-      otoc(vybrana, e.shiftKey ? -1 : 1)
+      otoc(vybrana, e.key === '-' || (e.code === 'KeyR' && e.shiftKey) ? -1 : 1)
     } else if (e.key === 'Delete' || e.key === 'Backspace') {
       e.preventDefault()
       vrat(vybrana)
@@ -531,7 +531,7 @@
 
 <svelte:window onpointermove={pohni} onpointerup={(e) => pustil(e)} onpointercancel={(e) => pustil(e, true)} />
 
-<div class="dielna" class:vedla={kde !== 'mapa' && sirka >= 560 && sirka > vyska} bind:clientWidth={sirka} bind:clientHeight={vyska} bind:this={cela} tabindex="-1" role="group" aria-label={level ? t.level(Number(kde) + 1) : t.volna}>
+<div class="dielna" class:vedla={kde !== 'mapa' && sirka >= 560 && sirka > vyska} class:nizka={vyska > 0 && vyska < 640} bind:clientWidth={sirka} bind:clientHeight={vyska} bind:this={cela} tabindex="-1" role="group" aria-label={level ? t.level(Number(kde) + 1) : t.volna}>
   {#if !pripravene}
     <div></div>
   {:else if kde === 'mapa'}
@@ -550,7 +550,7 @@
         {#if neslo && ide}<p class="zacni">{sprava}</p>{/if}
       </div>
       {#if vyhra && level}
-        <div class="vyhra" {@attach vyskoc} role="status">
+        <div class="vyhra" class:dolu={scena.kosik[1] < 78} {@attach vyskoc} role="status">
           <h2>{t.hotovo}</h2>
           {#if vyhra.menej || kde === LEVELY.length - 1}<p>{vyhra.menej ? t.menej : t.vsetky}</p>{/if}
           <div class="dalej">
@@ -560,7 +560,7 @@
         </div>
       {/if}
     </div>
-    <div class="policka" class:tlmena={ide} role="group" aria-label={t.policka}>
+    <div class="policka" class:vela={druhy.length > 5} class:tlmena={ide} role="group" aria-label={t.policka}>
       {#each druhy as druh (druh)}
         {@const n = ostava(zasoba, stroj, druh) - (tah && !tah.povodna && tah.nova && tah.druh === druh ? 1 : 0)}
         <button
@@ -604,7 +604,6 @@
     gap: 8px;
     min-width: 0;
     min-height: 0;
-    outline: none;
   }
   .hore {
     display: flex;
@@ -678,7 +677,7 @@
   }
   .vyhra {
     position: absolute;
-    top: 30%;
+    top: 24%;
     display: grid;
     justify-items: center;
     gap: 8px;
@@ -689,6 +688,11 @@
     background-image: var(--povrch);
     box-shadow: var(--hrana), var(--tien-3);
     text-align: center;
+  }
+  /* Karta nikdy nezakryje košík s loptičkou. */
+  .vyhra.dolu {
+    top: auto;
+    bottom: 11%;
   }
   .vyhra h2 {
     font-size: min(1.75rem, 8vw);
@@ -887,12 +891,32 @@
     flex-basis: 84px;
     max-width: 50%;
   }
-  .vedla .ovladanie {
+  .vedla:not(.nizka) .ovladanie {
     flex-wrap: wrap;
   }
-  .vedla .pusti {
+  .vedla:not(.nizka) .pusti {
     flex: 1 1 100%;
     order: -1;
     max-width: none;
+  }
+  .vedla.nizka {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  }
+  .vedla.nizka .policka button {
+    flex-basis: 74px;
+  }
+  /* Na malom telefóne ide polička v jednom rade do strany; súčiastka sa z nej berie ťahom hore. */
+  .nizka:not(.vedla) .vela {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nizka:not(.vedla) .vela button {
+    flex: 1 0 60px;
+    touch-action: pan-x;
+  }
+  .vedla .vela button {
+    touch-action: pan-y;
   }
 </style>

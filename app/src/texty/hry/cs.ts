@@ -121,7 +121,7 @@ export const cs: TextyHier = {
     pustit: 'Pustit',
     zastavit: 'Zastavit',
     otocit: 'Otočit',
-    vyprazdnit: 'Vyprázdnit',
+    vyprazdnit: 'Smazat',
     zacni: 'Přetáhni součástku na stěnu',
     skoro: 'Ještě ne. Něco posuň a zkus to znovu.',
     sedi: 'Všechno je na místě, pusť kuličku',

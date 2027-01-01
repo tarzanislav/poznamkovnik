@@ -77,6 +77,14 @@ function nakresy(k: Platno, zarodok: number, noc: boolean): void {
   k.restore()
 }
 
+/** Každých päť levelov má stenu inej farby: deň hore a dole, noc hore a dole. */
+const NATERY = [
+  { den: ['#cfe8da', '#a5cfc2', '#7fb1a9'], noc: ['#2a6672', '#1b4d5e', '#133647'] },
+  { den: ['#d8e8f6', '#abcbe6', '#7fa6cb'], noc: ['#335d96', '#234677', '#183057'] },
+  { den: ['#e9def3', '#c9b7e0', '#9f8ac2'], noc: ['#5a4a92', '#413472', '#2b2250'] },
+  { den: ['#eef0cd', '#cbd79f', '#9bb076'], noc: ['#4c7048', '#33543a', '#21382b'] },
+] as const
+
 export function nakresliStenu(p: HTMLCanvasElement, scena: Scena, cislo: number, mierka: number, noc: boolean, obraz: HTMLImageElement | undefined): void {
   const k = p.getContext('2d')!
   k.setTransform(mierka, 0, 0, mierka, RAM * mierka, RAM * mierka)
@@ -91,15 +99,15 @@ export function nakresliStenu(p: HTMLCanvasElement, scena: Scena, cislo: number,
     k.globalAlpha = 1
   } else {
     // Natreté dosky: farba steny je studená, aby na nej drevo, mosadz a loptička žiarili.
-    k.fillStyle = prechod(k, 0, 0, 30, STOL, noc ? ['#2f5f69', '#1f4653', '#14303e'] : ['#cfe8da', '#a5cfc2', '#7fb1a9'])
+    k.fillStyle = prechod(k, 0, 0, 30, STOL, NATERY[Math.floor(cislo / 5) % NATERY.length]![noc ? 'noc' : 'den'])
     k.fillRect(x0, -RAM, w, h)
     const dosiek = 8
     for (let i = 0; i < dosiek; i++) {
       const [x, s] = [(SIRKA / dosiek) * i, SIRKA / dosiek]
-      k.fillStyle = r() < 0.5 ? `rgb(255 255 255 / ${r() * (noc ? 0.03 : 0.1)})` : `rgb(0 40 50 / ${r() * 0.07})`
+      k.fillStyle = r() < 0.5 ? `rgb(255 255 255 / ${r() * (noc ? 0.03 : 0.1)})` : `rgb(20 30 60 / ${r() * 0.06})`
       k.fillRect(x, 0, s, STOL)
       for (let j = 0; j < 9; j++) {
-        k.strokeStyle = j % 2 ? `rgb(0 50 56 / ${0.05 + r() * 0.06})` : `rgb(255 255 255 / ${noc ? 0.03 : 0.16})`
+        k.strokeStyle = j % 2 ? `rgb(20 30 60 / ${0.05 + r() * 0.06})` : `rgb(255 255 255 / ${noc ? 0.03 : 0.1})`
         k.lineWidth = 0.14 + r() * 0.2
         const [lx, ly, d] = [x + 1 + r() * (s - 2), r() * STOL, 14 + r() * 40]
         k.beginPath()
@@ -108,12 +116,12 @@ export function nakresliStenu(p: HTMLCanvasElement, scena: Scena, cislo: number,
         k.stroke()
       }
       if (i === 0) continue
-      k.fillStyle = noc ? 'rgb(4 18 26 / 0.55)' : 'rgb(24 74 74 / 0.42)'
+      k.fillStyle = noc ? 'rgb(4 10 22 / 0.5)' : 'rgb(30 50 80 / 0.36)'
       k.fillRect(x - 0.2, 0, 0.4, STOL)
       k.fillStyle = noc ? 'rgb(160 220 230 / 0.1)' : 'rgb(255 255 255 / 0.5)'
       k.fillRect(x + 0.2, 0, 0.2, STOL)
       for (const y of [7, STOL - 8]) {
-        k.fillStyle = noc ? 'rgb(5 20 28 / 0.5)' : 'rgb(40 90 88 / 0.4)'
+        k.fillStyle = noc ? 'rgb(5 12 28 / 0.5)' : 'rgb(40 64 90 / 0.36)'
         kruh(k, x + 1.5, y, 0.42)
       }
     }
@@ -121,12 +129,21 @@ export function nakresliStenu(p: HTMLCanvasElement, scena: Scena, cislo: number,
   }
   // Cez deň dopadá svetlo z okna, v noci svieti lampa.
   if (noc) {
-    const g = k.createRadialGradient(24, -8, 2, 30, 30, 105)
-    g.addColorStop(0, 'rgb(255 206 120 / 0.55)')
-    g.addColorStop(0.4, 'rgb(255 180 90 / 0.17)')
-    g.addColorStop(1, 'rgb(2 10 22 / 0.5)')
+    const tma = k.createRadialGradient(34, 26, 20, 46, 50, 112)
+    tma.addColorStop(0, 'rgb(4 8 26 / 0)')
+    tma.addColorStop(1, 'rgb(4 8 26 / 0.62)')
+    k.fillStyle = tma
+    k.fillRect(x0, -RAM, w, h)
+    // Lampa farbu steny rozsvieti, nezašpiní ju do siva.
+    k.save()
+    k.globalCompositeOperation = 'color-dodge'
+    const g = k.createRadialGradient(26, -6, 0, 30, 18, 92)
+    g.addColorStop(0, 'rgb(255 205 130 / 0.5)')
+    g.addColorStop(0.35, 'rgb(225 160 95 / 0.27)')
+    g.addColorStop(1, 'rgb(150 90 60 / 0)')
     k.fillStyle = g
     k.fillRect(x0, -RAM, w, h)
+    k.restore()
   } else {
     k.save()
     k.beginPath()
@@ -140,8 +157,8 @@ export function nakresliStenu(p: HTMLCanvasElement, scena: Scena, cislo: number,
     k.restore()
     const g = k.createRadialGradient(30, 24, 20, 48, 60, 108)
     g.addColorStop(0, 'rgb(255 255 240 / 0.18)')
-    g.addColorStop(0.55, 'rgb(20 70 80 / 0)')
-    g.addColorStop(1, 'rgb(16 60 74 / 0.38)')
+    g.addColorStop(0.55, 'rgb(30 50 90 / 0)')
+    g.addColorStop(1, 'rgb(26 40 84 / 0.34)')
     k.fillStyle = g
     k.fillRect(x0, -RAM, w, h)
   }
@@ -210,7 +227,8 @@ export const POKOJ: StavKresby = { cas: 0, bezi: false, zapnute: false, odZapnut
 /** Súčiastka v ktoromkoľvek okamihu; `tien` nakreslí len jej tieň. */
 export function kresliSuciastku(k: Platno, sp: Sprajty, s: Pevna, st: StavKresby, tien: boolean | number = false): void {
   const { druh, x, y } = s
-  const u = druh === 'pas' || druh === 'hojdacka' ? 0 : stupne(s.uhol)
+  // Rampa vyzerá po polobrate rovnako; kreslí sa tak, aby svetlo ostalo hore.
+  const u = druh === 'pas' || druh === 'hojdacka' ? 0 : stupne(druh === 'rampa' && s.uhol > 90 ? s.uhol - 180 : s.uhol)
   const daleko = tien === true ? 1 : Number(tien)
   const daj = (meno: MenoSprajtu, mx = 0, my = 0, uhol = u, sx = 1, sy = 1) => {
     const [c, d] = [Math.cos(u), Math.sin(u)]
@@ -419,7 +437,7 @@ function kable(k: Platno, { svet, bezi, noc }: Snimka): void {
       const cesta = () => {
         k.beginPath()
         k.moveTo(zx, zy)
-        k.bezierCurveTo(medzi(zx, cx, 0.12), zy + previs, medzi(zx, cx, 0.88), cy + previs, cx, cy)
+        k.bezierCurveTo(medzi(zx, cx, 0.04), medzi(zy, cy, 0.5) + previs, medzi(zx, cx, 0.45), Math.max(zy, cy) + previs * 0.7, cx, cy)
       }
       k.lineCap = 'round'
       k.strokeStyle = 'rgb(20 16 34 / 0.24)'
@@ -531,11 +549,15 @@ function telesoNaPlatno(k: Platno, sp: Sprajty, sn: Snimka, i: number): void {
 
 /** Mosadzný klieštik drží loptičku, kým sa stroj nespustí. */
 function kliestik(k: Platno, x: number, y: number, r: number, otvorene: number): void {
+  k.save()
+  // Po pustení sa stiahne dozadu, aby neprekážal očiam.
+  k.globalAlpha = 1 - otvorene * 0.45
   k.lineCap = 'round'
   for (const s of [-1, 1]) {
     k.save()
     k.translate(x, y - r - 2.4)
-    k.rotate(-s * otvorene * 0.75)
+    k.scale(1 - otvorene * 0.22, 1 - otvorene * 0.22)
+    k.rotate(-s * otvorene * 0.4)
     for (const [hrubka, farba] of [[1.15, '#7a4f14'], [0.72, '#e9bd5a'], [0.24, '#fff4cc']] as const) {
       k.strokeStyle = farba
       k.lineWidth = hrubka
@@ -547,6 +569,7 @@ function kliestik(k: Platno, x: number, y: number, r: number, otvorene: number):
     k.restore()
   }
   skrutka(k, x, y - r - 2.4, 1.25, 0.8)
+  k.restore()
 }
 
 export function nakresliDianie(k: Platno, sp: Sprajty, mierka: number, sn: Snimka): void {

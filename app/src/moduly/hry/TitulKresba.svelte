@@ -74,7 +74,6 @@
     </g>
   {:else if id === 'dielna'}
     <g filter="url(#{u}-tien)">
-      <path d="M26 70h13l4 9h-21zM108 120h13l4 9h-21z" fill="#8f5a37" />
       <rect x="-50" y="-6" width="100" height="12" rx="4" transform="translate(74 66) rotate(18)" fill="url(#{u}-drevo)" />
       <path d="M-46-3.4h92" transform="translate(74 66) rotate(18)" stroke="#fff3cf" stroke-width="2" stroke-linecap="round" opacity="0.7" />
       {#each [[31, 52], [117, 80]] as [x, y] (x)}<circle cx={x} cy={y} r="4.4" fill="url(#{u}-mosadz)" stroke="#7a4f14" stroke-width="1" />{/each}
@@ -91,7 +90,7 @@
     </g>
     <g transform="translate(180 136)" filter="url(#{u}-tien)">
       <path d="M-34-26H34L28 28Q0 33-28 28Z" fill="url(#{u}-drevo)" />
-      {#each [-14, -2, 10, 22] as y, i (y)}<path d="M{-31 + i * 1.6} {y}q7.7-7 15.5 0t15.5 0 15.5 0 {15.5 - i * 3.2} 0" fill="none" stroke="#8a5426" stroke-width="2.4" opacity="0.55" />{/each}
+      {#each [-13, -5, 18, 25] as y, i (y)}{#each { length: 7 } as _, j (j)}<ellipse cx={(j - 3 + (i % 2) * 0.5) * 9} cy={y} rx="5" ry="3.3" fill="#f6cb88" stroke="#8a5426" stroke-width="1" stroke-opacity="0.55" />{/each}{/each}
       <path d="M-30 4H30l-1 8H-29z" fill="#35b3a4" />
       <path d="M-34-26Q0-10 34-26" fill="none" stroke="#8a5426" stroke-width="8" stroke-linecap="round" /><path d="M-34-27Q0-11 34-27" fill="none" stroke="#f0c283" stroke-width="5" stroke-linecap="round" />
     </g>
