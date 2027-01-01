@@ -53,6 +53,8 @@
 
   onMount(() => {
     pripravZvuky()
+    // Kvíz a kartičky sa stiahnu hneď s aktivitou, aby potom išli aj bez internetu; neúspech povie až ich otvorenie.
+    void obsah.priprav().catch(() => {})
     void jadro().nastavenia.nacitajZariadenie<{ hotove?: unknown; stado?: unknown }>(POSTUP, {}).catch(() => ({}) as { hotove?: unknown; stado?: unknown }).then((x) => {
       if (x?.hotove && typeof x.hotove === 'object') hotove = Object.fromEntries(Object.entries(x.hotove).filter(([id, h]) => ULOHY_G.some((y) => y.id === id) && [1, 2, 3].includes(h as number))) as Record<string, number>
       volne = overStado(x?.stado) ?? volne

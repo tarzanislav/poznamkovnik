@@ -206,6 +206,7 @@
   .mriezka li {
     display: grid;
     min-width: 0;
+    container-type: inline-size;
   }
   .karta,
   .pas {
@@ -253,9 +254,9 @@
   .hry section {
     container-type: inline-size;
   }
-  /* Dlhé slovo (Osemsmerovka, Elektrotechnik) sa musí zmestiť do polovice telefónu. */
+  /* Podľa šírky kartičky, aby sa dlhé slovo (Osemsmerovka, Elektrotechnik) nezlomilo. */
   .text b {
-    font-size: min(var(--p-4), 9vw, max(1rem, 5.3cqi));
+    font-size: min(var(--p-4), 9vw, 10.2cqi);
     font-weight: 660;
     line-height: 1.25;
     letter-spacing: -0.01em;
