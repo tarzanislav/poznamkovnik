@@ -3,7 +3,7 @@ import { kolkoPolozky, mnozstvoPolozky, type Polozka, pridajPrispevky, type Suro
 import { describe, expect, it } from 'vitest'
 import { odpocet, useky } from '../src/moduly/recepty/cas'
 import { JEDNOTKY, textMiery } from '../src/moduly/recepty/jednotky'
-import { nazovNaZoznam, novaPolozka, planReceptov, scitajSuroviny, type VarenyRecept, type VecNaNakup, zReceptov } from '../src/moduly/recepty/nakup'
+import { nazovNaZoznam, novaPolozka, planReceptov, scitajSuroviny, type VarenyRecept, type VecNaNakup, zCohoJe, zReceptov } from '../src/moduly/recepty/nakup'
 import { najdeRecept, surovinyKroku } from '../src/moduly/recepty/krok'
 import { jePecenie, prepocitaj } from '../src/moduly/recepty/porcie'
 import { receptAkoText, riadokSuroviny, rozoberSurovinu, rozoberSuroviny, textSurovin } from '../src/moduly/recepty/suroviny'
@@ -307,6 +307,8 @@ describe('suroviny do nákupu', () => {
   it('názov ako na zozname', () => {
     for (const [ma, bude] of [['hladkej múky', 'Hladká múka'], ['vlažného mlieka', 'Mlieko'], ['vody', 'Voda'], ['kyslej smotany', 'Kyslá smotana'], ['hovädzieho mäsa', 'Hovädzie mäso'], ['prášku do pečiva', 'Prášok do pečiva'], ['mletej papriky', 'Mletá paprika'], ['olivového oleja', 'Olivový olej'], ['kryštálového cukru', 'Kryštálový cukor'], ['cesnaku', 'Cesnak'], ['bieleho cukru', 'Biely cukor'], ['cherry paradajok', 'Cherry paradajky'], ['čerstvej cibule', 'Čerstvá cibuľa'], ['kvasnicovej múky', 'Kvasnicová múka'], ['quinoy', 'Quinoy'], ['masla na vymastenie', 'Maslo na vymastenie']] as const) expect(nazovNaZoznam(ma, 'sk'), ma).toBe(bude)
     expect(nazovNaZoznam('polotučného mléka', 'cs')).toBe('Polotučné mléko')
+    expect(zCohoJe([{ nazov: 'hnedej šošovice' }, { nazov: 'vody (z vodovodu)' }, { nazov: 'soli' }, { nazov: 'bazalky' }, { nazov: 'masla' }, { nazov: 'masla' }], 'sk')).toBe('hnedá šošovica, bazalka, maslo')
+    expect(zCohoJe([{ nazov: 'Mehl' }, { nazov: 'Salz' }], 'de')).toBe('Mehl')
   })
   it('opakované odoslanie nič nezmení, iný počet porcií množstvo nahradí a ručne pridané ostane', () => {
     const TERAZ = 1_000_000_000
