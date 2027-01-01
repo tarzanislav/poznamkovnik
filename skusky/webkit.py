@@ -489,6 +489,8 @@ def oddych(priecinok: Path) -> None:
     zdroj = (KOREN / "app/src/moduly/hry/zoznam.ts").read_text()
     aktivity = re.findall(r"^  \{ id: '([a-z]+)'", zdroj, re.M)
     snimky = os.environ.get("SNIMKY")
+    # Časť „verzia“ necháva na webe pokazenú zostavu.
+    ovladaj("web", kam=str(priecinok / "zostava"))
     with Telefon("o", priecinok, PORT + 3) as z:
         z.otvor()
         z.tl("Začať písať")
@@ -512,7 +514,7 @@ const povodna = console.error; console.error = (...a) => (chyby.push(a.map(Strin
         ok(len(aktivity) > 40 and zle == [], f"Oddych: {len(aktivity)} aktivít sa otvorí bez chyby" + "".join(f"\n    {x}" for x in zle))
 
 
-CASTI = {"zapis": zapis, "dve": dve, "strata": strata, "verzia": verzia, "oddych": oddych}
+CASTI = {"zapis": zapis, "dve": dve, "strata": strata, "oddych": oddych, "verzia": verzia}
 
 
 def main() -> int:
