@@ -75,7 +75,7 @@
       <canvas class="oblak" {@attach kresli(mrak, mrak * 0.46, (k) => oblak(k, mrak, mrak * 0.46, z!, cast))} style:width="{mrak * m!}px" style:height="{mrak * 0.46 * m!}px" style:left="{x! * 100}%" style:top="{y! * r.obzor}px" style:--kam="{w * 0.34}px" style:animation-duration="{trva}s"></canvas>
     {/each}
     {#if cast === 'den' && !pokoj}
-      <svg class="vtak" viewBox="0 0 40 20" style:top="{r.obzor * 0.42}px" style:--sirka="{w}px" aria-hidden="true"><g><path d="M20 11C15 3 8 2 2 5c7 0 12 3 18 8ZM20 11c5-8 12-9 18-6-7 0-12 3-18 8Z" /></g></svg>
+      <span class="vtak" style:top="{r.obzor * 0.42}px" style:--sirka="{w}px"><svg viewBox="0 0 40 20" aria-hidden="true"><path d="M20 11C15 3 8 2 2 5c7 0 12 3 18 8ZM20 11c5-8 12-9 18-6-7 0-12 3-18 8Z" /></svg></span>
     {/if}
     <canvas class="vrstva" {@attach kresli(w, h, (k) => zem(k, w, h, cast, obdobie, zahony))}></canvas>
   {/if}
@@ -88,11 +88,10 @@
   {#if !pokoj}
     {#each { length: motylov } as _, i (i)}
       <span class="motyl m{i}" {@attach poletuje(i)} aria-hidden="true">
-        <svg viewBox="0 0 32 26">
-          <g class="kridlo l"><path d="M15.5 13C13 3 5 1 2.5 4S3 13 15.5 13Z" /><path class="tmavsie" d="M15.5 13C7 12 3.5 16 5 20s8 3 10.5-7Z" /><circle cx="6.5" cy="6.5" r="1.6" /></g>
-          <g class="kridlo p"><path d="M16.5 13C19 3 27 1 29.5 4S29 13 16.5 13Z" /><path class="tmavsie" d="M16.5 13C25 12 28.5 16 27 20s-8 3-10.5-7Z" /><circle cx="25.5" cy="6.5" r="1.6" /></g>
-          <path class="telo" d="M16 7.500c1 0 1.3 1.5 1.3 5.500S16.800 20 16 20s-1.3-3-1.3-7 .3-5.5 1.3-5.500ZM15.600 7.800 13 3.500M16.400 7.800 19 3.5" />
-        </svg>
+        <!-- Každé krídlo je vlastný prvok: mávanie potom ide mimo hlavného vlákna a nič sa neprekresľuje. -->
+        <svg class="kridlo" viewBox="0 0 32 26"><path d="M15.5 13C13 3 5 1 2.5 4S3 13 15.5 13Z" /><path class="tmavsie" d="M15.5 13C7 12 3.5 16 5 20s8 3 10.5-7Z" /><circle cx="6.5" cy="6.5" r="1.6" /></svg>
+        <svg class="kridlo" viewBox="0 0 32 26"><path d="M16.5 13C19 3 27 1 29.5 4S29 13 16.5 13Z" /><path class="tmavsie" d="M16.5 13C25 12 28.5 16 27 20s-8 3-10.5-7Z" /><circle cx="25.5" cy="6.5" r="1.6" /></svg>
+        <svg viewBox="0 0 32 26"><path class="telo" d="M16 7.5c1 0 1.3 1.5 1.3 5.5S16.8 20 16 20s-1.3-3-1.3-7 .3-5.5 1.3-5.5ZM15.6 7.8 13 3.5M16.4 7.8 19 3.5" /></svg>
       </span>
     {/each}
     {#if cast === 'noc'}
@@ -154,7 +153,8 @@
     animation: prelet calc(var(--pohyb) * 173) linear infinite;
     animation-delay: -9s;
   }
-  .vtak g {
+  .vtak svg {
+    display: block;
     transform-origin: 50% 62%;
     animation: mavaj calc(var(--pohyb) * 3) ease-in-out infinite alternate;
   }
@@ -164,6 +164,7 @@
     left: 0;
     z-index: 500;
     width: 26px;
+    height: 21px;
     transform: translate(-60px, 0);
     pointer-events: none;
     --k: #ff9f3f;
@@ -178,7 +179,8 @@
     --k2: #d9669a;
   }
   .motyl svg {
-    display: block;
+    position: absolute;
+    inset: 0;
     width: 100%;
     overflow: visible;
   }

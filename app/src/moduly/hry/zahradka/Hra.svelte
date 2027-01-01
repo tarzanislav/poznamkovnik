@@ -90,14 +90,17 @@
   const siroko = $derived(w > h)
   const miesta = $derived(rozmiestni(ludia.length, siroko))
   const radov = $derived(new Set(miesta.map((m) => m.y)).size)
-  const S = $derived(Math.max(70, Math.min(w * (siroko ? (ludia.length > 4 ? 0.2 : 0.25) : [0.66, 0.56][ludia.length - 1] ?? 0.46), zemH * [0.78, 0.66, 0.46, 0.38, 0.32][Math.min(4, radov - 1)]!, 300)))
-  const zahony = $derived(ludia.map((c, i) => {
+  const S = $derived(Math.max(70, Math.min(w * (siroko ? (ludia.length > 4 ? 0.2 : 0.25) : [0.66, 0.56, 0.46, 0.46, 0.46][ludia.length - 1] ?? 0.36), zemH * [0.78, 0.66, 0.46, 0.38, 0.32][Math.min(4, radov - 1)]!, 300)))
+  const polohy = $derived(ludia.map((c, i) => {
     const m = miesta[i]!
     const rx = S * 0.34 * m.mierka
     // Pod záhonom musí ostať miesto na meno.
-    return { c, i, x: m.x * w, y: Math.min(r.obzor + m.y * zemH, h - rx * 0.5 - (c.meno ? 38 : 12)), v: S * m.mierka, rx, rastie: naZahone(s, c.id) }
+    return { x: m.x * w, y: Math.min(r.obzor + m.y * zemH, h - rx * 0.5 - (c.meno ? 38 : 12)), v: S * m.mierka, rx }
   }))
-  const kreslene = $derived(zahony.map(({ x, y, rx }) => ({ x, y, rx })))
+  const zahony = $derived(ludia.map((c, i) => ({ c, i, ...polohy[i]!, rastie: naZahone(s, c.id) })))
+  /** Text sa porovná hodnotou: scéna sa prekreslí, len keď sa záhony naozaj pohnú, nie pri každej kvapke. */
+  const kreslenych = $derived(JSON.stringify(polohy.map(({ x, y, rx }) => ({ x, y, rx }))))
+  const kreslene = $derived(JSON.parse(kreslenych) as readonly { x: number; y: number; rx: number }[])
   /** Vyššie ozdoby väčšie; násobok veľkosti rastlinky vpredu. */
   const MIERKA: Readonly<Record<IdOzdoby, number>> = { motyle: 0.46, lampas: 0.66, budka: 0.74, jezko: 0.36, lavicka: 0.7, strasiak: 0.78, jazierko: 0.8, vcelin: 0.54, mostik: 0.8, hojdacka: 0.9, sklenik: 1 }
   const O = $derived(Math.min(S, 210))
@@ -444,7 +447,7 @@
     /* Ponuka z hlavičky musí ostať nad tlačidlami v rohoch. */
     isolation: isolate;
     flex: 1;
-    min-height: 240px;
+    min-height: 200px;
     border-radius: 22px;
     background: var(--papier-2);
     box-shadow: var(--tien-2);
@@ -725,6 +728,29 @@
     to {
       opacity: 0.72;
       transform: scale(0.96);
+    }
+  }
+  /* Telefón naležato: záhrada na celú výšku, ovládanie vedľa nej. */
+  @media (max-height: 480px) and (min-width: 560px) {
+    .zahradka {
+      display: grid;
+      grid-template: auto 1fr / minmax(0, 1fr) 15.5rem;
+    }
+    .stol {
+      grid-row: 1 / 3;
+      grid-column: 1;
+    }
+    header,
+    .dole {
+      grid-column: 2;
+    }
+    .dole {
+      align-content: center;
+      justify-content: center;
+    }
+    .dole p {
+      flex-basis: 100%;
+      text-align: center;
     }
   }
   @media (min-width: 900px) {

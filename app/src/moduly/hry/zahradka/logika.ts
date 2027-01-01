@@ -130,7 +130,7 @@ export interface Miesto {
 /** Záhony v miernej perspektíve; posledný je vpredu v strede a patrí tomu, kto sa pozerá. `x` a `y` sú podiel trávnika. */
 export function rozmiestni(n: number, naSirku: boolean): readonly Miesto[] {
   if (n <= 0) return []
-  const vRade = naSirku ? (n <= 6 ? 5 : 6) : 2
+  const vRade = naSirku ? (n <= 6 ? 5 : 6) : n <= 5 ? 2 : 3
   const rady: number[] = []
   for (let zostava = n - 1; zostava > 0; zostava -= vRade) rady.unshift(Math.min(vRade, zostava))
   // Vzadu je ich radšej menej než vpredu.
@@ -142,7 +142,7 @@ export function rozmiestni(n: number, naSirku: boolean): readonly Miesto[] {
   const posledny = rady.length - 1
   return rady.flatMap((kolko, i) => {
     const t = posledny === 0 ? 1 : i / posledny
-    const [zadny, sirka] = [naSirku ? 0.3 : 0.24, naSirku ? Math.min(0.8, 0.22 + 0.16 * kolko) : 0.52 + 0.04 * t]
+    const [zadny, sirka] = [naSirku ? 0.3 : 0.24, naSirku ? Math.min(0.8, 0.22 + 0.16 * kolko) : (vRade === 3 && kolko === 3 ? 0.64 : 0.52) + 0.04 * t]
     return Array.from({ length: kolko }, (_, j) => {
       // Dvaja sami: nie za sebou, ale šikmo.
       const x = kolko > 1 ? 0.5 - sirka / 2 + (sirka * j) / (kolko - 1) : n === 2 ? (i === 0 ? 0.29 : 0.65) : kolko === 1 && i < posledny ? (rady[i + 1] === 1 ? 0.3 : 0.5) : 0.5

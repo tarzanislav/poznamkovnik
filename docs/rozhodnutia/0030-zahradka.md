@@ -63,4 +63,5 @@ Rastliny `slnecnica`, `rajciak`, `jahoda`, `tulipan`, `tekvica`, `jablon`, `leva
 - Súbeh troch členov, dve zariadenia jedného človeka, štvrťroky, odchod, záloha a založenie rodiny: `packages/jadro/test/zahrada.test.ts`. Pravidlá kvapiek, rastu a rozloženia: `app/test/zahradka.test.ts`.
 - Dva telefóny so skutočným serverom (kvapka za pripomienku, vstup do rodiny, polievanie naraz bez siete, nové otvorenie, riadok na Prehľade): `skusky/skusky.py`, časť h2 (`zahradka_dvoch`).
 - Verzia 0.5.0 s jej skutočným kódom v jednej rodine s novým, jednorazovo 1. 1. 2027.
+- Plynulosť v prehliadači bez grafickej karty: 60 snímok v pokoji aj pri polievaní, aj na štvornásobne spomalenom procesore. Scéna sa preto prekreslí, len keď sa záhony pohnú, nie pri každej kvapke.
 - **Neoverené:** skutočný telefón (plynulosť, zvuk, vibrovanie), iPhone a čítačka obrazovky so skutočným človekom.
