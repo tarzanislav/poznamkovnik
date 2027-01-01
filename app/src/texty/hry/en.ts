@@ -129,7 +129,7 @@ export const en: TextyHier = {
       pravidla: ['Whoever starts plays any card, the others add one each.', 'The pile goes to the last one who played the same rank or a seven.', 'After a full round the starter can beat it with another card or leave the pile.', 'Aces and tens (A, 10) are worth 10 points each, and so is the last pile; 90 in all.', 'In pairs your partner sits opposite and you share the points.'],
       volby: { superi: { nazov: 'We play', jeden: 'One against one', pary: 'In pairs' } },
     },
-    zahradka: { nazov: 'Garden', veta: 'Plant something. It grows when things go well at home.', pravidla: ['You get a drop for a finished reminder, a shopping trip, a challenge step or a word of praise.', 'Pour it on your plant or on someone else’s. Unused drops wait and nothing ever withers.', 'Pick a grown plant for the album and plant a new one. Everyone’s drops together bring decorations.'] },
+    zahradka: { nazov: 'Garden', veta: 'Plant something. It grows when things go well at home.', pravidla: ['You get a drop for a finished reminder, a shopping trip, a challenge step or a word of praise.', 'Pour it on your plant or on someone else’s. An unused drop waits a week and nothing ever withers.', 'Pick a grown plant for the album and plant a new one. Everyone’s drops together bring decorations.'] },
   },
   had: {
     hore: 'Up',

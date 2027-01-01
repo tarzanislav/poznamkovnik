@@ -129,7 +129,7 @@ export const de: TextyHier = {
       pravidla: ['Wer beginnt, legt eine beliebige Karte, die anderen legen je eine dazu.', 'Den Stapel bekommt, wer zuletzt denselben Wert oder eine Sieben gelegt hat.', 'Nach einer Runde kann der Erste mit einer weiteren Karte stechen oder den Stapel lassen.', 'Ass und Zehn (A, 10) zählen je 10 Punkte, der letzte Stapel auch; zusammen 90.', 'In Paaren sitzt dein Partner gegenüber und ihr sammelt gemeinsam.'],
       volby: { superi: { nazov: 'Wir spielen', jeden: 'Einer gegen einen', pary: 'In Paaren' } },
     },
-    zahradka: { nazov: 'Garten', veta: 'Pflanz etwas. Es wächst, wenn zu Hause etwas gelingt.', pravidla: ['Einen Tropfen bekommst du für eine erledigte Erinnerung, einen Einkauf, einen Schritt der Challenge oder ein Lob.', 'Gieß damit deine Pflanze oder auch eine fremde. Tropfen warten auf dich und nichts vertrocknet.', 'Eine ausgewachsene Pflanze kommt ins Album und du pflanzt eine neue. Alle Tropfen zusammen bringen Deko.'] },
+    zahradka: { nazov: 'Garten', veta: 'Pflanz etwas. Es wächst, wenn zu Hause etwas gelingt.', pravidla: ['Einen Tropfen bekommst du für eine erledigte Erinnerung, einen Einkauf, einen Schritt der Challenge oder ein Lob.', 'Gieß damit deine Pflanze oder auch eine fremde. Ein Tropfen wartet eine Woche und nichts vertrocknet.', 'Eine ausgewachsene Pflanze kommt ins Album und du pflanzt eine neue. Alle Tropfen zusammen bringen Deko.'] },
   },
   had: {
     hore: 'Hoch',

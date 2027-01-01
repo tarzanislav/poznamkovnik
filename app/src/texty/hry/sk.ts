@@ -130,7 +130,7 @@ export const sk = {
       pravidla: ['Kto začína, dá ľubovoľnú kartu, ostatní pridajú každý po jednej.', 'Kôpku berie ten, kto dal naposledy rovnakú hodnotu alebo sedmu.', 'Keď sa kolo obíde, začínajúci môže prebiť ďalšou kartou, alebo kôpku nechá.', 'Eso a desiatka (E, 10) sú po 10 bodov, posledná kôpka tiež; spolu je ich 90.', 'Vo dvojiciach sedí tvoj spoluhráč oproti a body máte spolu.'],
       volby: { superi: { nazov: 'Hráme', jeden: 'Jeden na jedného', pary: 'Dvojice' } },
     },
-    zahradka: { nazov: 'Záhradka', veta: 'Zasaď si rastlinku. Rastie, keď sa doma niečo podarí.', pravidla: ['Kvapku dostaneš za vybavenú pripomienku, nákup, krok výzvy alebo pochvalu.', 'Vylej ju na svoju alebo aj cudziu rastlinku. Nevyliata počká a nič neuschne.', 'Dorastenú rastlinku oberieš do albumu a zasadíš si novú. Z kvapiek všetkých pribúdajú ozdoby.'] },
+    zahradka: { nazov: 'Záhradka', veta: 'Zasaď si rastlinku. Rastie, keď sa doma niečo podarí.', pravidla: ['Kvapku dostaneš za vybavenú pripomienku, nákup, krok výzvy alebo pochvalu.', 'Vylej ju na svoju alebo aj cudziu rastlinku. Nevyliata počká týždeň a nič neuschne.', 'Dorastenú rastlinku oberieš do albumu a zasadíš si novú. Z kvapiek všetkých pribúdajú ozdoby.'] },
   },
   had: {
     hore: 'Hore',

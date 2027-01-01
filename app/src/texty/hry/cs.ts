@@ -129,7 +129,7 @@ export const cs: TextyHier = {
       pravidla: ['Kdo začíná, dá libovolnou kartu, ostatní přidají každý po jedné.', 'Hromádku bere ten, kdo dal naposledy stejnou hodnotu nebo sedmu.', 'Když se kolo obejde, začínající může přebít další kartou, nebo hromádku nechá.', 'Eso a desítka (E, 10) jsou po 10 bodech, poslední hromádka taky; dohromady je jich 90.', 'Ve dvojicích sedí tvůj spoluhráč naproti a body máte společné.'],
       volby: { superi: { nazov: 'Hrajeme', jeden: 'Jeden na jednoho', pary: 'Dvojice' } },
     },
-    zahradka: { nazov: 'Zahrádka', veta: 'Zasaď si rostlinku. Roste, když se doma něco podaří.', pravidla: ['Kapku dostaneš za vyřízenou připomínku, nákup, krok výzvy nebo pochvalu.', 'Vylij ji na svou nebo i cizí rostlinku. Nevylitá počká a nic neuschne.', 'Dorostlou rostlinku sklidíš do alba a zasadíš si novou. Z kapek všech přibývají ozdoby.'] },
+    zahradka: { nazov: 'Zahrádka', veta: 'Zasaď si rostlinku. Roste, když se doma něco podaří.', pravidla: ['Kapku dostaneš za vyřízenou připomínku, nákup, krok výzvy nebo pochvalu.', 'Vylij ji na svou nebo i cizí rostlinku. Nevylitá počká týden a nic neuschne.', 'Dorostlou rostlinku sklidíš do alba a zasadíš si novou. Z kapek všech přibývají ozdoby.'] },
   },
   had: {
     hore: 'Nahoru',
