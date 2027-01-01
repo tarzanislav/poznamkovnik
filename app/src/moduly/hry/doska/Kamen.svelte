@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<!-- Drevený kameň na dámu: hra-kamen-svetly.webp a hra-kamen-tmavy.webp; kým nie sú, sústružený kotúč nakreslený v kóde.
+<!-- Drevený kameň na dámu a mlyn: hra-kamen-svetly.webp a hra-kamen-tmavy.webp; kým nie sú, sústružený kotúč nakreslený v kóde.
      Dáma sú dva kamene na sebe so zlatou korunkou. -->
 <script lang="ts">
   import { obrazokHry } from '../obrazky'

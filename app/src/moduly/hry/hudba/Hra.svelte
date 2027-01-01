@@ -337,6 +337,8 @@
     border-radius: min(12px, 28%);
     background: oklch(100% 0 0 / 0.085);
     box-shadow: inset 0 1.5px 3px oklch(0% 0 0 / 0.28), inset 0 -1px 0 oklch(100% 0 0 / 0.07);
+  }
+  .mriezka button:not(.ma)::before {
     transition: background-color var(--rychlo);
   }
   .mriezka .para::before {
@@ -346,14 +348,12 @@
     background: oklch(100% 0 0 / 0.3);
   }
   .mriezka .ma::before {
-    transition: none;
     background:
       radial-gradient(90% 60% at 50% 12%, oklch(100% 0 0 / 0.62), transparent 70%),
       linear-gradient(oklch(80% calc(0.16 * var(--cs)) var(--o)), oklch(64% calc(0.19 * var(--cs)) var(--o)));
     box-shadow: inset 0 1px 0 oklch(100% 0 0 / 0.7), inset 0 -3px 0 oklch(50% calc(0.16 * var(--cs)) var(--o)), 0 0 12px oklch(70% calc(0.18 * var(--cs)) var(--o) / 0.5);
   }
   .mriezka .ma.teraz::before {
-    transition: none;
     background:
       radial-gradient(90% 80% at 50% 40%, oklch(100% 0 0 / 0.95), transparent 75%),
       oklch(84% calc(0.16 * var(--cs)) var(--o));
@@ -364,11 +364,9 @@
     animation: uder 0.24s ease-out;
   }
   .mriezka button:focus-visible {
-    outline: none;
-  }
-  .mriezka button:focus-visible::before {
     outline: 3px solid #fff;
-    outline-offset: -1px;
+    outline-offset: -3px;
+    border-radius: 14px;
   }
   @keyframes uder {
     35% {

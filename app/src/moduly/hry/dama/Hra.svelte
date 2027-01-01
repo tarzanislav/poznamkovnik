@@ -14,7 +14,7 @@
   import type { Stol } from '../rozhranie'
   import { htxt } from '../texty.svelte'
   import { zahraj, zahrajSilno } from '../zvuky.svelte'
-  import Kamen from './Kamen.svelte'
+  import Kamen from '../doska/Kamen.svelte'
   import { CAS, type Farba, type Kamen as K, najdiTah, type Partia, prehraj, type Tah, type Uroven } from './logika'
 
   interface Stav {

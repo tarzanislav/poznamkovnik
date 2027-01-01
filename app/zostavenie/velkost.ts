@@ -52,7 +52,10 @@ export const CASTI: readonly Cast[] = [
   // Dielňa má vlastnú fyziku, dvadsať levelov, všetky súčiastky aj stenu kreslené v kóde a texty v piatich jazykoch, spolu
   // 29 kB; ten, kto ju neotvorí, z nej stiahne len texty svojho jazyka (1 kB) a kresbu titulku.
   // Ovocný sad 11 kB, Krtkovia 12 kB a Potrubie 12 kB s textami aj titulkami: všetko je kreslené v kóde, žiadny nový obrázok.
-  { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 250 },
+  // Hudba 10 kB: nástroje, mriežka a zápis pesničky do súboru.
+  // Pyramída s riešičom, Mlyn so súperom a doskou kreslenou v kóde a Kocky v priestore s textami v piatich
+  // jazykoch 24 kB; kto ich neotvorí, nič z toho nesťahuje.
+  { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 285 },
   // 36 obrázkov rastlín a 12 ozdôb Záhradky po 256 bodov má 485 kB; na telefóne sú až 200 bodov široké. Človek stiahne len tie,
   // ktoré v jeho záhrade práve sú.
   { nazov: 'obrázky hier', patri: (s) => OBRAZOK_HRY.test(s), strop: 1390 },
