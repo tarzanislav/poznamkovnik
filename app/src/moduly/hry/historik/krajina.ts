@@ -237,7 +237,11 @@ export function kresliRieku(c: CanvasRenderingContext2D, w: number, v: number, p
   c.save()
   c.beginPath()
   c.moveTo(0, hore)
-  for (let x = -4; x <= W + 4; x += 4) c.lineTo(x, -44 - 0.56 * vysoko - (4 + nal.sneh * -40) + Math.sin((x + p.x * 0.12) * 0.34) * 5 + Math.sin((x + p.x * 0.12) * 0.13) * 5)
+  for (let x = -6; x <= W + 6; x += 3) {
+    const q_ = x + p.x * 0.12
+    const zub = Math.abs(((q_ / 13) % 1 + 1) % 1 - 0.5) * 11 + Math.abs(((q_ / 31) % 1 + 1) % 1 - 0.5) * 15
+    c.lineTo(x, -44 - (0.66 - nal.sneh * 0.26) * vysoko + zub - 8)
+  }
   c.lineTo(W, hore)
   c.clip()
   pas(0.12, -44, vysoko, fh, rgb([246, 250, 255], 0.88), 4)
@@ -315,7 +319,7 @@ export function kresliRieku(c: CanvasRenderingContext2D, w: number, v: number, p
       kresli(() => kresliVec(c, x.vec, hustota))
       if (v_.z) zive.push(() => kresli(() => v_.z!(s, t)))
       if (meno && !p.objavene(meno) && !jeVybrana) znacky.push(() => {
-        const puls = p.pohyb ? (t * 0.7 + i * 0.3 + x.x * 0.01) % 1 : 0.4
+        const puls = p.pohyb ? (t * 0.7 + i * 0.3 + x.x * 0.01 + 9) % 1 : 0.4
         const zx = px + (x.bod ?? 0)
         const y = Math.max(hore + 14, Math.min(py - v_.h * k - 11, 0)) + (p.pohyb ? Math.sin(t * 2 + x.x) * 1.5 : 0)
         s.sila(1 - puls, () => s.kruznica(zx, y, 6.5 + puls * 10, z.ticha ? '#ffffff' : '#ffe28a', 2))

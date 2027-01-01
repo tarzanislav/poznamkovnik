@@ -58,7 +58,7 @@
     if (!pas) return
     p = Math.max(0, Math.min(ZASTAVKY.length - 1, pas.scrollLeft / (ROZSTUP * m)))
     if (p > 0.25) posunul = true
-    if (vybrane && Math.abs(p - ZASTAVKY.indexOf(vybrane.z)) > 0.62) vybrane = undefined
+    if (vybrane && Math.abs(p - ZASTAVKY.indexOf(vybrane.z)) > 0.45) vybrane = undefined
     prekresli?.()
   }
   let let_ = 0
@@ -165,6 +165,7 @@
         {/each}
       </div>
     </div>
+    <div class="hore">
     <div class="harok stitok" aria-live="polite">{@render kdeSom()}</div>
     {#if vybrane && karta}
       {#key vybrane.v}
@@ -177,6 +178,7 @@
     {:else if !posunul}
       <p class="harok rada">{t.posuvaj}<svg viewBox="0 0 44 14" aria-hidden="true"><path d="M2 7H40M34 2l6 5-6 5" /></svg></p>
     {/if}
+    </div>
   </div>
   <div class="harok ovladanie">
     <button type="button" class="tl-ikona" aria-label={t.skor} disabled={i === 0} onclick={() => chod(i - 1)}><IkonaHry meno="vlavo" /></button>
@@ -249,16 +251,21 @@
   .maly {
     display: none;
   }
-  .stitok {
+  .hore {
     position: absolute;
     top: 10px;
-    left: 50%;
+    right: 10px;
+    left: 10px;
     z-index: 2;
-    max-width: calc(100% - 20px);
+    display: grid;
+    gap: 8px;
+    justify-items: center;
+    pointer-events: none;
+  }
+  .stitok {
+    max-width: 100%;
     padding: 7px 16px 8px;
     border-radius: 18px;
-    pointer-events: none;
-    translate: -50% 0;
   }
   b {
     font-size: 1.1875rem;
@@ -294,15 +301,11 @@
     background: radial-gradient(circle at 35% 30%, #fff3b4, #ffc93d 60%);
   }
   .karta {
-    position: absolute;
-    top: 78px;
-    right: 10px;
-    left: 10px;
-    z-index: 3;
+    position: relative;
     display: grid;
     gap: 4px;
-    max-width: 440px;
-    margin: 0 auto;
+    width: min(100%, 440px);
+    pointer-events: auto;
     padding: 12px 50px 14px 16px;
     border-radius: 20px;
     line-height: 1.38;
@@ -354,22 +357,15 @@
     right: 4px;
   }
   .rada {
-    position: absolute;
-    top: 84px;
-    left: 50%;
-    z-index: 2;
     display: flex;
     gap: 12px;
     align-items: center;
-    width: max-content;
-    max-width: calc(100% - 24px);
+    max-width: 100%;
     margin: 0;
     padding: 9px 16px;
     border-radius: 16px;
     font-weight: 600;
     line-height: 1.25;
-    pointer-events: none;
-    translate: -50% 0;
   }
   .rada svg {
     flex: none;
@@ -397,15 +393,14 @@
   /* Na šírku je karta na opačnej strane, než vec, na ktorú človek ťukol. */
   @media (min-width: 700px) {
     .karta {
-      top: 12px;
-      right: 12px;
-      left: auto;
+      position: absolute;
+      top: 2px;
+      right: 2px;
       width: min(40%, 400px);
-      margin: 0;
     }
     .nalavo {
       right: auto;
-      left: 12px;
+      left: 2px;
     }
   }
   @media (max-height: 480px) {
@@ -420,13 +415,12 @@
       width: 210px;
       padding: 0 12px 0 4px;
     }
-    .karta {
+    .hore {
       top: 8px;
+    }
+    .karta {
       font-size: 0.9375rem;
       line-height: 1.3;
-    }
-    .rada {
-      top: 10px;
     }
   }
 </style>

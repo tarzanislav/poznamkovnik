@@ -302,7 +302,7 @@
     },
     "mosteu": {
      "nazov": "Roads without checks",
-     "text": "We joined the Schengen area in December 2007. Regular border checks with our neighbours ended."
+     "text": "We joined the Schengen area in December 2007. Regular checks at the borders with EU neighbours ended."
     },
     "euro": {
      "nazov": "The euro",
@@ -517,7 +517,7 @@
    "text": "People peacefully ended one-party rule."
   },
   "vznik": {
-   "nazov": "Slovakia and Czechia, two states",
+   "nazov": "Slovakia and Czechia: two states",
    "text": "Czechoslovakia split peacefully on 1 January."
   },
   "unia": {
@@ -671,7 +671,7 @@
    "veci": {
     "panelak": {
      "nazov": "Concrete tower block",
-     "text": "Concrete panel blocks were built here only from the 1950s."
+     "text": "Estates of concrete panel blocks grew up here only from the 1950s."
     },
     "televizor": {
      "nazov": "Television",

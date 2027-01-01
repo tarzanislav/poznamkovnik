@@ -389,12 +389,12 @@
     font-size: min(1.1875rem, 5.2vw);
     font-weight: 700;
     text-wrap: balance;
-    overflow-wrap: anywhere;
-    hyphens: auto;
+    overflow-wrap: break-word;
   }
   .pult.taha {
     opacity: 0.94;
     rotate: -1.5deg;
+    scale: 0.88;
     cursor: grabbing;
     pointer-events: auto;
   }

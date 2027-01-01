@@ -35,7 +35,7 @@ export const ZASTAVKY: readonly Zastavka[] = [
   { id: 'morava', rok: 863, obdobie: 'jar', lod: 'lod1', veci: [o('brana', 176, -14, 0.86), t('kostolik', -92, -4), t('solunski', -6, 28), t('svatopluk', 66, 24), t('gombik', 116, 32)] },
   { id: 'hrady', rok: 1241, obdobie: 'leto', lod: 'lod2', veci: [t('hrad', -84, -10), o('jazdec', -134, 30, 0.86), t('listina', -22, 32), o('panistredovek', 32, 28), t('mesto', 124, -4)] },
   { id: 'karol', rok: 1348, obdobie: 'leto', lod: 'lod2', veci: [o('mesto', 92, -26, 0.9), o('rotunda', -192, -18, 0.9), t('karol', -44, 9), t('ucenec', 62, 9), t('most', 20, 44), o('panistredovek', 206, 30)] },
-  { id: 'husiti', rok: 1419, obdobie: 'jesen', lod: 'lod2', veci: [o('rotunda', -182, -14), t('kazatel', -98, 10), o('panistredovek', -152, 30), o('remeselnik', -46, 30, 1, true), t('kalich', 10, 10), t('husvoz', 98, 24), o('sedliakstary', 200, 26)] },
+  { id: 'husiti', rok: 1419, obdobie: 'jesen', ticha: true, lod: 'lod2', veci: [o('rotunda', -182, -14), t('kazatel', -98, 10), o('panistredovek', -152, 30), o('remeselnik', -46, 30, 1, true), t('kalich', 10, 10), t('husvoz', 98, 24), o('sedliakstary', 200, 26)] },
   { id: 'pevnosti', rok: 1563, obdobie: 'leto', lod: 'lod2', veci: [{ ...t('dommartin', -80, -8), bod: -51 }, o('panistredovek', -92, 30), o('delo', -22, 32), t('bastion', 116, 8, 0.84), t('vartovka', 234, -2)] },
   { id: 'bane', rok: 1627, obdobie: 'zima', lod: 'plt', veci: [t('gapel', -92, -4), o('zvonica', 182, -14, 0.9), t('banik', 22, 26), o('vozik', 68, 30), t('dukat', 122, 32)] },
   { id: 'terezia', rok: 1774, obdobie: 'jar', lod: 'plt', veci: [t('skola', -88, -6), o('ucitel', -138, 26), o('ziak', -100, 32), o('ziacka', -66, 34), t('cisarovna', -2, 28), t('zemiaky', 58, 32), o('koc', 176, 16)] },

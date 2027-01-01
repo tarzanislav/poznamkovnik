@@ -423,6 +423,18 @@
       "overene": "neoverene"
     },
     {
+      "nazov": "The Spiš Castle (UNESCO)",
+      "kto": "Košice Region Tourism",
+      "odkaz": "https://www.kosiceregion.com/en/poi/the-spis-castle-unesco/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Spis Castle and the Mongol invasion",
+      "kto": "Ancient Origins",
+      "odkaz": "https://www.ancient-origins.net/ancient-places-europe/castles-europe-resist-mongol-invasion-0010233",
+      "overene": "neoverene"
+    },
+    {
       "nazov": "Zlatá bula sicilská",
       "kto": "Poslanecká sněmovna Parlamentu ČR",
       "odkaz": "https://psp.cz/eknih/snemy/bula.htm",
@@ -474,6 +486,12 @@
       "nazov": "História mesta Nové Zámky",
       "kto": "Ústredný portál verejnej správy",
       "odkaz": "https://www.slovensko.sk/sk/lokality/_92e199b1-18c9-4c74-ac73-dc8a2112be3a",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Krupina – Vartovka Watchtower",
+      "kto": "Medieval Heritage",
+      "odkaz": "https://medievalheritage.eu/en/main-page/heritage/slovakia/krupina-vartovka-watchtower/",
       "overene": "neoverene"
     },
     {
@@ -543,6 +561,12 @@
       "overene": "neoverene"
     },
     {
+      "nazov": "Slovenské vysťahovalectvo do Ameriky",
+      "kto": "Žilinská univerzita v Žiline",
+      "odkaz": "https://fhv.uniza.sk/mkd_revue/04_2015/04_2015_stolarik.pdf",
+      "overene": "neoverene"
+    },
+    {
       "nazov": "Den vzniku Československa",
       "kto": "Ministerstvo zahraničních věcí ČR",
       "odkaz": "https://mzv.gov.cz/jnp/cz/o_ministerstvu/prezentace_cr/den_vzniku_ceskoslovenska.html",
@@ -582,6 +606,18 @@
       "nazov": "Slovenské národné povstanie",
       "kto": "Ústav pamäti národa",
       "odkaz": "https://www.upn.gov.sk/data/files/SKL-SNP-SK-151211-web.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "VE Day Fact Sheet",
+      "kto": "The National WWII Museum",
+      "odkaz": "https://www.nationalww2museum.org/sites/default/files/2017-07/ve-day-fact-sheet.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Paneláky po šedesátce",
+      "kto": "Česká televize",
+      "odkaz": "https://ct24.ceskatelevize.cz/clanek/domaci/panelaky-po-sedesatce-potrebuji-omladit-lide-v-nich-ale-stale-bydli-radi-340302",
       "overene": "neoverene"
     },
     {
@@ -633,15 +669,33 @@
       "overene": "neoverene"
     },
     {
+      "nazov": "Stephen I, King of Hungary",
+      "kto": "Encyclopedia.com",
+      "odkaz": "https://encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/stephen-i-king-hungary-st",
+      "overene": "neoverene"
+    },
+    {
       "nazov": "Zoborské listiny, zberateľská minca",
       "kto": "Národná banka Slovenska",
       "odkaz": "https://nbs.sk/en/banknotes-and-coins/euro-coins/collector-coins/silver-collector-coin-10-euro-zobor-deeds/",
       "overene": "neoverene"
     },
     {
+      "nazov": "The Gutenberg Bible",
+      "kto": "Library of Congress",
+      "odkaz": "https://www.loc.gov/exhibits/bibles/interactives/gutenberg/index.html",
+      "overene": "neoverene"
+    },
+    {
       "nazov": "Prvá univerzita na území Slovenska",
       "kto": "The Slovak Spectator",
       "odkaz": "https://spectator.sme.sk/culture-and-lifestyle/c/first-university-on-slovak-territory-was-550-years-ago",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Out the Window: a Defenestration in Prague",
+      "kto": "Ohio State University",
+      "odkaz": "https://origins.osu.edu/milestones/may-2018-out-window-religion-politics-and-defenestration-prague",
       "overene": "neoverene"
     },
     {
@@ -663,6 +717,24 @@
       "overene": "neoverene"
     },
     {
+      "nazov": "Telephone and Light Bulb Patents",
+      "kto": "U.S. National Archives",
+      "odkaz": "https://www.archives.gov/education/lessons/telephone-light-patents",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Karl Benz",
+      "kto": "National Inventors Hall of Fame",
+      "odkaz": "https://www.invent.org/sites/default/files/2022-02/Benz_Fact_Sheet_2022.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "12 seconds that changed the world",
+      "kto": "U.S. National Park Service",
+      "odkaz": "https://www.nps.gov/places/12-12-seconds-that-changed-the-world.htm",
+      "overene": "neoverene"
+    },
+    {
       "nazov": "Štefan Banič",
       "kto": "The Slovak Spectator",
       "odkaz": "https://spectator.sme.sk/culture-and-lifestyle/c/stefan-banic-the-slovak-often-called-the-inventor-of-parachute",
@@ -675,15 +747,39 @@
       "overene": "neoverene"
     },
     {
+      "nazov": "Únor 1948 v Československu",
+      "kto": "Ústav pro soudobé dějiny AV ČR",
+      "odkaz": "https://www.usd.cas.cz/wp-content/uploads/Unor_1948_v_Ceskoslovensku.pdf",
+      "overene": "neoverene"
+    },
+    {
       "nazov": "Česká televize si připomíná sedmdesát let v éteru",
       "kto": "Česká televize",
       "odkaz": "https://ct24.ceskatelevize.cz/kultura/3582934-ceska-televize-si-pripomina-sedmdesat-let-v-eteru",
       "overene": "neoverene"
     },
     {
+      "nazov": "Vostok 1, the First Human Spaceflight",
+      "kto": "The Planetary Society",
+      "odkaz": "https://planetary.org/space-missions/vostok-1",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Biggest Milestones of Human Spaceflight",
+      "kto": "Space.com",
+      "odkaz": "https://www.space.com/11329-human-spaceflight-biggest-moments-50th-anniversary.html",
+      "overene": "neoverene"
+    },
+    {
       "nazov": "Soyuz 28",
       "kto": "Európska vesmírna agentúra (ESA)",
       "odkaz": "https://esa.int/About_Us/ESA_history/50_years_of_humans_in_space/Vladimir_Remek",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Firearms: the earliest European image, 1326-7",
+      "kto": "University of Oxford",
+      "odkaz": "https://www.cabinet.ox.ac.uk/node/7215",
       "overene": "neoverene"
     },
     {
@@ -708,6 +804,54 @@
       "nazov": "História MHD v Bratislave",
       "kto": "imhd.sk",
       "odkaz": "https://imhd.sk/ba/doc/en/10225/History-of-public-transport.html",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "From birth to ban: plastic shopping bag",
+      "kto": "UN Environment Programme",
+      "odkaz": "https://www.unep.org/en/news-and-stories/story/birth-ban-history-plastic-shopping-bag",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "The Niépce Heliograph",
+      "kto": "Harry Ransom Center, University of Texas",
+      "odkaz": "https://www.hrc.utexas.edu/niepce-heliograph/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Sholes & Glidden Type Writer",
+      "kto": "American Society of Mechanical Engineers",
+      "odkaz": "https://www.asme.org/About-ASME/Engineering-History/Landmarks/249-Sholes-Glidden-Type-Writer",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Electronic Calculators – Handheld",
+      "kto": "Smithsonian Institution",
+      "odkaz": "https://si.edu/spotlight/handheld-electronic-calculators/introduction?page=9",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Behaim Globe",
+      "kto": "Germanisches Nationalmuseum",
+      "odkaz": "https://www.gnm.de/your-museum-in-nuremberg/collections/behaim-globe",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Skateboards",
+      "kto": "Smithsonian Institution",
+      "odkaz": "https://music.si.edu/spotlight/skateboards?page=2",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Compact disc",
+      "kto": "Philips Museum",
+      "odkaz": "https://www.philips.nl/en/a-w/philips-museum/stories/compact-disc.html",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Early Portable Computers",
+      "kto": "University of Waterloo Computer Museum",
+      "odkaz": "https://uwaterloo.ca/computer-museum/early-portable-computers",
       "overene": "neoverene"
     }
   ]
