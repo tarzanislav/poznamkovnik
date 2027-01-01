@@ -33,6 +33,7 @@ export const IKONY_HIER = {
   zrkadlo: ['M12 3.6v1.9M12 8.8v1.9M12 14v1.9M12 18.9v1.5', 'M8.8 6.2v11.6H3.6L8.8 6.2Z', '*M15.2 6.2v11.6h5.2L15.2 6.2Z'],
   vzory: ['M4.6 4.6h5.6v5.6H4.6ZM13.8 4.6h5.6v5.6h-5.6ZM4.6 13.8h5.6v5.6H4.6ZM13.8 13.8h5.6v5.6h-5.6Z'],
   kruh: ['*M12 2.9a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6ZM12 16.5a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6ZM5.2 9.7a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6ZM18.8 9.7a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6Z'],
+  hviezdicka: ['*M12 3.2l2.5 5.6 6.100.7-4.500 4.100 1.200 6L12 16.600l-5.300 3 1.200-6L3.400 9.500l6.100-.7Z'],
   znova: ['M4.6 12.4a7.5 7.5 0 1 0 2.1-5.6L4.4 9', 'M4.2 4.6V9h4.4'],
 } as const satisfies Record<string, readonly string[]>
 export type MenoIkonyHry = keyof typeof IKONY_HIER

@@ -62,7 +62,8 @@ export const CASTI: readonly Cast[] = [
   // Staviteľ kreslí v kóde dve sady dielov, oblohu, tiene aj nočné svetlá a má šesť predlôh: 18 kB a k tomu texty v piatich jazykoch.
   // Elektrotechnik 14 kB: výpočet obvodu, pätnásť úloh, desať súčiastok kreslených dvoma spôsobmi a texty v piatich jazykoch.
   // Hydraulika 12 kB: výpočet tlaku a prietoku, deväť úloh, kresby zariadení; spoločný rám náučných aktivít 5 kB.
-  { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 425 },
+  // Genetik 28 kB aj s textami v piatich jazykoch: zvieratko a lúka kreslené v kóde, dedičnosť, oprava DNA; k tomu spoločný kvíz.
+  { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 455 },
   // 36 obrázkov rastlín a 12 ozdôb Záhradky po 256 bodov má 485 kB; na telefóne sú až 200 bodov široké. Človek stiahne len tie,
   // ktoré v jeho záhrade práve sú.
   { nazov: 'obrázky hier', patri: (s) => OBRAZOK_HRY.test(s), strop: 1390 },

@@ -1,0 +1,156 @@
+{
+ "karty": [
+  {
+   "id": "mendel",
+   "nazov": "Johann Gregor Mendel",
+   "text": "Mnich z Brna v 19. století roky křížil hrách a počítal, kolik rostlin má fialové a kolik bílé květy. Vyšlo mu, že vlastnosti se nemísí jako barvy ve sklenici, ale dědí se po částech. Jeho práci docenili až po jeho smrti."
+  },
+  {
+   "id": "gen",
+   "nazov": "Gen",
+   "text": "Gen je kousek návodu, podle kterého se staví tělo. Od každého rodiče máš jednu sadu, proto máš skoro každý gen dvakrát."
+  },
+  {
+   "id": "alela",
+   "nazov": "Alela",
+   "text": "Různé podoby téhož genu se jmenují alely. V chovu jsou to perly: plná převládá, čárkovaná čeká, až se potká se stejnou."
+  },
+  {
+   "id": "dna",
+   "nazov": "DNA",
+   "text": "Návod je napsaný čtyřmi písmeny: A, T, C, G. Dvě vlákna jsou stočená jako provazový žebřík a drží spolu po párech."
+  },
+  {
+   "id": "sanca",
+   "nazov": "Šance není slib",
+   "text": "Když má vyjít jeden ze čtyř, mohou být i dva nebo nikdo. Pravidlo je vidět až při velkém počtu, proto Mendel počítal tisíce rostlin."
+  },
+  {
+   "id": "clovek",
+   "nazov": "A u lidí?",
+   "text": "Většinu toho, jací jsme, neurčuje jeden gen, ale mnoho genů dohromady a k tomu prostředí: strava, pohyb, učení a lidé kolem nás."
+  }
+ ],
+ "kviz": [
+  {
+   "id": "q1",
+   "otazka": "Kolik alel z každé vlastnosti dostane mládě od jednoho rodiče?",
+   "moznosti": [
+    "Jednu",
+    "Dvě",
+    "Čtyři"
+   ],
+   "preco": "Druhou dostane od druhého rodiče, dohromady má dvě."
+  },
+  {
+   "id": "q2",
+   "otazka": "Co znamená, že vlastnost převládá?",
+   "moznosti": [
+    "Stačí na ni jedna alela",
+    "Je zdravější",
+    "Je v přírodě častější"
+   ],
+   "preco": "Převládající alela se ukáže, i když je jen jedna. S četností ani se zdravím to nesouvisí."
+  },
+  {
+   "id": "q3",
+   "otazka": "Dva rodiče bez rohů mají rohaté mládě. Jak je to možné?",
+   "moznosti": [
+    "Oba nesou skrytou alelu",
+    "Rohy narostly samy",
+    "Jeden rodič lže"
+   ],
+   "preco": "Skrytá alela se projevila, protože mládě dostalo po jedné od obou."
+  },
+  {
+   "id": "q4",
+   "otazka": "Které písmeno patří v DNA k písmenu A?",
+   "moznosti": [
+    "T",
+    "C",
+    "G"
+   ],
+   "preco": "A se vždy páruje s T a C s G."
+  },
+  {
+   "id": "q5",
+   "otazka": "Které písmeno patří v DNA k písmenu C?",
+   "moznosti": [
+    "G",
+    "A",
+    "T"
+   ],
+   "preco": "C a G drží pohromadě třemi můstky, A a T dvěma."
+  },
+  {
+   "id": "q6",
+   "otazka": "Na jaké rostlině zkoumal dědičnost Mendel?",
+   "moznosti": [
+    "Na hrachu",
+    "Na růži",
+    "Na pšenici"
+   ],
+   "preco": "Hrách rychle roste a snadno se opyluje ručně."
+  },
+  {
+   "id": "q7",
+   "otazka": "Ve kterém městě Mendel pracoval?",
+   "moznosti": [
+    "V Brně",
+    "V Praze",
+    "Ve Vídni"
+   ],
+   "preco": "Byl mnichem v brněnském klášteře a pokusy dělal v jeho zahradě."
+  },
+  {
+   "id": "q8",
+   "otazka": "Šance je jedna ku čtyřem a mláďata jsou čtyři. Kolik jich bude mít tu vlastnost?",
+   "moznosti": [
+    "Nedá se to říct najisto",
+    "Vždy právě jedno",
+    "Aspoň jedno"
+   ],
+   "preco": "Každé mládě je nový pokus. Může jich být nula, jedno i víc."
+  },
+  {
+   "id": "q9",
+   "otazka": "Jak vypadá molekula DNA?",
+   "moznosti": [
+    "Jako stočený žebřík",
+    "Jako koule",
+    "Jako rovná tyč"
+   ],
+   "preco": "Příčky žebříku jsou páry písmen A–T a C–G."
+  },
+  {
+   "id": "q10",
+   "otazka": "Co udělá buňka s DNA, než se rozdělí?",
+   "moznosti": [
+    "Zkopíruje ji",
+    "Zahodí polovinu",
+    "Vymění ji se sousední buňkou"
+   ],
+   "preco": "Každá nová buňka potřebuje celý návod."
+  },
+  {
+   "id": "q11",
+   "otazka": "Kteří sourozenci mají stejnou DNA?",
+   "moznosti": [
+    "Jednovaječná dvojčata",
+    "Všichni sourozenci",
+    "Sourozenci stejného pohlaví"
+   ],
+   "preco": "Vznikli z jednoho oplozeného vajíčka. Ostatní sourozenci mají společnou asi polovinu z toho, v čem se lidé liší."
+  },
+  {
+   "id": "q12",
+   "otazka": "Co určuje, jaký bude člověk?",
+   "moznosti": [
+    "Geny i prostředí dohromady",
+    "Jen geny",
+    "Jen výchova"
+   ],
+   "preco": "Geny dávají možnosti. Co z nich bude, záleží i na životě kolem nás."
+  }
+ ]
+}

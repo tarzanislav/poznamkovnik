@@ -1,0 +1,156 @@
+{
+ "karty": [
+  {
+   "id": "mendel",
+   "nazov": "Johann Gregor Mendel",
+   "text": "Der Mönch aus Brünn kreuzte im 19. Jahrhundert jahrelang Erbsen und zählte, wie viele Pflanzen violett und wie viele weiß blühten. Er fand heraus: Merkmale mischen sich nicht wie Farbe im Glas, sondern werden in einzelnen Teilen vererbt. Anerkannt wurde seine Arbeit erst nach seinem Tod."
+  },
+  {
+   "id": "gen",
+   "nazov": "Gen",
+   "text": "Ein Gen ist ein Stück der Bauanleitung für den Körper. Von jedem Elternteil hast du einen Satz, darum hast du fast jedes Gen zweimal."
+  },
+  {
+   "id": "alela",
+   "nazov": "Allel",
+   "text": "Verschiedene Formen desselben Gens heißen Allele. In der Zucht sind das die Perlen: Die volle setzt sich durch, die gestrichelte wartet auf eine zweite."
+  },
+  {
+   "id": "dna",
+   "nazov": "DNA",
+   "text": "Die Anleitung ist mit vier Buchstaben geschrieben: A, T, C und G. Zwei Stränge sind verdreht wie eine Strickleiter und halten paarweise zusammen."
+  },
+  {
+   "id": "sanca",
+   "nazov": "Eine Chance ist kein Versprechen",
+   "text": "Wenn eines von vier erwartet wird, können es auch zwei sein oder keines. Die Regel sieht man erst bei großen Zahlen, darum zählte Mendel Tausende Pflanzen."
+  },
+  {
+   "id": "clovek",
+   "nazov": "Und bei Menschen?",
+   "text": "Das meiste an uns bestimmt nicht ein einzelnes Gen, sondern viele zusammen und dazu die Umgebung: Essen, Bewegung, Lernen und die Menschen um uns."
+  }
+ ],
+ "kviz": [
+  {
+   "id": "q1",
+   "otazka": "Wie viele Allele pro Merkmal bekommt ein Junges von einem Elternteil?",
+   "moznosti": [
+    "Eines",
+    "Zwei",
+    "Vier"
+   ],
+   "preco": "Das andere kommt vom anderen Elternteil, zusammen sind es zwei."
+  },
+  {
+   "id": "q2",
+   "otazka": "Was heißt es, dass sich ein Merkmal durchsetzt?",
+   "moznosti": [
+    "Ein Allel genügt dafür",
+    "Es ist gesünder",
+    "Es ist in der Natur häufiger"
+   ],
+   "preco": "Ein dominantes Allel zeigt sich schon, wenn es nur einmal da ist. Mit Gesundheit oder Häufigkeit hat das nichts zu tun."
+  },
+  {
+   "id": "q3",
+   "otazka": "Zwei Eltern ohne Hörner haben ein Junges mit Hörnern. Wie geht das?",
+   "moznosti": [
+    "Beide tragen ein verborgenes Allel",
+    "Die Hörner sind von selbst gewachsen",
+    "Ein Elternteil lügt"
+   ],
+   "preco": "Das verborgene Allel zeigte sich, weil das Junge von beiden eines bekam."
+  },
+  {
+   "id": "q4",
+   "otazka": "Welcher Buchstabe gehört in der DNA zu A?",
+   "moznosti": [
+    "T",
+    "C",
+    "G"
+   ],
+   "preco": "A gehört immer zu T und C zu G."
+  },
+  {
+   "id": "q5",
+   "otazka": "Welcher Buchstabe gehört in der DNA zu C?",
+   "moznosti": [
+    "G",
+    "A",
+    "T"
+   ],
+   "preco": "C und G halten mit drei Brücken zusammen, A und T mit zwei."
+  },
+  {
+   "id": "q6",
+   "otazka": "An welcher Pflanze erforschte Mendel die Vererbung?",
+   "moznosti": [
+    "An Erbsen",
+    "An Rosen",
+    "An Weizen"
+   ],
+   "preco": "Erbsen wachsen schnell und lassen sich leicht von Hand bestäuben."
+  },
+  {
+   "id": "q7",
+   "otazka": "In welcher Stadt arbeitete Mendel?",
+   "moznosti": [
+    "In Brünn",
+    "In Prag",
+    "In Wien"
+   ],
+   "preco": "Er war Mönch in einem Brünner Kloster und machte seine Versuche in dessen Garten."
+  },
+  {
+   "id": "q8",
+   "otazka": "Die Chance ist eins zu vier und es gibt vier Junge. Wie viele haben das Merkmal?",
+   "moznosti": [
+    "Das lässt sich nicht sicher sagen",
+    "Immer genau eines",
+    "Mindestens eines"
+   ],
+   "preco": "Jedes Junge ist ein neuer Versuch. Es können null, eines oder mehrere sein."
+  },
+  {
+   "id": "q9",
+   "otazka": "Wie sieht ein DNA-Molekül aus?",
+   "moznosti": [
+    "Wie eine verdrehte Leiter",
+    "Wie eine Kugel",
+    "Wie ein gerader Stab"
+   ],
+   "preco": "Die Sprossen der Leiter sind die Paare A–T und C–G."
+  },
+  {
+   "id": "q10",
+   "otazka": "Was macht eine Zelle mit der DNA, bevor sie sich teilt?",
+   "moznosti": [
+    "Sie kopiert sie",
+    "Sie wirft die Hälfte weg",
+    "Sie tauscht sie mit der Nachbarzelle"
+   ],
+   "preco": "Jede neue Zelle braucht die ganze Anleitung."
+  },
+  {
+   "id": "q11",
+   "otazka": "Welche Geschwister haben die gleiche DNA?",
+   "moznosti": [
+    "Eineiige Zwillinge",
+    "Alle Geschwister",
+    "Geschwister gleichen Geschlechts"
+   ],
+   "preco": "Sie sind aus einer befruchteten Eizelle entstanden. Andere Geschwister teilen etwa die Hälfte dessen, worin sich Menschen unterscheiden."
+  },
+  {
+   "id": "q12",
+   "otazka": "Was bestimmt, wie ein Mensch wird?",
+   "moznosti": [
+    "Gene und Umgebung zusammen",
+    "Nur die Gene",
+    "Nur die Erziehung"
+   ],
+   "preco": "Gene geben Möglichkeiten. Was daraus wird, hängt auch vom Leben um uns ab."
+  }
+ ]
+}

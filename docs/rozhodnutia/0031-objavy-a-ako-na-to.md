@@ -33,3 +33,7 @@ Maľované obrázky prídu ako `hra-<id>.webp` (`docs/obrazky/harky.json`, hárk
 ## Elektrotechnik a Hydraulika
 
 Obe sú stavebnice s úlohami a voľným stolom; zoznam úloh a lístok po splnení sú spoločné (`objavy/MapaUloh.svelte`, `objavy/Vyhra.svelte`). Hydraulika (`hydraulika/logika.ts`) počíta tlak v uzloch a prietok v hadiciach 60-krát za sekundu a piest sa posúva podľa toho, koľko oleja doň pritečie; tlak bremena je sila delená plochou piesta. Hadica vydrží 220 barov, poistný ventil sa otvára pri 150. Úloha je splnená, keď sa jej kroky naozaj odohrajú po poradí (zdvihni a spusti), nie keď je potrubie rovnaké ako riešenie. Deväť úloh má riešenie, ktoré skúška zapojí a prehrá.
+
+## Genetik
+
+`genetik/logika.ts` dedí naozaj: mláďa dostane z každej vlastnosti po jednej alele od oboch rodičov. Farba sa mieša (modrá a žltá dajú zelenú), pri ostatných jedna podoba prevláda a druhá je skrytá. Vlastnosti sú nezávislé, čo je zjednodušenie; aplikácia pri ľuďoch vždy hovorí, že rozhoduje mnoho génov aj prostredie. Desať želaní skúša v testoch „chovateľ“, ktorý vyberá pár podľa `najlepsiPar`, a musí ich splniť. Voľné stádo (najviac osem) ostáva v zariadení. V ruštine sa písmená DNA píšu azbukou (А, Т, Ц, Г), ako v tamojších učebniciach.

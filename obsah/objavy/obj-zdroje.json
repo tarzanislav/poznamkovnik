@@ -1,1 +1,16 @@
-{}
+{
+  "genetik": [
+    {
+      "nazov": "Mendelovo muzeum: Gregor Johann Mendel",
+      "kto": "Masarykova univerzita",
+      "odkaz": "https://mendelmuseum.muni.cz/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Deoxyribonucleic Acid (DNA) Fact Sheet",
+      "kto": "National Human Genome Research Institute",
+      "odkaz": "https://www.genome.gov/about-genomics/fact-sheets/Deoxyribonucleic-Acid-Fact-Sheet",
+      "overene": "neoverene"
+    }
+  ]
+}
