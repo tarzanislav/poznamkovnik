@@ -90,7 +90,7 @@
     // Na hrubom displeji sa kreslí dvojnásobne a zmenší, aby boli hrany hladké; veľké okno má strop.
     ostrost = Math.min(dpr >= 2 ? Math.min(3, dpr) : 2, Math.sqrt(2.3e6 / (w * v)))
     const [W, H] = [Math.round(w * ostrost), Math.round(v * ostrost)]
-    // Na novom plátne a v inak veľkej izbe sa najprv ukážu steny, nábytok pribudne, keď je hotový.
+    // Na novom plátne a v inak veľkej izbe sa najprv ukáže hrubší obraz.
     if (platno.width !== W || platno.height !== H || rozmerIzby !== izba.velkost) nakreslene = false
     rozmerIzby = izba.velkost
     for (const c of [spodok, platno, stare, znacky]) if (c.width !== W || c.height !== H) ((c.width = W), (c.height = H))
@@ -147,12 +147,12 @@
 
   const snimka = () => new Promise((s) => requestAnimationFrame(s))
   /** Dobehne výpočet po kúskoch, aby sa stránka nezasekla; `false`, keď ho medzitým nahradil novší. */
-  async function dobehni(g: Generator<undefined, void>, b: number): Promise<boolean> {
-    for (let dokedy = performance.now() + 14; !g.next().done; ) {
+  async function dobehni(g: Generator<undefined, void>, b: number, naraz = 14): Promise<boolean> {
+    for (let dokedy = performance.now() + naraz; !g.next().done; ) {
       if (performance.now() < dokedy) continue
       await snimka()
       if (b !== beh) return false
-      dokedy = performance.now() + 14
+      dokedy = performance.now() + naraz
     }
     return true
   }
@@ -170,14 +170,42 @@
   /** Nedokreslená časť plátna: keď kreslenie predbehne ďalšia zmena, dokreslí sa s ňou. */
   let dlh: Obdlznik | undefined
   const spoj = (p: Obdlznik | undefined, q: Obdlznik): Obdlznik => (p ? [Math.min(p[0], q[0]), Math.min(p[1], q[1]), Math.max(p[2], q[2]), Math.max(p[3], q[3])] : q)
+  /** Hneď ukáže celú izbu v tretinovom rozlíšení, ostrý obraz ju potom plynulo vystrieda. */
+  async function hruby(b: number): Promise<boolean> {
+    const [x, y] = [Math.ceil(P!.w / 3), Math.ceil(P!.h / 3)]
+    const p = { m: pohlad.m / 3, x0: pohlad.x0 / 3, y0: pohlad.y0 / 3 }
+    const maly = new Platno(x, y, 1)
+    const kr = new Kresliar(p.m)
+    const c = document.createElement('canvas')
+    c.width = x
+    c.height = y
+    const k = platno.getContext('2d')!
+    k.imageSmoothingQuality = 'high'
+    // Steny sú hotové skoro hneď, nábytok chvíľu trvá.
+    for (const i of [{ ...izba, kusy: [] }, izba]) {
+      while (!kr.priprav(i, noc, performance.now() + 50)) {
+        await snimka()
+        if (b !== beh) return false
+      }
+      if (!(await dobehni(kr.maluj(maly, p, i, noc, zdvihnute), b, 50))) return false
+      c.getContext('2d')!.putImageData(maly.obraz, 0, 0)
+      k.clearRect(0, 0, platno.width, platno.height)
+      k.drawImage(c, 0, 0, x * 3, y * 3)
+      if (noc) ziara(k, pohlad, i, zdvihnute)
+      await snimka()
+      if (b !== beh) return false
+    }
+    vrstvy.style.transform = ''
+    vidno = true
+    return true
+  }
   /** Prekreslí izbu, alebo len okolie kusov, ktoré sa zmenili. */
   async function prekresli(plynulo = false, zmenene?: readonly Kus[]) {
     const b = ++beh
     if (!P || !kresliar) return
     const cele: Obdlznik = [0, 0, P.w, P.h]
     if (!nakreslene) {
-      if (!(await dobehni(kresliar.maluj(P, pohlad, { ...izba, kusy: [] }, noc), b))) return
-      ukaz(cele)
+      if (!(await hruby(b))) return
       plynulo = true
     }
     const oblast = (dlh = spoj(dlh, zmenene && nakreslene ? zmenene.map((k) => kresliar!.oblast(pohlad, k)).reduce(spoj, undefined as never) : cele))
@@ -613,13 +641,15 @@
   /** Obrázky v palete a v oknách vznikajú po jednom, aby sa posúvanie nesekalo. */
   const fronta: (() => void)[] = []
   let ide = false
+  /** Paleta počká, kým je vidieť izbu. */
+  let vidno = false
   function zarad(f: () => void) {
     fronta.push(f)
     if (ide) return
     ide = true
     const krok = () => {
       const do_ = performance.now() + 9
-      while (fronta.length > 0 && performance.now() < do_) fronta.shift()!()
+      while (vidno && fronta.length > 0 && performance.now() < do_) fronta.shift()!()
       if (fronta.length > 0) requestAnimationFrame(krok)
       else ide = false
     }
