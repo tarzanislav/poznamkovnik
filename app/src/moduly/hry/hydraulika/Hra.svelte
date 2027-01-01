@@ -720,6 +720,7 @@
   .polica svg {
     width: 56px;
     height: 40px;
+    filter: var(--cf);
   }
   .polica i {
     position: absolute;

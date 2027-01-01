@@ -75,6 +75,7 @@
     display: block;
     width: 100%;
     height: 100%;
+    filter: var(--cf);
     object-fit: cover;
     object-position: 50% 86%;
   }

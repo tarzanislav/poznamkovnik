@@ -206,6 +206,7 @@
     inset: 0;
     width: 100%;
     height: 100%;
+    filter: var(--cf);
     touch-action: none;
     cursor: grab;
   }
@@ -235,6 +236,7 @@
     height: 132px;
     border-radius: 18px;
     background: linear-gradient(#0a1030, #1c2860);
+    filter: var(--cf);
     overflow: hidden;
   }
   .text {
@@ -275,13 +277,19 @@
     .plocha {
       min-height: 150px;
     }
+    /* Vedľa seba, pod sebou by sa Mesiac ani text nezmestili. */
     .okno {
-      width: 210px;
+      grid-template-columns: 76px 1fr;
+      gap: 10px;
+      align-content: safe center;
+      width: 284px;
       min-height: 0;
+      padding: 8px 12px 8px 8px;
       overflow-y: auto;
+      text-align: left;
     }
     .disk {
-      height: 92px;
+      height: 76px;
     }
     .vesmir {
       min-height: 0;

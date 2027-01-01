@@ -395,6 +395,7 @@
     inset: 0;
     width: 100%;
     height: 100%;
+    filter: var(--cf);
     touch-action: none;
     cursor: grab;
   }
@@ -533,7 +534,7 @@
   }
   .kde {
     flex: 0 1 auto;
-    max-width: 40%;
+    margin-left: auto;
     text-align: right;
     line-height: 1.2;
   }

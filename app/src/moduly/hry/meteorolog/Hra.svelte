@@ -199,13 +199,13 @@
     width: 100px;
     height: 72px;
     border-radius: 16px;
-    filter: var(--cf);
     overflow: hidden;
   }
   :global([data-rezim='noc']) .mala {
-    filter: var(--cf) brightness(0.84);
+    filter: brightness(0.84);
   }
   .otaznik {
+    filter: var(--cf);
     display: grid;
     place-items: center;
     background: linear-gradient(#2b6cb0, #4a8cc4);

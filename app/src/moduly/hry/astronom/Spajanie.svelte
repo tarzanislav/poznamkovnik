@@ -209,6 +209,7 @@
     aspect-ratio: 1;
     border-radius: 14px;
     background: radial-gradient(90% 90% at 30% 10%, #2c3c86, #0d1538 75%);
+    filter: var(--cf);
   }
   li .je {
     border-color: #e6b422;
@@ -246,6 +247,7 @@
     border-radius: 24px;
     background: radial-gradient(70% 50% at 75% 15%, #34429a66, transparent), radial-gradient(60% 50% at 15% 85%, #6a3a8a44, transparent), linear-gradient(#0a1030, #1a2558);
     box-shadow: var(--tien-2);
+    filter: var(--cf);
     overflow: hidden;
   }
   .nebo svg {

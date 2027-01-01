@@ -99,6 +99,9 @@
     box-shadow: var(--tien-2);
     isolation: isolate;
   }
+  .scena > :global(svg) {
+    filter: var(--cf);
+  }
   .vec {
     position: relative;
     width: 172px;
