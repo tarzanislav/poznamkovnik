@@ -531,6 +531,7 @@
     place-items: center;
     border-radius: 8px;
     background: #b3323f;
+    filter: var(--cf);
     color: #fff;
     font-size: 11px;
     font-weight: 720;

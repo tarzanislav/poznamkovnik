@@ -510,6 +510,10 @@
   .prec i {
     opacity: 0;
   }
+  .ruka,
+  .maly {
+    filter: var(--cf);
+  }
   .ruka {
     display: flex;
     padding-left: 12px;
