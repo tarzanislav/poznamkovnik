@@ -3,14 +3,14 @@
 <script lang="ts">
   import type { Tvar } from './tvary'
 
-  let { tvary, zrkadlovo = false, vyrez = '0 0 320 220' }: { tvary: readonly Tvar[]; zrkadlovo?: boolean; vyrez?: string } = $props()
+  let { tvary, zrkadlovo = false, zive = true, vyrez = '0 0 320 220' }: { tvary: readonly Tvar[]; zrkadlovo?: boolean; /** Šípky sa hýbu; na kartičkách v zozname stoja, aby sa nekreslilo naprázdno. */ zive?: boolean; vyrez?: string } = $props()
 </script>
 
 <svg viewBox={vyrez} aria-hidden="true" focusable="false">
   <g transform={zrkadlovo ? 'translate(320 0) scale(-1 1)' : undefined}>
     {#each tvary as t, i (i)}
       {#if t.t !== undefined}<g transform={t.m}><text x={zrkadlovo ? -(t.x ?? 0) : t.x} y={t.y} font-size={t.v} fill={t.f} transform={zrkadlovo ? 'scale(-1 1)' : undefined}>{t.t}</text></g>
-      {:else}<path d={t.d} fill={t.f ?? 'none'} stroke={t.s} stroke-width={t.w} opacity={t.o} stroke-dasharray={t.c} transform={t.m} class={t.hybe} class:ostre={t.ostre} class:sipka={t.smer} style:--x={t.smer && `${t.smer[0]}px`} style:--y={t.smer && `${t.smer[1]}px`} />{/if}
+      {:else}<path d={t.d} fill={t.f ?? 'none'} stroke={t.s} stroke-width={t.w} opacity={t.o} stroke-dasharray={t.c} transform={t.m} class={zive ? t.hybe : undefined} class:ostre={t.ostre} class:sipka={zive && t.smer} style:--x={t.smer && `${t.smer[0]}px`} style:--y={t.smer && `${t.smer[1]}px`} />{/if}
     {/each}
   </g>
 </svg>

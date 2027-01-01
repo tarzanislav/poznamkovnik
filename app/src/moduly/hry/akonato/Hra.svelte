@@ -91,7 +91,7 @@
                 {@const obr = r.obrazok ? obrazokHry(r.obrazok) : undefined}
                 <li>
                   <button type="button" class="harok" onclick={() => otvor(r.id)}>
-                    <span class="obr" style:--o={r.odtien}>{#if obr}<img src={obr} alt="" loading="lazy" decoding="async" draggable="false" />{:else}<Tvary tvary={KRESBY[r.id]!.at(r.titul ?? -1)!()} />{/if}</span>
+                    <span class="obr" style:--o={r.odtien}>{#if obr}<img src={obr} alt="" loading="lazy" decoding="async" draggable="false" />{:else}<Tvary tvary={KRESBY[r.id]!.at(r.titul ?? -1)!()} zive={false} />{/if}</span>
                     <span class="popis"><b>{x.nazov}</b><span class="male">{x.veta}</span></span>
                     {#if zbierka.ma('akonato', r.id)}<span class="ma" role="img" aria-label={t.vies}><IkonaHry meno="kontrola" velkost={18} /></span>{/if}
                   </button>

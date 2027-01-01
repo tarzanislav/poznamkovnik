@@ -105,7 +105,7 @@
       <div class="situacie">
         {#each o.situacie as x (x.id)}
           <button type="button" class="harok" onclick={() => otvor(x.id)}>
-            <span class="obr" style:--o={ODTIENE[x.id]}><Tvary tvary={KRESBY[ZNAKY[x.id]!]!(cislo)} /></span>
+            <span class="obr" style:--o={ODTIENE[x.id]}><Tvary tvary={KRESBY[ZNAKY[x.id]!]!(cislo)} zive={false} /></span>
             <span class="popis"><b>{x.kratko}</b><span class="male">{x.nazov}</span></span>
             {#if zbierka.ma('prvapomoc', x.id)}<span class="ma" role="img" aria-label={t.prejdene}><IkonaHry meno="kontrola" velkost={18} /></span>{/if}
           </button>
