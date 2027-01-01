@@ -50,3 +50,13 @@ Obe sú kroky po jednom (`moduly/hry/kroky/Krokovanie.svelte`): kresba, veľký 
 - **`akonato`**: 21 rád v štyroch skupinách, id rady je v zbierke „viem to“ a po vydaní sa nemení. Kravata, motýlik a šatky sú kreslené ako v zrkadle a dajú sa otočiť; vľavo a vpravo v texte je vždy z pohľadu toho, kto si ich viaže.
 - **Uzol sa nekreslí od oka.** V `akonato/lano.ts` je krivka a zápis, ktorý prameň ide pri krížení navrchu; `hry-akonato.test.ts` z toho vypočíta Jonesov polynóm a porovná ho so správnym uzlom (osmička, ambulančný nie je babský). Skladanie látky (`skladanie.ts`) sa počíta z rozmerov.
 - Maľované obrázky kartičiek sa chytia samy podľa `obrazok` v `akonato/kresby.ts` (hárky 87 a 88).
+## Vykopávky (`vykopavky`)
+
+Želanie vlastníka z 1. 1. 2027: „ten, čo robí vykopávky a nachádza dinosaurov, prehistorických človekov, tak by sa naučil všetky praveké prehistorické obdobia od najstarších na zemi“.
+
+- **Obdobia** (`data.ts`) majú hranice z platnej medzinárodnej stupnice (International Chronostratigraphic Chart 2026-06); keď sa stupnica zmení, mení sa `data.ts` aj vety `kedy` v obsahu a skúška stráži, že sedia vo všetkých jazykoch. Hodiny hore prepočítavajú čas na jeden deň, pásik pod nimi je v správnom pomere.
+- **Jama** (`logika.ts`, `platno.ts`): platne skaly vydržia dva údery kladivkom, piesok berie štetec po zrnkách, pod skalu sa nedostane. Kto neťahá prstom, čistí tlačidlom „Po kúskoch“. Nález sa nedá pokaziť, kladivko mimo skaly len poradí vziať štetec.
+- **Kostry** (`kosti.ts`) sú vypočítané z kriviek a rozdelené na diely; živé zviera (`zvierata.ts`) je nakreslené na tých istých miestach, preto telo sadne na zložené kosti a tlačidlo Kosti ukáže oboje. Počty prstov, rohov, platní a ostňov stráži skúška; kto kresbu mení, overí ich v múzeu.
+- **Obrázky:** `hra-nalez-nadoba`, `-klin`, `-jantar`, `-amonit`, `-stopa`, `-kladivko`, `-stetec` nahradia kresbu nálezu a nástroja, `hra-<zviera>` (hárok 89) pribudne na kartu v múzeu. V jame ostáva skamenelina a v scéne s kostrou kresba z kódu, lebo len tá sedí na kosti a je v mierke s človekom.
+- **Moravianska venuša a Gánovce** sú opísané vecne; originál neandertálca je v Národnom múzeu v Prahe.
+- Id nálezov a `kostra-<zviera>` sú v zbierke objavov a po vydaní sa nemenia. Kreslí sa SVG bez vložených štýlov, lebo ich stránka nepovoľuje.

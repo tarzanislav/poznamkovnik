@@ -66,7 +66,9 @@ export const CASTI: readonly Cast[] = [
   // Astronóm 32 kB aj s textami: poloha Slnka, Mesiaca a planét, 130 hviezd, kresba oblohy a planét v kóde.
   // Prvá pomoc a Praktické rady 43 kB: 180 kresieb krokov v kóde (postavy, uzly, kravaty, skladanie látky), metronóm a krátke texty
   // v piatich jazykoch. Dlhý text krokov je zvlášť v obsahu (obj-), stiahne sa len v zvolenom jazyku.
-  { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 535 },
+  // Vykopávky 65 kB aj s textami v piatich jazykoch: dvadsaťsedem nálezov, šesť kostier, päť živých zvierat, pätnásť krajín, zem, piesok aj skala sú kreslené v kóde;
+  // ako obrázky by mali niekoľko stoviek kB a kosti by sa nedali rozobrať. Stiahne ich, len kto aktivitu otvorí.
+  { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 605 },
   // 36 obrázkov rastlín a 12 ozdôb Záhradky po 256 bodov má 485 kB; na telefóne sú až 200 bodov široké. Človek stiahne len tie,
   // ktoré v jeho záhrade práve sú.
   { nazov: 'obrázky hier', patri: (s) => OBRAZOK_HRY.test(s), strop: 1390 },

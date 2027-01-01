@@ -1,0 +1,542 @@
+{
+ "obdobia": {
+  "kvarter": {
+   "nazov": "Kvartér",
+   "kedy": "od 2,6 milióna rokov až podnes",
+   "text": "Doby ľadové sa striedali s teplejšími časmi a po stepiach chodili mamuty. Náš druh sa rozšíril takmer po celom svete."
+  },
+  "neogen": {
+   "nazov": "Neogén",
+   "kedy": "pred 23 až 2,6 miliónmi rokov",
+   "text": "Ochladilo sa a mnohé lesy ustúpili trávnatým pláňam. V Afrike začali predkovia ľudí chodiť po dvoch."
+  },
+  "paleogen": {
+   "nazov": "Paleogén",
+   "kedy": "pred 66 až 23 miliónmi rokov",
+   "text": "Po dinosauroch prišiel čas cicavcov. Objavili sa prvé veľryby, netopiere aj predkovia koní."
+  },
+  "krieda": {
+   "nazov": "Krieda",
+   "kedy": "pred 143 až 66 miliónmi rokov",
+   "text": "Rozšírili sa kvitnúce rastliny a okolo nich včely. Na konci dopadla planétka široká 10 až 15 kilometrov a dinosaury okrem vtákov vyhynuli."
+  },
+  "jura": {
+   "nazov": "Jura",
+   "kedy": "pred 201 až 143 miliónmi rokov",
+   "text": "Obrovský kontinent Pangea sa rozpadal na dva a častejšie pršalo. Medzi papraďami a ihličnanmi sa pásli dlhokrké dinosaury."
+  },
+  "trias": {
+   "nazov": "Trias",
+   "kedy": "pred 252 až 201 miliónmi rokov",
+   "text": "Všetka pevnina bola jeden kontinent, Pangea, a na nej horúce púšte. V tomto čase sa objavili prvé dinosaury."
+  },
+  "perm": {
+   "nazov": "Perm",
+   "kedy": "pred 299 až 252 miliónmi rokov",
+   "text": "Vnútro Pangey bolo jedna veľká púšť, po ktorej sa rozšírili plazy. Na konci prišlo najväčšie vymieranie v dejinách."
+  },
+  "karbon": {
+   "nazov": "Karbón",
+   "kedy": "pred 359 až 299 miliónmi rokov",
+   "text": "V teplých močiaroch rástli obrovské pralesy. Z ich stromov vzniklo čierne uhlie."
+  },
+  "devon": {
+   "nazov": "Devón",
+   "kedy": "pred 420 až 359 miliónmi rokov",
+   "text": "Moria boli plné rýb a na súši vyrástli prvé lesy. Ku koncu vyšli z vody prvé štvornohé zvieratá."
+  },
+  "silur": {
+   "nazov": "Silúr",
+   "kedy": "pred 443 až 420 miliónmi rokov",
+   "text": "Ľadovce sa roztopili a more stúplo. Vznikli prvé veľké koralové útesy a na súši sa uchytili malé rastliny."
+  },
+  "ordovik": {
+   "nazov": "Ordovik",
+   "kedy": "pred 487 až 443 miliónmi rokov",
+   "text": "V mori lovili hlavonožce s rovnou ulitou a na súši sa objavili prvé rastliny podobné machom. Na konci prišla doba ľadová a veľké vymieranie."
+  },
+  "kambrium": {
+   "nazov": "Kambrium",
+   "kedy": "pred 539 až 487 miliónmi rokov",
+   "text": "Život v mori sa rozbehol. Objavila sa väčšina hlavných skupín bezstavovcov a trilobitov bolo plné dno."
+  },
+  "proterozoikum": {
+   "nazov": "Proterozoikum",
+   "kedy": "pred 2,5 miliardy až 539 miliónmi rokov",
+   "text": "Drobné sinice vyrobili toľko kyslíka, že sa dostal aj do vzduchu. Ku koncu žili v mori prvé veľké zvieratá."
+  },
+  "archaikum": {
+   "nazov": "Archaikum",
+   "kedy": "pred 4 až 2,5 miliardami rokov",
+   "text": "Zem vychladla a vznikli prvé kontinenty. Živé boli len baktérie a vzduch by bol pre nás jedovatý."
+  },
+  "hadaikum": {
+   "nazov": "Hadaikum",
+   "kedy": "pred 4,6 až 4 miliardami rokov",
+   "text": "Mladú Zem bombardovali telesá z vesmíru a bola roztavená. Po obrovskej zrážke vznikol Mesiac."
+  }
+ },
+ "nalezy": {
+  "nadoba": {
+   "nazov": "Hlinená nádoba",
+   "vek": "asi 20 000 rokov",
+   "kde": "jaskyňa v južnej Číne",
+   "fakt": "Toľko rokov majú najstaršie známe nádoby na svete. Vyrobili ich lovci a zberači a varili v nich jedlo."
+  },
+  "venusa": {
+   "nazov": "Moravianska venuša",
+   "vek": "asi 22 800 rokov",
+   "velkost": "vysoká 7,6 cm",
+   "kde": "Moravany nad Váhom, Slovensko",
+   "fakt": "Niekto ju vyrezal z mamutieho kla. Kópiu uvidíš v Slovenskom národnom múzeu na Bratislavskom hrade."
+  },
+  "mamut": {
+   "nazov": "Mamut srstnatý",
+   "vek": "doba ľadová",
+   "velkost": "v pleciach 3 až 3,5 metra",
+   "kde": "Európa, Ázia a Severná Amerika",
+   "fakt": "Malé uši a hustá srsť ho chránili pred mrazom. Posledné mamuty žili na ostrove v Arktíde ešte pred 4 000 rokmi."
+  },
+  "malba": {
+   "nazov": "Odtlačok ruky na skale",
+   "vek": "asi 67 800 rokov",
+   "kde": "jaskyňa na ostrove Muna, Indonézia",
+   "fakt": "Človek priložil dlaň na stenu a farbu okolo nej rozprášil ústami. Je to najstaršia známa kresba na skale."
+  },
+  "ganovce": {
+   "nazov": "Neandertálec z Gánoviec",
+   "vek": "asi 105 000 rokov",
+   "kde": "Gánovce pri Poprade, Slovensko",
+   "fakt": "Lebku vyplnil minerálny prameň kameňom a ostal presný odliatok mozgovne. Našli ho v roku 1926, originál je v Národnom múzeu v Prahe."
+  },
+  "sablozuby-tiger": {
+   "nazov": "Šabľozubá mačka",
+   "vek": "doba ľadová",
+   "velkost": "očné zuby až 18 cm",
+   "kde": "Severná a Južná Amerika",
+   "fakt": "Smilodon mal krátky chvost a na korisť skôr číhal, než by ju naháňal."
+  },
+  "klin": {
+   "nazov": "Pästný klin",
+   "vek": "asi 1,6 milióna rokov",
+   "kde": "Afrika, Ázia a Európa",
+   "fakt": "Kameň v tvare kvapky slúžil na rezanie mäsa aj na prácu s drevom. Ľudia ho vyrábali viac než milión rokov."
+  },
+  "laetoli": {
+   "nazov": "Stopy z Laetoli",
+   "vek": "3,6 milióna rokov",
+   "velkost": "27 metrov dlhý chodník",
+   "kde": "Laetoli, Tanzánia",
+   "fakt": "Traja predkovia človeka prešli po mokrom sopečnom popole. Chodili po dvoch ako my."
+  },
+  "zub-zraloka": {
+   "nazov": "Zub megalodona",
+   "vek": "3,6 až 23 miliónov rokov",
+   "velkost": "až 18 cm",
+   "kde": "dno dávnych morí",
+   "fakt": "Zub dnešného žraloka bieleho má okolo 5 cm. Kostru mal megalodon z chrupavky, preto po ňom ostali hlavne zuby."
+  },
+  "jantar": {
+   "nazov": "Jantár s komárom",
+   "vek": "asi 50 miliónov rokov",
+   "kde": "pobrežie Baltského mora",
+   "fakt": "Jantár je stvrdnutá živica stromov. Hmyz, ktorý sa do nej prilepil, v nej ostal dodnes."
+  },
+  "tyranosaurus": {
+   "nazov": "Tyranosaurus",
+   "vek": "66 až 68 miliónov rokov",
+   "velkost": "dlhý 12 metrov",
+   "kde": "USA a Kanada",
+   "fakt": "Mal 60 zubov, najdlhšie až 20 cm. Ruky boli dlhé len asi meter a mali po dvoch prstoch."
+  },
+  "triceratops": {
+   "nazov": "Triceratops",
+   "vek": "66 až 68 miliónov rokov",
+   "velkost": "dlhý 9 metrov",
+   "kde": "USA",
+   "fakt": "Bylinožravec s tromi rohmi, kosteným golierom a zobákom ako papagáj."
+  },
+  "pteranodon": {
+   "nazov": "Pteranodon",
+   "vek": "asi 85 miliónov rokov",
+   "velkost": "rozpätie krídel 6 metrov",
+   "kde": "Kansas, USA",
+   "fakt": "Nebol to dinosaurus, ale lietajúci plaz. Zuby nemal a lovil ryby."
+  },
+  "stegosaurus": {
+   "nazov": "Stegosaurus",
+   "vek": "145 až 152 miliónov rokov",
+   "velkost": "dlhý 9 metrov",
+   "kde": "USA",
+   "fakt": "Platne na chrbte stáli v dvoch radoch a striedali sa. Na chvoste mal štyri ostne a mozog veľký asi ako slivka."
+  },
+  "brachiosaurus": {
+   "nazov": "Ramenná kosť brachiosaura",
+   "vek": "145 až 152 miliónov rokov",
+   "velkost": "kosť 2 metre, zviera 22 metrov",
+   "kde": "Colorado, USA",
+   "fakt": "Táto jediná kosť je dlhšia než dospelý človek. Predné nohy mal dlhšie než zadné."
+  },
+  "amonit": {
+   "nazov": "Amonit",
+   "vek": "jura",
+   "velkost": "od milimetrov po 1,8 metra",
+   "kde": "dno mora",
+   "fakt": "Príbuzný chobotníc a kalmárov býval v ulite s komôrkami. Takmer všetky amonity vyhynuli spolu s dinosaurami."
+  },
+  "stopa": {
+   "nazov": "Stopa dinosaura",
+   "vek": "koniec triasu",
+   "kde": "stvrdnuté bahno na brehu",
+   "fakt": "Bahno so stopou vyschlo na slnku a zasypala ho ďalšia vrstva. Tri štíhle prsty mali dravé dinosaury."
+  },
+  "plateosaurus": {
+   "nazov": "Plateosaurus",
+   "vek": "asi 210 miliónov rokov",
+   "velkost": "dlhý 7 metrov",
+   "kde": "Nemecko, Francúzsko a Švajčiarsko",
+   "fakt": "Jeden z prvých veľkých dinosaurov, jedol rastliny. Na ruke mal päť prstov a na palci veľký pazúr."
+  },
+  "dimetrodon": {
+   "nazov": "Dimetrodon",
+   "vek": "asi 290 miliónov rokov",
+   "velkost": "2 až 4,5 metra",
+   "kde": "Severná Amerika a Európa",
+   "fakt": "Nie je to dinosaurus, bližší je nám než im. Žil asi 60 miliónov rokov pred prvými dinosaurami."
+  },
+  "pravazka": {
+   "nazov": "Pravážka Meganeura",
+   "vek": "asi 300 miliónov rokov",
+   "velkost": "rozpätie krídel 70 cm",
+   "kde": "Commentry, Francúzsko",
+   "fakt": "Lovila v pralesoch vo vzduchu. Najväčšia dnešná vážka má krídla do 20 cm."
+  },
+  "akantostega": {
+   "nazov": "Noha akantostegy",
+   "vek": "asi 360 miliónov rokov",
+   "kde": "Grónsko",
+   "fakt": "Jedno z prvých zvierat s nohami malo na každej osem prstov. Dýchalo žiabrami aj pľúcami a žilo najmä vo vode."
+  },
+  "pancierova-ryba": {
+   "nazov": "Pancierová ryba",
+   "vek": "asi 360 miliónov rokov",
+   "velkost": "asi 4 metre",
+   "kde": "Cleveland, USA",
+   "fakt": "Dunkleosteus nemal zuby, ale ostré kostené čepele. Hlavu a hruď mu chránil pancier."
+  },
+  "morsky-skorpion": {
+   "nazov": "Morský škorpión",
+   "vek": "418 až 432 miliónov rokov",
+   "velkost": "13 až 23 cm",
+   "kde": "USA, Kanada a Estónsko",
+   "fakt": "Eurypterus mal štyri páry nôh a pár širokých vesiel, ktorými plával."
+  },
+  "ortoceras": {
+   "nazov": "Hlavonožec s rovnou ulitou",
+   "vek": "443 až 470 miliónov rokov",
+   "velkost": "ulita cez 3 metre",
+   "kde": "Severná Amerika a Európa",
+   "fakt": "Endoceras bol príbuzný dnešnej loďky. Na korisť asi číhal pri dne."
+  },
+  "trilobit": {
+   "nazov": "Trilobit",
+   "vek": "najstaršie 520 miliónov rokov",
+   "velkost": "1,5 mm až 72 cm",
+   "kde": "dno pravekých morí",
+   "fakt": "Meno má podľa troch lalokov tela. Poznáme vyše 20 000 druhov a oči mali z kryštálikov vápenca."
+  },
+  "dickinsonia": {
+   "nazov": "Dickinsonia",
+   "vek": "asi 558 miliónov rokov",
+   "velkost": "až 1,4 metra",
+   "kde": "pobrežie Bieleho mora, Rusko",
+   "fakt": "Vyzerala ako prešívaný vankúš. Zvyšky cholesterolu v skamenelinách ukázali, že to bolo zviera."
+  },
+  "stromatolit": {
+   "nazov": "Stromatolit",
+   "vek": "3,48 miliardy rokov",
+   "kde": "západná Austrália",
+   "fakt": "Vrstvu po vrstve ho stavali povlaky drobných mikróbov. Patrí k najstarším stopám života na Zemi."
+  }
+ },
+ "kostry": {
+  "dimetrodon": {
+   "zije": "Žil v perme, asi pred 290 miliónmi rokov.",
+   "porovnanie": "S plachtou na chrbte bol vysoký približne ako dospelý človek."
+  },
+  "stegosaurus": {
+   "zije": "Žil v jure, pred 152 až 145 miliónmi rokov.",
+   "porovnanie": "Od nosa po chvost meral 9 metrov, ako dve autá za sebou."
+  },
+  "triceratops": {
+   "zije": "Žil na konci kriedy, pred 68 až 66 miliónmi rokov.",
+   "porovnanie": "Meral 9 metrov a vážil okolo 10 ton."
+  },
+  "tyranosaurus": {
+   "zije": "Žil na konci kriedy, pred 68 až 66 miliónmi rokov.",
+   "porovnanie": "Meral 12 metrov a boky mal vo výške dvoch ľudí nad sebou."
+  },
+  "mamut": {
+   "zije": "Žil v dobe ľadovej, posledné mamuty ešte pred 4 000 rokmi.",
+   "porovnanie": "V pleciach mal 3 až 3,5 metra. V chobote kosti nemal, preto v kostre chýba."
+  }
+ },
+ "ludia": {
+  "afarensis": {
+   "nazov": "Australopitek",
+   "latinsky": "Australopithecus afarensis",
+   "kedy": "pred 3,7 až 3 miliónmi rokov",
+   "text": "Chodil vzpriamene, ale vedel aj liezť po stromoch. Najznámejšia je Lucy z Etiópie, merala asi 105 cm."
+  },
+  "habilis": {
+   "nazov": "Človek zručný",
+   "latinsky": "Homo habilis",
+   "kedy": "pred 2,4 až 1,4 milióna rokov",
+   "text": "Meno dostal podľa kamenných nástrojov, ktoré ležali pri jeho kostiach. Meral asi 1,2 metra."
+  },
+  "erectus": {
+   "nazov": "Človek vzpriamený",
+   "latinsky": "Homo erectus",
+   "kedy": "pred 2 miliónmi až 110 000 rokmi",
+   "text": "Prvý mal postavu podobnú našej. Z Afriky sa dostal až do východnej Ázie."
+  },
+  "neandertalec": {
+   "nazov": "Neandertálec",
+   "latinsky": "Homo neanderthalensis",
+   "kedy": "pred 400 000 až 40 000 rokmi",
+   "text": "Bol podsaditý a mozog mal aspoň taký veľký ako my. Staral sa o chorých a niektorých mŕtvych pochovával."
+  },
+  "sapiens": {
+   "nazov": "Človek rozumný",
+   "latinsky": "Homo sapiens",
+   "kedy": "od 300 000 rokov až podnes",
+   "text": "Objavil sa v Afrike a postupne osídlil takmer celý svet. To sme my, všetci ľudia na Zemi."
+  }
+ },
+ "milniky": {
+  "stopy": {
+   "nazov": "Prvé stopy",
+   "text": "Traja predkovia prešli po mokrom popole zo sopky. Chodili po dvoch."
+  },
+  "klin": {
+   "nazov": "Pästný klin",
+   "text": "Kamenný nástroj v tvare kvapky. Vyrábal sa ešte o milión rokov neskôr."
+  },
+  "ohen": {
+   "nazov": "Oheň",
+   "text": "Najstaršie známe ohniská majú asi 790 000 rokov. Ľudia sa pri nich schádzali a upravovali jedlo."
+  },
+  "malba": {
+   "nazov": "Kresby na skale",
+   "text": "Ruka obkreslená farbou, ktorú niekto rozprášil ústami."
+  },
+  "nadoba": {
+   "nazov": "Prvé nádoby",
+   "text": "Hlinené hrnce vyrobili už lovci a zberači, skôr než začali pestovať obilie."
+  }
+ },
+ "slovensko": [
+  {
+   "id": "ganovce",
+   "nazov": "Gánovce pri Poprade",
+   "text": "Odliatok mozgovne neandertálca, asi 105 000 rokov. Originál je v Prahe, verná kópia na Bratislavskom hrade a výstava je aj v múzeu v Poprade."
+  },
+  {
+   "id": "moravany",
+   "nazov": "Moravany nad Váhom",
+   "text": "Žena vyrezaná z mamutieho kla, vysoká 7,6 cm. Našiel ju roľník pri oraní."
+  },
+  {
+   "id": "sandberg",
+   "nazov": "Sandberg, Devínska Nová Ves",
+   "text": "Dnešný kopec bol kedysi dnom mora. Našli sa tu kosti a zuby žralokov, tuleňov aj veľrýb."
+  }
+ ],
+ "kviz": [
+  {
+   "id": "zem",
+   "otazka": "Aká stará je Zem?",
+   "moznosti": [
+    "Asi 4,6 miliardy rokov",
+    "Asi 4,6 milióna rokov",
+    "Asi 66 miliónov rokov"
+   ],
+   "preco": "V jednej miliarde je tisíc miliónov. Dinosaury vyhynuli len pred 66 miliónmi rokov."
+  },
+  {
+   "id": "den",
+   "otazka": "Keby dejiny Zeme trvali jeden deň, kedy by sa objavil náš druh?",
+   "moznosti": [
+    "Pár sekúnd pred polnocou",
+    "Ráno o šiestej",
+    "Presne na obed"
+   ],
+   "preco": "Človek rozumný má asi 300 000 rokov, to je z celého dňa šesť sekúnd."
+  },
+  {
+   "id": "stromatolit",
+   "otazka": "Kto postavil stromatolity?",
+   "moznosti": [
+    "Drobné mikróby",
+    "Dinosaury",
+    "Prví ľudia"
+   ],
+   "preco": "Ich povlaky rástli vrstvu po vrstve už pred 3,48 miliardy rokov."
+  },
+  {
+   "id": "trilobit",
+   "otazka": "Podľa čoho majú trilobity meno?",
+   "moznosti": [
+    "Podľa troch lalokov tela",
+    "Podľa troch očí",
+    "Podľa troch nôh"
+   ],
+   "preco": "Telo majú pozdĺž rozdelené na tri časti.",
+   "obrazok": "trilobit"
+  },
+  {
+   "id": "prsty",
+   "otazka": "Koľko prstov mala akantostega na jednej nohe?",
+   "moznosti": [
+    "Osem",
+    "Päť",
+    "Tri"
+   ],
+   "preco": "Prvé štvornohé zvieratá mali prstov viac než my."
+  },
+  {
+   "id": "uhlie",
+   "otazka": "Z čoho vzniklo čierne uhlie?",
+   "moznosti": [
+    "Z pralesov v močiaroch",
+    "Z kostí dinosaurov",
+    "Z lávy"
+   ],
+   "preco": "Väčšina ho je z lesov, ktoré rástli v karbóne."
+  },
+  {
+   "id": "vazka",
+   "otazka": "Aké veľké rozpätie krídel mala pravážka?",
+   "moznosti": [
+    "Asi 70 cm",
+    "Asi 7 cm",
+    "Asi 7 metrov"
+   ],
+   "preco": "To je viac než trikrát toľko, čo má najväčšia dnešná vážka."
+  },
+  {
+   "id": "dimetrodon",
+   "otazka": "Bol dimetrodon dinosaurus?",
+   "moznosti": [
+    "Nie, je bližší cicavcom",
+    "Áno, a najväčší zo všetkých",
+    "Áno, ale vedel lietať"
+   ],
+   "preco": "Žil asi 60 miliónov rokov pred prvými dinosaurami.",
+   "obrazok": "dimetrodon"
+  },
+  {
+   "id": "pangea",
+   "otazka": "Ako sa volal kontinent, v ktorom bola spojená všetka pevnina?",
+   "moznosti": [
+    "Pangea",
+    "Austrália",
+    "Grónsko"
+   ],
+   "preco": "Rozpadať sa začal ku koncu triasu."
+  },
+  {
+   "id": "rohy",
+   "otazka": "Koľko rohov mal triceratops?",
+   "moznosti": [
+    "Tri",
+    "Jeden",
+    "Päť"
+   ],
+   "preco": "Dva dlhé nad očami a jeden krátky na nose."
+  },
+  {
+   "id": "ostne",
+   "otazka": "Kde mal stegosaurus ostne?",
+   "moznosti": [
+    "Na chvoste",
+    "Na nose",
+    "Na kolenách"
+   ],
+   "preco": "Štyri ostne na konci chvosta a na chrbte dva rady platní."
+  },
+  {
+   "id": "rex",
+   "otazka": "Koľko prstov mal tyranosaurus na jednej ruke?",
+   "moznosti": [
+    "Dva",
+    "Päť",
+    "Osem"
+   ],
+   "preco": "A celá ruka mala len asi meter."
+  },
+  {
+   "id": "pteranodon",
+   "otazka": "Čo bol pteranodon?",
+   "moznosti": [
+    "Lietajúci plaz",
+    "Vták",
+    "Dinosaurus"
+   ],
+   "preco": "S dinosaurami mal len spoločných dávnych predkov.",
+   "obrazok": "pteranodon"
+  },
+  {
+   "id": "koniec",
+   "otazka": "Čo sa stalo pred 66 miliónmi rokov?",
+   "moznosti": [
+    "Dopadla veľká planétka",
+    "Začala sa doba ľadová",
+    "Objavili sa ľudia"
+   ],
+   "preco": "Dopad zatienil slnko, rastliny prestali rásť a tri štvrtiny druhov zvierat vyhynuli."
+  },
+  {
+   "id": "jantar",
+   "otazka": "Čo je jantár?",
+   "moznosti": [
+    "Stvrdnutá živica stromov",
+    "Kameň zo sopky",
+    "Zub žraloka"
+   ],
+   "preco": "Preto sa v ňom nájde aj hmyz, ktorý sa prilepil.",
+   "obrazok": "nalez-jantar"
+  },
+  {
+   "id": "megalodon",
+   "otazka": "Prečo sa z megalodona nachádzajú hlavne zuby?",
+   "moznosti": [
+    "Kostru mal z chrupavky",
+    "Zuby mal zo zlata",
+    "Kosti zjedli ryby"
+   ],
+   "preco": "Chrupavka sa rozpadne, zub je najtvrdší a ostane."
+  },
+  {
+   "id": "mamut",
+   "otazka": "Kedy žili posledné mamuty?",
+   "moznosti": [
+    "Asi pred 4 000 rokmi",
+    "Pred 66 miliónmi rokov",
+    "Pred 100 rokmi"
+   ],
+   "preco": "Vydržali na ostrove v Arktíde.",
+   "obrazok": "mamut"
+  },
+  {
+   "id": "gano",
+   "otazka": "Čo sa našlo v Gánovciach pri Poprade?",
+   "moznosti": [
+    "Odliatok mozgovne neandertálca",
+    "Kostra tyranosaura",
+    "Zub megalodona"
+   ],
+   "preco": "Lebku vyplnil kameň z minerálneho prameňa."
+  }
+ ]
+}
