@@ -135,7 +135,8 @@ export function namalujOblak(druh: Oblak, sirka: number, vyska: number, { noc = 
       const h = H[j * sirka + i]!
       const k = (j * sirka + i) * 4
       if (h <= 0) continue
-      const a = Math.min(1, h / d.mekkost)
+      // Dolu sa vrstva rozplynie, aby nemala rovný okraj tam, kde sa obrázok končí.
+      const a = Math.min(1, h / d.mekkost) * hla(Math.min(1, (1 - y) / 0.22))
       // Svetlo prichádza zľava zhora: kde smerom k nemu hustota klesá, tam je kraj osvetlený.
       const sused = H[Math.max(0, j - posun) * sirka + ((i - posun + sirka) % sirka)]!
       const bok = Math.max(-1, Math.min(1, (h - Math.max(-0.35, sused)) * 2.2)) * d.bok

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Obrazovka náučnej aktivity a rád: hlavička, obsah, ktorý sa posúva alebo vypĺňa celú plochu, a okno „Ako na to“ so zdrojmi. -->
 <script lang="ts">
-  import type { Snippet } from 'svelte'
+  import { type Snippet, untrack } from 'svelte'
   import { spat as krokSpat } from '../../../lib/cesta.svelte'
   import { txt } from '../../../lib/vzhlad.svelte'
   import Ikona from '../../../prvky/Ikona.svelte'
@@ -32,6 +32,24 @@
   void nacitajZvuk()
   $effect(() => () => uspiZvuky())
 
+  // Nová obrazovka sa začína hore; návrat na úvod aktivity tam, kde ho človek opustil.
+  let obsah = $state<HTMLElement>()
+  let pred = untrack(() => nazov ?? '')
+  let uvod = 0
+  $effect.pre(() => {
+    void nazov
+    untrack(() => {
+      if (obsah && pred === '') uvod = obsah.scrollTop
+    })
+  })
+  $effect(() => {
+    const teraz = nazov ?? ''
+    untrack(() => {
+      if (obsah && pred !== teraz) obsah.scrollTop = teraz === '' ? uvod : 0
+      pred = teraz
+    })
+  })
+
   function otvorAko() {
     ako = true
     void nacitajZdroje(id).then((z) => (zdroje = z)).catch(() => {})
@@ -45,7 +63,7 @@
     <button class="tl-ikona" aria-label={htxt().objavy.ako} onclick={otvorAko}><Ikona meno="info" /></button>
     {#if sZvukom}<button class="tl-ikona" aria-label={htxt().obal.zvuk} aria-pressed={zvuk.zapnuty} onclick={zvuk.prepni}><IkonaHry meno={zvuk.zapnuty ? 'zvuk' : 'ticho'} /></button>{/if}
   </header>
-  <div class="obsah" class:pevna>{@render children()}</div>
+  <div class="obsah" class:pevna bind:this={obsah}>{@render children()}</div>
   <canvas class="iskry" {@attach pripojIskry} aria-hidden="true"></canvas>
 </div>
 

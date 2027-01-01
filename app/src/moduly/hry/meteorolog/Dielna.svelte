@@ -113,7 +113,7 @@
     {#if oblaky}<p class="zaklad cisla">{t.zakladna(zakladna(teplota, vlhkost))}</p>{/if}
   </div>
   <div class="harok paky">
-    <label><span>{t.teplota}</span><input type="range" class="teplo" min="-15" max="35" bind:value={teplota} aria-valuetext="{teplota} °C" /><b class="cisla">{teplota} °C</b></label>
+    <label><span>{t.teplota}</span><input type="range" class="teplo" min="-15" max="35" bind:value={teplota} aria-valuetext="{teplota} °C" /><b class="cisla">{teplota < 0 ? `−${-teplota}` : teplota} °C</b></label>
     <label><span>{t.vlhkost}</span><input type="range" class="voda" min="10" max="100" step="2" bind:value={vlhkost} aria-valuetext="{vlhkost} %" /><b class="cisla">{vlhkost} %</b></label>
     <div class="volba" role="radiogroup" aria-label={t.vzduch}><span>{t.vzduch}</span>{#each t.stupa as s, i (i)}<button type="button" role="radio" aria-checked={stupa === i} onclick={() => ((stupa = i), zahraj('vyber'))}>{s}</button>{/each}</div>
     <div class="volba" role="radiogroup" aria-label={t.vietor}><span>{t.vietor}</span>{#each t.vetry as s, i (i)}<button type="button" role="radio" aria-checked={vietor === i} onclick={() => ((vietor = i), zahraj('vyber'))}>{s}</button>{/each}</div>
@@ -190,7 +190,7 @@
   }
   label {
     display: grid;
-    grid-template-columns: 5.2em minmax(0, 1fr) 3.6em;
+    grid-template-columns: 5.8em minmax(0, 1fr) 3.6em;
     gap: 8px;
     align-items: center;
     font-size: 0.9375rem;
@@ -255,7 +255,8 @@
   }
   .volba button {
     flex: 1 1 auto;
-    min-width: 0;
+    min-width: min-content;
+    overflow-wrap: normal;
     min-height: 44px;
     padding: 2px 6px;
     border: 0;

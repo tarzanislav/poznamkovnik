@@ -25,7 +25,7 @@ const VZHLAD: Readonly<Record<Jav, Vzhlad>> = {
   rosa: { oblaky: [], sero: 0, slnko: 1 },
   inovat: { oblaky: [['cirrus', 0.3, 0, 0.5]], sero: 0, slnko: 1 },
   dazdSoSnehom: { oblaky: [['altostratus', 1, 0, 0.9], ['nimbostratus', 0.85, -0.05, 0.7]], sero: 0.6, slnko: 0 },
-  duha: { oblaky: [['stratocumulus', 0.9, -0.1, 0.45]], sero: 0.24, slnko: 0 },
+  duha: { oblaky: [['altostratus', 0.8, 0, 0.86], ['nimbostratus', 0.9, -0.1, 0.66]], sero: 0.3, slnko: 0 },
   burka: { oblaky: [['altostratus', 0.7, 0, 0.9], ['cumulonimbus', 1, -0.05, 0.8]], sero: 0.82, slnko: 0 },
   krupy: { oblaky: [['altostratus', 0.7, 0, 0.9], ['cumulonimbus', 1, -0.05, 0.8]], sero: 0.86, slnko: 0 },
   fujavica: { oblaky: [['altostratus', 1, 0, 1], ['nimbostratus', 0.5, -0.1, 0.75]], sero: 0.45, slnko: 0 },
@@ -112,7 +112,7 @@ export class Scena {
     this.jesen = ku(this.jesen, s.teplota <= 13 ? 1 : 0, 2)
     const p = PADA[this.j] ?? [0, 0, 0]
     this.pada = this.pada.map((x, i) => ku(x, p[i]!, 1))
-    this.sneh = s.teplota <= 1 ? Math.min(1, this.sneh + dt * 0.14 * p[1]) : s.teplota > 2 ? Math.max(0, this.sneh - dt * 0.05 * s.teplota) : this.sneh
+    this.sneh = s.teplota <= 1 ? Math.min(1, this.sneh + dt * 0.3 * p[1]) : s.teplota > 2 ? Math.max(0, this.sneh - dt * 0.05 * s.teplota) : this.sneh
     this.mlaky = Math.min(1, Math.max(0, this.mlaky + dt * (p[0] * 0.14 - 0.05)))
     this.inovat = ku(this.inovat, this.j === 'inovat' || (this.j === 'hmla' && s.teplota < 0) ? 1 : 0, 2)
     this.rosa = ku(this.rosa, this.j === 'rosa' ? 1 : 0, 2)
@@ -149,7 +149,7 @@ export class Scena {
       while (y < kam) ((y += 0.025 + this.r() * 0.03), (x += (this.r() - 0.5) * sirka), b.push([x, Math.min(kam, y)]))
       return b
     }
-    const body = ciara(0.3 + this.r() * 0.45, 0.44, 0.72, 0.075)
+    const body = ciara(0.24 + this.r() * 0.34, 0.44, 0.69, 0.07)
     return { body, vetvy: [3, 6].flatMap((i) => (body[i] ? [ciara(body[i]![0], body[i]![1], body[i]![1] + 0.1 + this.r() * 0.08, 0.13)] : [])) }
   }
 
@@ -168,7 +168,8 @@ export class Scena {
         c.fillStyle = `rgb(240 244 255 / ${(this.noc - 0.3) * (1 - this.sero * 1.2) * (0.35 + q * 0.3)})`
         c.fillRect(x * w, y * h, q * 1.4, q * 1.4)
       }
-    const [sx, sy, sr] = [w * 0.2, h * 0.2, Math.min(w, h) * 0.072]
+    // Na telefóne je hore lístok s názvom, preto je slnko nižšie.
+    const [sx, sy, sr] = [w * 0.2, h * (h > w * 0.95 && w < 500 ? 0.37 : 0.24), Math.min(w, h) * 0.072]
     if (this.slnko > 0.03) {
       const z = c.createRadialGradient(sx, sy, sr * 0.5, sx, sy, sr * 5.5)
       const f = mix([255, 226, 130], [214, 222, 246], this.noc)
@@ -191,17 +192,17 @@ export class Scena {
     for (const v of this.vrstvy) {
       const o = obrazOblaku(v.oblak, v.noc)
       const vys = h * v.siaha
-      const sir = Math.max(vys * 2, w)
-      const x = -((this.posun * (v.oblak === 'cirrus' ? 0.4 : 1) * h) % sir)
+      const sir = Math.ceil(Math.max(vys * 2, w))
+      const x = -Math.round((this.posun * (v.oblak === 'cirrus' ? 0.4 : 1) * h) % sir)
       c.globalAlpha = v.sila
       // Búrkový mrak je jeden a stojí, ostatné sa opakujú bez švu.
       if (v.oblak === 'cumulonimbus') c.drawImage(o, w / 2 - sir * 0.53, h * v.kde, sir, vys)
-      else for (let q = x; q < w; q += sir) c.drawImage(o, q, h * v.kde, sir + 0.5, vys)
+      else for (let q = x; q < w; q += sir) c.drawImage(o, 1, 0, o.width - 2, o.height, q, h * v.kde, sir, vys)
       c.globalAlpha = 1
     }
     // ── Dúha: je vždy oproti slnku, preto slnko na obrázku nie je ──
     if (this.duha > 0.02) {
-      const [dx, dy, dr] = [w * 0.56, h * 0.8, Math.min(w * 0.62, h * 0.66)]
+      const [dx, dy, dr] = [w * 0.5, h * 0.76, Math.min(w * 0.47, h * 0.62)]
       c.lineWidth = dr * 0.021
       ;['#e8403a', '#f5903a', '#f7dc4a', '#56c46a', '#3aa6e8', '#4a5fd8', '#8a4cc8'].forEach((f, i) => {
         c.strokeStyle = f
@@ -291,7 +292,7 @@ export class Scena {
     // ── Čo padá ──
     const spolu = Math.min(1, dazd + snehu + krup)
     if (spolu > 0.02) {
-      const pocet = Math.round(this.kvapky.length * Math.min(1, Math.max(dazd, snehu, krup) * (w > 700 ? 1 : 0.72)))
+      const pocet = Math.round(this.kvapky.length * Math.min(1, Math.max(dazd, snehu, krup) * (w > 700 ? 1 : 0.85)))
       for (let i = 0; i < pocet; i++) {
         const k = this.kvapky[i]!
         const druh = i % 10
@@ -347,12 +348,14 @@ export class Scena {
   private dom(c: CanvasRenderingContext2D, x: number, y: number, v: number, svetlo: (f: readonly number[], k?: number) => number[]): void {
     const [s, st] = [v * 0.62, v * 0.5]
     // Dym ukazuje, odkiaľ fúka.
-    for (let i = 0; i < 7; i++) {
-      const k = (this.cas * 0.22 + i / 7) % 1
-      c.fillStyle = `rgb(235 240 246 / ${0.5 * (1 - k) * (1 - this.noc * 0.5)})`
-      c.beginPath()
-      c.arc(x + s * 0.34 + this.vietor * k * v * 0.62 + Math.sin(k * 7 + i) * v * 0.03, y - v * 1.02 - k * v * (0.72 - this.vietor * 0.16), v * (0.04 + k * 0.11), 0, 7)
-      c.fill()
+    for (let i = 0; i < 16; i++) {
+      const k = (this.cas * 0.13 + i / 16) % 1
+      const [dx, dy, q] = [x + s * 0.34 + this.vietor * k ** 1.15 * v * 0.78 + Math.sin(k * 6 + i * 1.7) * v * 0.035, y - v * 1.02 - k ** 0.8 * v * (0.74 - this.vietor * 0.17), v * (0.05 + k * 0.17)]
+      const z = c.createRadialGradient(dx, dy, 0, dx, dy, q)
+      z.addColorStop(0, `rgb(238 242 247 / ${0.34 * (1 - k) * (1 - this.noc * 0.45)})`)
+      z.addColorStop(1, 'rgb(238 242 247 / 0)')
+      c.fillStyle = z
+      c.fillRect(dx - q, dy - q, 2 * q, 2 * q)
     }
     c.fillStyle = rgb(svetlo([156, 92, 76]))
     c.fillRect(x + s * 0.26, y - v * 1.0, v * 0.11, v * 0.3)

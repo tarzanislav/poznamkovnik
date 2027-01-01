@@ -20,7 +20,7 @@
   },
   "dazd": {
    "nazov": "Déšť",
-   "text": "Kapičky v oblaku se srážejí a rostou, dokud je vzduch udrží.",
+   "text": "Kapičky v oblaku se srážejí a rostou, až je vzduch neudrží.",
    "uloha": "déšť",
    "rada": "Vzduch stoupá pomalu, chybí už jen vlhkost nad 80 %."
   },

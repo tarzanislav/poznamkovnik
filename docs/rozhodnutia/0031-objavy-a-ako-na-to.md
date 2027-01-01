@@ -50,3 +50,7 @@ Obe sú kroky po jednom (`moduly/hry/kroky/Krokovanie.svelte`): kresba, veľký 
 - **`akonato`**: 21 rád v štyroch skupinách, id rady je v zbierke „viem to“ a po vydaní sa nemení. Kravata, motýlik a šatky sú kreslené ako v zrkadle a dajú sa otočiť; vľavo a vpravo v texte je vždy z pohľadu toho, kto si ich viaže.
 - **Uzol sa nekreslí od oka.** V `akonato/lano.ts` je krivka a zápis, ktorý prameň ide pri krížení navrchu; `hry-akonato.test.ts` z toho vypočíta Jonesov polynóm a porovná ho so správnym uzlom (osmička, ambulančný nie je babský). Skladanie látky (`skladanie.ts`) sa počíta z rozmerov.
 - Maľované obrázky kartičiek sa chytia samy podľa `obrazok` v `akonato/kresby.ts` (hárky 87 a 88).
+
+## Meteorológ
+
+Dielňa počasia (`meteorolog/pocasie.ts`) má jednoduché pravidlá, ktoré idú správnym smerom: oblak vznikne, keď vzduch stúpa, hmla a rosa, keď stojí; výška základne oblakov je 125 m na stupeň rozdielu teploty a rosného bodu. Návod hovorí, že je to zjednodušenie. Krajinu (`scena.ts`) kreslí plátno najviac 30-krát za sekundu; kto má obmedzený pohyb, tomu obloha neblýska. Dúha a slnko nie sú nikdy na jednom obrázku, lebo dúha je vždy oproti slnku. Oblaky (`mraky.ts`) sa počítajú zo šumu bod po bode, každý z desiatich druhov podľa znakov z atlasu. Rady do búrky pred vydaním prečíta vlastník.
