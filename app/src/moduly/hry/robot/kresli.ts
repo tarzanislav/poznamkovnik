@@ -3,7 +3,7 @@
 // zem, veci a robot podľa riadkov. Poloha robota sa počíta z kroku a času, kresba si nič nepamätá.
 
 import { nahodaZo } from '../nahoda'
-import { kresliRobota, kresliVec, type Nalada, type Vec } from './postava'
+import { kresliMalovanehoRobota, kresliMalovanuVec, kresliRobota, kresliVec, type Nalada, type Obrazky, type Vec } from './postava'
 import { jeVoda, kusov, policko, riadkov, type Smer, type Stav, type Udalost, VPRED } from './svet'
 
 /** Výška políčka a útesu k jeho šírke. */
@@ -38,7 +38,6 @@ export function zmeraj(s: Stav, sirka: number, vyska: number, o: Okraje = BEZ_OK
   return { w, h, d: w * UTES, x: o.vlavo + o.vpravo === 0 ? volne : x, y: o.hore + (vyska - o.hore - r * h - w * (UTES - 0.55)) / 2 }
 }
 
-export type Obrazky = Partial<Readonly<Record<Vec | 'hore' | 'dole' | 'vlavo' | 'vpravo', HTMLImageElement | undefined>>>
 /** Čo sa práve deje s robotom: z ktorého stavu do ktorého a ako ďaleko to je (0 až 1). */
 export interface Dej {
   readonly pred: Stav
@@ -405,8 +404,6 @@ export function poza({ dej, cas, oslava }: Obraz): Poza {
   return p
 }
 
-const NA_SMER = ['hore', 'vpravo', 'dole', 'vlavo'] as const
-
 export class Kreslic {
   readonly #more = document.createElement('canvas')
   readonly #zem = document.createElement('canvas')
@@ -414,7 +411,8 @@ export class Kreslic {
   #m: Miera = { w: 1, h: 1, d: 1, x: 0, y: 0 }
   #sirka = 0
   #vyska = 0
-  obrazky: Obrazky = {}
+  /** Maľované veci; kým nie sú načítané všetky, kreslí sa kódom. */
+  obrazky: Obrazky | undefined
 
   /** Nový ostrov alebo iná veľkosť: more a zem sa namaľujú nanovo. */
   priprav(s: Stav, sirka: number, vyska: number, okraje: Okraje = BEZ_OKRAJOV): void {
@@ -506,7 +504,7 @@ export class Kreslic {
     const [sx, sy] = this.stred(x, y)
     const daj = (v: Vec, velkost: number, kolko = 1, posun = 0) => this.#vec(k, v, sx, sy + posun * this.#m.w, velkost, o.cas, kolko, true)
     switch (z) {
-      case 'T': return daj((x * 7 + y * 3) % 3 === 1 && !this.obrazky.strom ? 'strom2' : 'strom', 0.88 + ((x * 5 + y * 11) % 4) * 0.03)
+      case 'T': return daj((x * 7 + y * 3) % 3 === 1 && !this.obrazky ? 'strom2' : 'strom', 0.88 + ((x * 5 + y * 11) % 4) * 0.03)
       case 'R': return daj('skala', 0.86)
       case 'o': return daj('kaluz', 0.98)
       case 'k': return daj('kluc', 0.66)
@@ -524,7 +522,6 @@ export class Kreslic {
 
   #vec(k: K, v: Vec, x: number, y: number, velkost: number, cas: number, kolko: number, sTienom: boolean): void {
     const c = this.#m.w * velkost
-    const obr = this.obrazky[v]
     const zem = this.#m.h * 0.3
     if (sTienom && v !== 'kaluz') this.#tien(k, x + c * 0.07, y + zem, c * (v === 'kluc' || v === 'suciastka' ? 0.26 : v === 'brana' ? 0.48 : 0.38))
     k.save()
@@ -535,17 +532,8 @@ export class Kreslic {
       k.translate(x - c / 2, y + zem - c * 0.88)
       k.scale(c / 100, c / 100)
     }
-    if (obr) {
-      if (v === 'brana') {
-        // Maľovaná brána sa po otvorení ponorí do zeme.
-        k.beginPath()
-        k.rect(-10, -30, 120, 122)
-        k.clip()
-        k.translate(0, kolko * 78)
-      }
-      if (v === 'suciastka' && kolko > 1) for (const [px, py] of ([[0, 12], [-16, 0], [16, 0], [0, -16]] as const).slice(0, kolko)) k.drawImage(obr, 22 + px, 30 + py, 56, 56)
-      else k.drawImage(obr, 0, v === 'kluc' || v === 'suciastka' ? Math.sin(cas * 2.2) * 2.5 : 0, 100, 100)
-    } else kresliVec(k, v, cas, kolko)
+    if (this.obrazky) kresliMalovanuVec(k, this.obrazky, v, cas, kolko, c)
+    else kresliVec(k, v, cas, kolko)
     k.restore()
   }
   #tien(k: K, x: number, y: number, r: number, alfa = 0.3): void {
@@ -580,9 +568,9 @@ export class Kreslic {
     k.rotate(p.naklon)
     k.scale((c / 100) * p.sx, (c / 100) * p.sy)
     k.translate(-50, -90)
-    const obr = this.obrazky[NA_SMER[p.smer]!]
-    if (obr) k.drawImage(obr, 0, -4, 100, 100)
-    else kresliRobota(k, { smer: p.smer, nalada: p.nalada, krok: p.krok, lampa: p.nalada === 'rozmysla' ? 1 : (Math.sin(o.cas * 3) + 1) / 2 })
+    const postoj = { smer: p.smer, nalada: p.nalada, krok: p.krok, lampa: p.nalada === 'rozmysla' ? 1 : (Math.sin(o.cas * 3) + 1) / 2 }
+    if (this.obrazky) (k.translate(0, -4), kresliMalovanehoRobota(k, this.obrazky, postoj, c))
+    else kresliRobota(k, postoj)
     k.restore()
     if (p.voda > 0) {
       for (const i of [0, 1]) {

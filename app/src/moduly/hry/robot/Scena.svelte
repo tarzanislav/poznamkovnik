@@ -4,7 +4,8 @@
   import { untrack } from 'svelte'
   import { nacitajObrazok, obrazokHry } from '../obrazky'
   import { malyPohyb } from '../pohyb'
-  import { BEZ_OKRAJOV, type Dej, Kreslic, type Obrazky, type Okraje } from './kresli'
+  import { BEZ_OKRAJOV, type Dej, Kreslic, type Okraje } from './kresli'
+  import { MALBY, type Obrazky } from './postava'
   import type { Stav } from './svet'
 
   let { ostrov, dej, trvanie, oslava = false, popis, okraje = BEZ_OKRAJOV }: {
@@ -20,7 +21,6 @@
     okraje?: Okraje
   } = $props()
 
-  const MENA = ['hore', 'dole', 'vlavo', 'vpravo', 'strom', 'kaluz', 'kluc', 'brana', 'debna', 'ciel', 'nabijacka', 'suciastka'] as const
   let platno = $state<HTMLCanvasElement>()
   let rozmer = $state.raw<readonly [number, number]>([0, 0])
   const kreslic = new Kreslic()
@@ -62,8 +62,8 @@
       zobud()
     })
     rezim.observe(document.documentElement, { attributeFilter: ['data-rezim'] })
-    void Promise.all(MENA.map(async (m) => [m, await nacitajObrazok(obrazokHry(`robot-${m}`))] as const)).then((o) => {
-      kreslic.obrazky = Object.fromEntries(o.filter(([, v]) => v)) as Obrazky
+    void Promise.all(MALBY.map(async (m) => [m, await nacitajObrazok(obrazokHry(`robot-${m}`))] as const)).then((o) => {
+      if (o.every(([, v]) => v)) kreslic.obrazky = Object.fromEntries(o) as Obrazky
       zobud()
     })
     return () => {
