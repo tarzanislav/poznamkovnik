@@ -32,14 +32,21 @@ Nová ochrana (rozhodnutie [0026](../rozhodnutia/0026-hybridne-sifrovanie.md)) j
 
 ## 4. Skúška na skúšobnom účte, asi 15 minút
 
-Váš účet sa jej netýka. Treba **iný prehliadač**, než v ktorom Poznámkovník používate (napríklad Edge alebo Firefox), na počítači aj v telefóne.
+Váš účet sa jej netýka. Treba **iný prehliadač**, než v ktorom Poznámkovník používate. Súkromné okno nestačí a Firefox na počítači to nevie.
 
-1. V telefóne v druhom prehliadači otvorte aplikáciu, pridajte ju na plochu, zvoľte **Začať písať** a napíšte poznámku.
-2. Pripojte k nej druhý prehliadač na počítači: v telefóne **Rodina** → **Pridať moje zariadenie**, na počítači **Už Poznámkovník používam** → **Moje**.
-3. V telefóne: **Nastavenia** → **Nová ochrana** → **Zapnúť novú ochranu**. Má to trvať najviac pár sekúnd a ukáže sa **Tvoj účet ju má**.
+| | Poznámkovník máte v | na skúšku použite |
+|---|---|---|
+| počítač | Chrome | Edge (vo Windows už je) |
+| počítač | Edge | Chrome |
+| telefón s Androidom | Chrome | Samsung Internet, Edge alebo Firefox |
+| iPhone | Safari | Chrome |
+
+1. **Telefón.** V druhom prehliadači otvorte `app.poznamkovnik.app`, pridajte ho na plochu podľa krokov na obrazovke a otvorte ikonou. Zvoľte **Začať písať** a napíšte poznámku „skúšobný účet“.
+2. **Počítač.** V druhom prehliadači urobte to isté, ale zvoľte **Už Poznámkovník používam** → **Moje** → **Nasnímať kód** alebo **Ukázať kód**. V telefóne otvorte **Rodina** → **Pridať moje zariadenie**. Poznámka „skúšobný účet“ sa má ukázať na počítači.
+3. **Telefón: Nastavenia** → **Nová ochrana** → **Zapnúť novú ochranu.** Má to trvať najviac pár sekúnd a ukáže sa **Tvoj účet ju má**.
 4. Napíšte niečo v telefóne aj na počítači. Oboje sa má ukázať na druhej strane.
-5. Telefón úplne zavrite a otvorte. Poznámky tam majú byť a hore nesmie byť chyba.
-6. Skúšobný účet zmažte: **Nastavenia** → **Zmazať účet**.
+5. Skúšobný Poznámkovník v telefóne úplne zavrite a otvorte. Poznámky tam majú byť a hore nesmie byť chyba.
+6. Skúšobný účet zmažte: **Nastavenia** → **Zmazať účet**. Potom skúšobnú ikonu odstráňte z plochy.
 
 **Keď čokoľvek nesedí, skončite tu.** Ochrana vášho účtu ostáva vypnutá, všetko funguje ako doteraz a nikam sa neponáhľa.
 
