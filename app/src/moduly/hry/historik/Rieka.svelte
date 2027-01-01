@@ -227,7 +227,7 @@
   .svet {
     position: relative;
     height: 100%;
-    overflow: hidden;
+    overflow: clip;
   }
   .svet button {
     position: absolute;
