@@ -362,9 +362,19 @@
   }
   .stav {
     display: flex;
-    flex-wrap: wrap;
     gap: 6px;
+    align-items: center;
     justify-content: space-between;
+  }
+  .stav .stitok {
+    flex: none;
+  }
+  /* Pri tlačidle Odznova sa dlhšia veta na úzkom telefóne zalomí. */
+  .stav .vyzva {
+    flex: 0 1 auto;
+    min-width: 0;
+    border-radius: 20px;
+    text-align: center;
   }
   .stitok {
     display: flex;

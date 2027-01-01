@@ -330,6 +330,7 @@
       <div class="lava">
         {#if u}<p class="harok zadanie"><span>{t.ulohy[u.id as keyof typeof t.ulohy].co}</span><span class="chcem">{#each geny as g (g)}<b>{podoba(g, u.chcem[g]!)}</b>{/each}</span></p>{/if}
         <div class="luka"><Luka />
+          {#if u}<span class="znovu"><Odznova zacate={vrhov > 0} zacni={odznova} vypnute={vyhra !== undefined || (mladata.length > 0 && vylihnute < VRH)} /></span>{/if}
           <p class="sprava" role="status">{#if sprava}<span class="stitok">{sprava}</span>{/if}</p>
           {#if mladata.length > 0}
             <div class="vrh" bind:this={hniezdo}>
@@ -378,7 +379,7 @@
         <div class="ovladanie">
           <button type="button" class="tl hlavne" disabled={!par || mladata.length > 0} onclick={() => void krizit()}><IkonaHry meno="hviezdicka" />{nadej === 0 ? t.krizitNic : t.krizit}</button>
           <button type="button" class="tl" aria-pressed={prepustit} disabled={mladata.length > 0} onclick={() => ((prepustit = !prepustit), (sprava = prepustit ? t.komuPustit : ''))}>{t.pustit}</button>
-          {#if u}<button type="button" class="tl" disabled={vyhra !== undefined || (mladata.length > 0 && vylihnute < VRH)} onclick={porad}><IkonaHry meno="pomoc" />{htxt().stol.pomoc}</button><Odznova zacate={vrhov > 0} zacni={odznova} vypnute={vyhra !== undefined || (mladata.length > 0 && vylihnute < VRH)} />{/if}
+          {#if u}<button type="button" class="tl" disabled={vyhra !== undefined || (mladata.length > 0 && vylihnute < VRH)} onclick={porad}><IkonaHry meno="pomoc" />{htxt().stol.pomoc}</button>{/if}
         </div>
       </div>
       {#if vyhra && u}
@@ -656,6 +657,16 @@
     border-style: dashed;
     border-color: rgb(20 40 50 / 0.6);
   }
+  /* V rohu lúky, kde nezaberá miesto tlačidlám ani na úzkom telefóne. */
+  .znovu {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 3;
+  }
+  .znovu:not(:empty) + .sprava {
+    left: 64px;
+  }
   .sprava {
     position: absolute;
     top: 10px;
@@ -778,6 +789,12 @@
   }
   .ovladanie .hlavne {
     flex-grow: 2;
+  }
+  /* Na najužšom telefóne majú prednosť slová. */
+  @media (max-width: 340px) {
+    .ovladanie :global(svg) {
+      display: none;
+    }
   }
   .dna {
     display: flex;
