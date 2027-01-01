@@ -39,7 +39,15 @@ export function hex(l: number, c: number, h: number): string {
   }
 }
 
-const DUHOVE = [false, true].map((noc) => Array.from({ length: 96 }, (_, i) => hex(noc ? 0.8 : 0.7, 0.19, 10 + (i * 360) / 96)))
+/** Dúha ide cez prvých jedenásť žiarivých pasteliek a späť na začiatok: žltá je v nej svetlá a modrá tmavá, ako ich čaká oko. */
+const DUHOVE = [0, 1].map((noc) =>
+  Array.from({ length: 96 }, (_, i) => {
+    const [kde, zvysok] = [Math.floor((i * 11) / 96), ((i * 11) / 96) % 1]
+    const [a, b] = [PASTELKY[kde]!, PASTELKY[(kde + 1) % 11]!]
+    const medzi = (x: number, y: number) => x + (y - x) * zvysok
+    return hex(medzi(a[noc as 0 | 1], b[noc as 0 | 1]), medzi(a[2], b[2]), medzi(a[3], b[3] < a[3] ? b[3] + 360 : b[3]))
+  }),
+)
 /** Farba dúhy; `t` je otočenie v celých dúhach. */
 export const duha = (t: number, noc: boolean): string => DUHOVE[Number(noc)]![Math.floor((t - Math.floor(t)) * 96) % 96]!
 

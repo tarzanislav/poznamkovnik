@@ -8,8 +8,10 @@ import { DLZKA_DUHY, HRUBKY, kopie, STRANA, type Tah, type Usek, useky } from '.
 type Vlastnosti = Omit<Tah, 'body'>
 /** Strana malého plátna so žiarou v bodoch. */
 const ZIARA = 320
-/** Po koľkých ťahoch sa odloží zastávka a koľko ich naraz je; jedna má pár megabajtov. */
-const [PO_TAHOCH, ZASTAVOK] = [12, 3]
+/** Zastávka je odložený stav papiera. Nová príde, keď by sa od poslednej muselo prekresliť priveľa bodov alebo ťahov. */
+const [PO_BODOCH, PO_TAHOCH] = [90, 10]
+/** Koľko bajtov smú zastávky zabrať; podľa veľkosti papiera ich je dve až osem. */
+const MIESTA_NA_ZASTAVKY = 40_000_000
 
 /** Nakreslí úseky vo všetkých kópiách. `m` je mierka plátna. */
 export function kresliUseky(c: CanvasRenderingContext2D, m: number, t: Vlastnosti, co: readonly Usek[], noc: boolean): void {
@@ -94,14 +96,17 @@ export class Platno {
     }
     for (let i = od; i < tahy.length; i++) {
       this.#useky(tahy[i]!, useky(tahy[i]!.body))
-      if (tahy.length - i <= PO_TAHOCH * ZASTAVOK) this.#odloz(i + 1)
+      this.#odloz(tahy, i + 1)
     }
     this.#tahy = tahy
   }
 
-  #odloz(tahov: number): void {
-    if (tahov % PO_TAHOCH !== 0 || this.#zastavky.some((z) => z.tahov === tahov)) return
-    const stara = this.#zastavky.length >= ZASTAVOK ? this.#zastavky.shift() : undefined
+  #odloz(tahy: readonly Tah[], tahov: number): void {
+    const od = this.#zastavky.at(-1)?.tahov ?? 0
+    const body = tahy.slice(od, tahov).reduce((n, t) => n + t.body.length / 2, 0)
+    if (tahov <= od || (body < PO_BODOCH && tahov - od < PO_TAHOCH)) return
+    const najviac = Math.max(2, Math.min(8, Math.floor(MIESTA_NA_ZASTAVKY / (4 * this.#vrstvy[0]!.canvas.width ** 2))))
+    const stara = this.#zastavky.length >= najviac ? this.#zastavky.shift() : undefined
     const platna = this.#vrstvy.map((c, i) => {
       const p = stara?.platna[i] ?? nove(c.canvas.width)
       zmaz(p)
@@ -123,7 +128,7 @@ export class Platno {
   ukonci(t: Tah, tahy: readonly Tah[]): void {
     this.#kus(t, useky(t.body, this.#hotovych, true, this.#cesta))
     this.#tahy = tahy
-    this.#odloz(tahy.length)
+    this.#odloz(tahy, tahy.length)
   }
   #kus(t: Tah, co: readonly Usek[]): void {
     this.#useky(t, co)
