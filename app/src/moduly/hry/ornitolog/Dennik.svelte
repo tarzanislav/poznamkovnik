@@ -110,7 +110,6 @@
   }
   .obr {
     display: block;
-    padding: 4px;
     filter: var(--cf);
     transition: transform var(--pohyb) var(--krivka);
   }

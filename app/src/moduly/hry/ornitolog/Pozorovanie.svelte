@@ -116,7 +116,7 @@
     }
     sosovka.style.filter = mutne > 0.35 ? `blur(${mutne.toFixed(1)}px)` : 'none'
     // Pri okraji sa okulár zastaví skôr než výhľad, aby ho krajina neodrezala.
-    const [ox, oy] = [Math.max(D * 0.34, Math.min(W - D * 0.34, x)), Math.max(D * 0.34, Math.min(H - D * 0.4, y))]
+    const [ox, oy] = [Math.max(D * 0.44, Math.min(W - D * 0.44, x)), Math.max(D * 0.46, Math.min(H - D * 0.46, y))]
     okular.style.transform = `translate(${(ox - D / 2).toFixed(1)}px, ${(oy - D / 2).toFixed(1)}px)`
   }
   function snimka(dt: number) {

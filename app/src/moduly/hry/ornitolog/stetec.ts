@@ -112,19 +112,26 @@ export function pole(k: K, p: Pole, mier: number): void {
   k.restore()
 }
 
-/** Oblosť: tieň na odvrátenej strane a svetlo zľava hore. */
-export function oblost(l: List, g: readonly Gula[], sila = 1, tien = '48,26,38'): void {
-  const r = Math.max(...g.map((x) => x[2]))
+/**
+ * Oblosť: tieň na odvrátenej strane a svetlo zľava hore. Hlava dostane do `g` aj kus tela a maľuje sa len do svojho obrysu
+ * `len`; na krku tak nevznikne hrana.
+ */
+export function oblost(l: List, g: readonly Gula[], sila = 1, tien = '160,134,122', len: readonly Gula[] = g): void {
+  const r = Math.max(...len.map((x) => x[2]))
   const t = new List(l.m, l.okraj)
-  t.k.fillStyle = `rgba(${tien},${0.5 * sila})`
-  t.k.fill(obrys(g, -2))
+  t.k.fillStyle = `rgba(${tien},${sila})`
+  t.k.fill(obrys(len))
   t.k.globalCompositeOperation = 'destination-out'
   t.k.fillStyle = 'rgba(0,0,0,0.2)'
   for (let i = 0; i < 9; i++) t.k.fill(obrys(g, r * 0.07 * i, -r * 0.055 * i, -r * 0.075 * i))
+  // Násobením ostanú farby v tieni sýte; žltá by inak zosivela.
+  l.k.save()
+  l.k.globalCompositeOperation = 'multiply'
+  t.na(l.k)
+  l.k.restore()
   l.vnutri(() => {
-    t.na(l.k)
-    l.k.fillStyle = `rgba(255,250,232,${0.06 * sila})`
-    for (let i = 4; i < 11; i++) l.k.fill(obrys(g, r * 0.085 * i, -r * 0.05 * i, -r * 0.066 * i))
+    l.k.fillStyle = `rgba(255,250,232,${(len === g ? 0.06 : 0.045) * sila})`
+    for (let i = 4; i < 11; i++) l.k.fill(obrys(len.slice(0, Math.ceil(len.length * 0.8)), r * 0.085 * i, -r * 0.05 * i, -r * 0.066 * i))
   })
 }
 
@@ -138,7 +145,7 @@ export interface Pierka {
   readonly von?: number
 }
 /** Pierka rastú od chvosta k hlave, aby sa prekrývali ako naozaj, a berú farbu miesta, kde začínajú. */
-export function pierka(l: List, g: readonly Gula[], p: Pierka, n: Nahoda, kam: List = l): void {
+export function pierka(l: List, g: readonly Gula[], p: Pierka, n: Nahoda, krk = 0): void {
   const { width: w, height: h } = l.c
   const px = l.k.getImageData(0, 0, w, h).data
   const vahy: number[] = []
@@ -150,9 +157,12 @@ export function pierka(l: List, g: readonly Gula[], p: Pierka, n: Nahoda, kam: L
     miesta.push({ i: vahy.findIndex((x) => x >= v), u: n() * TAU, r: Math.sqrt(n()) * 1.01 })
   }
   miesta.sort((a, b) => b.i - a.i)
-  const k = kam.k
+  const { k } = l
   k.save()
-  k.clip(obrys(g, -1.3))
+  const orez = obrys(g, -1.3)
+  // Na krku pierka prečnievajú cez hruď.
+  if (krk) orez.addPath(obrys(g.slice(-7), -krk))
+  k.clip(orez)
   k.lineCap = 'round'
   for (const { i, u, r } of miesta) {
     const [cx, cy, cr] = g[i]!

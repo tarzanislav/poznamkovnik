@@ -223,8 +223,9 @@ export function vyhlad(vtaky: readonly ZivyVtak[], x: number, y: number, dosah: 
   }
   return kto
 }
-/** Výška stredu tela nad nohami. */
-export const stred = (z: ZivyVtak): number => z.y - (z.cinnost === 'kruzi' || z.cinnost === 'let' || z.cinnost === 'lezie' || z.cinnost === 'bubnuje' ? 0 : velkostVKrajine(z.v) * z.mier * (z.cinnost === 'plava' ? 0.16 : 0.34))
+const VYSOKI: readonly IdVtaka[] = ['volavka', 'bocian']
+/** Výška stredu tela nad nohami; pri dlhonohých vyššie, aby bola vo výhľade aj hlava. */
+export const stred = (z: ZivyVtak): number => z.y - (z.cinnost === 'kruzi' || z.cinnost === 'let' || z.cinnost === 'lezie' || z.cinnost === 'bubnuje' ? 0 : velkostVKrajine(z.v) * z.mier * (z.v.id === 'labut' ? 0.34 : z.cinnost === 'plava' ? 0.16 : VYSOKI.includes(z.v.id) ? 0.56 : z.v.cm > 30 && z.v.id !== 'straka' && z.v.id !== 'sojka' && z.v.id !== 'kukucka' ? 0.5 : 0.36))
 /** Rozostrenie v bodoch: 0 je ostro. */
 export const rozostrenie = (ostrost: number, dialka: number): number => Math.max(0, Math.abs(ostrost - dialka) - 0.045) * 22
 export const jeOstre = (ostrost: number, dialka: number): boolean => rozostrenie(ostrost, dialka) < 0.7

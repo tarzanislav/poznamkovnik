@@ -334,7 +334,7 @@ export function bidla(p: Prostredie, w: number, h: number): readonly Bidlo[] {
   if (p === 'voda') {
     return [
       { druh: 'hladina', x: w * 0.55, y: h * 0.51, dialka: 0.78, mier: 0.8, volno: w * 0.17 }, { druh: 'hladina', x: w * 0.42, y: h * 0.7, dialka: 0.4, volno: w * 0.2 },
-      { druh: 'plytcina', x: w * 0.8, y: h * 0.63, dialka: 0.56, mier: 1.05, doprava: false },
+      { druh: 'plytcina', x: w * 0.79, y: h * 0.63, dialka: 0.56, mier: 0.94, doprava: false },
       na(KONARE.voda(w, h), 0.74, { dialka: 0.24, mier: 1.1 }),
       { druh: 'obloha', x: w * 0.5, y: h * 0.2, dialka: 0.92, volno: Math.min(w * 0.3, 150) },
     ]

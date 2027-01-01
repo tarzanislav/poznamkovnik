@@ -39,7 +39,7 @@ function maluj(zaklad: Nacrt, meno: string, m: number, kridla: boolean): Listy {
   t.k.fillStyle = d.f
   t.k.fill(obrys(husto))
   t.vnutri(() => d.polia.forEach((p) => pole(t.k, p, m)))
-  oblost(t, husto, d.tien ?? 0.86, d.tien ? '60,66,104' : undefined)
+  oblost(t, husto, d.tien ?? 1, d.tien ? '172,178,196' : undefined)
   pierka(t, husto, d.pierka, n)
   d.vzor?.(t, n)
   chvost(von.telo, d.chvost)
@@ -61,8 +61,8 @@ function maluj(zaklad: Nacrt, meno: string, m: number, kridla: boolean): Listy {
   h.k.fillStyle = d.fh
   h.k.fill(obrys(hustoH))
   h.vnutri(() => d.poliaHlavy.forEach((p) => pole(h.k, p, m)))
-  oblost(h, hustoH, d.tien ?? 0.8, d.tien ? '60,66,104' : undefined)
-  pierka(h, hustoH, d.pierkaHlavy, n)
+  oblost(h, zahusti([...d.hlava, ...d.telo.slice(0, 3)]), d.tien ?? 0.92, d.tien ? '172,178,196' : undefined, hustoH)
+  pierka(h, hustoH, d.pierkaHlavy, n, 7)
   d.vzorHlavy?.(h, n)
   const { k } = von.hlava
   d.podHlavou?.(k)

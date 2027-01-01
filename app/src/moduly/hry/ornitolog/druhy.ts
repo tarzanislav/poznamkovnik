@@ -144,7 +144,7 @@ export const DRUHY: Readonly<Record<IdVtaka, Nacrt>> = {
     polia: [
       { b: [[98, 86], [130, 104], [162, 138], [178, 160], [156, 152], [126, 128], [102, 116]], f: '#8fa763', m: 4 },
       { b: [[146, 168], [162, 160], [174, 168], [158, 178]], f: '#f8f6e6', m: 3 },
-      { b: [[84, 138], [98, 158], [116, 166]], f: '#3c4f6a', s: 4, m: 3, a: 0.5 },
+      { b: [[84, 140], [98, 158], [114, 166]], f: '#54658a', s: 3, m: 3, a: 0.34 },
     ],
     poliaHlavy: [
       { b: [[64, 66], [78, 56], [98, 58], [110, 74], [100, 75], [82, 69]], f: '#2f7fd2', m: 1 },
@@ -312,7 +312,7 @@ export const DRUHY: Readonly<Record<IdVtaka, Nacrt>> = {
     hlava: [[55, 86, 19], [69, 104, 22]],
     os: [74, 110],
     f: '#fdfcf8',
-    tien: 0.6,
+    tien: 0.95,
     fh: '#1b1b23',
     polia: [
       { b: [[40, 92], [72, 84], [96, 100], [92, 118], [72, 136], [44, 128]], f: '#1b1b23', m: 2 },
@@ -592,7 +592,7 @@ export const DRUHY: Readonly<Record<IdVtaka, Nacrt>> = {
     os: [84, 148],
     f: '#fefdfa',
     fh: '#fefdfa',
-    tien: 0.5,
+    tien: 0.85,
     polia: [{ b: [[70, 168], [120, 190], [176, 178], [150, 200], [90, 200]], f: '#c9d3e0', m: 9 }],
     poliaHlavy: [{ b: [[46, 46], [52, 40], [62, 43], [58, 48], [50, 54]], f: '#1b191c', m: 0.5 }],
     pierka: { n: 620, d: 13, s: 3, rozdiel: 0.1 },
@@ -623,7 +623,7 @@ export const DRUHY: Readonly<Record<IdVtaka, Nacrt>> = {
     os: [106, 110],
     f: '#aebbc7',
     fh: '#fbfaf6',
-    tien: 0.7,
+    tien: 1,
     polia: [{ b: [[92, 118], [124, 124], [170, 140], [150, 152], [116, 146]], f: '#eceae4', m: 5 }],
     poliaHlavy: [
       { b: [[92, 92], [110, 92], [126, 108], [112, 128], [98, 116]], f: '#b9c4cd', m: 4 },
@@ -712,7 +712,7 @@ export const DRUHY: Readonly<Record<IdVtaka, Nacrt>> = {
     os: [96, 104],
     f: '#fefdf9',
     fh: '#fefdf9',
-    tien: 0.55,
+    tien: 0.9,
     polia: [{ b: [[84, 122], [124, 140], [166, 134], [150, 146], [100, 142]], f: '#d3d9df', m: 7 }],
     poliaHlavy: [{ b: [[50, 48], [60, 43], [67, 46], [60, 50]], f: '#1c1a1e', m: 0.5 }],
     pierka: { n: 620, d: 12, s: 2.700, rozdiel: 0.1 },

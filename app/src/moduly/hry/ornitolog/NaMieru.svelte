@@ -35,6 +35,7 @@
     }
     zahrajSilno('hviezda')
     vybuchZ(scena)
+    scena?.scrollIntoView({ block: 'nearest' })
     zbierka.objav('ornitolog', `mieru-${u.id}`)
     if (ULOHY.every((x) => splnena(x.id))) konfety()
   }
@@ -196,12 +197,6 @@
     background: var(--pero);
     color: var(--na-pere);
   }
-  @media (max-width: 719.9px) {
-    h3,
-    .skryte {
-      display: none;
-    }
-  }
   .obraz {
     display: grid;
     place-items: center;
@@ -282,6 +277,12 @@
   .cast [aria-pressed='true'] {
     border-color: var(--pero);
     background: var(--pero-jemne);
+  }
+  @media (max-width: 719.9px) {
+    h3,
+    .cast.skryte {
+      display: none;
+    }
   }
   @media (min-width: 720px) {
     .prepinac {
