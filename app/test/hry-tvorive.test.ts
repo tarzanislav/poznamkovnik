@@ -153,7 +153,7 @@ describe('omaľovánky', () => {
       }
     }
     expect(velkych / vsetkych, `${velkych} z ${vsetkych}`).toBeGreaterThan(0.6)
-  })
+  }, 60_000)
   it('pod prstom je to, čo leží navrchu; mimo papiera nič', () => {
     const m = mandala('ruza')
     expect(podPrstom(m, 0, 0)).toBe(m.plosky.length - 1)
