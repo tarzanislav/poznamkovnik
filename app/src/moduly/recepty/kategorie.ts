@@ -30,7 +30,8 @@ const RANAJKY = slova(
   'prazenic', 'omelet', 'volsk\\p{L} ok', 'hemenex', 'natierk', 'pomazank', 'hummus', 'ovsen', 'ovesn', 'krupicov', 'musli', 'granol', 'toast', 'hriank', 'topink', 'sendvic', 'chlebic', 'chl(?:ie|e)b v[oe] v[ae]j', 'michan\\p{L}* v[ae]j', 'tortill\\p{L} s[oe] syr',
   'scrambled', 'porridge', 'oatmeal', 'overnight oats', 'sandwich', 'fried egg', 'french toast', '\\p{L}*ruhrei', 'spiegelei', '\\p{L}*aufstrich', 'haferbrei', 'haferflock', 'griessbrei', 'яичниц', 'омлет', 'бутерброд', 'овсян', 'манн', 'каша', 'паштет', 'гренк',
   // Slané muffiny sú k desiate, nie k sladkému.
-  '(?:slan|syrov)\\p{L}* (?:syrov\\p{L}* )?muffin', 'cheese muffin',
+  '(?:slan|syrov|vaj[ei]\\p{L})\\p{L}* (?:syrov\\p{L}* )?muffin', 'cheese muffin', 'egg muffin',
+  'smoothie', 'lassi', 'jogurtov\\p{L}* pohar', '(?:chrumkav|krupav)\\p{L}* (?:cicer|cizrn)',
 )
 const PRILOHA = slova(
   'zemiakova kas', 'bramborova kas', 'pyre', 'pire', 'hranolk', 'knedl', '(?:pecen|varen|opekan|chrumkav|krupav)\\p{L}* (?:zemiak|brambor)', 'dusen\\p{L}* (?:kys\\p{L}* )?(?:kapust|zel|ryz)', 'ryz[ae]\\s*$', 'tzatzik', 'tatarsk\\p{L} omack', 'loks[ei]', 'coleslaw',
@@ -39,7 +40,7 @@ const PRILOHA = slova(
 /** Názov, ktorý znie ako príloha, ale je sladký: ovocné knedle. */
 const S_OVOCIM = slova('ovoc', 'sliv', 'svest', 'jahod', 'marhul', 'merun', 'cucoried', 'boruv', 'visn', 'tvaroh', 'fruit', 'plum', 'zwetschg', 'pflaum', 'marill', 'obst', 'фрукт')
 const SLADKE = slova(
-  'opekanc', 'bobalk', 'zemlovk', 'sulan[ck]', 'skubank', 'baranok', 'beranek', 'rozteky', '(?:vanilkov|kokosov)\\p{L}* (?:rozk|rohl)', 'banan\\p{L}* chleb', 'vafl', 'kremes', 'kremrol', 'karamel', 'pusink', 'de[sz]+ert', 'lekvar', 'rezy', 'ryzov\\p{L}* nakyp',
+  'pecen\\p{L}* jabl[ck]', 'baked apple', 'bratapfel', 'opekanc', 'bobalk', 'zemlovk', 'sulan[ck]', 'skubank', 'baranok', 'beranek', 'rozteky', '(?:vanilkov|kokosov)\\p{L}* (?:rozk|rohl)', 'banan\\p{L}* chleb', 'vafl', 'kremes', 'kremrol', 'karamel', 'pusink', 'de[sz]+ert', 'lekvar', 'rezy', 'ryzov\\p{L}* nakyp',
   'banana bread', 'crumble', 'waff(?:le|el)', 'creme br', 'crepe', 'gingerbread', 'donut', 'scone', 'bananenbrot', 'milchreis', 'nachtisch', 'lebkuchen', 'вафл', 'пряник', 'десерт', 'шарлотк', 'безе', 'сырник',
 )
 const PECIVO = slova('vianock', 'vanock', 'tycink')

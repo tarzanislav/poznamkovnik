@@ -20,7 +20,7 @@ describe('časti zoznamu receptov', () => {
     expect(new Set(vsetky)).toEqual(new Set(zbierka[0]!.map((r) => r.id)))
     // Časť s jedným či dvoma receptami by zoznam len drobila.
     for (const c of casti) expect(c.recepty.length, c.cast).toBeGreaterThanOrEqual(5)
-    expect(Object.fromEntries(casti.map((c) => [c.cast, c.recepty.length]))).toEqual({ polievky: 16, s_masom: 34, bez_masa: 17, prilohy: 12, ranajky: 15, pecivo: 8, sladke: 26 })
+    expect(Object.fromEntries(casti.map((c) => [c.cast, c.recepty.length]))).toEqual({ polievky: 16, s_masom: 39, bez_masa: 23, prilohy: 14, ranajky: 22, pecivo: 8, sladke: 30 })
   })
   it('časť „bez mäsa“ je naozaj bez neho a v časti s mäsom nie je nič označené „bez mäsa“', () => {
     for (const r of zbierka[0]!) {

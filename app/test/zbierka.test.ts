@@ -65,7 +65,7 @@ describe('zbierka receptov', () => {
     const SMIE: Readonly<Record<string, RegExp>> = {
       '': /^(?:vod|zelenin|prilo|utier|uter|papier|papir|cest|test|kost|platk|kus|semen|kol|para|par|obal|uden|uzen|mlet|kurac|kurec)/,
       'zb-kuraci-paprikas': /^(?:halusk|knedl|cestovin|testovin)/, 'zb-svieckova': /^knedl/, 'zb-lokse': /^(?:kapust|zel|mak)/, 'zb-leco': /^(?:chleb|zemiak|brambor)/,
-      'zb-prazenica': /^chleb/, 'zb-bryndzova-natierka': /^(?:chlieb|chleb)/, 'zb-vyprazany-syr': /^syr/, 'zb-kapustnica': /^s[ou]l/, 'zb-bryndzove-halusky': /^(?:mast|sadl)/, 'zb-knedle-s-udenym': /^(?:kapust|zel)/, 'zb-tortilla-so-syrom': /^syr/, 'zb-tvarohova-natierka': /^(?:chlieb|chleb)/, 'zb-velkonocna-plnka': /^bylink/, 'zb-cestoviny-s-pestom': /^pesto/,
+      'zb-prazenica': /^chleb/, 'zb-bryndzova-natierka': /^(?:chlieb|chleb)/, 'zb-vyprazany-syr': /^syr/, 'zb-kapustnica': /^s[ou]l/, 'zb-bryndzove-halusky': /^(?:mast|sadl)/, 'zb-knedle-s-udenym': /^(?:kapust|zel)/, 'zb-tortilla-so-syrom': /^syr/, 'zb-tvarohova-natierka': /^(?:chlieb|chleb)/, 'zb-velkonocna-plnka': /^bylink/, 'zb-cestoviny-s-pestom': /^pesto/, 'zb-cheesecake-bez-pecenia': /^krem/,
     }
     const slovo = (r: ReceptZbierky) => [r.nazov, ...r.suroviny.flatMap((s) => [s.nazov, s.poznamka ?? ''])].flatMap(slova).map((nazov) => ({ nazov }))
     expect(

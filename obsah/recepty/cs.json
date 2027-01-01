@@ -2687,5 +2687,447 @@
       "Rozmixuj je s kakaem, medem a mlékem, dokud nejsou hladké a krémové. Mixér občas zastav a setři okraje.",
       "Podávej hned, než se rozteče."
     ]
+  },
+  "cestoviny-z-jedneho-hrnca": {
+    "nazov": "Těstoviny z jednoho hrnce",
+    "suroviny": [
+      "1 cibule",
+      "2 stroužky česneku",
+      "250 g cherry rajčat",
+      "400 g špaget",
+      "400 g krájených rajčat (z plechovky)",
+      "3 lžíce olivového oleje",
+      "1 lžička soli",
+      "1 l zeleninového vývaru",
+      "1 svazek bazalky",
+      "50 g strouhaného parmazánu"
+    ],
+    "kroky": [
+      "Cibuli a česnek nakrájej na tenké plátky, cherry rajčata na poloviny.",
+      "Do širokého hrnce dej špagety, oboje rajčata, cibuli, česnek, olivový olej a sůl a zalij horkým vývarem.",
+      "Přiveď k varu a vař na středním ohni 10 minut, často míchej. Hotové jsou, když jsou špagety měkké a ze zbytku vývaru je hustá omáčka.",
+      "Vmíchej natrhanou bazalku a posyp parmazánem."
+    ]
+  },
+  "gnocchi-so-spenatom": {
+    "nazov": "Gnocchi se špenátem",
+    "suroviny": [
+      "800 g gnocchi (z obchodu)",
+      "2 lžíce másla",
+      "2 stroužky česneku",
+      "200 g čerstvého špenátu",
+      "200 ml smetany na vaření",
+      "1/2 lžičky soli",
+      "špetka muškátového oříšku",
+      "50 g strouhaného parmazánu"
+    ],
+    "kroky": [
+      "Gnocchi opékej na polovině másla 8 minut, dokud nejsou zlaté; vařit je netřeba. Vyndej je na talíř.",
+      "Na zbytku másla opékej 1 minutu utřený česnek, přidej špenát a míchej 2 minuty, dokud nezvadne.",
+      "Přilij smetanu, přidej sůl a muškátový oříšek a vař 3 minuty, dokud omáčka nezhoustne.",
+      "Vrať gnocchi, promíchej a posyp parmazánem."
+    ]
+  },
+  "quesadilla-s-kuracim": {
+    "nazov": "Quesadilla s kuřecím masem",
+    "suroviny": [
+      "400 g kuřecích prsou",
+      "2 lžíce oleje",
+      "1 červená paprika",
+      "1 cibule",
+      "1 lžička mletého kmínu",
+      "1/2 lžičky soli",
+      "4 pšeničné tortilly",
+      "200 g strouhaného eidamu",
+      "150 g zakysané smetany"
+    ],
+    "kroky": [
+      "Prsa nakrájej na malé kostky a na oleji je opékej 6 minut, dokud nejsou uprostřed bez růžových míst.",
+      "Přidej papriku a cibuli na tenké proužky, kmín a sůl a opékej ještě 5 minut.",
+      "Na polovinu každé tortilly dej eidam, maso se zeleninou a znovu eidam a tortillu přelož.",
+      "Opékej je na suché pánvi 3 minuty z každé strany, dokud se eidam nerozteče. Nakrájej na trojúhelníky a podávej se zakysanou smetanou."
+    ]
+  },
+  "kuracie-v-medovej-omacke": {
+    "nazov": "Kuřecí v medové omáčce",
+    "suroviny": [
+      "300 g rýže",
+      "600 ml vody",
+      "1 lžička soli",
+      "600 g kuřecích prsou",
+      "2 lžíce kukuřičného škrobu",
+      "3 lžíce oleje",
+      "3 stroužky česneku",
+      "4 lžíce sójové omáčky",
+      "3 lžíce medu",
+      "1 lžíce octa",
+      "1 lžíce sezamových semínek"
+    ],
+    "kroky": [
+      "Rýži propláchni, zalij vodou, přidej sůl a přiveď k varu. Přikryj a na mírném ohni dus 15 minut. Odstav a nech 10 minut dojít.",
+      "Prsa nakrájej na kostky a promíchej je s kukuřičným škrobem. Na oleji je opékej 8 minut, dokud nejsou zlatá a uprostřed bez růžových míst.",
+      "Přidej utřený česnek a míchej 1 minutu. Přilij sójovou omáčku, med a ocet a vař 3 minuty, dokud není omáčka lesklá a hustá.",
+      "Posyp sezamovými semínky a podávej s rýží. Rýži, která zbude, dej do hodiny do lednice a sněz ji druhý den."
+    ]
+  },
+  "losos-v-papieri": {
+    "nazov": "Losos pečený v papíru",
+    "suroviny": [
+      "300 g lososa",
+      "200 g cukety",
+      "1 citron",
+      "150 g cherry rajčat",
+      "2 lžíce olivového oleje",
+      "1/2 lžičky soli",
+      "1 lžíce nasekaného kopru"
+    ],
+    "kroky": [
+      "Troubu předehřej na 200 °C. Lososa rozděl na dva kusy, cuketu a citron nakrájej na tenká kolečka a cherry rajčata na poloviny.",
+      "Na dva velké archy papíru na pečení rozlož cuketu, na ni lososa, citron a rajčata. Polij olivovým olejem, posyp solí a koprem a papír zabal jako balíček.",
+      "Peč na plechu 18 minut. Losos je hotový, když se dá vidličkou snadno rozdělit; s teploměrem má uprostřed aspoň 75 °C.",
+      "Balíček otvírej opatrně, jde z něj horká pára."
+    ]
+  },
+  "lososova-miska": {
+    "nazov": "Rýžová miska s lososem",
+    "suroviny": [
+      "200 g rýže",
+      "400 ml vody",
+      "1/2 lžičky soli",
+      "3 lžíce sójové omáčky",
+      "1 lžíce medu",
+      "300 g lososa",
+      "1 salátová okurka",
+      "1 mrkev",
+      "1 avokádo",
+      "1 lžíce sezamových semínek"
+    ],
+    "kroky": [
+      "Troubu předehřej na 200 °C. Rýži propláchni, zalij vodou, přidej sůl a přiveď k varu. Přikryj a na mírném ohni dus 15 minut. Odstav a nech 10 minut dojít.",
+      "Sójovou omáčku smíchej s medem a polovinou potři lososa. Peč ho 15 minut, dokud se nedá vidličkou snadno rozdělit; s teploměrem má uprostřed aspoň 75 °C.",
+      "Okurku nakrájej na kolečka, mrkev nastrouhej a avokádo nakrájej na plátky.",
+      "Do dvou misek rozděl rýži, zeleninu a natrhaného lososa, polij zbytkem omáčky a posyp sezamovými semínky."
+    ]
+  },
+  "tofu-s-arasidovou-omackou": {
+    "nazov": "Tofu s arašídovou omáčkou",
+    "suroviny": [
+      "400 g tofu",
+      "3 lžíce oleje",
+      "400 g brokolice",
+      "4 lžíce arašídového másla",
+      "3 lžíce sójové omáčky",
+      "1 lžíce medu",
+      "2 lžíce citronové šťávy",
+      "1 stroužek česneku",
+      "100 ml vody",
+      "30 g nesolených arašídů"
+    ],
+    "kroky": [
+      "Tofu osuš utěrkou, nakrájej na kostky a na oleji ho opékej 10 minut ze všech stran dozlatova.",
+      "Brokolici rozděl na malé růžičky, vař je 4 minuty a slij.",
+      "Arašídové máslo, sójovou omáčku, med, citronovou šťávu, utřený česnek a vodu rozmíchej a ohřívej 2 minuty, dokud není omáčka hladká.",
+      "Tofu s brokolicí polij omáčkou a posyp nasekanými arašídy."
+    ]
+  },
+  "wrap-s-hummusom": {
+    "nazov": "Wrap s hummusem",
+    "suroviny": [
+      "1 mrkev",
+      "1 červená paprika",
+      "1 salátová okurka",
+      "1 římský salát",
+      "2 pšeničné tortilly",
+      "150 g hummusu",
+      "50 g fety"
+    ],
+    "kroky": [
+      "Mrkev nastrouhej, papriku a okurku nakrájej na tenké proužky a salát natrhej.",
+      "Tortilly krátce ohřej na suché pánvi, ať jsou vláčné.",
+      "Potři je hummusem a rozlož na něj zeleninu a rozdrobenou fetu.",
+      "Spodek založ, sviň je natěsno a rozkroj napůl."
+    ]
+  },
+  "plnene-bataty": {
+    "nazov": "Plněné batáty",
+    "suroviny": [
+      "4 batáty",
+      "2 lžíce olivového oleje",
+      "240 g sterilovaných černých fazolí (bez nálevu)",
+      "150 g sterilované kukuřice",
+      "1 lžička mletého kmínu",
+      "1 lžička soli",
+      "150 g bílého jogurtu",
+      "1 lžíce citronové šťávy"
+    ],
+    "kroky": [
+      "Troubu předehřej na 200 °C. Batáty umyj, propíchej vidličkou, potři polovinou olivového oleje a peč 45 minut, dokud nejsou úplně měkké.",
+      "Na zbytku oleje ohřívej 4 minuty fazole a kukuřici s kmínem a polovinou soli.",
+      "Jogurt smíchej s citronovou šťávou a zbytkem soli.",
+      "Batáty podélně nařízni, dužinu trochu rozmačkej, naplň fazolemi s kukuřicí a navrch dej jogurt."
+    ]
+  },
+  "pizza-z-tortilly": {
+    "nazov": "Rychlá pizza z tortilly",
+    "suroviny": [
+      "4 lžíce rajčatové passaty",
+      "1/2 lžičky oregana",
+      "špetka soli",
+      "2 pšeničné tortilly",
+      "125 g mozzarelly",
+      "100 g cherry rajčat",
+      "1 lžíce olivového oleje",
+      "1 svazek bazalky"
+    ],
+    "kroky": [
+      "Troubu předehřej na 220 °C a plech vylož papírem na pečení.",
+      "Passatu smíchej s oreganem a solí a potři jí tortilly.",
+      "Rozlož na ně natrhanou mozzarellu a cherry rajčata překrojená na poloviny a pokapej olivovým olejem.",
+      "Peč 8 minut, dokud nejsou okraje zlaté a mozzarella rozteklá. Posyp lístky bazalky a nakrájej na čtvrtiny."
+    ]
+  },
+  "pikantny-karfiol": {
+    "nazov": "Pikantní květák z trouby",
+    "suroviny": [
+      "800 g květáku",
+      "100 g hladké mouky",
+      "150 ml mléka",
+      "1 lžička soli",
+      "1 lžička sladké papriky",
+      "100 g strouhanky",
+      "4 lžíce kečupu",
+      "2 lžíce medu",
+      "1/2 lžičky mletého chilli",
+      "1 lžíce oleje",
+      "200 g zakysané smetany"
+    ],
+    "kroky": [
+      "Troubu předehřej na 200 °C a plech vylož papírem na pečení. Květák rozděl na malé růžičky.",
+      "Mouku, mléko, sůl a papriku rozmíchej na husté těstíčko. Růžičky v něm namoč, obal ve strouhance a rozlož na plech.",
+      "Peč 25 minut, dokud nejsou zlaté.",
+      "Kečup, med, chilli a olej krátce ohřej, vmíchej do nich květák a na plechu ho peč ještě 8 minut.",
+      "Podávej se zakysanou smetanou."
+    ]
+  },
+  "kuracie-spizy": {
+    "nazov": "Kuřecí špízy",
+    "suroviny": [
+      "600 g kuřecích prsou",
+      "3 lžíce olivového oleje",
+      "1 lžíce citronové šťávy",
+      "1 lžička oregana",
+      "1 lžička soli",
+      "2 stroužky česneku",
+      "1 červená paprika",
+      "1 červená cibule"
+    ],
+    "kroky": [
+      "Prsa nakrájej na kostky se stranou asi 3 cm a smíchej je s olivovým olejem, citronovou šťávou, oreganem, solí a utřeným česnekem. Nech 20 minut v lednici.",
+      "Dřevěné špejle zatím namoč do vody, aby se nepřipálily.",
+      "Papriku a cibuli nakrájej na čtverečky a na špejle je střídej s masem.",
+      "Špízy opékej na rozpálené pánvi nebo grilu 14 minut a obracej je. Rozkroj největší kousek: uprostřed má být bez růžových míst, s teploměrem má aspoň 75 °C."
+    ]
+  },
+  "bulgurovy-salat": {
+    "nazov": "Bulgurový salát",
+    "suroviny": [
+      "200 g bulguru",
+      "400 ml vody",
+      "1 lžička soli",
+      "2 svazky petrželové natě",
+      "300 g rajčat",
+      "1 salátová okurka",
+      "4 lžíce olivového oleje",
+      "3 lžíce citronové šťávy"
+    ],
+    "kroky": [
+      "Bulgur zalij vroucí vodou, přidej polovinu soli, přikryj a nech 15 minut nabobtnat. Načechrej ho vidličkou a nech vychladnout.",
+      "Petrželovou nať nasekej, rajčata a okurku nakrájej na malé kostky.",
+      "Olivový olej smíchej s citronovou šťávou a zbytkem soli.",
+      "Všechno promíchej a nech 10 minut odležet."
+    ]
+  },
+  "mexicky-salat": {
+    "nazov": "Mexický salát",
+    "suroviny": [
+      "300 g rajčat",
+      "1 avokádo",
+      "1 červená cibule",
+      "1 římský salát",
+      "240 g sterilovaných červených fazolí (bez nálevu)",
+      "150 g sterilované kukuřice",
+      "3 lžíce olivového oleje",
+      "2 lžíce citronové šťávy",
+      "1/2 lžičky mletého kmínu",
+      "1/2 lžičky soli"
+    ],
+    "kroky": [
+      "Rajčata a avokádo nakrájej na kostky, cibuli na tenká kolečka a salát natrhej. Fazole a kukuřici slij a propláchni.",
+      "Olivový olej smíchej s citronovou šťávou, kmínem a solí.",
+      "Všechno promíchej a podávej hned, dokud je salát křupavý."
+    ]
+  },
+  "chrumkavy-cicer": {
+    "nazov": "Křupavá cizrna",
+    "suroviny": [
+      "480 g sterilované cizrny (bez nálevu)",
+      "2 lžíce olivového oleje",
+      "1/2 lžičky soli",
+      "1 lžička sladké papriky"
+    ],
+    "kroky": [
+      "Troubu předehřej na 200 °C a plech vylož papírem na pečení.",
+      "Cizrnu slij, propláchni a utěrkou co nejlépe osuš. Čím je sušší, tím bude křupavější.",
+      "Promíchej ji s olivovým olejem a solí a rozlož v jedné vrstvě na plech.",
+      "Peč 35 minut, v polovině plechem zatřes. Ještě horkou posyp paprikou a sněz ji týž den."
+    ]
+  },
+  "vajickove-muffiny": {
+    "nazov": "Vaječné muffiny",
+    "suroviny": [
+      "1 lžíce másla (na formu)",
+      "1 červená paprika",
+      "100 g čerstvého špenátu",
+      "6 vajec",
+      "100 ml mléka",
+      "1/2 lžičky soli",
+      "80 g strouhaného eidamu"
+    ],
+    "kroky": [
+      "Troubu předehřej na 180 °C a šest důlků formy na muffiny vymaž máslem.",
+      "Papriku nakrájej na malé kostky a špenát nasekej.",
+      "Vejce rozšlehej s mlékem a solí, přidej papriku, špenát a eidam a nalij do důlků.",
+      "Peč 22 minut, dokud nejsou uprostřed úplně pevné."
+    ]
+  },
+  "syrovy-toast": {
+    "nazov": "Sýrový toast",
+    "suroviny": [
+      "4 plátky toastového chleba",
+      "2 lžíce másla",
+      "1 lžička hořčice",
+      "150 g eidamu (na plátky)"
+    ],
+    "kroky": [
+      "Plátky chleba potři z jedné strany máslem.",
+      "Dva otoč máslem dolů, druhou stranu potři hořčicí, polož na ni eidam a přikryj zbylými plátky, máslem navrch.",
+      "Opékej je na pánvi na mírném ohni 4 minuty z každé strany, dokud nejsou zlaté a eidam rozteklý.",
+      "Nech je 1 minutu postát a rozkroj."
+    ]
+  },
+  "bananove-lievance": {
+    "nazov": "Banánové lívance z vloček",
+    "suroviny": [
+      "2 zralé banány",
+      "2 vejce",
+      "80 g ovesných vloček",
+      "1/2 lžičky mleté skořice",
+      "špetka soli",
+      "1 lžíce oleje",
+      "100 g borůvek",
+      "1 lžíce medu"
+    ],
+    "kroky": [
+      "Jeden banán odlož. Druhý rozmixuj s vejci, ovesnými vločkami, skořicí a solí a nech těsto 5 minut stát.",
+      "Na oleji a na mírném ohni opékej malé lívance 2 minuty z každé strany, dokud nejsou zlaté a uprostřed pevné.",
+      "Podávej je s nakrájeným banánem, borůvkami a medem."
+    ]
+  },
+  "ovocne-smoothie": {
+    "nazov": "Ovocné smoothie",
+    "suroviny": [
+      "300 g jahod",
+      "1 zralý banán",
+      "200 g bílého jogurtu",
+      "100 ml mléka",
+      "1 lžíce medu"
+    ],
+    "kroky": [
+      "Jahody omyj a zbav stopek, banán oloupej a nalámej.",
+      "Všechno rozmixuj s jogurtem, mlékem a medem dohladka.",
+      "Rozlij do dvou sklenic a podávej hned. Z mražených jahod bude hustší."
+    ]
+  },
+  "jogurtovy-pohar": {
+    "nazov": "Jogurtový pohár s granolou",
+    "suroviny": [
+      "400 g řeckého jogurtu",
+      "1 lžíce medu",
+      "100 g granoly",
+      "150 g malin"
+    ],
+    "kroky": [
+      "Jogurt rozmíchej s medem.",
+      "Do dvou sklenic střídavě vrstvi jogurt, granolu a maliny.",
+      "Podávej hned, dokud je granola křupavá."
+    ]
+  },
+  "kolacik-z-hrnceka": {
+    "nazov": "Čokoládový koláček z hrnku",
+    "suroviny": [
+      "4 lžíce hladké mouky",
+      "2 lžíce kakaa",
+      "2 lžíce krystalového cukru",
+      "špetka prášku do pečiva",
+      "4 lžíce mléka",
+      "2 lžíce oleje",
+      "20 g hořké čokolády"
+    ],
+    "kroky": [
+      "Ve velkém hrnku smíchej mouku, kakao, cukr a prášek do pečiva.",
+      "Přilij mléko a olej a vymíchej hladké těsto. Do středu zatlač čokoládu.",
+      "Dej ho do mikrovlnky na 80 sekund při výkonu 800 W. Povrch má být pevný, střed zůstane vláčný.",
+      "Nech 2 minuty postát, vnitřek je velmi horký."
+    ]
+  },
+  "pecene-jablka": {
+    "nazov": "Pečená jablka",
+    "suroviny": [
+      "4 jablka",
+      "50 g vlašských ořechů",
+      "40 g rozinek",
+      "2 lžíce medu",
+      "1 lžička mleté skořice",
+      "1 lžíce másla",
+      "100 ml vody"
+    ],
+    "kroky": [
+      "Troubu předehřej na 180 °C. Jablka omyj a vykroj z nich jádřinec, spodek nech celý.",
+      "Ořechy nasekej a smíchej s rozinkami, medem a skořicí. Naplň jimi jablka a na každé polož kousek másla.",
+      "Poskládej je do zapékací mísy, na dno nalij vodu a peč 30 minut, dokud nejsou měkká.",
+      "Podávej teplé, polité šťávou z mísy."
+    ]
+  },
+  "cheesecake-bez-pecenia": {
+    "nazov": "Cheesecake bez pečení",
+    "suroviny": [
+      "200 g máslových sušenek",
+      "100 g másla",
+      "250 ml smetany ke šlehání",
+      "400 g krémového sýra",
+      "100 g moučkového cukru",
+      "1 lžíce citronové šťávy",
+      "300 g jahod"
+    ],
+    "kroky": [
+      "Sušenky rozdrť najemno, promíchej s rozpuštěným máslem a upěchuj na dno dortové formy o průměru 22 cm. Dej ji do lednice.",
+      "Smetanu vyšlehej dotuha. Krémový sýr vymíchej s moučkovým cukrem a citronovou šťávou a smetanu do něj opatrně vmíchej.",
+      "Krém rozetři na sušenky a dej ho aspoň na 4 hodiny do lednice.",
+      "Polovinu jahod rozmixuj, polovinu nakrájej a obojí rozlož na vychlazený koláč."
+    ]
+  },
+  "mangove-lassi": {
+    "nazov": "Mangové lassi",
+    "suroviny": [
+      "1 zralé mango",
+      "300 g bílého jogurtu",
+      "100 ml mléka",
+      "1 lžíce medu"
+    ],
+    "kroky": [
+      "Mango oloupej, dužinu odřízni od pecky a nakrájej na kostky.",
+      "Rozmixuj ho s jogurtem, mlékem a medem dohladka.",
+      "Rozlij do dvou sklenic a podávej studené."
+    ]
   }
 }
