@@ -747,7 +747,7 @@
     }
     .prava {
       flex: 0 1 350px;
-      justify-content: center;
+      justify-content: safe center;
       overflow-y: auto;
     }
     .polica {

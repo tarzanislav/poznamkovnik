@@ -49,7 +49,7 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .rucka.ide {
-      animation: pumpuj 1.04s ease-in-out infinite alternate;
+      animation: pumpuj calc(var(--pohyb) * 2.2) ease-in-out infinite alternate;
     }
     .motor.ide {
       animation: toc calc(var(--pohyb) * 4) linear infinite;

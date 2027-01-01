@@ -4,6 +4,7 @@
   import { onMount } from 'svelte'
   import { jadro } from '../../../lib/app.svelte'
   import { htxt } from '../texty.svelte'
+  import { type Otazka } from '../objavy/kviz'
   import Kviz from '../objavy/Kviz.svelte'
   import { Obsah } from '../objavy/obsah.svelte'
   import Obrazovka from '../objavy/Obrazovka.svelte'
@@ -37,6 +38,9 @@
       if (o && typeof o.sirka === 'number' && typeof o.dlzka === 'number') miesto = { sirka: o.sirka, dlzka: o.dlzka, nazov: String(o.nazov ?? '') }
     }).catch(() => {})
   })
+  /** Obrázok je len pri otázke, ktorej odpoveď neprezradí (nie: ktorá planéta je najväčšia). */
+  const OBRAZKY_KVIZU: Readonly<Record<string, string>> = { q1: 'vesmir-mesiac', q3: 'vesmir-zem', q5: 'vesmir-saturn', q7: 'vesmir-slnko' }
+  const sObrazkami = (otazky: readonly Otazka[]) => otazky.map((q) => (OBRAZKY_KVIZU[q.id] ? { ...q, obrazok: OBRAZKY_KVIZU[q.id] } : q))
   const otvor = (k: Kde) => ((kde = k), zahraj('vyber'))
   const spat = () => {
     if (kde === 'spoj' && suhvezdie) suhvezdie = undefined
@@ -114,7 +118,7 @@
     {:else if kde === 'spoj'}<Spajanie obsah={o} bind:kde={suhvezdie} ukaz={() => ((ukaz = suhvezdie), otvor('obloha'))} />
     {:else if kde === 'fazy'}<Fazy obsah={o} />
     {:else if kde === 'planety'}<Planety obsah={o} />
-    {:else}<Kviz otazky={o.kviz} hotovo={() => (kde = 'uvod')} />{/if}
+    {:else}<div class="s-obrazkami"><Kviz otazky={sObrazkami(o.kviz)} hotovo={() => (kde = 'uvod')} /></div>{/if}
   {/if}
 </Obrazovka>
 
@@ -195,5 +199,18 @@
     color: #ffd65a;
     font-size: 2.25rem;
     font-weight: 800;
+  }
+  /* Obrázky k otázkam majú 256 bodov, väčšie by sa na telefóne rozmazali. */
+  .s-obrazkami {
+    display: contents;
+  }
+  .s-obrazkami :global(section > img) {
+    width: min(36%, 112px);
+    filter: var(--cf);
+  }
+  @media (max-height: 520px) {
+    .s-obrazkami :global(section > img) {
+      width: 64px;
+    }
   }
 </style>
