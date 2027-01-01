@@ -25,7 +25,7 @@ const FARBY: Record<Obdobie, { readonly trava: Tri; readonly listie: Tri; readon
   jar: { trava: [92, 55, 46], listie: [98, 48, 41], kopce: [135, 34, 62], kvety: [[338, 85, 84], [0, 0, 98], [48, 95, 66]] },
   leto: { trava: [96, 48, 41], listie: [112, 42, 33], kopce: [145, 32, 56], kvety: [[0, 0, 98], [2, 82, 62], [45, 95, 62]] },
   jesen: { trava: [84, 44, 44], listie: [32, 78, 48], kopce: [62, 34, 60], kvety: [[24, 88, 55], [44, 90, 58], [8, 74, 50]] },
-  zima: { trava: [118, 22, 60], listie: [140, 24, 36], kopce: [196, 32, 78], kvety: [[205, 60, 96], [0, 0, 100], [210, 45, 92]] },
+  zima: { trava: [212, 20, 90], listie: [140, 24, 36], kopce: [196, 32, 78], kvety: [[205, 60, 96], [0, 0, 100], [210, 45, 92]] },
 }
 
 function prechod(k: K, y0: number, y1: number, ...farby: readonly string[]): CanvasGradient {
@@ -428,7 +428,7 @@ export function zem(k: K, w: number, h: number, cast: CastDna, o: Obdobie, zahon
   const s = svetlo.getContext('2d')!
   s.drawImage(k.canvas, 0, 0)
   k.globalCompositeOperation = 'multiply'
-  k.fillStyle = cast === 'noc' ? prechod(k, 0, h, '#6078bd', '#6a83c4', '#7089c6') : prechod(k, 0, h, '#ffc9a8', '#ffdcb4', '#f1c4b4')
+  k.fillStyle = cast === 'noc' ? (o === 'zima' ? prechod(k, 0, h, '#6a7bab', '#7687b4', '#8093bd') : prechod(k, 0, h, '#6078bd', '#6a83c4', '#7089c6')) : prechod(k, 0, h, '#ffc9a8', '#ffdcb4', '#f1c4b4')
   k.fillRect(0, 0, w, h)
   // Obloha má svoje plátno, preto sa farba nechá len tam, kde je zem.
   k.globalCompositeOperation = 'destination-in'

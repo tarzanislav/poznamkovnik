@@ -103,7 +103,7 @@
     const od = karty.indexOf(document.activeElement as HTMLElement)
     karty[Math.max(0, Math.min(karty.length - 1, od + krok))]?.focus({ preventScroll: true })
   }
-  const popis = (i: number) => [t.karta(i + 1), stav.nasiel[i] !== -1 || stav.otocene.includes(i) ? t.obrazok(stav.karty[i]! + 1) : t.zakryta, stav.nasiel[i] !== -1 ? t.najdena : ''].filter(Boolean).join(', ')
+  const popis = (i: number) => [t.karta(i + 1), stav.nasiel[i] !== -1 || stav.otocene.includes(i) ? htxt().mahjong.obrazky[stav.karty[i]!]! : t.zakryta, stav.nasiel[i] !== -1 ? t.najdena : ''].filter(Boolean).join(', ')
 </script>
 
 <div class="pexeso">

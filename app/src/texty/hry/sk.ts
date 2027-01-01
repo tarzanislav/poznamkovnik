@@ -312,6 +312,8 @@ export const sk = {
     prehra: 'Had si zdriemol',
   },
   mahjong: {
+    /** Čo je na kameňoch a kartách, v poradí z mahjong/obrazky.ts. */
+    obrazky: ['autobus', 'bicykel', 'lienka', 'dúha', 'dinosaurus', 'divadlo', 'kakao', 'kocky', 'kôň', 'kufor', 'lietadlo', 'líška', 'šaty', 'panda', 'pláž', 'drak', 'raketa', 'pizza', 'slon', 'stan', 'lopta', 'tučniak', 'včela', 'medaila', 'paleta s farbami', 'kytica', 'gitara a bubon', 'košík s hubami', 'šach', 'pukance', 'hrad', 'srdcia', 'žaba', 'torta', 'prasiatko', 'slnečnica'],
     ostava: 'Ostáva',
     ziadnaDvojica: 'Žiadna voľná dvojica už nie je. Zamiešaj kamene.',
     kamen: (obraz: string) => `Kameň ${obraz}`,
@@ -370,7 +372,6 @@ export const sk = {
   pexeso: {
     dvojice: 'Dvojice',
     karta: (n: number) => `Karta ${n}`,
-    obrazok: (n: number) => `obrázok ${n}`,
     zakryta: 'zakrytá',
     najdena: 'nájdená',
   },

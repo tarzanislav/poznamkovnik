@@ -311,6 +311,7 @@ export const en: TextyHier = {
     prehra: 'The snake is having a nap',
   },
   mahjong: {
+    obrazky: ['bus', 'bicycle', 'ladybird', 'rainbow', 'dinosaur', 'theatre', 'cocoa', 'building blocks', 'horse', 'suitcase', 'aeroplane', 'fox', 'dress', 'panda', 'beach', 'dragon', 'rocket', 'pizza slice', 'elephant', 'tent', 'ball', 'penguin', 'bee', 'medal', 'paint palette', 'bouquet', 'guitar and drum', 'mushroom basket', 'chess', 'popcorn bucket', 'castle', 'hearts', 'frog', 'cake', 'piggy bank', 'sunflower'],
     ostava: 'Left',
     ziadnaDvojica: 'There’s no free pair left. Shuffle the tiles.',
     kamen: (obraz) => `Tile ${obraz}`,
@@ -369,7 +370,6 @@ export const en: TextyHier = {
   pexeso: {
     dvojice: 'Pairs',
     karta: (n) => `Card ${n}`,
-    obrazok: (n) => `picture ${n}`,
     zakryta: 'face down',
     najdena: 'found',
   },

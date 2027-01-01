@@ -311,6 +311,7 @@ export const de: TextyHier = {
     prehra: 'Die Schlange macht ein Nickerchen',
   },
   mahjong: {
+    obrazky: ['Bus', 'Fahrrad', 'Marienkäfer', 'Regenbogen', 'Dinosaurier', 'Theater', 'Kakaotasse', 'Bauklötze', 'Pferd', 'Koffer', 'Flugzeug', 'Fuchs', 'Kleid', 'Pandabär', 'Strand', 'Drache', 'Rakete', 'Pizzastück', 'Elefant', 'Zelt', 'Ball', 'Pinguin', 'Biene', 'Medaille', 'Farbpalette', 'Blumenstrauß', 'Gitarre und Trommel', 'Pilzkorb', 'Schach', 'Popcorntüte', 'Burg', 'Herzen', 'Frosch', 'Torte', 'Sparschwein', 'Sonnenblume'],
     ostava: 'Übrig',
     ziadnaDvojica: 'Es gibt kein freies Paar mehr. Mische die Steine.',
     kamen: (obraz) => `Stein ${obraz}`,
@@ -369,7 +370,6 @@ export const de: TextyHier = {
   pexeso: {
     dvojice: 'Paare',
     karta: (n) => `Karte ${n}`,
-    obrazok: (n) => `Bild ${n}`,
     zakryta: 'verdeckt',
     najdena: 'gefunden',
   },
