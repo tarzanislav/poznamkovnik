@@ -77,6 +77,8 @@ Každý dokument má koreňovú mapu `meta`: `druh`, `schema` (klient ju nikdy n
 | `ludia` | odvodené | osoby, príležitosti, darčeky, plány | (vo vlne 1 len súkromný) | M8 |
 | `napady` | odvodené | nápady | (len súkromný) | M9 |
 | `nastenka` | odvodené | nástenky a kartičky | `vsetci` | M16 |
+| `zahrada` | odvodené | rastlinky členov a ozdoby (0030) | `vsetci` | M17 |
+| `zahrada-kvapky` | odvodené, rozlíšenie = štvrťrok (`2027-1`) | vyliate kvapky | `vsetci` | M17 |
 | `recept` | náhodné | jeden vlastný recept | vsetci | M13 |
 | `kuchyna` | odvodené | hodnotenia, história varenia | vsetci | M13 |
 | `jedalnicek` | odvodené, rozlíšenie = rok | týždne a jedlá | vsetci | M13 |
@@ -216,6 +218,14 @@ Jeden dokument `nastenka` v každom priestore (0025), v rodine v okruhu `vsetci`
 - `vyzva` (druh od 0.6.0): `vyzva` je Id výzvy alebo `vlastna`; vlastná má úlohy v `text`, čo riadok, to úloha, a jej Id úlohy je číslo riadku od 1. `nalepky` je mapa Id člena → mapa Id úlohy → Id nálepky, `vymenene` mapa Id člena → mapa Id pôvodnej úlohy → Id úlohy, ktorá je tam teraz. Mapy členov sú mergeable (§3 zásada 7.4), hodnota pod úlohou je jednoduchá a pri odlepení sa zmaže. Kľúč nálepky je vždy pôvodná úloha, výmena s ňou nehýbe. Vždy má aj `nazov`, `text` a `symbol` pre staršiu verziu. Mapy nemení `uprav`, len `nalep` a `vymenUlohu`. Pri kópii do iného priestoru a pri dovoze zo zálohy (pole `ja` priestoru) prejdú moje nálepky pod moje nové Id.
 - Druh, ktorý verzia nepozná, a odkaz s nebezpečnou adresou sa ukážu ako oznam s názvom; v dátach ostanú.
 
+### M17 Záhradka
+
+Od 0.6.0, v každom priestore (0030); staršia verzia dokumenty nečíta a nemení.
+
+- `zahrada.rastliny`: mapa Id člena → mapa poradové číslo → `<druh>|<deň zasadenia>|<deň obratia>` (posledné chýba, kým rastie). `zahrada.ozdoby`: Id → `<x>,<y>` v tisícinách trávnika.
+- `zahrada-kvapky.kvapky`: mapa Id člena → mapa `MMDD<odtlačok veci>` → číslo jeho rastlinky alebo `<prvých osem znakov Id člena>.<číslo>`. Do ktorého štvrťroka kvapka patrí, hovorí deň v kľúči.
+- Mapy členov sú mergeable. Koľko kvapiek rastlinka má a koľko ich má kto v krhle, sa počíta, neukladá.
+
 ### M14 Rozpočet
 
 - `rozpocet-zaklad`: `hlavicka` { `nazov`, `mena`, `zaciatok_mesiaca`, `prevzate` (nedeliteľné `{ mena, zaciatok_mesiaca }` z účtu, ktorý sa pripojil; platí, len keď si ich v tomto nikto nezvolil), `zaciatky` (mapa značka → `{ mena, kedy }`) }, `kategorie` (`nazov`, `druh`, `ikona`, `limit`, `prenasat_zostatok`), `pravidelne` (`nazov`, `suma`, `mena`, `kategoria`, `opakovanie`, `dalsia`, `posunute_na` {`deň\|značka`}, `kroky`, `pripomienka`, `vytvarat_same`, `mena_zo_zaciatku`)
@@ -244,6 +254,7 @@ M15, M4, M11, M12, M6 nemajú vlastné synchronizované záznamy.
 | „upozorňovať na tomto zariadení“, skratky, spúšťanie s Windows | to isté |
 | stav upozornení (ktoré výskyty zazneli a na ktoré človek zareagoval) | mení sa samo; `miestne`, kľúč `zaznelo`, staršie než mesiac sa zabudne |
 | odškrtnuté suroviny, porcie a krok pri varení (`m13.varenie`, 12 hodín), bežiace časovače | každý varí na svojom zariadení (0012) |
+| či má Prehľad hovoriť o kvapke (`m17.zahradka-prehlad`) a z ktorých zoznamov bol v posledných dňoch nákup (`m17.nakupy`) | každý má svoj Prehľad; stopa nákupu je len pre vyprázdnený zoznam (0030) |
 | ktorý rozpočet je otvorený (`m14.rozpocet`) | na spoločne používanom počítači môže byť iný než v telefóne (0013) |
 | ktoré staršie nápady sa už pripomenuli (`m9.spomienky`), do kedy je odložené týždenné prezretie (`m9.prezretie`) | mení sa samo (0014) |
 | či je pri poli mikrofón a či človek návod už videl (`m3.diktovanie`, `m3.navod`) | každé zariadenie má inú klávesnicu (0014) |

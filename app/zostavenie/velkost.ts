@@ -42,13 +42,17 @@ export const CASTI: readonly Cast[] = [
   // sťahuje sa po otvorení aplikácie na pozadí, prvej obrazovke pridalo menej než pol kB.
   // Výzvy na nástenke (kartička, cestička, výber, záver, riadok na Prehľade) s textami okna v piatich jazykoch 26 kB; prvej
   // obrazovke nič. Znenie úloh je v samostatných súboroch nižšie.
-  { nazov: 'jadro, ostatné obrazovky, editor a texty', patri: (s, vstupne) => /\.(js|css)$/.test(s) && s.startsWith('assets/') && !vstupne.has(s) && !HRY.test(s), strop: 880 },
+  // Záhradka (0030): záznamy v jadre so zálohou, riadok na Prehľade a stopa nákupu 3 kB; prvej obrazovke nič.
+  { nazov: 'jadro, ostatné obrazovky, editor a texty', patri: (s, vstupne) => /\.(js|css)$/.test(s) && s.startsWith('assets/') && !vstupne.has(s) && !HRY.test(s), strop: 890 },
   // Úvod s textami v piatich jazykoch má každý, samotné hry sa stiahnu, až keď ich niekto otvorí, každá zvlášť.
   // Rám, had, mahjong, sudoku a pexeso 53 kB; šach, dáma, piškvorky, štyri v rade, pasians, pavúk, voľné polia, prší a sedma so
   // spoločnou doskou a dvoma druhmi kariet kreslenými v kóde 60 kB; texty všetkých hier v piatich jazykoch 25 kB. Jedna hra
   // je 5 až 20 kB a človek si stiahne len tú, ktorú otvorí, a texty len svojho jazyka.
-  { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 150 },
-  { nazov: 'obrázky hier', patri: (s) => OBRAZOK_HRY.test(s), strop: 900 },
+  // Záhradka má 29 kB aj s textami v piatich jazykoch: celú scénu si maľuje kódom, namiesto obrázkov pozadia.
+  { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 182 },
+  // 36 obrázkov rastlín a 12 ozdôb Záhradky po 256 bodov má 485 kB; na telefóne sú až 200 bodov široké. Človek stiahne len tie,
+  // ktoré v jeho záhrade práve sú.
+  { nazov: 'obrázky hier', patri: (s) => OBRAZOK_HRY.test(s), strop: 1390 },
   { nazov: 'jadro dokumentov (WebAssembly)', patri: (s) => s.endsWith('.wasm'), strop: 1050 },
   { nazov: 'písmo', patri: (s) => s.endsWith('.woff2'), strop: 140 },
   // Z obrázkov počasia (250 kB) sa sťahujú len tie, ktoré sú práve v predpovedi, a len tomu, kto si počasie zapol.

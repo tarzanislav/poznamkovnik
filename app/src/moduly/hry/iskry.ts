@@ -95,7 +95,7 @@ function snimka(teraz: number): void {
     k.lineWidth = 5 * (1 - p) + 0.5
     k.strokeStyle = o.farba
     k.beginPath()
-    k.arc(o.x, o.y, o.od + (o.do - o.od) * von, 0, 7)
+    k.arc(o.x, o.y, Math.max(0, o.od + (o.do - o.od) * von), 0, 7)
     k.stroke()
   }
   castice = castice.filter((c) => (c.zije += dt) < c.dlho && c.y < platno!.clientHeight + 40)

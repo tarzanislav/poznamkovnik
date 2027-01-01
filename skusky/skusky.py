@@ -2066,6 +2066,80 @@ def skuska_h(s: Skuska) -> None:
     s.bez_chyb()
 
 
+def zahradka_dvoch(s: Skuska) -> None:
+    """Záhradka (0030): zasadiť, kvapka z hotovej veci, polievanie naraz bez siete, album, záhrada slovami a riadok na Prehľade."""
+    mama = ucet(s, "zahrada-mama")
+    zahradka = lambda z: (z.s.evaluate("location.hash = '#/hry/zahradka'"), z.s.locator(".zahradka [data-zahon]").first.wait_for())
+    kvapky = lambda z: int(z.s.locator("[data-kvapky]").get_attribute("data-kvapky"))
+    zahony = lambda z: {b.get_attribute("data-zahon"): int(b.get_attribute("data-kvapiek")) for b in z.s.locator("[data-zahon]").all()}
+    pokoj = lambda z: cakaj(lambda: z.s.locator(".krhla.vidno").count() == 0, "krhla je späť", 10)
+
+    # Sama: vlastná záhradka, darček k zasadeniu a kvapka za hotovú pripomienku.
+    zahradka(mama)
+    s.over(kvapky(mama) == 0 and len(zahony(mama)) == 1, "kto nemá rodinu, má vlastný záhon a kvapky ešte nezbiera")
+    mama.s.get_by_role("button", name="Zasadiť", exact=True).last.click()
+    mama.s.get_by_role("button", name="Ruža", exact=True).click()
+    cakaj(lambda: kvapky(mama) == 1, "kvapka k zasadeniu")
+    mama.s.locator("[data-zahon]").click()
+    cakaj(lambda: list(zahony(mama).values()) == [1] and kvapky(mama) == 0, "prvé poliatie")
+    s.over("mladá rastlinka" in mama.s.locator("[data-zahon]").get_attribute("aria-label"), "po prvej kvapke rastlinka hneď vyrastie")
+    pokoj(mama)
+    mama.chod("pripomienky")
+    mama.pripomen("Poliať kvety dnes o 23:50")
+    mama.uloha("Poliať kvety").get_by_role("checkbox").click()
+    zahradka(mama)
+    cakaj(lambda: kvapky(mama) == 1, "kvapka za pripomienku")
+    s.ok("hotová pripomienka dala kvapku")
+    mama.chod("prehlad")
+    riadok = mama.s.locator("[data-kvapka]")
+    riadok.wait_for()
+    s.over("Máš kvapku pre záhradku" in riadok.inner_text().replace("\u00a0", " "), "Prehľad na ňu upozorní jedným riadkom")
+
+    # V rodine: čo si vypestovala, prejde s ňou.
+    zaloz_rodinu(mama, "Mama", "Doma")
+    otec = s.nove("zahrada-otec").otvor()
+    pridaj_clena(mama, otec, "Otec")
+    zahradka(mama)
+    cakaj(lambda: len(zahony(mama)) == 2 and 1 in zahony(mama).values(), "vlastná rastlinka je v spoločnej záhrade", 40)
+    cakaj(lambda: kvapky(mama) == 1, "nevyliata kvapka v rodine")
+    time.sleep(2)
+    s.over(kvapky(mama) == 1, "nevyliata kvapka sa vstupom do rodiny nestratila ani nezdvojila")
+    zahradka(otec)
+    cakaj(lambda: 1 in zahony(otec).values(), "otec vidí maminu ružu", 40)
+    otec.s.get_by_role("button", name="Zasadiť", exact=True).last.click()
+    otec.s.get_by_role("button", name="Mrkva", exact=True).click()
+    cakaj(lambda: kvapky(otec) == 1, "otcova kvapka")
+    mamin = next(k for k, v in zahony(otec).items() if v == 1)
+
+    # Naraz na tú istú rastlinku a bez siete.
+    mama.bez_siete()
+    otec.bez_siete()
+    for z in (mama, otec):
+        z.s.locator(f"[data-zahon='{mamin}']").click()
+        cakaj(lambda: zahony(z)[mamin] == 2 and kvapky(z) == 0, "poliate bez siete")
+        pokoj(z)
+    mama.so_sietou()
+    otec.so_sietou()
+    for z in (mama, otec):
+        cakaj(lambda: zahony(z)[mamin] == 3, "obe kvapky", 60)
+    s.ok("dvaja poliali naraz bez siete a ostali obe kvapky")
+    mama.obnov_stranku()
+    zahradka(mama)
+    s.over(zahony(mama)[mamin] == 3 and kvapky(mama) == 0, "po novom otvorení je všetko na mieste a použitá kvapka sa nevrátila")
+
+    # Album a záhrada slovami. Oberanie strážia skúšky jadra a pravidiel, sem by potrebovalo týždeň kvapiek.
+    otec.s.get_by_role("button", name="Album").click()
+    s.over("Sem prídu rastlinky" in otec.s.get_by_role("dialog").inner_text().replace("\u00a0", " "), "album je zatiaľ prázdny")
+    otec.zavri_okno()
+    otec.s.get_by_role("button", name="Ďalšie možnosti").last.click()
+    otec.s.get_by_text("Záhrada slovami").click()
+    slova = otec.s.get_by_role("dialog").inner_text().replace("\u00a0", " ")
+    s.over("Mama" in slova and "Ruža, mladá rastlinka" in slova and "Mrkva, klíčok" in slova, "záhrada slovami povie, komu čo rastie")
+    otec.zavri_okno()
+    mama.chod("prehlad")
+    s.over(mama.s.locator("[data-kvapka]").count() == 0, "bez kvapky na Prehľade nič nie je")
+
+
 def skuska_h2(s: Skuska) -> None:
     """Otec je bez internetu, keď mama odoberie dcéru a vymenia sa kľúče."""
     mama, otec, dcera = rodina(s)
@@ -2096,6 +2170,7 @@ def skuska_h2(s: Skuska) -> None:
     dcera.s.get_by_text("Už nie si v rodine.").wait_for(timeout=60_000)
     time.sleep(3)
     s.over("Ryba" not in dcera.veci() and "Čokoláda" not in mama.veci(), "dcéra nové veci nevidí a jej zmena po odobratí sa k ostatným nedostala")
+    zahradka_dvoch(s)
     s.bez_chyb()
 
 

@@ -126,6 +126,10 @@ const ZVUKY = {
   /** krok späť */
   spat: () => (sum(0, 0.14, 2200, 700, 0.8, 0.9), klop(240, 0.09, 0.6)),
   vyhra: () => ([0, 2, 3, 5].forEach((s, i) => marimba(stupen(s), i * 0.11, 0.42, 0.6)), [3, 5, 7].forEach((s) => marimba(stupen(s), 0.5, 0.26, 1.1))),
+  /** voda z krhly: tiché kvapky rôznej výšky */
+  voda: () => (sum(0, 0.75, 2400, 3400, 0.07, 0.7), [0, 5, 2, 7, 4, 8, 3].forEach((s, i) => ton(stupen(s) * 1.5, 0.05 + i * 0.1, 0.09, 0.12, 'sine', stupen(s) * 2.1))),
+  /** rastlinka vyrástla */
+  rast: () => [0, 2, 3, 5, 7, 8].forEach((s, i) => marimba(stupen(s), i * 0.075, 0.26, 0.75)),
   prehra: () => [4, 3, 1, 0].forEach((s, i) => marimba(stupen(s) / 2, i * 0.15, 0.42, 0.5)),
 } satisfies Record<string, (n: number) => void>
 export type MenoZvuku = keyof typeof ZVUKY
