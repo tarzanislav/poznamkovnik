@@ -2,7 +2,7 @@
 // Omaľovánky: každá mandala je pár riadkov čísel, tvary z nich vzniknú vždy rovnaké. Neskorší kruh leží na skoršom, preto
 // sa píšu od okraja do stredu. Plôška je jeden kus, na ktorý sa dá ťuknúť; kruh sú všetky rovnaké plôšky.
 
-import { DUHA, ODTIENOV_DUHY, POSLEDNA } from '../tvorive/farby'
+import { DUHA, ODTIENOV_DUHY, POSLEDNA, SADY, type Sada } from '../tvorive/farby'
 
 /** Polomer mandaly; papier je o kúsok väčší. */
 export const POLOMER = 1000
@@ -182,12 +182,36 @@ export function susedna(m: Mandala, i: number, kam: 'vlavo' | 'vpravo' | 'hore' 
   return Array.from({ length: v.drobne ? 1 : v.pocet }, (_, j) => v.prva + j).reduce((a, b) => (rozdiel(b) < rozdiel(a) - 1e-9 ? b : a))
 }
 
-/** Uložené výplne; čo nesedí s touto verziou mandaly, sa zahodí. */
-export function rozbalVyplne(x: unknown): Partial<Record<IdMandaly, Vyplne>> {
-  const o = (typeof x === 'object' && x !== null ? x : {}) as Record<string, unknown>
-  return Object.fromEntries(ID_MANDAL.flatMap((id) => {
-    const v = o[id]
-    const sedi = Array.isArray(v) && v.length === mandala(id).plosky.length && v.every((f) => Number.isInteger(f) && f >= 0 && f <= POSLEDNA)
-    return sedi ? [[id, v as Vyplne]] : []
-  }))
+// ───────── Uloženie ─────────
+
+export interface Nastavenie {
+  readonly noc: boolean
+  readonly sada: Sada
+  readonly farba: number
+  /** Jedno ťuknutie vyfarbí celý kruh. */
+  readonly vsetky: boolean
+}
+export const ZACIATOK: Nastavenie = { noc: false, sada: 'ziarive', farba: 11, vsetky: false }
+
+const jeMandala = (id: unknown): id is IdMandaly => ID_MANDAL.includes(id as IdMandaly)
+
+/** Čo nesedí s touto verziou (iný počet plôšok, neznáma farba), sa zahodí a ostatné mandaly ostanú. */
+export function rozbal(x: unknown): { readonly nastavenie: Nastavenie; readonly vyplne: Partial<Record<IdMandaly, Vyplne>>; readonly otvorena: IdMandaly | undefined } {
+  const objekt = (o: unknown) => (typeof o === 'object' && o !== null ? o : {}) as Record<string, unknown>
+  const [o, n] = [objekt(x), objekt(objekt(x)['n'])]
+  const v = objekt(o['v'])
+  const f = n['farba']
+  return {
+    nastavenie: {
+      noc: n['noc'] === true,
+      sada: SADY.includes(n['sada'] as Sada) ? (n['sada'] as Sada) : ZACIATOK.sada,
+      farba: Number.isInteger(f) && (f as number) >= 1 && (f as number) <= DUHA ? (f as number) : ZACIATOK.farba,
+      vsetky: n['vsetky'] === true,
+    },
+    vyplne: Object.fromEntries(ID_MANDAL.flatMap((id) => {
+      const p = v[id]
+      return Array.isArray(p) && p.length === mandala(id).plosky.length && p.every((c) => Number.isInteger(c) && c >= 0 && c <= POSLEDNA) ? [[id, p as Vyplne]] : []
+    })),
+    otvorena: jeMandala(o['o']) ? o['o'] : undefined,
+  }
 }

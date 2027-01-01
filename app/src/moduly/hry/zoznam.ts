@@ -7,6 +7,8 @@ import type { Hra, KategoriaHry, KomponentHry } from './rozhranie'
 const hra = (m: { default: unknown }) => m.default as KomponentHry
 
 export const HRY: readonly Hra[] = [
+  { id: 'mandala', kategoria: 'tvorive', odtien: 300, nahrada: 'symbol-vytvarna', nacitaj: () => import('./mandala/Hra.svelte').then(hra), samostatna: true },
+  { id: 'omalovanky', kategoria: 'tvorive', odtien: 200, nahrada: 'symbol-kvet', nacitaj: () => import('./omalovanky/Hra.svelte').then(hra), samostatna: true },
   { id: 'had', kategoria: 'klasika', odtien: 132, nahrada: 'symbol-lienka', nacitaj: () => import('./had/Hra.svelte').then(hra), obtaznosti: ['pokojna', 'stredna', 'rychla'], volby: [{ id: 'okraj', moznosti: ['plot', 'volny'], meniVysledok: true }], vysledok: 'body', nazivo: true },
   { id: 'mahjong', kategoria: 'logika', odtien: 205, nahrada: 'symbol-kocky', nacitaj: () => import('./mahjong/Hra.svelte').then(hra), volby: [{ id: 'stavba', moznosti: ['kvet', 'srdce', 'hrad', 'pyramida'], obrazky: { kvet: 'pochvala-dakujem', srdce: 'pochvala-srdiecka', hrad: 'symbol-dejepis', pyramida: 'symbol-kocky' }, meniVysledok: true }], vysledok: 'cas' },
   { id: 'sudoku', kategoria: 'logika', odtien: 258, nahrada: 'symbol-matematika', nacitaj: () => import('./sudoku/Hra.svelte').then(hra), obtaznosti: ['deti', 'lahka', 'stredna', 'tazka', 'majster'], predvolena: 'lahka', vysledok: 'cas' },
