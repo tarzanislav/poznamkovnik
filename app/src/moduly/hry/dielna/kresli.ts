@@ -85,48 +85,39 @@ const NATERY = [
   { den: ['#eef0cd', '#cbd79f', '#9bb076'], noc: ['#4c7048', '#33543a', '#21382b'] },
 ] as const
 
-export function nakresliStenu(p: HTMLCanvasElement, scena: Scena, cislo: number, mierka: number, noc: boolean, obraz: HTMLImageElement | undefined): void {
+export function nakresliStenu(p: HTMLCanvasElement, scena: Scena, cislo: number, mierka: number, noc: boolean): void {
   const k = p.getContext('2d')!
   k.setTransform(mierka, 0, 0, mierka, RAM * mierka, RAM * mierka)
   const r = nahodaZo(cislo + 41)
   const [x0, w, h] = [-RAM, POHLAD.sirka, STOL + RAM]
-  if (obraz) {
-    const m = Math.max(w / obraz.naturalWidth, h / obraz.naturalHeight)
-    k.fillStyle = noc ? '#173341' : '#9cc5bb'
-    k.fillRect(x0, -RAM, w, h)
-    k.globalAlpha = noc ? 0.4 : 1
-    k.drawImage(obraz, x0 + (w - obraz.naturalWidth * m) / 2, -RAM + h - obraz.naturalHeight * m, obraz.naturalWidth * m, obraz.naturalHeight * m)
-    k.globalAlpha = 1
-  } else {
-    // Natreté dosky: farba steny je studená, aby na nej drevo, mosadz a loptička žiarili.
-    k.fillStyle = prechod(k, 0, 0, 30, STOL, NATERY[Math.floor(cislo / 5) % NATERY.length]![noc ? 'noc' : 'den'])
-    k.fillRect(x0, -RAM, w, h)
-    const dosiek = 8
-    for (let i = 0; i < dosiek; i++) {
-      const [x, s] = [(SIRKA / dosiek) * i, SIRKA / dosiek]
-      k.fillStyle = r() < 0.5 ? `rgb(255 255 255 / ${r() * (noc ? 0.03 : 0.1)})` : `rgb(20 30 60 / ${r() * 0.06})`
-      k.fillRect(x, 0, s, STOL)
-      for (let j = 0; j < 9; j++) {
-        k.strokeStyle = j % 2 ? `rgb(20 30 60 / ${0.05 + r() * 0.06})` : `rgb(255 255 255 / ${noc ? 0.03 : 0.1})`
-        k.lineWidth = 0.14 + r() * 0.2
-        const [lx, ly, d] = [x + 1 + r() * (s - 2), r() * STOL, 14 + r() * 40]
-        k.beginPath()
-        k.moveTo(lx, ly)
-        k.bezierCurveTo(lx + r() - 0.5, ly + d * 0.3, lx + r() - 0.5, ly + d * 0.7, lx, ly + d)
-        k.stroke()
-      }
-      if (i === 0) continue
-      k.fillStyle = noc ? 'rgb(4 10 22 / 0.5)' : 'rgb(30 50 80 / 0.36)'
-      k.fillRect(x - 0.2, 0, 0.4, STOL)
-      k.fillStyle = noc ? 'rgb(160 220 230 / 0.1)' : 'rgb(255 255 255 / 0.5)'
-      k.fillRect(x + 0.2, 0, 0.2, STOL)
-      for (const y of [7, STOL - 8]) {
-        k.fillStyle = noc ? 'rgb(5 12 28 / 0.5)' : 'rgb(40 64 90 / 0.36)'
-        kruh(k, x + 1.5, y, 0.42)
-      }
+  // Natreté dosky: farba steny je studená, aby na nej drevo, mosadz a loptička žiarili.
+  k.fillStyle = prechod(k, 0, 0, 30, STOL, NATERY[Math.floor(cislo / 5) % NATERY.length]![noc ? 'noc' : 'den'])
+  k.fillRect(x0, -RAM, w, h)
+  const dosiek = 8
+  for (let i = 0; i < dosiek; i++) {
+    const [x, s] = [(SIRKA / dosiek) * i, SIRKA / dosiek]
+    k.fillStyle = r() < 0.5 ? `rgb(255 255 255 / ${r() * (noc ? 0.03 : 0.1)})` : `rgb(20 30 60 / ${r() * 0.06})`
+    k.fillRect(x, 0, s, STOL)
+    for (let j = 0; j < 9; j++) {
+      k.strokeStyle = j % 2 ? `rgb(20 30 60 / ${0.05 + r() * 0.06})` : `rgb(255 255 255 / ${noc ? 0.03 : 0.1})`
+      k.lineWidth = 0.14 + r() * 0.2
+      const [lx, ly, d] = [x + 1 + r() * (s - 2), r() * STOL, 14 + r() * 40]
+      k.beginPath()
+      k.moveTo(lx, ly)
+      k.bezierCurveTo(lx + r() - 0.5, ly + d * 0.3, lx + r() - 0.5, ly + d * 0.7, lx, ly + d)
+      k.stroke()
     }
-    nakresy(k, cislo, noc)
+    if (i === 0) continue
+    k.fillStyle = noc ? 'rgb(4 10 22 / 0.5)' : 'rgb(30 50 80 / 0.36)'
+    k.fillRect(x - 0.2, 0, 0.4, STOL)
+    k.fillStyle = noc ? 'rgb(160 220 230 / 0.1)' : 'rgb(255 255 255 / 0.5)'
+    k.fillRect(x + 0.2, 0, 0.2, STOL)
+    for (const y of [7, STOL - 8]) {
+      k.fillStyle = noc ? 'rgb(5 12 28 / 0.5)' : 'rgb(40 64 90 / 0.36)'
+      kruh(k, x + 1.5, y, 0.42)
+    }
   }
+  nakresy(k, cislo, noc)
   // Cez deň dopadá svetlo z okna, v noci svieti lampa.
   if (noc) {
     const tma = k.createRadialGradient(34, 26, 20, 46, 50, 112)
@@ -249,7 +240,6 @@ export function kresliSuciastku(k: Platno, sp: Sprajty, s: Pevna, st: StavKresby
   else if (druh === 'pruzina') {
     const p = kmit(t, 34, 7) * 2.6
     if (tien) daj('pruzina')
-    else if (sp.daj('pruzina').maObrazok) daj('pruzina', 0, p / 2, u, 1, 1 - p / 10)
     else {
       daj('pruzinaSpodok')
       vnutri(() => zavity(k, -3.2 + p, 3))
@@ -258,7 +248,6 @@ export function kresliSuciastku(k: Platno, sp: Sprajty, s: Pevna, st: StavKresby
   } else if (druh === 'trampolina') {
     const p = kmit(t, 30, 5.5) * 2.1 * (st.pohyb?.sila ?? 0)
     if (tien) daj('trampolina')
-    else if (sp.daj('trampolina').maObrazok) daj('trampolina', 0, p / 2, u, 1, 1 - p / 6)
     else {
       daj('trampolinaRam')
       vnutri(() => blana(k, p))
@@ -300,7 +289,7 @@ export function kresliSuciastku(k: Platno, sp: Sprajty, s: Pevna, st: StavKresby
     })
     if (tien) for (const sx of [-7, 0, 7]) daj('koleso', sx, 0, 0)
   } else if (druh === 'vetrak') {
-    if (tien || sp.daj('vetrak').maObrazok) daj('vetrak', st.bezi && st.zapnute && !tien ? Math.sin(st.cas * 90) * 0.06 : 0)
+    if (tien) daj('vetrak')
     else {
       const rozbeh = st.bezi && st.zapnute ? Math.min(1, st.odZapnutia / 0.4) : 0
       daj('vetrakTelo')
@@ -313,7 +302,7 @@ export function kresliSuciastku(k: Platno, sp: Sprajty, s: Pevna, st: StavKresby
       const uhol = st.kocky?.[j] ?? 0
       const hrana = uhol < 0 ? -DOMINO.sirka / 2 : DOMINO.sirka / 2
       const [c, d] = [Math.cos(uhol), Math.sin(uhol)]
-      const meno = sp.obrazky.has('kocka') ? 'kocka' : (['kocka', 'kocka1', 'kocka2', 'kocka3', 'kocka4'] as const)[j]!
+      const meno = (['kocka', 'kocka1', 'kocka2', 'kocka3', 'kocka4'] as const)[j]!
       daj(meno, (j - 2) * DOMINO.rozostup + hrana - hrana * c + (DOMINO.vyska / 2) * d, DOMINO.zakladna - 0.9 - hrana * d - (DOMINO.vyska / 2) * c, uhol)
     }
   } else if (druh === 'hojdacka') {
@@ -327,7 +316,6 @@ export function kresliSuciastku(k: Platno, sp: Sprajty, s: Pevna, st: StavKresby
   } else {
     const modre = (s.okruh ?? 0) === 1
     if (tien) daj('tlacidlo')
-    else if (sp.daj('tlacidlo').maObrazok) daj('tlacidlo', 0, st.zapnute ? 0.5 : 0, u, 1, st.zapnute ? 0.72 : 1)
     else {
       daj(st.zapnute ? 'gombikZap' : modre ? 'gombik1' : 'gombik', 0, st.zapnute ? 1.3 : 0)
       daj('patka')
@@ -543,7 +531,7 @@ function telesoNaPlatno(k: Platno, sp: Sprajty, sn: Snimka, i: number): void {
   }
   sp.kresli(k, SPRAJT_TELESA[t.druh], 0, 0, u)
   const m = t.r / 3.2
-  if (!sp.daj(SPRAJT_TELESA[t.druh]).maObrazok) sp.kresli(k, 'lesk', 0, 0, 0, m, m)
+  sp.kresli(k, 'lesk', 0, 0, 0, m, m)
   k.restore()
 }
 
@@ -599,8 +587,7 @@ export function nakresliDianie(k: Platno, sp: Sprajty, mierka: number, sn: Snimk
   const [kx, ky] = scena.kosik
   sp.tien(k, 'kosikZad', kx, ky - KOSIK.v / 2, 0, 1.1)
   const skok = bezi && !sn.pokoj ? kmit(cas - oz.kosik, 22, 6) * 0.07 : 0
-  const maKosik = sp.daj('kosik').maObrazok
-  if (!maKosik) sp.kresli(k, 'kosikZad', kx, ky - (KOSIK.v / 2) * (1 - skok), 0, 1 + skok, 1 - skok)
+  sp.kresli(k, 'kosikZad', kx, ky - (KOSIK.v / 2) * (1 - skok), 0, 1 + skok, 1 - skok)
 
   if (sn.duch) {
     k.save()
@@ -653,7 +640,7 @@ export function nakresliDianie(k: Platno, sp: Sprajty, mierka: number, sn: Snimk
     const [x, y] = i === 0 ? scena.lopta : scena.zavazia![i - 1]!
     kliestik(k, x, y, t.r, bezi ? Math.min(1, cas / 0.12) : 0)
   }
-  sp.kresli(k, maKosik ? 'kosik' : 'kosikPred', kx, ky - (KOSIK.v / 2) * (1 - skok), 0, 1 + skok, 1 - skok)
+  sp.kresli(k, 'kosikPred', kx, ky - (KOSIK.v / 2) * (1 - skok), 0, 1 + skok, 1 - skok)
   for (const p of oz.prach) {
     const q = p.zije / p.dlho
     k.fillStyle = `rgb(${p.farba} / ${(1 - q) * 0.75})`

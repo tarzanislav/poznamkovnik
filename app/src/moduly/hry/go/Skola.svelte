@@ -72,7 +72,7 @@
 </script>
 
 <div class="hra" bind:this={stolik}>
-  <Stolik najviac={480}>
+  <Stolik pomer={0.955} najviac={480}>
     {#snippet hore()}
       <div class="karta" aria-live="polite">
         <span class="kroky" aria-hidden="true">{#each ULOHY as _, i (i)}<i class:bola={i < cislo || (i === cislo && hotova)} class:teraz={i === cislo}></i>{/each}</span>

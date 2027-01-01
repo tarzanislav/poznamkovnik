@@ -93,7 +93,7 @@
     box-shadow: 0 0 0 3px #ffd257, 0 3px 10px rgb(8 20 16 / 0.4);
   }
   .pokyn {
-    background: rgb(10 26 22 / 0.72);
+    background: #14301f;
     color: #fffdf6;
   }
   @keyframes poskoc {

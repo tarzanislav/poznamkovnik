@@ -13,7 +13,7 @@
   import Udaj from '../Udaj.svelte'
   import { zahraj, zahrajSilno } from '../zvuky.svelte'
   import { type Hltok, miera, type Miera, nakresliHada, nakresliLuku } from './kresli'
-  import { krok, novaHra, otoc, platny, rozmery, type Smer, SMERY, type StavHada, trvanieKroku } from './logika'
+  import { krok, novaHra, otoc, OVOCIE, platny, rozmery, type Smer, SMERY, type StavHada, trvanieKroku } from './logika'
   import { farbyOvocia, nacitajOvocie } from './ovocie'
   import { nakresliZivot } from './zivot'
 
@@ -41,7 +41,6 @@
   /** Lúka je pod hadom na vlastnom plátne a kreslí sa len pri zmene rozmeru, inak by ju lacný telefón prekresľoval 60-krát za sekundu. */
   let podklad: HTMLCanvasElement
   let obrazLuky: HTMLImageElement | undefined
-  let obrazHlavy: HTMLImageElement | undefined
   let ovocie: ReadonlyMap<string, HTMLImageElement> = new Map()
 
   let p = 1
@@ -131,7 +130,7 @@
     const ciel = hviezda ?? o
     const daleko = Math.hypot(ciel.x - h.x, ciel.y - h.y)
     nakresliHada(k, stav, m, p, {
-      hltky, uhol, obrazHlavy,
+      hltky, uhol,
       papula: koniec ? 0 : Math.max(0, Math.min(1, (2.6 - daleko) / 1.6)),
       jazyk: koniec || daleko < 2.6 ? 0 : Math.max(0, Math.sin(cas * 1.7) - 0.72) * 3.5,
       zmurk: cas % 3.7 < 0.13,
@@ -286,7 +285,8 @@
     k = platno.getContext('2d', { alpha: true })!
     const { ulozene } = stol
     const { width, height } = miesto.getBoundingClientRect()
-    if (platny(ulozene)) stav = ulozene
+    // Starší had mohol mať na lúke jahodu alebo pomaranč.
+    if (platny(ulozene)) stav = OVOCIE.includes(ulozene.ovocie.druh) ? ulozene : { ...ulozene, ovocie: { ...ulozene.ovocie, druh: 'jablko' } }
     else {
       const rozmer = rozmery(width, height)
       stav = novaHra(rozmer.stlpcov, rozmer.riadkov, stol.volby['okraj'] === 'volny', r)
@@ -296,11 +296,10 @@
     const [dx, dy] = SMERY[stav.smer]
     uhol = Math.atan2(dy, dx)
     let zije = true
-    void Promise.all([nacitajOvocie(), nacitajObrazok(obrazokHry('luka')), nacitajObrazok(obrazokHry('had-hlava'))]).then(([o, l, h]) => {
+    void Promise.all([nacitajOvocie(), nacitajObrazok(obrazokHry('luka'))]).then(([o, l]) => {
       if (!zije) return
       ovocie = o
       obrazLuky = l
-      obrazHlavy = h
       zmer()
     })
     zmer()

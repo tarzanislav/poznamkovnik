@@ -11,7 +11,7 @@
 
   const t = $derived(htxt().obal)
   const cislo = (n: number) => (hra.vysledok === 'cas' ? casom(n) : hra.vysledok === 'tahy' ? t.tahov(n) : t.bodov(n))
-  const obraz = $derived(vysledok.vyhra || vysledok.novy ? (obrazokHry('pohar') ?? obrazok('pochvala-super')) : obrazok('pochvala-kratky-oddych'))
+  const obraz = $derived(vysledok.vyhra || vysledok.novy ? (obrazokHry('vec-pohar') ?? obrazok('pochvala-super')) : obrazok('pochvala-kratky-oddych'))
   let nadpis: HTMLElement
   $effect(() => zameraj(nadpis))
 </script>

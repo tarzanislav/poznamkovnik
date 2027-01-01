@@ -52,7 +52,7 @@ export function nakresliLuku(p: HTMLCanvasElement, s: Pick<StavHada, 'stlpcov' |
   k.fillRect(0, 0, w, h)
   if (obraz) {
     const mier = Math.max(w / obraz.naturalWidth, h / obraz.naturalHeight)
-    k.globalAlpha = noc ? 0.45 : 1
+    k.globalAlpha = noc ? 0.2 : 1
     k.drawImage(obraz, (w - obraz.naturalWidth * mier) / 2, (h - obraz.naturalHeight * mier) / 2, obraz.naturalWidth * mier, obraz.naturalHeight * mier)
     k.globalAlpha = 1
   }
@@ -212,7 +212,6 @@ export interface VolbyHada {
   readonly uhol: number
   /** Kam sa pozerá. */
   readonly pohlad: number
-  readonly obrazHlavy: HTMLImageElement | undefined
 }
 
 export function nakresliHada(k: CanvasRenderingContext2D, s: StavHada, m: Miera, p: number, v: VolbyHada): void {
@@ -311,13 +310,6 @@ function telo(k: CanvasRenderingContext2D, os: readonly Bod[], d: number, dlzka:
 function hlava(k: CanvasRenderingContext2D, h: Bod, d: number, v: VolbyHada): void {
   k.save()
   k.translate(h.x * d, h.y * d)
-  if (v.obrazHlavy) {
-    k.rotate(v.uhol + Math.PI / 2)
-    const q = d * 1.5
-    k.drawImage(v.obrazHlavy, -q / 2, -q * 0.56, q, q)
-    k.restore()
-    return
-  }
   k.rotate(v.uhol)
   if (v.jazyk > 0) {
     const l = d * (0.42 + 0.34 * v.jazyk)

@@ -349,7 +349,7 @@ function trs(k: K, r: Nahoda, x: number, y: number, v: number, t: Tri): void {
 }
 
 /** Záhon: hlina v obrube z okruhliakov. `x`, `y` je stred, `rx` polovica šírky. */
-export function zahon(k: K, x: number, y: number, rx: number, o: Obdobie, zarodok: number): void {
+function zahon(k: K, x: number, y: number, rx: number, o: Obdobie, zarodok: number): void {
   const r = nahodaZo(zarodok)
   const ry = rx * 0.4
   const { trava: t } = FARBY[o]

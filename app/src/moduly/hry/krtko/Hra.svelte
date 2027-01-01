@@ -20,8 +20,8 @@
   const t = $derived(htxt().krtko)
   const s = $derived(htxt().stol)
   const r = nahodaZo(novyZarodok())
-  void pripravObrazky([KRTKO, VLAJKA, ...TRAVY, ...HLINY])
-  const pozadie = obrazokHry('zahon')
+  const pozadie = obrazokHry('luka')
+  void pripravObrazky([KRTKO, VLAJKA, pozadie ?? '', ...TRAVY, ...HLINY])
   const HLINA = ['#8a5a33', '#b98452', '#5f3a1e', '#7cb84c'] as const
 
   let stav = $state.raw<StavKrtka>()
@@ -60,7 +60,7 @@
   const okraj = $derived(Math.min(118, Math.max((sirka - w * f) / 2, (vyska - h * f) / 2) - 22))
   const OZDOBY = (['slnecnica-4', 'krhla', 'levandula-4', 'jezko'] as const).map(obrazokHry)
   $effect(() => {
-    if (okraj >= 56 && !pozadie) void pripravObrazky(OZDOBY.filter((o) => o !== undefined))
+    if (okraj >= 56) void pripravObrazky(OZDOBY.filter((o) => o !== undefined))
   })
 
   const prvok = (i: number) => zahon?.children[i] as HTMLElement | undefined
@@ -210,7 +210,7 @@
   </div>
 
   <div class="plocha" class:obraz={pozadie} style:--obraz={pozadie ? `url("${pozadie}")` : undefined} bind:this={plocha} bind:clientWidth={sirka} bind:clientHeight={vyska}>
-    {#if okraj >= 56 && !pozadie}
+    {#if okraj >= 56}
       {#each OZDOBY as o, i (i)}{#if o}<img class="ozdoba o{i}" src={o} alt="" draggable="false" style:width="{i === 3 ? okraj * 0.8 : okraj}px" />{/if}{/each}
     {/if}
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
@@ -306,7 +306,10 @@
     box-shadow: inset 0 0 0 1px oklch(30% 0.06 140 / 0.2), inset 0 2px 0 oklch(100% 0 0 / 0.35);
   }
   .plocha.obraz {
-    background: var(--obraz) center / cover;
+    background: radial-gradient(90% 60% at 20% 0%, oklch(100% 0 0 / 0.2), transparent), var(--obraz) center / cover;
+  }
+  :global([data-rezim='noc']) .plocha.obraz {
+    background: linear-gradient(oklch(24% 0.05 165 / 0.8), oklch(20% 0.045 170 / 0.86)), var(--obraz) center / cover;
   }
   :global([data-rezim='noc']) .plocha {
     --l1: oklch(31% calc(0.05 * var(--cs)) 150);
@@ -460,6 +463,13 @@
     width: 84%;
     height: 84%;
     filter: saturate(var(--cs)) drop-shadow(0 1.5px 1px oklch(20% 0.05 140 / 0.4));
+  }
+  /* Na konci: krtko, ktorého vlajka strážila; vlajočku drží v rohu, aby ho nezakryla. */
+  .krt ~ .vlajka {
+    inset: -12% -8% auto auto;
+    z-index: 2;
+    width: 54%;
+    height: 54%;
   }
   /* Na konci: vlajka, pod ktorou nikto nebol. */
   .zle {

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MPL-2.0
-// Maľované súčiastky: každá sa nakreslí raz vo veľkosti displeja aj so svojím tieňom a pri hre sa už len kopíruje.
+// Súčiastky kreslí kód, nie obrázky: pružina, trampolína, vetrák, tlačidlo a košík sa hýbu po častiach, okruhy majú dve farby
+// a tvar musí sedieť s telesom vo fyzike. Každá sa nakreslí raz vo veľkosti displeja aj so svojím tieňom a pri hre sa už len kopíruje.
 // Kreslí sa v jednotkách steny (100 na šírku), stred je stred súčiastky, svetlo ide zľava zhora.
 
 import { nahodaZo } from '../nahoda'
 import { DOMINO, KOSIK, LOPTA_R, ZAVAZIE_R } from './logika'
-import type { Obrazky } from './obrazky'
 
 export type Platno = CanvasRenderingContext2D
 type Farby = readonly string[]
@@ -578,7 +578,6 @@ export interface Sprajt {
   /** Polovica strany plátna v jednotkách steny. */
   readonly px: number
   readonly py: number
-  readonly maObrazok: boolean
 }
 /** Presah kresby za rozmer nárazu. */
 const PRESAH = 2.4
@@ -588,7 +587,6 @@ export class Sprajty {
   constructor(
     /** Koľko bodov plátna má jednotka steny. */
     readonly mierka: number,
-    readonly obrazky: Obrazky,
   ) {}
 
   daj(meno: MenoSprajtu): Sprajt {
@@ -606,13 +604,7 @@ export class Sprajty {
     const k = telo.getContext('2d')!
     k.scale(M, M)
     k.translate(px, py)
-    const o = this.obrazky.get(meno)
-    if (o) {
-      // Šírka sadne presne, výška sa smie trochu natiahnuť; čo je vyššie, presahuje dole, vrch drží hranu nárazu.
-      const mx = (hw * 2) / o.w
-      const my = Math.max(mx * 0.75, Math.min(mx * 1.35, (hh * 2) / o.h))
-      k.drawImage(o.o, o.x, o.y, o.w, o.h, -hw, -hh, hw * 2, o.h * my)
-    } else kresli(k)
+    kresli(k)
     const tien = nove()
     const t = tien.getContext('2d')!
     // Tieň je len obrys: kresba ide mimo plátna a vrhá ho dnu. Takto ho vie aj prehliadač bez filtrov.
@@ -620,7 +612,7 @@ export class Sprajty {
     t.shadowBlur = 1.5 * M
     t.shadowOffsetX = telo.width * 2
     t.drawImage(telo, -telo.width * 2, 0)
-    const s: Sprajt = { telo, tien, px, py, maObrazok: o !== undefined }
+    const s: Sprajt = { telo, tien, px, py }
     this.#hotove.set(meno, s)
     return s
   }

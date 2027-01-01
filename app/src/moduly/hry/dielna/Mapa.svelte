@@ -5,9 +5,8 @@
   import { nakresliIkonu } from './ikona'
   import { LEVELY } from './levely'
   import type { Druh } from './logika'
-  import type { Obrazky } from './obrazky'
 
-  let { hotove, obrazky, otvor }: { hotove: Readonly<Record<string, number>>; obrazky: Obrazky; otvor: (kde: number | 'volna') => void } = $props()
+  let { hotove, otvor }: { hotove: Readonly<Record<string, number>>; otvor: (kde: number | 'volna') => void } = $props()
 
   const t = $derived(htxt().dielna)
   const u = $props.id()
@@ -32,7 +31,7 @@
     return `${i ? 'L' : 'M'}${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`
   }).join('') + 'Z'
 
-  const ikona = (druh: Druh, uhol?: number) => (p: HTMLCanvasElement) => nakresliIkonu(p, druh, obrazky, uhol)
+  const ikona = (druh: Druh, uhol?: number) => (p: HTMLCanvasElement) => nakresliIkonu(p, druh, uhol)
 </script>
 
 <div class="posuv">

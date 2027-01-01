@@ -48,7 +48,7 @@ Dokumenty prijme, drží aj po reštarte, neukáže ich a nezmení; po aktualiz�
 ## Obrazovka
 
 - Obloha, kopce, domček, plot, trávnik a záhony sú maľba v plátne (`zahradka/kresli.ts`), kreslí sa raz a pri zmene veľkosti. Nad ňou sa hýbu len `transform` a `opacity`. Mení sa podľa dennej doby (v zime sa stmieva skôr) a ročného obdobia z `lib/krajina.ts`.
-- **Maľované pozadie:** keď medzi obrázky pribudne `hra-zahrada-den.webp` a `hra-zahrada-noc.webp`, nahradí maľbu samo; záhony sa kreslia naň.
+- **Pozadie kreslí kód**, nie obrázok: má štyri obdobia, deň, večer a noc a záhony presne tam, kde sú v hre. Maľovaný obrázok záhrady sme vyskúšali 1. 1. 2027; v zime a na jeseň nesedel a mal vlastné záhony na iných miestach.
 - Rastlinka je dvakrát ten istý obrázok: hlina stojí, vrch sa kýve skosením od čiary, kde sa stretnú.
 - Obmedzený pohyb vypne všetko, čo sa hýbe; rastlinka sa len vymení. Na pozadí a pod otvoreným oknom scéna stojí.
 - Záhony sú tlačidlá s menom, rastlinou, štádiom a úkonom; celá záhrada je aj v okne „Záhrada slovami“. Ozdoba sa posúva prstom aj šípkami.
