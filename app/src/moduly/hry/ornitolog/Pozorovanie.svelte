@@ -2,6 +2,7 @@
 <!-- Krajina a ďalekohľad. Ťahom sa posúva kruhový výhľad, kolieskom sa zaostruje; keď je vták v ňom ostrý, treba ho pomenovať. -->
 <script lang="ts">
   import { onMount, untrack } from 'svelte'
+  import { otvorVrstvu } from '../../../lib/cesta.svelte'
   import IkonaHry from '../IkonaHry.svelte'
   import { vybuchZ } from '../iskry'
   import { nahodaZo, novyZarodok } from '../nahoda'
@@ -128,10 +129,12 @@
     for (const z of vtaky) krok(z, vtaky, miesta, kde, otazka && z === kto ? dt * (z.cinnost === 'kruzi' ? 0.2 : 1) : z === kto && z.cinnost === 'kruzi' ? dt * 0.4 : dt, z === kto, n)
     // Keď človek pustí, výhľad vtáka jemne sleduje.
     if (kto && !prstom && !skok && !drzi) [kx, ky] = medze(kto.x * u, stred(kto) * u)
+    const ciel = skok && vtaky.find((z) => z.v.id === skok)
+    if (ciel) [kx, ky] = medze(ciel.x * u, stred(ciel) * u)
     const rych = skok ? 7 : prstom ? 30 : 6
     x += (kx - x) * Math.min(1, dt * rych)
     y += (ky - y) * Math.min(1, dt * rych)
-    if (skok && Math.hypot(kx - x, ky - y) < 3) skok = undefined
+    if (skok && (!ciel || Math.hypot(kx - x, ky - y) < 6)) skok = undefined
     const dialka = kto?.dialka ?? Math.max(0.1, Math.min(0.95, 1.05 - y / H))
     mutne += (rozostrenie(ostrost, dialka) - mutne) * Math.min(1, dt * 12)
     const teraz = kto !== undefined && jeOstre(ostrost, kto.dialka)
@@ -226,6 +229,12 @@
     ;[kx, ky] = medze(kx + p[0]!, ky + p[1]!)
     if (malyPohyb()) posunHned()
   }
+  function koliesko(e: WheelEvent) {
+    e.preventDefault()
+    if (otazka || karta) return
+    ostrost = Math.max(0, Math.min(1, ostrost + (e.deltaY > 0 ? 0.03 : -0.03)))
+    zaostrenie()
+  }
   function zaostrenie() {
     if (malyPohyb()) {
       ostreOd = 1
@@ -257,6 +266,8 @@
       cancelAnimationFrame(rw)
     }
   })
+  // Tlačidlo späť v telefóne zavrie najprv lístok s objavom.
+  $effect(() => (karta ? untrack(() => otvorVrstvu(dalej)) : undefined))
   $effect(() => {
     void obdobie
     untrack(() => {
@@ -269,7 +280,7 @@
 
 <div class="stanovisko">
   <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
-  <div class="pole" bind:this={pole} role="application" tabindex="0" aria-label={t.krajina} onpointerdown={dole} onpointermove={pohyb} onpointerup={hore} onpointercancel={hore} onkeydown={kluce} onkeyup={() => (drzi = false)}>
+  <div class="pole" bind:this={pole} role="application" tabindex="0" aria-label={t.krajina} onpointerdown={dole} onpointermove={pohyb} onpointerup={hore} onpointercancel={hore} onkeydown={kluce} onkeyup={() => (drzi = false)} onwheel={koliesko}>
     <canvas class="pozadie" bind:this={pozadie}></canvas>
     <canvas class="pozadie" bind:this={zive}></canvas>
     <div class="okular" bind:this={okular} class:ostry={ostry && vPohlade}>

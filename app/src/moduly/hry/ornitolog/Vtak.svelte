@@ -1,26 +1,9 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Obrázok vtáka do karty: maľovaný hra-<id>.webp, kým nie je, kresba z kódu na tom istom mieste a v tej istej veľkosti. -->
-<script lang="ts" module>
-  /** Kresby sa robia po jednej na snímku, aby sa denník otvoril hneď a nezasekol sa. */
-  const rad: (() => void)[] = []
-  let bezi = false
-  function zarad(co: () => void): void {
-    rad.push(co)
-    if (bezi) return
-    bezi = true
-    const dalsi = () => {
-      const od = performance.now()
-      while (rad.length && performance.now() - od < 10) rad.shift()!()
-      if (rad.length) requestAnimationFrame(dalsi)
-      else bezi = false
-    }
-    requestAnimationFrame(dalsi)
-  }
-</script>
-
 <script lang="ts">
   import { obrazokHry } from '../obrazky'
   import { kresliPodstavec } from './podstavec'
+  import { zarad } from './rad'
   import { PLOCHA } from './stetec'
   import { kresliSediaceho } from './vtak'
   import type { IdVtaka } from './vtaky'

@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Ornitológ: päť prostredí na pozorovanie ďalekohľadom, denník, hlasy, vták na mieru, kvíz a rady. -->
 <script lang="ts">
+  import { untrack } from 'svelte'
+  import { otvorVrstvu } from '../../../lib/cesta.svelte'
   import { zavibruj } from '../pohyb'
   import Kviz from '../objavy/Kviz.svelte'
   import { Obsah } from '../objavy/obsah.svelte'
@@ -18,7 +20,7 @@
   import { zahodListy } from './vtak'
   import { type IdVtaka, ktoJeTu, OBDOBIA, obdobieDna, type ObsahOrnitologa, PROSTREDIA, type Prostredie, ULOHY, VTAKY, vtakId } from './vtaky'
 
-  type Kde = { readonly druh: 'mapa' | 'hlasy' | 'mieru' | 'kviz' | 'pomoc' } | { readonly druh: 'dennik'; readonly id?: IdVtaka | undefined } | { readonly druh: 'pozorovanie'; readonly p: Prostredie }
+  type Kde = { readonly druh: 'mapa' | 'hlasy' | 'mieru' | 'kviz' | 'pomoc' } | { readonly druh: 'dennik'; readonly id?: IdVtaka | undefined; /** Odkiaľ sa prišlo; tam sa aj vráti. */ readonly z?: Prostredie } | { readonly druh: 'pozorovanie'; readonly p: Prostredie }
   const obsah = new Obsah<ObsahOrnitologa>('ornitolog')
   const t = $derived(htxt().ornitolog)
   let pripravene = $state(obsah.priprav())
@@ -30,6 +32,11 @@
     zahraj('vyber')
     kde = k
   }
+  const spat = () => (kde = kde.druh === 'dennik' && kde.z ? { druh: 'pozorovanie', p: kde.z } : { druh: 'mapa' })
+  // Tlačidlo späť v telefóne ide o úroveň vyššie, nie preč z aktivity.
+  const hlbka = $derived(kde.druh === 'mapa' ? 0 : kde.druh === 'dennik' && kde.z ? 2 : 1)
+  $effect(() => (hlbka >= 1 ? untrack(() => otvorVrstvu(spat)) : undefined))
+  $effect(() => (hlbka >= 2 ? untrack(() => otvorVrstvu(spat)) : undefined))
   $effect(() => zahodListy)
   // Každá časť sa začína hore, aj keď bol človek na rozcestníku posunutý nižšie.
   $effect(() => {
@@ -59,7 +66,7 @@
     id="ornitolog"
     {nazov}
     podnadpis={kde.druh === 'mapa' || kde.druh === 'dennik' ? htxt().objavy.objavene(najdene, VTAKY.length) : kde.druh === 'pozorovanie' ? t.obdobia[obdobie] : undefined}
-    spat={kde.druh === 'mapa' ? undefined : () => chod({ druh: 'mapa' })}
+    spat={kde.druh === 'mapa' ? undefined : () => (zahraj('vyber'), spat())}
     pevna={kde.druh === 'pozorovanie'}
   >
     {#if kde.druh === 'mapa'}
@@ -81,7 +88,7 @@
         {/each}
       </div>
     {:else if kde.druh === 'pozorovanie'}
-      {#key kde.p}<Pozorovanie obsah={o} kde={kde.p} {obdobie} dennik={(id) => chod({ druh: 'dennik', id })} />{/key}
+      {#key kde.p}<Pozorovanie obsah={o} kde={kde.p} {obdobie} dennik={(id) => kde.druh === 'pozorovanie' && chod({ druh: 'dennik', id, z: kde.p })} />{/key}
     {:else if kde.druh === 'dennik'}
       <Dennik obsah={o} otvoreny={kde.id} {hladat} />
     {:else if kde.druh === 'hlasy'}

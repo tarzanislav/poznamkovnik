@@ -4,19 +4,21 @@
   import { nahodaZo } from '../nahoda'
   import { bidla, malujKrajinu } from './krajina'
   import { kresliZiveho } from './miesto'
+  import { zarad } from './rad'
   import { rozsad } from './scena'
   import type { Obdobie, Prostredie } from './vtaky'
 
   let { kde, obdobie }: { kde: Prostredie; obdobie: Obdobie } = $props()
 
   function nakresli(c: HTMLCanvasElement) {
-    let casovac = 0
+    let zive = true
     let hotove = 0
     const r = new ResizeObserver(() => {
       const [w, h] = [c.clientWidth, c.clientHeight]
       if (!w || w === hotove) return
       hotove = w
-      casovac = requestAnimationFrame(() => {
+      zarad(() => {
+        if (!zive) return
         const d = Math.min(2, devicePixelRatio || 1)
         ;[c.width, c.height] = [Math.round(w * d), Math.round(h * d)]
         const k = c.getContext('2d')!
@@ -33,8 +35,8 @@
     })
     r.observe(c)
     return () => {
+      zive = false
       r.disconnect()
-      cancelAnimationFrame(casovac)
     }
   }
 </script>
