@@ -137,6 +137,7 @@
     background:
       radial-gradient(80% 80% at 20% 0%, #fffbe8, transparent),
       linear-gradient(#f0d9b4, #c0905a 78%, #94623a 78.5%, #7a4e2c);
+    filter: var(--cf);
     overflow: hidden;
   }
   /* Obrázok má 280 bodov; na jemnom displeji je menší, aby ostal ostrý. */

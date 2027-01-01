@@ -217,6 +217,7 @@
     padding: 4px 12px;
     border-radius: 99px;
     background: #16204a;
+    filter: var(--cf);
     color: #d7e2ff;
     font-size: 0.8125rem;
     font-weight: 600;
