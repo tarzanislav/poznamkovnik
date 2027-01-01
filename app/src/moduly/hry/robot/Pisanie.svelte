@@ -223,8 +223,9 @@
     gap: 6px;
     padding: 2px 0 4px;
   }
+  /* Kým robot beží, polička ustúpi a program má viac miesta. */
   .skryta {
-    visibility: hidden;
+    display: none;
   }
   .posuv {
     display: grid;
@@ -291,11 +292,8 @@
     stroke-linejoin: round;
   }
   .sprava {
-    position: absolute;
-    inset: auto 0 0;
-    z-index: 3;
     display: grid;
-    min-height: 100%;
+    min-height: 64px;
   }
   /* Na nízkej obrazovke sú všetky tlačidlá v jednom posúvanom rade, aby ostalo miesto na text. */
   @container uloha (max-height: 560px) {

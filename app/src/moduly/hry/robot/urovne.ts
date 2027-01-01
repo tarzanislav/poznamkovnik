@@ -41,14 +41,14 @@ forward()
 forward()
 forward()
 ` },
-  { id: 'zakruta', cast: 'kocky', pojem: 'postupnost', mapy: [['>..T', 'T...', ' .C.']], bloky: KROKY, najlepsie: 5, riesenie: kod`
+  { id: 'zakruta', cast: 'kocky', pojem: 'postupnost', mapy: [['>..T', 'R...', ' .C.']], bloky: KROKY, najlepsie: 5, riesenie: kod`
 forward()
 forward()
 turn_right()
 forward()
 forward()
 ` },
-  { id: 'most', cast: 'kocky', pojem: 'postupnost', mapy: [['>.  T', 'T.=..', ' R RC']], bloky: KROKY, najlepsie: 9, riesenie: kod`
+  { id: 'most', cast: 'kocky', pojem: 'postupnost', mapy: [['>.  T', 'R.=..', ' R RC']], bloky: KROKY, najlepsie: 9, riesenie: kod`
 forward()
 turn_right()
 forward()
@@ -77,17 +77,17 @@ forward()
 forward()
 ` },
   // ───────── Cyklus ─────────
-  { id: 'dlhy-most', cast: 'kocky', pojem: 'cyklus', mapy: [['T      .', '>======C', '.      T']], bloky: [...KROKY, 'opakuj'], strop: 3, najlepsie: 2, riesenie: kod`
+  { id: 'dlhy-most', cast: 'kocky', pojem: 'cyklus', mapy: [['T      .', '>======C', '.      R']], bloky: [...KROKY, 'opakuj'], strop: 3, najlepsie: 2, riesenie: kod`
 for i in range(7):
     forward()
 ` },
-  { id: 'zber', cast: 'kocky', pojem: 'cyklus', mapy: [['.T.  .T', '>sssssC', 'T  .R. ']], bloky: [...KROKY, 'vezmi', 'opakuj'], strop: 5, najlepsie: 4, riesenie: kod`
+  { id: 'zber', cast: 'kocky', pojem: 'cyklus', mapy: [['.T.  .T', '>sssssC', 'R  .R. ']], bloky: [...KROKY, 'vezmi', 'opakuj'], strop: 5, najlepsie: 4, riesenie: kod`
 for i in range(5):
     forward()
     take()
 forward()
 ` },
-  { id: 'schody', cast: 'kocky', pojem: 'cyklus', mapy: [['>. T ', 'T..  ', ' R.. ', '. T.C']], bloky: [...KROKY, 'opakuj'], strop: 7, najlepsie: 6, riesenie: kod`
+  { id: 'schody', cast: 'kocky', pojem: 'cyklus', mapy: [['>. T ', 'R..  ', ' R.. ', '. T.C']], bloky: [...KROKY, 'opakuj'], strop: 7, najlepsie: 6, riesenie: kod`
 for i in range(3):
     forward()
     turn_right()
@@ -114,7 +114,7 @@ for i in range(4):
 while path_ahead():
     forward()
 ` },
-  { id: 'kym-ciel', cast: 'kocky', pojem: 'podmienka', mapy: [['>.T  ', '...  ', ' .C. ', '  T  '], ['>.  T', 'R..  ', ' ... ', '  ...', '   .C']], bloky: [...KROKY, 'opakuj', 'kym'], podmienky: ['nieciel', 'volno'], strop: 6, najlepsie: 5, riesenie: kod`
+  { id: 'kym-ciel', cast: 'kocky', pojem: 'podmienka', mapy: [['>.T  ', '...  ', ' .C. ', '  R  '], ['>.  T', 'R..  ', ' ... ', '  ...', '   .C']], bloky: [...KROKY, 'opakuj', 'kym'], podmienky: ['nieciel', 'volno'], strop: 6, najlepsie: 5, riesenie: kod`
 while not at_goal():
     forward()
     turn_right()
@@ -127,7 +127,7 @@ while not at_goal():
     if item_here():
         take()
 ` },
-  { id: 'kopy', cast: 'kocky', pojem: 'podmienka', mapy: [['  .  T', '>3.2.D', ' T  . '], ['.  T  ', '>s.4sD', '  .  R']], bloky: [...KROKY, 'vezmi', 'vloz', 'opakuj', 'kym', 'ak'], podmienky: ['vec', 'volno', 'mam'], strop: 7, najlepsie: 6, riesenie: kod`
+  { id: 'kopy', cast: 'kocky', pojem: 'podmienka', mapy: [['  .  T', '>3.2.D', ' R  . '], ['.  T  ', '>s.4sD', '  .  R']], bloky: [...KROKY, 'vezmi', 'vloz', 'opakuj', 'kym', 'ak'], podmienky: ['vec', 'volno', 'mam'], strop: 7, najlepsie: 6, riesenie: kod`
 while path_ahead():
     forward()
     while item_here():
@@ -142,7 +142,7 @@ while not at_goal():
     else:
         turn_right()
 ` },
-  { id: 'kam', cast: 'kocky', pojem: 'podmienka', mapy: [['>.. ...', 'T . . .', '  ... C'], ['  ...  ', 'T . . T', '>.. . C', '    ...']], bloky: [...KROKY, 'opakuj', 'kym', 'ak', 'akinak'], podmienky: ['volno', 'vlavo', 'vpravo', 'nieciel'], strop: 7, najlepsie: 6, riesenie: kod`
+  { id: 'kam', cast: 'kocky', pojem: 'podmienka', mapy: [['>.. ...', 'R . . .', '  ... C'], ['  ...  ', 'T . . T', '>.. . C', '    ...']], bloky: [...KROKY, 'opakuj', 'kym', 'ak', 'akinak'], podmienky: ['volno', 'vlavo', 'vpravo', 'nieciel'], strop: 7, najlepsie: 6, riesenie: kod`
 while not at_goal():
     if path_ahead():
         forward()
@@ -291,7 +291,7 @@ while not at_goal():
 ` },
 
   // ───────── Píšem sám ─────────
-  { id: 'dopis', cast: 'pisem', pojem: 'text', mapy: [['>..T', 'T...', ' .C.']], najlepsie: 5, zaciatok: kod`
+  { id: 'dopis', cast: 'pisem', pojem: 'text', mapy: [['>..T', 'R...', ' .C.']], najlepsie: 5, zaciatok: kod`
 forward()
 forward()
 `, riesenie: kod`
@@ -301,19 +301,19 @@ turn_right()
 forward()
 forward()
 ` },
-  { id: 'oprav-cislo', cast: 'pisem', pojem: 'text', mapy: [['.     T', '>=====C', 'T     .']], strop: 2, najlepsie: 2, zaciatok: kod`
+  { id: 'oprav-cislo', cast: 'pisem', pojem: 'text', mapy: [['.     T', '>=====C', 'R     .']], strop: 2, najlepsie: 2, zaciatok: kod`
 for i in range(3):
     forward()
 `, riesenie: kod`
 for i in range(6):
     forward()
 ` },
-  { id: 'vlastny-cyklus', cast: 'pisem', pojem: 'text', mapy: [[' T .  ', '>sssss', '.  T .']], strop: 4, najlepsie: 3, zaciatok: '', riesenie: kod`
+  { id: 'vlastny-cyklus', cast: 'pisem', pojem: 'text', mapy: [[' T .  ', '>sssss', '.  R .']], strop: 4, najlepsie: 3, zaciatok: '', riesenie: kod`
 for i in range(5):
     forward()
     take()
 ` },
-  { id: 'dva-cykly', cast: 'pisem', pojem: 'text', mapy: [['>...', 'T  .', ' R .', 'C...'], ['>..  ', ' T.  ', 'C.. .'], ['>....', '    .', 'T   .', '    .', 'C....']], strop: 8, najlepsie: 4, zaciatok: kod`
+  { id: 'dva-cykly', cast: 'pisem', pojem: 'text', mapy: [['>...', 'R  .', ' R .', 'C...'], ['>..  ', ' T.  ', 'C.. .'], ['>....', '    .', 'T   .', '    .', 'C....']], strop: 8, najlepsie: 4, zaciatok: kod`
 while path_ahead():
     forward()
 turn_right()
@@ -323,7 +323,7 @@ while not at_goal():
         forward()
     turn_right()
 ` },
-  { id: 'dopln-inak', cast: 'pisem', pojem: 'text', mapy: [['>.. ', 'T . ', '  ..', 'C.T.', ' ...'], ['>... ', ' T . ', ' ... ', ' . R ', 'C.   ']], strop: 10, najlepsie: 7, zaciatok: kod`
+  { id: 'dopln-inak', cast: 'pisem', pojem: 'text', mapy: [['>.. ', 'R . ', '  ..', 'C.T.', ' ...'], ['>... ', ' T . ', ' ... ', ' . R ', 'C.   ']], strop: 10, najlepsie: 7, zaciatok: kod`
 while not at_goal():
     if path_ahead():
         forward()
@@ -366,7 +366,7 @@ for i in range(3):
     forward()
 pocket()
 ` },
-  { id: 'pocitaj', cast: 'pisem', pojem: 'text', mapy: [['T  .  ', '>s.ssD', ' .  T '], ['  T . ', '>.s..D', 'R   . ']], strop: 9, najlepsie: 8, zaciatok: kod`
+  { id: 'pocitaj', cast: 'pisem', pojem: 'text', mapy: [['T  .  ', '>s.ssD', ' .  R '], ['  T . ', '>.s..D', 'R   . ']], strop: 9, najlepsie: 8, zaciatok: kod`
 n = 0
 while path_ahead():
     forward()
@@ -447,7 +447,7 @@ for i in range(5):
 for i in range(4):
     forward()
 ` },
-  { id: 'zla-strana', cast: 'chyby', pojem: 'ladenie', mapy: [['.T ..', '.. .C', '>...T', ' .   ']], bloky: [...KROKY, 'opakuj'], najlepsie: 1, zaciatok: kod`
+  { id: 'zla-strana', cast: 'chyby', pojem: 'ladenie', mapy: [['.T ..', '.. .C', '>...R', ' .   ']], bloky: [...KROKY, 'opakuj'], najlepsie: 1, zaciatok: kod`
 for i in range(3):
     forward()
 turn_right()
@@ -462,7 +462,7 @@ forward()
 turn_right()
 forward()
 ` },
-  { id: 'poradie', cast: 'chyby', pojem: 'ladenie', mapy: [[' T  . ', '>ssssN', '.  T  ']], bloky: [...KROKY, 'vezmi', 'opakuj'], najlepsie: 1, zaciatok: kod`
+  { id: 'poradie', cast: 'chyby', pojem: 'ladenie', mapy: [[' T  . ', '>ssssN', '.  R  ']], bloky: [...KROKY, 'vezmi', 'opakuj'], najlepsie: 1, zaciatok: kod`
 for i in range(4):
     take()
     forward()
@@ -486,14 +486,14 @@ for i in range(4):
     turn_right()
     take()
 ` },
-  { id: 'otocena', cast: 'chyby', pojem: 'ladenie', mapy: [[' T  ', '>..C', '.  R'], ['. T   ', '>....C', '  .  T']], bloky: [...KROKY, 'kym'], podmienky: ['volno', 'prekazka'], najlepsie: 1, zaciatok: kod`
+  { id: 'otocena', cast: 'chyby', pojem: 'ladenie', mapy: [[' T  ', '>..C', '.  R'], ['. T   ', '>....C', '  .  R']], bloky: [...KROKY, 'kym'], podmienky: ['volno', 'prekazka'], najlepsie: 1, zaciatok: kod`
 while not path_ahead():
     forward()
 `, riesenie: kod`
 while path_ahead():
     forward()
 ` },
-  { id: 'odsadenie', cast: 'chyby', pojem: 'ladenie', mapy: [['T  .  ', '>s.ssC', ' .  T '], ['  T . ', '>.ss.C', 'R   . ']], najlepsie: 1, zaciatok: kod`
+  { id: 'odsadenie', cast: 'chyby', pojem: 'ladenie', mapy: [['T  .  ', '>s.ssC', ' .  R '], ['  T . ', '>.ss.C', 'R   . ']], najlepsie: 1, zaciatok: kod`
 while not at_goal():
     if item_here():
         take()
@@ -515,7 +515,7 @@ while n < 4:
     forward()
     n = n + 1
 ` },
-  { id: 'nula-v-cykle', cast: 'chyby', pojem: 'ladenie', mapy: [['T  . .', '>s.ssD', ' .  T ']], najlepsie: 1, zaciatok: kod`
+  { id: 'nula-v-cykle', cast: 'chyby', pojem: 'ladenie', mapy: [['T  . .', '>s.ssD', ' .  R ']], najlepsie: 1, zaciatok: kod`
 for i in range(4):
     n = 0
     forward()
@@ -534,7 +534,7 @@ for i in range(4):
 for i in range(n):
     drop()
 ` },
-  { id: 'opacne-vetvy', cast: 'chyby', pojem: 'ladenie', mapy: [['>.. ...', 'T . . .', '  ... C'], ['  ... ', 'T . . ', '>.. . ', '  R . ', 'T   .C']], najlepsie: 1, zaciatok: kod`
+  { id: 'opacne-vetvy', cast: 'chyby', pojem: 'ladenie', mapy: [['>.. ...', 'R . . .', '  ... C'], ['  ... ', 'T . . ', '>.. . ', '  R . ', 'T   .C']], najlepsie: 1, zaciatok: kod`
 while not at_goal():
     if path_ahead():
         forward()

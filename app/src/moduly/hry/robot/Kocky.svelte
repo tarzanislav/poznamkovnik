@@ -317,7 +317,7 @@
     display: flex;
     flex: 1 1 62px;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     min-width: 44px;
     min-height: 44px;
     padding: 2px 8px 4px 5px;
@@ -342,7 +342,6 @@
   }
   .slovo {
     min-width: 0;
-    overflow-wrap: break-word;
   }
   .volby {
     display: flex;
@@ -446,7 +445,7 @@
     border-radius: 9px;
     background: var(--pero);
     box-shadow: 0 0 0 1.5px var(--papier);
-    animation: blika 1.2s ease-in-out infinite;
+    animation: blika calc(var(--pohyb) * 5) ease-in-out infinite;
     pointer-events: none;
   }
   .sem.dole {
@@ -455,7 +454,7 @@
   }
   .sem.silne {
     height: 7px;
-    animation: none;
+    animation-name: none;
   }
   @keyframes blika {
     50% {
@@ -609,7 +608,7 @@
     gap: 2px;
     align-items: center;
     justify-content: center;
-    min-width: 66px;
+    min-width: 60px;
     padding: 3px 5px 5px;
     border: 0;
     border-radius: 14px;
@@ -624,16 +623,13 @@
   .polica button:active {
     transform: translateY(1px) scale(0.97);
   }
+  /* Kým robot beží, polička ustúpi a program má viac miesta. */
   .skryta {
-    visibility: hidden;
+    display: none;
   }
-  /* Dlhšia veta vyrastie nahor nad program, nikdy sa neodreže. */
   .sprava {
-    position: absolute;
-    inset: auto 0 0;
-    z-index: 3;
     display: grid;
-    min-height: 100%;
+    min-height: 64px;
   }
   .nesena {
     position: fixed;
@@ -652,6 +648,11 @@
   }
   .nesena.prec {
     opacity: 0.6;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sem {
+      animation-name: none;
+    }
   }
   @container uloha (max-height: 560px) {
     .polica,

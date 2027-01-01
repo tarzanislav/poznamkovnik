@@ -737,7 +737,7 @@
   .hviezdy .ma {
     fill: #ffc93d;
     stroke: #c98a0b;
-    animation: hviezda 480ms cubic-bezier(0.2, 1.6, 0.4, 1) backwards;
+    animation: hviezda calc(var(--pohyb) * 2) cubic-bezier(0.2, 1.6, 0.4, 1) backwards;
   }
   @keyframes hviezda {
     from {
@@ -801,7 +801,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .hviezdy .ma {
-      animation: none;
+      animation-name: none;
     }
   }
 </style>
