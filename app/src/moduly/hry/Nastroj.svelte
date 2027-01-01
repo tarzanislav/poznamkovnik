@@ -67,6 +67,7 @@
   @media (max-width: 359px) {
     button {
       flex-basis: auto;
+      min-width: 44px;
       padding-inline: 2px;
     }
   }
