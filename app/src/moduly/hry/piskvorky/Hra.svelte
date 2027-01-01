@@ -75,7 +75,8 @@
     const [x, y] = [Math.floor(((e.clientX - o.left) / o.width) * N), Math.floor(((e.clientY - o.top) / o.height) * N)]
     return x < 0 || y < 0 || x >= N || y >= N ? undefined : y * N + x
   }
-  function dole(e: PointerEvent) {
+  // Nie `dole` a `hore`: rovnako sa volajú úryvky pre Stolik a v doske by sa namiesto funkcie zavolal úryvok.
+  function stlac(e: PointerEvent) {
     if (!p.mojTah || e.button > 0) return
     plocha.setPointerCapture(e.pointerId)
     nad = poleZ(e)
@@ -83,7 +84,7 @@
   const pohyb = (e: PointerEvent) => {
     if (e.pointerType === 'mouse' || nad !== undefined) nad = p.mojTah ? poleZ(e) : undefined
   }
-  function hore(e: PointerEvent) {
+  function pusti(e: PointerEvent) {
     const x = poleZ(e)
     if (e.pointerType !== 'mouse') nad = undefined
     if (x === undefined || !p.mojTah) return
@@ -119,7 +120,7 @@
     <div class="papier">
       <canvas {@attach platno(kresli)} aria-hidden="true"></canvas>
       <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-      <div class="mriezka" class:caka={!p.mojTah} bind:this={plocha} style:--n={N} style:--ram="{RAM * 100}%" role="group" aria-label={t.papier} onpointerdown={dole} onpointermove={pohyb} onpointerup={hore} onpointercancel={() => (nad = undefined)} onpointerleave={() => (nad = undefined)} onkeydown={klaves}>
+      <div class="mriezka" class:caka={!p.mojTah} bind:this={plocha} style:--n={N} style:--ram="{RAM * 100}%" role="group" aria-label={t.papier} onpointerdown={stlac} onpointermove={pohyb} onpointerup={pusti} onpointercancel={() => (nad = undefined)} onpointerleave={() => (nad = undefined)} onkeydown={klaves}>
         {#if nad !== undefined && !obsah.has(nad)}
           <span class="riadok-z" style:top="{(Math.floor(nad / N) / N) * 100}%"></span>
           <span class="stlpec-z" style:left="{((nad % N) / N) * 100}%"></span>
@@ -223,6 +224,7 @@
     position: relative;
     width: 28px;
     height: 28px;
+    filter: var(--cf);
   }
   .ciara {
     position: absolute;

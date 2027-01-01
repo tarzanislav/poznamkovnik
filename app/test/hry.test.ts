@@ -13,6 +13,14 @@ import { menoSuboruHry } from '../zostavenie/zasuvka'
 const SRC = join(import.meta.dirname, '../src')
 const texty: Readonly<Record<string, TextyHry>> = sk.hry
 
+const komponenty = import.meta.glob<string>('../src/**/*.svelte', { query: '?raw', import: 'default', eager: true })
+
+// Piškvorky sa raz nedali hrať: `onpointerdown={dole}` zavolalo úryvok {#snippet dole()} a nie funkciu rovnakého mena.
+it('úryvok v žiadnom komponente nemá meno funkcie zo skriptu', () => {
+  for (const [subor, text] of Object.entries(komponenty))
+    for (const [, meno] of text.matchAll(/\{#snippet (\w+)\(/g)) expect(text, `${subor}: ${meno}`).not.toMatch(new RegExp(`(function|const|let) ${meno}\\b`))
+})
+
 describe('zoznam hier', () => {
   it('každá má texty, tri až päť pravidiel, titulný obrázok a názvy všetkých volieb', () => {
     expect(new Set(HRY.map((h) => h.id)).size).toBe(HRY.length)

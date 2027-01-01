@@ -336,12 +336,14 @@
   }
   .rub.obraz {
     background: var(--rub) center / cover;
+    filter: var(--cf);
   }
   .rub svg {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
+    filter: var(--cf);
   }
   .predok {
     background:

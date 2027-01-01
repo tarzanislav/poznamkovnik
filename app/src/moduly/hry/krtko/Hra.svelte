@@ -305,10 +305,20 @@
       repeating-linear-gradient(115deg, var(--l1) 0 34px, var(--l2) 34px 68px);
     box-shadow: inset 0 0 0 1px oklch(30% 0.06 140 / 0.2), inset 0 2px 0 oklch(100% 0 0 / 0.35);
   }
+  /* Lúka je na vlastnej vrstve, aby ju stlmil aj Grafit a Čiernobiela. */
   .plocha.obraz {
+    isolation: isolate;
+    background: none;
+  }
+  .plocha.obraz::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    filter: var(--cf);
+    content: '';
     background: radial-gradient(90% 60% at 20% 0%, oklch(100% 0 0 / 0.2), transparent), var(--obraz) center / cover;
   }
-  :global([data-rezim='noc']) .plocha.obraz {
+  :global([data-rezim='noc']) .plocha.obraz::before {
     background: linear-gradient(oklch(24% 0.05 165 / 0.8), oklch(20% 0.045 170 / 0.86)), var(--obraz) center / cover;
   }
   :global([data-rezim='noc']) .plocha {

@@ -342,10 +342,20 @@
     --l1: 33%;
     --l2: 23%;
   }
+  /* Drevo je na vlastnej vrstve, aby ho stlmil aj Grafit a Čiernobiela; kamene majú svoj filter. */
   .platno.obraz {
-    background: var(--podklad) center / cover;
+    isolation: isolate;
+    background: none;
   }
-  :global([data-rezim='noc']) .platno.obraz {
+  .platno.obraz::after {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--podklad) center / cover;
+    filter: var(--cf);
+    content: '';
+  }
+  :global([data-rezim='noc']) .platno.obraz::after {
     background:
       linear-gradient(oklch(14% 0.02 60 / 0.52), oklch(14% 0.02 60 / 0.52)),
       var(--podklad) center / cover;

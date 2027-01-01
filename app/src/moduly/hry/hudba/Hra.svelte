@@ -399,6 +399,7 @@
     flex: none;
     width: 46px;
     height: 46px;
+    filter: var(--cf);
     transform-origin: 50% 100%;
   }
   .kapela .skok {

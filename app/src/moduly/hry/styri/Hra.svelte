@@ -271,6 +271,7 @@
     position: relative;
     width: 28px;
     height: 28px;
+    filter: var(--cf);
   }
   .kotuc,
   .kotuc.mimo {
