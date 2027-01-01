@@ -1,10 +1,11 @@
 ﻿# SPDX-License-Identifier: MPL-2.0
 #
-# Podpisový kľúč Poznámkovníka pre Android. Beží vo Windows (PowerShell 5.1), Javu netreba.
+# Dva podpisové kľúče Poznámkovníka. Prvý (RSA) podpisuje Android aj Windows, druhý (SLH-DSA, FIPS 205) len Windows.
+# Sú od seba nezávislé, majú len spoločné heslo. Beží vo Windows (PowerShell 5.1), nič sa neinštaluje.
 # Návod: docs/prevadzka/android-kluc.md
 #
-#   powershell -ExecutionPolicy Bypass -File podpisovy-kluc.ps1                      vytvorí nový kľúč
-#   powershell -ExecutionPolicy Bypass -File podpisovy-kluc.ps1 -Over E:\kópia.p12    skúška zálohy
+#   powershell -ExecutionPolicy Bypass -File podpisovy-kluc.ps1                      vytvorí oba kľúče
+#   powershell -ExecutionPolicy Bypass -File podpisovy-kluc.ps1 -Over E:\             skúška zálohy (priečinok s oboma súbormi)
 #
 # Nič neposiela cez internet. Heslo ani kľúč nikdy nevypíše, len ich dá do schránky, keď je to potrebné,
 # a potom schránku vymaže. Windows ich nesmie uložiť do histórie schránky ani poslať do iného počítača.
@@ -16,7 +17,11 @@ Set-StrictMode -Version 2
 $ErrorActionPreference = 'Stop'
 # PowerShell nerozlišuje veľké a malé písmená, preto sa mená nesmú zhodovať s premennými vo funkciách.
 $MENO_KLUCA = 'poznamkovnik-podpis.p12'
-$MENO_ODTLACKU = 'poznamkovnik-odtlacok.txt'
+$MENO_DRUHEHO = 'poznamkovnik-podpis2.enc'
+$MENO_VEREJNYCH = 'poznamkovnik-verejne.txt'
+# Súbor druhého kľúča je v tvare „openssl enc -aes-256-cbc -pbkdf2 -iter 100000 -md sha256“; otvára ho
+# scripts/vydanie-android.mjs. Heslo má 186 bitov, na počte opakovaní preto nezáleží. Nemenná hodnota.
+$OPAKOVANI = 100000
 
 function Vytvor-Heslo {
   # 32 znakov z 57 je asi 186 bitov. Bez znakov, ktoré sa pletú (0 O 1 l I).
@@ -46,6 +51,99 @@ function Vytvor-Kluc([string]$heslo) {
   $cert = $ziadost.CreateSelfSigned($od, $od.AddYears(50))
   try { , $cert.Export([System.Security.Cryptography.X509Certificates.X509ContentType]::Pfx, $heslo) }
   finally { $cert.Dispose(); $rsa.Dispose() }
+}
+
+# Z tajných bajtov druhého kľúča sa dá verejná časť vypočítať; Windows ju sám vypočítať nevie. Je to koreň najvyššieho
+# stromu SLH-DSA-SHA2-128s (FIPS 205, algoritmy 5, 6, 9 a 18): 512 listov, v každom 35 reťazí po 15 krokov.
+$KOREN = @'
+using System;
+using System.Security.Cryptography;
+public static class DruhyKluc {
+  static byte[] Sucet(SHA256 sha, byte[] pkSeed, byte[] adresa, byte[] sprava) {
+    byte[] vstup = new byte[86 + sprava.Length], von = new byte[16];
+    Buffer.BlockCopy(pkSeed, 0, vstup, 0, 16);
+    Buffer.BlockCopy(adresa, 0, vstup, 64, 22);
+    Buffer.BlockCopy(sprava, 0, vstup, 86, sprava.Length);
+    Buffer.BlockCopy(sha.ComputeHash(vstup), 0, von, 0, 16);
+    return von;
+  }
+  static byte[] Adresa(int druh, int a, int b, int c) {
+    byte[] von = new byte[22];
+    von[0] = 6;
+    von[9] = (byte)druh;
+    int[] slova = { a, b, c };
+    for (int i = 0; i < 12; i++) von[10 + i] = (byte)(slova[i / 4] >> (24 - 8 * (i % 4)));
+    return von;
+  }
+  public static byte[] Koren(byte[] skSeed, byte[] pkSeed) {
+    using (SHA256 sha = SHA256.Create()) {
+      byte[][] uzly = new byte[512][];
+      for (int list = 0; list < 512; list++) {
+        byte[] konce = new byte[35 * 16];
+        for (int retaz = 0; retaz < 35; retaz++) {
+          byte[] x = Sucet(sha, pkSeed, Adresa(5, list, retaz, 0), skSeed);
+          for (int krok = 0; krok < 15; krok++) x = Sucet(sha, pkSeed, Adresa(0, list, retaz, krok), x);
+          Buffer.BlockCopy(x, 0, konce, retaz * 16, 16);
+        }
+        uzly[list] = Sucet(sha, pkSeed, Adresa(1, list, 0, 0), konce);
+      }
+      for (int vyska = 1; vyska <= 9; vyska++) {
+        byte[][] vyssie = new byte[uzly.Length / 2][];
+        for (int i = 0; i < vyssie.Length; i++) {
+          byte[] dva = new byte[32];
+          Buffer.BlockCopy(uzly[2 * i], 0, dva, 0, 16);
+          Buffer.BlockCopy(uzly[2 * i + 1], 0, dva, 16, 16);
+          vyssie[i] = Sucet(sha, pkSeed, Adresa(2, 0, vyska, i), dva);
+        }
+        uzly = vyssie;
+      }
+      return uzly[0];
+    }
+  }
+}
+'@
+
+# 64 bajtov ako vo FIPS 205: SK.seed, SK.prf, PK.seed, PK.root. Prvých 48 je náhoda, posledných 32 je verejná časť.
+function Vytvor-Druhy {
+  if (-not ('DruhyKluc' -as [type])) { Add-Type -TypeDefinition $KOREN }
+  $kluc = New-Object byte[] 48
+  $nahoda = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+  $nahoda.GetBytes($kluc)
+  $nahoda.Dispose()
+  , [byte[]]($kluc + [DruhyKluc]::Koren($kluc[0..15], $kluc[32..47]))
+}
+
+function Sifra([string]$heslo, [byte[]]$sol) {
+  $z = New-Object System.Security.Cryptography.Rfc2898DeriveBytes($heslo, $sol, $OPAKOVANI, [System.Security.Cryptography.HashAlgorithmName]::SHA256)
+  $aes = [System.Security.Cryptography.Aes]::Create()
+  $aes.Mode = [System.Security.Cryptography.CipherMode]::CBC
+  $aes.Padding = [System.Security.Cryptography.PaddingMode]::PKCS7
+  $aes.Key = $z.GetBytes(32)
+  $aes.IV = $z.GetBytes(16)
+  $z.Dispose()
+  $aes
+}
+
+function Zasifruj-Druhy([byte[]]$kluc, [string]$heslo) {
+  $sol = New-Object byte[] 8
+  $nahoda = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+  $nahoda.GetBytes($sol)
+  $nahoda.Dispose()
+  $aes = Sifra $heslo $sol
+  try { , [byte[]]([System.Text.Encoding]::ASCII.GetBytes('Salted__') + $sol + $aes.CreateEncryptor().TransformFinalBlock($kluc, 0, $kluc.Length)) }
+  finally { $aes.Dispose() }
+}
+
+# Otvorí súbor druhého kľúča, prepočíta ho a vráti verejnú časť. Zlé heslo aj zmenený súbor sú chyba.
+function Precitaj-Druhy([byte[]]$bajty, [string]$heslo) {
+  if ($bajty.Length -ne 96 -or [System.Text.Encoding]::ASCII.GetString($bajty, 0, 8) -cne 'Salted__') { throw 'V súbore nie je druhý podpisový kľúč Poznámkovníka.' }
+  if (-not ('DruhyKluc' -as [type])) { Add-Type -TypeDefinition $KOREN }
+  $aes = Sifra $heslo ([byte[]]$bajty[8..15])
+  try { $kluc = $aes.CreateDecryptor().TransformFinalBlock($bajty, 16, 80) } finally { $aes.Dispose() }
+  if ($kluc.Length -ne 64 -or [BitConverter]::ToString([DruhyKluc]::Koren($kluc[0..15], $kluc[32..47])) -ne [BitConverter]::ToString($kluc, 48)) {
+    throw 'Druhý kľúč v súbore nie je celý.'
+  }
+  ([BitConverter]::ToString($kluc, 32) -replace '-', '').ToLowerInvariant()
 }
 
 # Otvorí súbor heslom, skúsi ním niečo podpísať a vráti odtlačok certifikátu. Zlé heslo je chyba.
@@ -91,47 +189,66 @@ function Z-Tajneho($tajne) {
 
 function Pockaj-Na-Enter([string]$text) { [void](Read-Host $text) }
 
-function Priprav-Pre-Github([byte[]]$bajty, [string]$heslo) {
+function Priprav-Pre-Github([byte[]]$bajty, [byte[]]$druhy, [string]$heslo) {
   Write-Host ''
   Write-Host 'GITHUB: repozitár poznamkovnik > Settings > Environments > release-android > Add environment secret'
   Do-Schranky ([Convert]::ToBase64String($bajty))
   Write-Host '  1. Name:  ANDROID_KLUC_BASE64'
   Write-Host '     Value: kliknite do poľa a stlačte Ctrl+V (hodnota je dlhá, je to v poriadku)'
   Pockaj-Na-Enter '     Po uložení (Add secret) stlačte Enter'
+  Do-Schranky ([Convert]::ToBase64String($druhy))
+  Write-Host '  2. Name:  WINDOWS_KLUC_BASE64'
+  Write-Host '     Value: kliknite do poľa a stlačte Ctrl+V'
+  Pockaj-Na-Enter '     Po uložení (Add secret) stlačte Enter'
   Do-Schranky $heslo
-  Write-Host '  2. Name:  ANDROID_KLUC_HESLO'
+  Write-Host '  3. Name:  ANDROID_KLUC_HESLO'
   Write-Host '     Value: kliknite do poľa a stlačte Ctrl+V'
   Pockaj-Na-Enter '     Po uložení (Add secret) stlačte Enter'
   Vymaz-Schranku
   Write-Host '  Schránka je vymazaná.'
 }
 
-function Ukaz-Odtlacok([string]$odtlacok) {
+function Ukaz-Verejne([string]$prvy, [string]$druhy) {
   Write-Host ''
-  Write-Host 'Odtlačok kľúča (nie je tajný, pošlite ho pomocníkovi):'
-  Write-Host "  $odtlacok"
+  Write-Host 'Verejné časti kľúčov (nie sú tajné, pošlite pomocníkovi oba riadky):'
+  Write-Host "  androidSha256 $prvy"
+  Write-Host "  windowsSlhDsa $druhy"
 }
 
-function Over-Zalohu([string]$cesta) {
-  $bajty = [IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $cesta).ProviderPath)
+function Over-Zalohu([string]$kde) {
+  if (-not (Test-Path -LiteralPath $kde -PathType Container)) { throw "Za -Over patrí priečinok alebo písmeno USB kľúča, na ktorom sú $MENO_KLUCA a $MENO_DRUHEHO." }
+  $kde = (Resolve-Path -LiteralPath $kde).ProviderPath
+  foreach ($meno in $MENO_KLUCA, $MENO_DRUHEHO) {
+    if (-not (Test-Path -LiteralPath (Join-Path $kde $meno))) { throw "Záloha nie je celá, chýba v nej súbor $meno." }
+  }
+  $bajty = [IO.File]::ReadAllBytes((Join-Path $kde $MENO_KLUCA))
+  $druhy = [IO.File]::ReadAllBytes((Join-Path $kde $MENO_DRUHEHO))
   $heslo = Z-Tajneho (Read-Host 'Skopírujte heslo zo správcu hesiel a vložte ho sem (pravým tlačidlom myši), potom Enter. Nebude ho vidieť' -AsSecureString)
-  try { $odtlacok = Precitaj-Odtlacok $bajty $heslo }
-  catch { throw "Súbor sa týmto heslom nedá otvoriť. Skúste to znova; ak to nepôjde, je zlá kópia súboru alebo heslo. ($($_.Exception.GetBaseException().Message))" }
-  Write-Host 'V PORIADKU: záloha sa dá otvoriť a kľúč funguje.'
-  Ukaz-Odtlacok $odtlacok
-  Write-Host 'Porovnajte ho s odtlačkom, ktorý ste dostali pri vytvorení. Musí byť rovnaký.'
-  if ((Read-Host 'Treba znova vložiť hodnoty do GitHubu? Napíšte ano, inak len Enter') -eq 'ano') { Priprav-Pre-Github $bajty $heslo }
+  $meno = $MENO_KLUCA
+  try {
+    $odtlacok = Precitaj-Odtlacok $bajty $heslo
+    $meno = $MENO_DRUHEHO
+    $verejny = Precitaj-Druhy $druhy $heslo
+  } catch { throw "Súbor $meno sa týmto heslom nedá otvoriť. Skúste to znova; ak to nepôjde, je zlá kópia súboru alebo heslo. ($($_.Exception.GetBaseException().Message))" }
+  Write-Host 'V PORIADKU: záloha sa dá otvoriť a oba kľúče fungujú.'
+  Ukaz-Verejne $odtlacok $verejny
+  Write-Host 'Porovnajte ich s tými, ktoré ste dostali pri vytvorení. Musia byť rovnaké.'
+  if ((Read-Host 'Treba znova vložiť hodnoty do GitHubu? Napíšte ano, inak len Enter') -eq 'ano') { Priprav-Pre-Github $bajty $druhy $heslo }
   else { Vymaz-Schranku }
 }
 
 function Novy-Kluc([string]$kam) {
   $subor = Join-Path $kam $MENO_KLUCA
+  $subor2 = Join-Path $kam $MENO_DRUHEHO
   # Prepísaný kľúč sa nedá vrátiť, preto sa existujúceho súboru skript nikdy nedotkne.
-  if (Test-Path -LiteralPath $subor) { throw "Súbor $subor už existuje. Skript ho neprepíše. Ak ho chcete len overiť, použite voľbu -Over." }
+  foreach ($s in $subor, $subor2) {
+    if (Test-Path -LiteralPath $s) { throw "Súbor $s už existuje. Skript ho neprepíše. Ak ho chcete len overiť, použite voľbu -Over." }
+  }
 
-  Write-Host 'Vytváram kľúč, chvíľu počkajte...'
+  Write-Host 'Vytváram kľúče, chvíľu počkajte...'
   $heslo = Vytvor-Heslo
   $bajty = Vytvor-Kluc $heslo
+  $druhy = Zasifruj-Druhy (Vytvor-Druhy) $heslo
   Do-Schranky $heslo
   Write-Host ''
   Write-Host 'HESLO je v schránke. Otvorte správcu hesiel, založte záznam „Poznámkovník podpis“,'
@@ -147,19 +264,24 @@ function Novy-Kluc([string]$kam) {
   }
   if (-not $uspech) { Vymaz-Schranku; throw 'Heslo nie je uložené správne. Nič sa nevytvorilo, spustite skript znova.' }
 
-  $von = [IO.File]::Open($subor, [IO.FileMode]::CreateNew)
-  try { $von.Write($bajty, 0, $bajty.Length); $von.Flush($true) } finally { $von.Dispose() }
+  foreach ($zapis in @(@{ kam = $subor; co = $bajty }, @{ kam = $subor2; co = $druhy })) {
+    $von = [IO.File]::Open($zapis.kam, [IO.FileMode]::CreateNew)
+    try { $von.Write($zapis.co, 0, $zapis.co.Length); $von.Flush($true) } finally { $von.Dispose() }
+  }
   $bajty = [IO.File]::ReadAllBytes($subor)
+  $druhy = [IO.File]::ReadAllBytes($subor2)
   $odtlacok = Precitaj-Odtlacok $bajty $vlozene
-  [IO.File]::WriteAllText((Join-Path $kam $MENO_ODTLACKU), "$odtlacok`r`n")
+  $verejny = Precitaj-Druhy $druhy $vlozene
+  [IO.File]::WriteAllText((Join-Path $kam $MENO_VEREJNYCH), "androidSha256 $odtlacok`r`nwindowsSlhDsa $verejny`r`n")
   Write-Host ''
   Write-Host "HOTOVO: $subor"
-  Ukaz-Odtlacok $odtlacok
-  Write-Host "  (je aj v súbore $MENO_ODTLACKU)"
-  Priprav-Pre-Github $bajty $vlozene
+  Write-Host "        $subor2"
+  Ukaz-Verejne $odtlacok $verejny
+  Write-Host "  (sú aj v súbore $MENO_VEREJNYCH)"
+  Priprav-Pre-Github $bajty $druhy $vlozene
   Write-Host ''
-  Write-Host 'Teraz urobte DVE zálohy súboru a jednu z nich vyskúšajte (návod, kroky 9 až 11).'
-  Write-Host 'Bez tohto súboru alebo bez hesla sa aplikácia v telefónoch už nikdy nedá aktualizovať.'
+  Write-Host 'Teraz urobte DVE zálohy oboch súborov a jednu z nich vyskúšajte (návod, kroky 10 až 12).'
+  Write-Host 'Bez týchto súborov alebo bez hesla sa aplikácia v telefónoch a počítačoch už nikdy nedá aktualizovať.'
 }
 
 # Skúška v GitHub Actions si funkcie načíta bodkou; vtedy sa nič nespustí.

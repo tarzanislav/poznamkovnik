@@ -23,6 +23,7 @@ import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import java.util.concurrent.Executors
+import org.json.JSONArray
 import org.json.JSONObject
 
 /**
@@ -38,6 +39,8 @@ internal object Pozadie {
   /** Dlhšie zobudenie by míňalo batériu; čo sa nestihlo, dobehne nabudúce. */
   private const val NAJVIAC = 45_000L
   private const val STRANKA = "https://tauri.localhost"
+  /** Stavy z app/src/pozadie.ts, po ktorých práca ešte čaká. */
+  private val NEUROBENE = setOf("uz_otvorene", "chyba")
 
   private val hlavne = Handler(Looper.getMainLooper())
   /** Úschova a kreslenie nesmú zdržať hlavné vlákno. */
@@ -66,11 +69,15 @@ internal object Pozadie {
     )
   }
 
-  /** Raz a čo najskôr, aj bez internetu: človek si práve dal nákup na plochu a pozerá naň. */
+  /**
+   * Raz a čo najskôr, aj bez internetu: človek si práve dal nákup na plochu alebo na ňom vec odškrtol. Zobudenie, ktoré ešte
+   * beží z predošlého ťuknutia, systém nahradí týmto.
+   */
   fun hned(k: Context) {
-    val u = uloha(k, HNED)
-    if (Build.VERSION.SDK_INT >= 31) u.setExpedited(true) else u.setOverrideDeadline(0)
-    k.getSystemService(JobScheduler::class.java).schedule(u.build())
+    val planovac = k.getSystemService(JobScheduler::class.java)
+    // Kto svoj denný podiel naliehavých zobudení minul, tomu ho systém odmietne.
+    if (Build.VERSION.SDK_INT >= 31 && planovac.schedule(uloha(k, HNED).setExpedited(true).build()) == JobScheduler.RESULT_SUCCESS) return
+    planovac.schedule(uloha(k, HNED).setOverrideDeadline(0).build())
   }
 
   private fun uloha(k: Context, cislo: Int) = JobInfo.Builder(cislo, ComponentName(k, PozadieSluzba::class.java))
@@ -158,7 +165,8 @@ internal object Pozadie {
     val a = s.optJSONObject("argumenty") ?: JSONObject()
     if (s.getString("prikaz") == "hotovo") {
       Log.i("Poznamkovnik", "pozadie ${System.currentTimeMillis() - zaciatok} ms ${a.optString("vysledok")}")
-      return zastav(true)
+      // Čo sa neurobilo (jadro ešte držal niekto iný, alebo nastala chyba), systém po chvíli zopakuje.
+      return zastav(JSONObject(a.optString("vysledok", "{}")).optString("stav") !in NEUROBENE)
     }
     vlakno.execute {
       val von = JSONObject().put("id", s.getInt("id"))
@@ -178,22 +186,22 @@ internal object Pozadie {
       UschovaKlucov(k).nacitaj(a.getString("nazov"))?.let { put("bajty", Base64.encodeToString(it, Base64.NO_WRAP)); it.fill(0) }
     }
     "uschova_zmaz" -> JSONObject().also { zmazTajomstvo(k, a.getString("nazov")) }
-    "plocha_ukaz" -> JSONObject().also { Plocha.ukaz(k, a.getString("obsah")) }
+    "plocha_ukaz" -> JSONObject().also { Plocha.ukaz(k, a.getString("obsah"), texty(a.getJSONArray("prevzate"))) }
+    "plocha_prevezmi" -> Plocha.prevezmi(k, a.getBoolean("hned"))
     // Na povolenie sa bez obrazovky opýtať nedá; „mozno“ aj „odmietnute“ znamená, že telefón zatiaľ nezvoní.
     "budiky_stav" -> JSONObject()
       .put("povolenie", if (Budiky.suPovolene(k)) "povolene" else "odmietnute")
       .put("presne", Budiky.smiePresne(k))
       .put("obmedzene", Budiky.suObmedzene(k))
     "budiky_zaznelo" -> Budiky.zazneloJson(k)
-    "budiky_naplanuj" -> {
-      val zhasni = a.getJSONArray("zhasni")
-      val presne = Budiky.naplanuj(k, JSONObject(a.getString("plan")), a.getLong("potvrdene"), (0 until zhasni.length()).map(zhasni::getString).toSet())
-      JSONObject().put("presne", presne)
-    }
+    "budiky_naplanuj" ->
+      JSONObject().put("presne", Budiky.naplanuj(k, JSONObject(a.getString("plan")), a.getLong("potvrdene"), texty(a.getJSONArray("zhasni")).toSet()))
     "budiky_ohlas" -> JSONObject().also { Budiky.ohlas(k, JSONObject(a.getString("obsah"))) }
     "budiky_zmaz" -> JSONObject().also { Budiky.zmaz(k) }
     else -> throw UschovaKlucov.Chyba("nejde")
   }
+
+  private fun texty(a: JSONArray): List<String> = (0 until a.length()).map(a::getString)
 
   /** S účtom zmizne aj to, čo z neho visí na ploche. */
   fun zmazTajomstvo(k: Context, nazov: String) {

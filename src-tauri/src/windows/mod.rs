@@ -6,6 +6,7 @@ mod aktualizacia;
 mod budiky;
 mod listky;
 mod oznamenia;
+mod podpis2;
 mod stahovanie;
 mod subory;
 mod system;

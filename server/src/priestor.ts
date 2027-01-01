@@ -12,17 +12,19 @@
 import { DurableObject } from 'cloudflare:workers'
 import {
   type Bajty, type BalikKluca, balikPlati, CASY, ChybaProtokolu, type CisloOkruhu, dekodujBalik, dekodujObalku, dekodujSpravuKlienta,
-  dekodujZablokuj, dekodujZaznam, dekodujZmazPriestor, type DruhPriestoruNaSieti, DEN, DLZKA_HLAVICKY, DLZKA_STOPY, HODINA, type IdHex, kodujSpravuServera,
-  LIMITY, maPravoNaOkruh, naHex, NULOVA_HLAVA, type PlnaObalka, PING, PONG, PRAZDNA_RETAZ, type PredzvestServera, rovnakeBajty, type RolaClena,
+  dekodujOsvedcenie2, dekodujZablokuj, dekodujZaznam, dekodujZmazPriestor, type DruhPriestoruNaSieti, DEN, DLZKA_HLAVICKY, DLZKA_PODPISU, DLZKA_STOPY, HODINA, type IdHex, kodujSpravuServera,
+  LIMITY, maPravoNaOkruh, naHex, NULOVA_HLAVA, type Ochrana, type PlnaObalka, podpisujeAko, PING, PONG, PRAZDNA_RETAZ, type PredzvestServera, rovnakeBajty, type RolaClena,
   type SpravaKlienta, type SpravaServera, type StavRetaze, type Stopa, textAhoj, textBalika, textPrijatejObalky, textZaloz,
-  VERZIA_PROTOKOLU, type VysledokObalky, ZATVORENIE, zHex,
+  VERZIA_OCHRANY2, VERZIA_PROTOKOLU, type VysledokObalky, ZATVORENIE, zHex,
 } from '@poznamkovnik/protokol'
 import {
   bezStarych, bezZariadenia, type Dorucenie, maOdber, najblizsi, odtlacokAdresy, poDoruceni, prehlad, prijmi, splatne, type StavUctu, vysledok,
   type VysledokDorucenia,
 } from './budiky'
 import { denUtc, najblizsiaPolnoc, teraz } from './hodiny'
-import { idClena, idSukromneho, idZariadenia, overKartu, overOsvedcenie, overPodpis, overZaznam, sha256 } from './overenie'
+import {
+  idClena, idSukromneho, idZariadenia, type Karta2Clena, overKartu, overKartu2, overOsvedcenie, overOsvedcenie2, overPodpis, overPodpis2, overZaznam, podpisalClen, podpisalZablokovanie, sha256,
+} from './overenie'
 import { nastavenie, objektBrana, type Prostredie } from './prostredie'
 import { BEZ_OBMEDZENIA } from './schranka'
 import {
@@ -39,6 +41,8 @@ interface Prihlasene {
   readonly zariadenie: IdHex
   readonly clen: IdHex
   readonly identitaPk: Bajty
+  /** Odtlačok identity, ak sa prihlásilo protokolom 2; karta je v reťazi alebo v `meta`, sem by sa nezmestila. */
+  readonly odtlacok?: Bajty
   readonly rola: RolaClena
   readonly zarPodpisPk: Bajty
   /** Riadky prečítané cez toto spojenie, ktoré ešte nie sú v `meta`. Uspatie prežijú a nestoja zápis (0002 §9). */
@@ -46,6 +50,8 @@ interface Prihlasene {
   /** Predzvesti zariadenia, najviac jedna na okruh. Zapíšu sa, až keď sa spojenie zavrie skôr, než zmeny odišli (0008). */
   readonly caka?: readonly Cakajuce[]
 }
+/** Čo o prihlasujúcom sa dokázalo osvedčenie a podpis výzvy; rolu určí až priestor. */
+type Totoznost = Pick<Prihlasene, 'zariadenie' | 'clen' | 'identitaPk' | 'odtlacok' | 'zarPodpisPk'>
 type Cakajuce = Omit<PredzvestServera, 'zariadenie' | 'clen'>
 /** Predzvesť zariadenia, ktoré odišlo; riadok `caka:<zariadenie>:<okruh>` v `meta`. */
 interface Zanechana extends Cakajuce {
@@ -123,6 +129,9 @@ const NEPRIHLASENYCH_NAJVIAC = 32
 const ZARIADENI_NA_UCET = 100
 const SPOJENI_ZA_HODINU = 30
 const SPOJENI_ZA_DEN = 200
+/** Ochrana 2 (0026) v `meta`: jej číslo a pri súkromnom priestore karta vlastníka. */
+const OCHRANA = 'ochrana'
+const KARTA2 = 'karta2'
 /** Koľko dokumentov natrvalo zmaže jeden budík; zvyšok hneď ďalší. */
 const ZMAZANI_NARAZ = 1_000
 /** Zmestí sa doň aj obnova rodiny s tisícmi zmien členstva; veľké rámce neznámeho sa ani nerozoberajú. */
@@ -220,7 +229,10 @@ export class Priestor extends DurableObject<Prostredie> {
       adresa: generacia === null ? (request.headers.get('x-adresa') ?? '') : '',
     } satisfies Spojenie)
     posliSpravu(server, {
-      typ: 'vyzva', nonce, generacia, cas_servera: cas, protokol_min: VERZIA_PROTOKOLU, protokol_max: VERZIA_PROTOKOLU,
+      typ: 'vyzva', nonce, generacia, cas_servera: cas,
+      // Najvyšší protokol je ochrana priestoru; nový sa dá založiť s ktoroukoľvek. Najnižší ostáva 1 aj po prechode: stará
+      // aplikácia inak skončí už tu a odpojené zariadenie by sa o svojom odpojení nikdy nedozvedelo (0026 §4.1).
+      protokol_min: VERZIA_PROTOKOLU, protokol_max: generacia === null ? VERZIA_OCHRANY2 : this.ochrana(),
       aplikacia_min: this.env.APLIKACIA_MIN,
     })
     return odpoved
@@ -334,7 +346,8 @@ export class Priestor extends DurableObject<Prostredie> {
       case 'odovzdaj_okruh': return this.odovzdajOkruh(ws, ja, s)
       case 'daj_kluce': return this.dajKluce(ws, ja, s)
       case 'zablokuj': return this.zablokuj(ws, ja, s)
-      case 'zmaz_priestor': return this.zmazPriestor(s)
+      case 'zmaz_priestor': return this.zmazPriestor(ja, s)
+      case 'povys': return this.povys(ws, ja, s)
       case 'caka': return this.caka(ws, ja, s)
       case 'budiky': return this.budiky(ws, ja, s)
       case 'zvoncek': return this.zvoncek(ws, ja, s, 'nakup')
@@ -353,56 +366,169 @@ export class Priestor extends DurableObject<Prostredie> {
   // ───────────── Prihlásenie a založenie ─────────────
 
   private async ahoj(ws: WebSocket, nonce: Uint8Array, s: Sprava<'ahoj'>): Promise<void> {
-    if (!this.podporovana(ws, s)) return
-    const o = await overOsvedcenie(s.osvedcenie)
-    if (!o || !(await overPodpis(o.zarPodpisPk, textAhoj(this.id(), nonce), new Uint8Array(s.podpis)))) {
+    if (s.protokol === 1 && this.ochrana() === 2) return this.staraAplikacia(ws, nonce, s)
+    if (!this.podporovana(ws, s, [this.ochrana()])) return
+    const text = textAhoj(this.id(), nonce, this.ochrana())
+    const kto = this.ochrana() === 2 ? await this.prihlasenie2(s, text) : await this.prihlasenie1(s, text)
+    if (!kto) {
+      const dokaz = this.ochrana() === 2 ? await this.dokazOdobratemu2(s, text) : undefined
+      if (dokaz) posliSpravu(ws, { typ: 'zaznamy', od: 0, zaznamy: dokaz })
       return this.odmietni(ws, { kod: 'neznamy_clen', na: 'ahoj' }, ZATVORENIE.neprihlasene)
     }
-    const clen = await idClena(o.identitaPk)
-    const zariadenie = await idZariadenia(o.zarPodpisPk)
+    const { clen } = kto
     let rola: RolaClena | undefined
-    if (this.druh() === 'sukromny') rola = (await idSukromneho(o.identitaPk)) === this.id() ? 'hlavny' : undefined
+    if (this.druh() === 'sukromny') rola = (await idSukromneho(kto.identitaPk)) === this.id() ? 'hlavny' : undefined
     else if (this.druh() === 'rodina') rola = (await this.nacitajRetaz()).clenovia.get(clen)?.rola
     if (!rola) {
       const dokaz = this.retazPoOdobratie(clen)
       if (dokaz) posliSpravu(ws, { typ: 'zaznamy', od: 0, zaznamy: dokaz })
       return this.odmietni(ws, { kod: 'neznamy_clen', na: 'ahoj' }, ZATVORENIE.neprihlasene)
     }
-    this.prihlas(ws, { stav: 'prihlasene', zariadenie, clen, identitaPk: o.identitaPk, rola, zarPodpisPk: o.zarPodpisPk })
+    this.prihlas(ws, { stav: 'prihlasene', ...kto, rola })
     await this.zabezpecDorucovanie()
   }
 
+  /**
+   * Po prechode sa starým protokolom už nikto neprihlási. Kto bol odpojený alebo odobratý ešte pred ním, dostane svoj
+   * dôkaz, lebo je vo formáte 1; ostatné by stará aplikácia neprečítala, preto jej treba najprv aktualizáciu.
+   */
+  private async staraAplikacia(ws: WebSocket, nonce: Uint8Array, s: Sprava<'ahoj'>): Promise<void> {
+    const kto = await this.prihlasenie1(s, textAhoj(this.id(), nonce))
+    const vyrok = kto && this.vyrokZablokovania(kto)
+    if (vyrok && dekodujZablokuj(vyrok).ochrana !== 2) return this.odmietni(ws, { kod: 'zablokovane', na: 'ahoj', vyrok }, ZATVORENIE.zablokovane)
+    const dokaz = kto && this.retazPoOdobratie(kto.clen)
+    if (dokaz?.every((z) => dekodujZaznam(z).ochrana !== 2)) {
+      posliSpravu(ws, { typ: 'zaznamy', od: 0, zaznamy: dokaz })
+      return this.odmietni(ws, { kod: 'neznamy_clen', na: 'ahoj' }, ZATVORENIE.neprihlasene)
+    }
+    this.odmietni(ws, { kod: 'stary_protokol' }, ZATVORENIE.neprihlasene)
+  }
+
+  /**
+   * Odobratý člen už v reťazi kartu nemá, jeho totožnosť preto overí tá, ktorú mal tesne pred odobratím. Ak odišiel
+   * ešte z rodiny s ochranou 1, je to karta 1 a overiť sa dá len prvá polovica podpisov, ako vtedy.
+   */
+  private async dokazOdobratemu2(s: Sprava<'ahoj'>, text: Bajty): Promise<Bajty[] | undefined> {
+    const o = dekodujOsvedcenie2(s.osvedcenie)
+    const clen = await idClena(o.identitaPk)
+    const dokaz = this.retazPoOdobratie(clen)
+    if (!dokaz) return undefined
+    let stav: StavRetaze = PRAZDNA_RETAZ
+    for (const z of dokaz.slice(0, -1)) {
+      const v = await overZaznam(stav, this.id(), z, false)
+      if ('chyba' in v) return undefined
+      stav = v.stav
+    }
+    const c = stav.clenovia.get(clen)
+    if (!c) return undefined
+    if (c.odtlacok) return (await this.prihlasenie2(s, text, await overKartu2(c.karta, false))) && dokaz
+    const prva = (podpis: Uint8Array): Bajty => new Uint8Array(podpis.slice(0, DLZKA_PODPISU))
+    const sedi = (await overPodpis(c.identitaPk, o.text, prva(o.podpis))) && (await overPodpis(o.zarPodpisPk, text, prva(s.podpis)))
+    return sedi ? dokaz : undefined
+  }
+  private vyrokZablokovania(kto: Pick<Prihlasene, 'clen' | 'zariadenie'>): Bajty | undefined {
+    const r = this.sql<{ vyrok: ArrayBuffer }>('SELECT vyrok FROM zablokovane WHERE clen = ? AND zariadenie = ?', kto.clen, kto.zariadenie)[0]
+    return r && new Uint8Array(r.vyrok)
+  }
+
+  /** Osvedčenie aj podpis výzvy vo formáte 1. */
+  private async prihlasenie1(s: { osvedcenie: Uint8Array; podpis: Uint8Array }, text: Bajty): Promise<Totoznost | undefined> {
+    const o = await overOsvedcenie(s.osvedcenie)
+    if (!o || !(await overPodpis(o.zarPodpisPk, text, new Uint8Array(s.podpis)))) return undefined
+    return { zariadenie: await idZariadenia(o.zarPodpisPk), clen: await idClena(o.identitaPk), identitaPk: o.identitaPk, zarPodpisPk: o.zarPodpisPk }
+  }
+  /**
+   * To isté vo formáte 2. Osvedčenie nesie len odtlačok identity; platí jedine proti karte, ktorú priestor o tomto
+   * človeku už má (`karta` len pri zakladaní). Kto v ňom nemá kartu, sa neprihlási, aj keby mal správne Id.
+   */
+  private async prihlasenie2(s: { osvedcenie: Uint8Array; podpis: Uint8Array }, text: Bajty, karta?: Karta2Clena): Promise<Totoznost | undefined> {
+    const kto = karta ?? (await this.karta2(await idClena(dekodujOsvedcenie2(s.osvedcenie).identitaPk)))
+    const o = kto && (await overOsvedcenie2(s.osvedcenie, kto))
+    if (!o || !(await overPodpis2({ krivka: o.zarPodpisPk, pq: o.zarPodpisPqPk }, text, new Uint8Array(s.podpis)))) return undefined
+    return { zariadenie: await idZariadenia(o.zarPodpisPk), clen: kto.id, identitaPk: o.identitaPk, odtlacok: kto.odtlacok, zarPodpisPk: o.zarPodpisPk }
+  }
+
+  private ochrana(): Ochrana {
+    return this.meta.get(OCHRANA) === 2 ? 2 : 1
+  }
+  /** Karta 2 vlastníka súkromného priestoru alebo člena rodiny; jej podpis sa overil, keď sem prišla. */
+  private async karta2(clen: IdHex): Promise<Karta2Clena | undefined> {
+    const bajty = this.druh() === 'rodina'
+      ? (await this.nacitajRetaz()).clenovia.get(clen)?.karta
+      : (this.meta.get(KARTA2) as ArrayBuffer | Bajty | undefined)
+    if (this.ochrana() !== 2 || bajty === undefined) return undefined
+    const k = await overKartu2(new Uint8Array(bajty), false)
+    return k?.id === clen ? k : undefined
+  }
+
+  /** Prechod súkromného priestoru na ochranu 2 (0026 §4.1). Rodina prechádza záznamom v reťazi. */
+  private async povys(ws: WebSocket, ja: Prihlasene, s: Sprava<'povys'>): Promise<Chyba | undefined> {
+    if (this.druh() !== 'sukromny') return { kod: 'bez_prava' }
+    const nesmie = this.smieRiadit(ja)
+    if (nesmie) return nesmie
+    const karta = await overKartu2(s.zaznam)
+    if (!karta || !rovnakeBajty(karta.identita.krivka, ja.identitaPk)) return { kod: 'bez_prava' }
+    if (this.ochrana() === 2) {
+      // Zopakovaná správa po prerušení. Druhý kľúč sa už zmeniť nedá, ani tým, kto pozná prvý.
+      if (!ja.odtlacok || !rovnakeBajty(karta.odtlacok, ja.odtlacok)) return { kod: 'bez_prava' }
+      posliSpravu(ws, { typ: 'hotovo', na: 'povys' })
+      return undefined
+    }
+    this.ctx.storage.transactionSync(() => {
+      this.zacniDen()
+      this.nastav(OCHRANA, 2)
+      this.nastav(KARTA2, karta.bajty)
+      this.ulozIne()
+    })
+    posliSpravu(ws, { typ: 'hotovo', na: 'povys' })
+    this.zavriPoPovyseni()
+    return undefined
+  }
+  /** Kto je prihlásený po starom, nesmie po prechode poslať ani prečítať už nič; prihlási sa znova. */
+  private zavriPoPovyseni(): void {
+    for (const [ws] of this.prihlasene()) this.zavri(ws, ZATVORENIE.zmenaClenstva)
+  }
+
   private async zaloz(ws: WebSocket, nonce: Uint8Array, adresa: string, s: Sprava<'zaloz'>): Promise<void> {
-    if (!this.podporovana(ws, s)) return
+    if (!this.podporovana(ws, s, [1, 2])) return
+    const ochrana: Ochrana = s.protokol === 2 ? 2 : 1
     const odmietni = (chyba: Chyba): void => this.odmietni(ws, { ...chyba, na: 'zaloz' }, ZATVORENIE.neprihlasene)
     // Id súkromného priestoru je odvodené z identity, takže rodina s rovnakým Id môže byť len podvrhnutá:
     // člen rodiny pozná identitu iného člena a mohol by mu priestor vopred obsadiť. Pravý vlastník má prednosť.
     const podvrh = s.druh === 'sukromny' && this.druh() === 'rodina'
     if (this.generacia() !== null && !podvrh) return odmietni({ kod: 'existuje' })
-    const [karta, o] = await Promise.all([overKartu(s.karta), overOsvedcenie(s.osvedcenie)])
-    if (!karta || !o) return odmietni({ kod: 'bez_prava' })
     const zaznamy = s.zaznamy.map((z) => new Uint8Array(z))
-    const clen = await idClena(o.identitaPk)
-
     let retaz: StavRetaze = PRAZDNA_RETAZ
     let rola: RolaClena | undefined
+    let kto: Totoznost | undefined
+    let karta2: Karta2Clena | undefined
+    const over = async (): Promise<void> => {
+      const text = textZaloz(this.id(), nonce, s.druh, s.karta, s.druh === 'sukromny' ? NULOVA_HLAVA : retaz.hlava, ochrana)
+      kto = ochrana === 1 ? await this.prihlasenie1(s, text) : karta2 && (await this.prihlasenie2(s, text, karta2))
+    }
     if (s.druh === 'sukromny') {
-      const moj = zaznamy.length === 0 && rovnakeBajty(karta.identitaPk, o.identitaPk)
-      if (moj && (await idSukromneho(o.identitaPk)) === this.id()) rola = 'hlavny'
+      const identitaPk = ochrana === 1 ? (await overKartu(s.karta))?.identitaPk : (karta2 = await overKartu2(s.karta))?.identita.krivka
+      if (!identitaPk || zaznamy.length > 0) return odmietni({ kod: 'bez_prava' })
+      await over()
+      if (kto && rovnakeBajty(identitaPk, kto.identitaPk) && (await idSukromneho(identitaPk)) === this.id()) rola = 'hlavny'
     } else {
       for (const z of zaznamy) {
         const v = await overZaznam(retaz, this.id(), z)
         if ('chyba' in v) return odmietni({ kod: 'bez_prava' })
         retaz = v.stav
       }
-      rola = retaz.clenovia.get(clen)?.rola
+      if (retaz.ochrana !== ochrana) return odmietni({ kod: 'bez_prava' })
+      const moja = ochrana === 2 && retaz.clenovia.get(await idClena(dekodujOsvedcenie2(s.osvedcenie).identitaPk))?.karta
+      if (moja) karta2 = await overKartu2(moja, false)
+      await over()
+      rola = kto && retaz.clenovia.get(kto.clen)?.rola
       // Karta v správe je karta zakladateľa, teda zo záznamu 0.
       if (!zaznamy[0] || !(await this.jeKartaZakladatela(zaznamy[0], s.karta))) rola = undefined
       // Dieťa a spoločné zariadenie priestor znova nezakladajú (0002 §11).
       if (rola === 'dieta' || rola === 'zariadenie') rola = undefined
     }
-    const text = textZaloz(this.id(), nonce, s.druh, s.karta, s.druh === 'sukromny' ? NULOVA_HLAVA : retaz.hlava)
-    if (!rola || !(await overPodpis(o.zarPodpisPk, text, new Uint8Array(s.podpis)))) return odmietni({ kod: 'bez_prava' })
+    if (!rola || !kto) return odmietni({ kod: 'bez_prava' })
+    const totoznost = kto
 
     const smie = await objektBrana(this.env).novyPriestor(this.id(), s.druh, adresa)
     if (!smie.ok) return odmietni(smie.kod === 'plny' ? { kod: 'plny' } : { kod: 'pomalsie', skus_po: smie.skus_po })
@@ -414,6 +540,8 @@ export class Priestor extends DurableObject<Prostredie> {
       this.nastav('druh', s.druh)
       this.nastav('generacia', naHex(crypto.getRandomValues(new Uint8Array(16))))
       this.nastav('zalozeny', denUtc(teraz()))
+      if (ochrana === 2) this.nastav(OCHRANA, 2)
+      if (ochrana === 2 && s.druh === 'sukromny' && karta2) this.nastav(KARTA2, karta2.bajty)
       // Reťaz s viacerými záznamami znamená obnovu po strate servera: epochu nastaví až hlavný účet (0002 §11).
       if (epocha !== null) for (const okruh of okruhyDruhu(s.druh)) this.nastav(`epocha_${okruh}`, epocha)
       zaznamy.forEach((z, n) => this.sql('INSERT INTO clenstvo(n, data) VALUES(?, ?)', n, z))
@@ -423,7 +551,7 @@ export class Priestor extends DurableObject<Prostredie> {
     this.retaz = s.druh === 'rodina' ? retaz : undefined
     // Kto bol prihlásený do podvrhnutej rodiny, nesmie ostať prihlásený v súkromnom priestore obete.
     if (podvrh) for (const [cudzie] of this.prihlasene()) this.zavri(cudzie, ZATVORENIE.zmenaClenstva)
-    this.prihlas(ws, { stav: 'prihlasene', zariadenie: await idZariadenia(o.zarPodpisPk), clen, identitaPk: o.identitaPk, rola, zarPodpisPk: o.zarPodpisPk })
+    this.prihlas(ws, { stav: 'prihlasene', ...totoznost, rola })
   }
 
   private async jeKartaZakladatela(zaznam0: Bajty, karta: Uint8Array): Promise<boolean> {
@@ -446,8 +574,8 @@ export class Priestor extends DurableObject<Prostredie> {
     return n < 0 ? undefined : zaznamy.slice(0, n + 1)
   }
 
-  private podporovana(ws: WebSocket, s: { protokol: number; aplikacia: string }): boolean {
-    if (s.protokol !== VERZIA_PROTOKOLU) {
+  private podporovana(ws: WebSocket, s: { protokol: number; aplikacia: string }, protokoly: readonly Ochrana[]): boolean {
+    if (!protokoly.some((p) => p === s.protokol)) {
       this.odmietni(ws, { kod: 'stary_protokol' }, ZATVORENIE.neprihlasene)
       return false
     }
@@ -460,10 +588,14 @@ export class Priestor extends DurableObject<Prostredie> {
 
   /** Spoločný koniec `ahoj` a `zaloz`. Bez čakania, aby sa medzi kontrolou a odpoveďou nič nezmenilo. */
   private prihlas(ws: WebSocket, ja: Prihlasene): void {
-    const vyrok = this.sql<{ vyrok: ArrayBuffer }>(
-      'SELECT vyrok FROM zablokovane WHERE clen = ? AND zariadenie = ?', ja.clen, ja.zariadenie,
-    )[0]?.vyrok
-    if (vyrok) return this.odmietni(ws, { kod: 'zablokovane', na: 'ahoj', vyrok: new Uint8Array(vyrok) }, ZATVORENIE.zablokovane)
+    // Správy idú po jednej, takže prechod medzi výzvou a prihlásením zachytí už `ahoj`. Toto je poistka.
+    const protokol = ja.odtlacok ? 2 : 1
+    const vyrok = this.vyrokZablokovania(ja)
+    // Výrok formátu 2 by stará aplikácia neprečítala. Po aktualizácii ho dostane v súkromnom priestore.
+    if (protokol !== this.ochrana() || (vyrok && protokol === 1 && dekodujZablokuj(vyrok).ochrana === 2)) {
+      return this.odmietni(ws, { kod: 'stary_protokol' }, ZATVORENIE.neprihlasene)
+    }
+    if (vyrok) return this.odmietni(ws, { kod: 'zablokovane', na: 'ahoj', vyrok }, ZATVORENIE.zablokovane)
     const skusPo = this.prihlasene().length >= SPOJENI_NAJVIAC ? teraz() + CAKANIE_NA_AHOJ : this.priCastoSpojenia(ja.zariadenie)
     if (skusPo) return this.odmietni(ws, { kod: 'pomalsie', na: 'ahoj', skus_po: skusPo }, ZATVORENIE.chyba)
 
@@ -1239,6 +1371,8 @@ export class Priestor extends DurableObject<Prostredie> {
     this.ctx.storage.transactionSync(() => {
       this.zacniDen()
       this.sql('INSERT INTO clenstvo(n, data) VALUES(?, ?)', v.stav.n, zaznam)
+      // Staré balíky po prechode nikto neprijme. Každý nahradí nový, keď ho hlavný účet pošle (P7); dovtedy ostáva.
+      if (v.stav.ochrana !== stara.ochrana) this.nastav(OCHRANA, v.stav.ochrana)
       for (const id of dotknuti) {
         const rola = v.stav.clenovia.get(id)?.rola
         for (const okruh of okruhyDruhu('rodina')) {
@@ -1250,6 +1384,12 @@ export class Priestor extends DurableObject<Prostredie> {
     })
     this.retaz = v.stav
     this.zabudniZvonceky((_, clen) => !v.stav.clenovia.has(clen))
+    if (v.stav.ochrana !== stara.ochrana) {
+      // Potvrdenie dostane len ten, kto prechod poslal; ostatní si záznam dočítajú po novom prihlásení.
+      for (const [ws, kto] of this.prihlasene()) if (kto.zariadenie === ja.zariadenie) posliSpravu(ws, { typ: 'zaznamy', od: v.stav.n, zaznamy: [zaznam] })
+      this.zavriPoPovyseni()
+      return undefined
+    }
     this.rozposli({ typ: 'zaznamy', od: v.stav.n, zaznamy: [zaznam] })
     this.zabudniPredzvesti((z) => {
       const rola = v.stav.clenovia.get(z.clen)?.rola
@@ -1325,13 +1465,14 @@ export class Priestor extends DurableObject<Prostredie> {
     ja: Prihlasene, retaz: StavRetaze, okruh: CisloOkruhu, vstup: readonly Uint8Array[], navyse: (b: BalikKluca) => boolean,
   ): Promise<[BalikKluca, Bajty][] | undefined> {
     const von: [BalikKluca, Bajty][] = []
+    const karta2 = await this.karta2(ja.clen)
     for (const v of vstup) {
       const bajty = new Uint8Array(v)
       const b = dekodujBalik(bajty)
       const prijemca = retaz.clenovia.get(b.prijemca)
       const sedi = b.okruh === okruh && b.n === retaz.n && rovnakeBajty(b.hlava, retaz.hlava) && navyse(b)
-        && prijemca !== undefined && maPravoNaOkruh(prijemca.rola, okruh) && rovnakeBajty(b.podpisal, ja.identitaPk)
-      if (!sedi || !(await overPodpis(b.podpisal, textBalika(this.id(), b), b.podpis))) return undefined
+        && prijemca !== undefined && maPravoNaOkruh(prijemca.rola, okruh) && rovnakeBajty(b.podpisal, ja.odtlacok ?? ja.identitaPk)
+      if (!sedi || !(await podpisalClen({ identitaPk: ja.identitaPk, karta2 }, { ...b, identitaPk: b.podpisal, text: textBalika(this.id(), b) }))) return undefined
       von.push([b, bajty])
     }
     return von
@@ -1350,7 +1491,7 @@ export class Priestor extends DurableObject<Prostredie> {
     if (this.zostavaCitania(true) <= 0) return { ...this.citaniaDost(), okruh: s.okruh }
     const baliky = this.sql<{ data: ArrayBuffer }>(
       'SELECT data FROM kluce WHERE okruh = ? AND pre = ? ORDER BY epocha LIMIT ?', s.okruh, ja.clen, LIMITY.balikovVSprave,
-    ).map((r) => new Uint8Array(r.data))
+    ).map((r) => new Uint8Array(r.data)).filter((x) => (dekodujBalik(x).ochrana ?? 1) === this.ochrana())
     posliSpravu(ws, { typ: 'kluce', okruh: s.okruh, epocha: this.epochaOkruhu(s.okruh), baliky })
     return undefined
   }
@@ -1394,7 +1535,7 @@ export class Priestor extends DurableObject<Prostredie> {
     const bajty = new Uint8Array(s.vyrok)
     const v = dekodujZablokuj(bajty)
     // Blokovať sa dajú len zariadenia vlastného účtu.
-    if (!rovnakeBajty(v.identitaPk, ja.identitaPk) || !(await overPodpis(v.identitaPk, v.text, v.podpis))) return { kod: 'bez_prava' }
+    if (!(await podpisalZablokovanie({ identitaPk: ja.identitaPk, karta2: await this.karta2(ja.clen) }, v))) return { kod: 'bez_prava' }
     const pocet = this.sql<{ pocet: number }>('SELECT count(*) AS pocet FROM zablokovane WHERE clen = ?', ja.clen)[0]?.pocet ?? 0
     if (pocet >= ZARIADENI_NA_UCET) return { kod: 'plny' }
     this.sql('INSERT OR IGNORE INTO zablokovane(clen, zariadenie, vyrok) VALUES(?, ?, ?)', ja.clen, v.zariadenie, bajty)
@@ -1413,19 +1554,21 @@ export class Priestor extends DurableObject<Prostredie> {
     return undefined
   }
 
-  private async zmazPriestor(s: Sprava<'zmaz_priestor'>): Promise<Chyba | undefined> {
+  private async zmazPriestor(ja: Prihlasene, s: Sprava<'zmaz_priestor'>): Promise<Chyba | undefined> {
     const bajty = new Uint8Array(s.vyrok)
     const v = dekodujZmazPriestor(bajty)
-    if (v.priestor !== this.id() || !(await overPodpis(v.identitaPk, v.text, v.podpis))) return { kod: 'bez_prava' }
+    if (v.priestor !== this.id()) return { kod: 'bez_prava' }
     const druh = this.druh()
     if (!druh) return { kod: 'nespravne' }
-    if (druh === 'sukromny') {
-      if ((await idSukromneho(v.identitaPk)) !== this.id()) return { kod: 'bez_prava' }
-    } else {
+    let vlastnik = ja.clen
+    if (druh === 'rodina') {
       const { clenovia } = await this.nacitajRetaz()
       // Posledný člen je podľa pravidiel reťaze vždy hlavný účet.
-      if (clenovia.size !== 1 || !clenovia.has(await idClena(v.identitaPk))) return { kod: 'bez_prava' }
+      const [posledny] = [...clenovia]
+      if (clenovia.size !== 1 || !posledny || !rovnakeBajty(podpisujeAko(posledny[1]), v.identitaPk)) return { kod: 'bez_prava' }
+      vlastnik = posledny[0]
     }
+    if (vlastnik !== ja.clen || !(await podpisalClen({ identitaPk: ja.identitaPk, karta2: await this.karta2(ja.clen) }, v))) return { kod: 'bez_prava' }
     const velkost = this.cislo('nahlasene_mb')
     this.ctx.storage.transactionSync(() => {
       this.zhodTabulky()

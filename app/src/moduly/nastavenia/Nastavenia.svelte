@@ -23,6 +23,7 @@
   import Licencie from './Licencie.svelte'
   import OknoListy from './OknoListy.svelte'
   import NaPlochu from './NaPlochu.svelte'
+  import Ochrana from './Ochrana.svelte'
   import Skratky from './Skratky.svelte'
   import Verzia from './Verzia.svelte'
   import ZmazanieUctu from './ZmazanieUctu.svelte'
@@ -43,7 +44,7 @@
   const IKONY_REZIMU: Readonly<Record<(typeof REZIMY)[number], MenoIkony>> = { auto: 'podla', den: 'slnko', noc: 'mesiac' }
   const meno = $props.id()
 
-  let okno = $state<'skratky' | 'licencie' | 'zmazanie' | 'plocha' | 'kod' | 'autor' | 'lista' | 'prehlad'>()
+  let okno = $state<'skratky' | 'licencie' | 'zmazanie' | 'plocha' | 'kod' | 'autor' | 'lista' | 'prehlad' | 'ochrana'>()
   const { odkazy } = jadro()
   const novaOdpoved = sleduj(() => odkazy.moje)
   const odLudi = sleduj(() => odkazy.autor?.zoznam)
@@ -62,6 +63,7 @@
   }
 
   const odlozeny = sleduj(() => jadro().ucet.kodJeOdlozeny)
+  const ochrana = sleduj(() => jadro().ucet.ochrana)
   let pripravuje = $state(false)
   const spolocne = jeSpolocne()
   /** Či prehliadač sľúbil, že poznámky sám nezmaže. Obal pre Android to nevie nikdy; nie je to porucha. */
@@ -177,6 +179,11 @@
         <button class="riadok" onclick={() => (okno = 'kod')}>
           <Ikona meno="kluc" /><span class="obsah stlpec"><b>{txt().rodina.kodNadpis}</b><span class="male" class:tlmene={odlozeny.hodnota} class:neodlozeny={!odlozeny.hodnota}>{odlozeny.hodnota ? txt().rodina.kodOdlozeny : txt().rodina.kodNeodlozeny}</span></span>
         </button>
+      </li>
+      <li>
+        <button class="riadok" onclick={() => (okno = 'ochrana')}>
+          <Ikona meno="zamok" /><span class="obsah stlpec"><b>{txt().ochrana.nadpis}</b><span class="male tlmene">{txt().ochrana.stav[ochrana.hodnota?.ucet !== 2 ? 'vypnuta' : ochrana.hodnota.rodina?.ochrana === 1 ? 'caka' : 'zapnuta']}</span></span>
+        </button>
       </li>{/if}
       <li>
         <button class="riadok" disabled={pripravuje} onclick={exportuj}>
@@ -242,6 +249,7 @@
   <Skratky zavri={() => (okno = undefined)} />
 {:else if okno === 'licencie'}<Licencie zavri={() => (okno = undefined)} />{/if}
 {#if okno === 'zmazanie'}<ZmazanieUctu {exportuj} zavri={() => (okno = undefined)} />{/if}
+{#if okno === 'ochrana'}<Ochrana zavri={() => (okno = undefined)} />{/if}
 {#if okno === 'lista'}<OknoListy zavri={() => (okno = undefined)} />{/if}
 {#if okno === 'prehlad'}<Lenivo nacitaj={() => import('../prehlad/nacitaj').then((m) => m.nacitajUpravu())} vlastnosti={{ zavri: () => (okno = undefined) }} />{/if}
 {#if okno === 'plocha'}<NaPlochu zavri={() => (okno = undefined)} />{/if}

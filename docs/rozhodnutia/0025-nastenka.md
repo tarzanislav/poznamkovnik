@@ -1,6 +1,6 @@
 # 0025 – Nástenka: spoločné miesto pre rodinu a pre triedu
 
-- Stav: nápad vlastníka z 31. 12. 2026, hotová vo vetve verzie 0.5.0. Vlastník videl kresbu a 31. 12. schválil dokončenie.
+- Stav: nápad vlastníka z 31. 12. 2026, hotová vo vetve verzie 0.5.0. Vlastník videl kresbu a 31. 12. schválil dokončenie. Fotka ako kartička je hotová vo vetve verzie 0.6.0 (možnosť 1 nižšie).
 - **Povedal vlastník:** Nástenka je samostatná časť aplikácie. Lístky na ploche Windows ostávajú, ako sú ([0023](0023-listok-na-ploche.md), [0024](0024-dlazdice-na-listku.md)).
 - **Povedal vlastník:** má byť aj súhrnom toho, čo si rodina zdieľa. Nákupný zoznam sa zdieľa samostatne ako doteraz, ale dá sa pridať aj na Nástenku. Má slúžiť aj žiakom na projektore alebo interaktívnej tabuli cez notebook.
 
@@ -9,7 +9,10 @@
 1. **Odkaz** na stránku. Ťuknutím sa otvorí v prehliadači, na tabuli sa ukáže ako veľký QR kód. Pravidlá pre adresy sú z 0024.
 2. **Kód:** QR (Wi-Fi, vstupenka) alebo čiarový (karta do obchodu; EAN-13, EAN-8, Code 128). Uložený je text kódu, nie obrázok; kód sa z neho nakreslí znova. Text QR kódu sa na obrazovke nevypisuje, lebo v kóde Wi-Fi je aj heslo.
 3. **Oznam:** krátky text, prvý riadok je veľký.
-4. **Pripnutá vec z aplikácie:** nákupný zoznam, poznámka, pripomienka alebo recept. Kartička je **odkaz na tú istú vec, nie kópia**: zmena na jednom mieste je hneď aj na druhom a odškrtnúť sa dá priamo na nej. Odobratie kartičky vec nezmaže.
+4. **Pripnutá vec z aplikácie:** nákupný zoznam, poznámka, pripomienka, recept, jedálniček alebo dôležitý deň. Kartička je **odkaz na tú istú vec, nie kópia**: zmena na jednom mieste je hneď aj na druhom a odškrtnúť sa dá priamo na nej. Odobratie kartičky vec nezmaže.
+   - **Jedálniček** ukáže dnešok a dva ďalšie dni, na celej obrazovke týždeň. Recept, ktorý nevidí celá rodina, má na spoločnej nástenke názov, aký má v jedálničku.
+   - **Dôležitý deň** ukáže názov, deň a „o 5 dní“, vek nie. Pripína sa človek (na kartičke je jeho najbližší sviatok) alebo príležitosť.
+5. **Fotka:** „Pridať na nástenku → Fotka“, odfotiť alebo vybrať, názov nemusí byť. Vznikne bežná poznámka s fotkou a pripne sa; podrobnosti sú v časti „Fotka ako kartička“.
 
 Každá má symbol a farbu ako na lístku a môže mať posledný deň, po ktorom sa presunie medzi skončené. Čo z textu bude, rozozná aplikácia sama a dá sa to jedným ťuknutím zmeniť. Pod názvom odkazu je vždy vidno koniec skutočnej domény, lebo ten hovorí, komu stránka patrí.
 
@@ -18,6 +21,7 @@ Každá má symbol a farbu ako na lístku a môže mať posledný deň, po ktoro
 - Prepínač **Moja – Spoločná**. Každá je v dokumente svojho priestoru (0001 §5, M16), takže o tom, kto ju prečíta, rozhoduje šifrovanie, nie obrazovka.
 - Na Spoločnú sa z aplikácie pripne len to, čo vidí celá rodina. Pripnutie nikdy nič neodomkne: kartička nesie len druh a Id. Čo vidia iba dospelí, sa ponukou pri veci pripne na moju nástenku.
 - Na mojej môžu byť aj rodinné veci (`vec_kde`).
+- Dôležité dni má každý len pre seba, preto sa dajú pripnúť iba na moju nástenku. Na spoločnej sa neukážu, ani keby ich tam zapísala upravená aplikácia.
 - Vec, ktorú medzitým niekto nechal len dospelým, na Spoločnej už neukáže nikomu, ani dospelým: na tabuli by ju videli aj deti.
 - Zmazaná nástenka aj odobraná kartička sú 30 dní v koši.
 - Rozdiel oproti Prehľadu: Prehľad skladá aplikácia sama a každý má svoj. Na Nástenke je len to, čo tam niekto dal, a vidia to všetci rovnako.
@@ -29,6 +33,7 @@ Každá má symbol a farbu ako na lístku a môže mať posledný deň, po ktoro
 - **Premieta sa len vybraná nástenka.** Ponuka, oznámenia, hlásenia, rýchly zápis a ostatné časti sú pri premietaní vypnuté, pripomienky počkajú na koniec. Pri Spoločnej sa aplikácia najprv opýta. Keď premietaná nástenka alebo kartička medzitým zmizne, premietanie sa skončí; náhradná sa neukáže nikdy.
 - Neskryjú sa oznámenia systému, vo Windows ani tie, ktorými zvoní Poznámkovník. Windows ich pri zobrazení na celú obrazovku stíši sám, ak to má človek zapnuté.
 - Obrazovka pri premietaní nezhasne, ak to prehliadač dovolí. Šípky prepínajú kartičky, Esc sa vracia.
+- **Odpočet:** ťuknutím na hodiny si učiteľ vyberie 1, 3, 5, 10, 15 alebo iný počet minút (najviac 180, dá sa aj „1,5“). Veľký čas ostáva hore aj pri posúvaní a prepínaní kartičiek, dá sa zastaviť a zrušiť. Na konci zmení farbu, napíše „Čas vypršal“ a trikrát pípne. Ráta sa z hodín zariadenia, nie z tikov, preto sedí aj po uspaní okna. Nikam sa neukladá ani neposiela a s premietaním sa skončí.
 
 ## Zdieľanie z iných aplikácií
 
@@ -55,11 +60,37 @@ Nástenka sa dá prilepiť na plochu Windows ako lístok (druh `nastenka`). Čo 
 
 - Skupiny mimo rodiny (kamaráti, kolegovia): účet je dnes najviac v jednej rodine (0001), je to zásah do šifrovania.
 - Samostatná aplikácia pre Android TV; dovtedy obraz z počítača.
-- Odpočet na tabuli, fotka ako kartička, pripnutý dôležitý deň a jedálniček (údaje na to miesto majú).
 - Prenos dokumentov PDF, Word a Excel: vlastník ho zatiaľ nechce.
+
+## Fotka ako kartička (hotová, možnosť 1)
+
+- Stav: hotové 31. 12. 2026. Rozhodnutie: **možnosť 1**, fotka z pripnutej poznámky.
+- Na Mojej je poznámka súkromná, na Spoločnej ju vidí celá rodina. Zmenšenie, limity, plné miesto, kôš, presun aj záloha sú tie isté ako pri fotkách v poznámkach.
+- Kartička má nové nepovinné pole `fotka`, Id tej jednej fotky (0001 §5, M16). **Bez neho sa fotka neukáže nikdy**, teda ani pri poznámkach pripnutých skôr alebo cez „Pripnúť na nástenku“. Preto Id a nie len áno: fotka, ktorú niekto do poznámky pridá neskôr, sa na nástenke ani na tabuli sama neobjaví.
+- Názov je pod fotkou na papieri kartičky, nikdy na nej. Bez názvu je na kartičke len fotka. Text poznámky sa na takej kartičke neukáže.
+- Ťuknutie otvorí fotku na celú obrazovku. Odstrániť sa odtiaľ nedá, odoberá sa kartička. V ponuke kartičky je „Otvoriť poznámku“ a „Odobrať z nástenky“; poznámka ostane.
+- Kým fotka do zariadenia nepríde, alebo keď ju z poznámky niekto odstránil, je na jej mieste tichý obrázok a pod ním názov. Ťuknutie vtedy otvorí poznámku.
+- Na nástenke sa veľmi dlhá alebo široká fotka oreže, na tabuli je vždy celá.
+- Poznámka vznikne, až keď je fotka zmenšená. Keď sa do zariadenia nezmestí, poznámka ide do koša, kartička nevznikne a okno s fotkou ostane otvorené na ďalší pokus. Keď je plné len spoločné miesto na serveri, fotka na kartičke je, ostatní zatiaľ vidia názov (0017).
+- Staršia verzia ukáže názov a text poznámky. Pole pri úprave, presune ani odchode z rodiny nestratí; v zálohe, ktorú urobí, však nie je a po obnovení je z kartičky bežná pripnutá poznámka. Fotka ostane v poznámke.
+
+### Prečo nie vlastná fotka kartičky
+
+Fotka má dnes vlastníka, ktorý je celý dokument: poznámku alebo recept (0017, 0021). Kartička je len záznam v spoločnom dokumente `nastenka`, preto by to bol nový vzťah v jadre. Bez zmeny servera by sa dal spraviť, ale verzia 0.5.0 by fotky strácala:
+
+- Odchod z rodiny s kópiou vo verzii 0.5.0 skopíruje kartičku, fotku nie, lebo fotky prenáša len s celým dokumentom. Človek by o ňu prišiel. To isté platí o zálohe, ktorú urobí 0.5.0.
+- Fotku, ktorá príde skôr než jej vlastník, dá 0.5.0 po dni do koša ako opustenú.
+- Kartičky sa mažú po jednej, kým kôš, trvalé zmazanie aj uvoľnenie miesta pri fotkách počítajú s celým dokumentom.
+
+Možnosti boli:
+
+1. **Zvolená: fotka z pripnutej poznámky.** „Odfotiť na nástenku“ založí poznámku s fotkou a pripne ju; kartička ukáže fotku namiesto textu. Jadro sa nemení, zmenšenie, limity, kôš, presun aj záloha sú hotové a 0.5.0 nič nestratí, len ukáže názov poznámky. Po odobratí kartičky ostane poznámka, ako pri každej pripnutej veci. Fotky z poznámok pripnutých skôr sa nesmú začať ukazovať samé, mohli by sa objaviť na tabuli; preto nové pole kartičky.
+2. **Fotka patrí kartičke.** Až keď bude v rodinách najmenej verzia, ktorá fotky kartičiek pri kópii a zálohe prenáša, teda dve vydania po sebe: prvé ich vie len preniesť, druhé aj pridať.
 
 ## Overené
 
+- Fotka na kartičke medzi dvoma zariadeniami, na tabuli, neúspešné uloženie a odstránená fotka: `skusky/skusky.py`, časť b5. Pole `fotka` po úprave, odchode z rodiny s kópiou a po obnovení zo zálohy: `packages/jadro/test/nastenka.test.ts`, N7.
+- Verzia 0.5.0 druhy `osoba` a `jedalnicek` pozná a prijme, len ich nevie ukázať: na kartičke píše „Táto vec tu už nie je.“, v údajoch ostane všetko.
 - Verzia 0.4.0 v rodine nový dokument nečíta, ale nezmaže ho; po jej aktualizácii sú kartičky na mieste (`skusky/prechod.py`, j13).
 - Všetky tri druhy čiarových kódov prečítala nezávislá čítačka (512 náhodných a vybraných kódov, 31. 12.).
 - Celá cesta medzi dvoma telefónmi vrátane skenovania z tabule: `skusky/skusky.py`, časť b5.

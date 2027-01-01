@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // Nástenka bez obrazovky a bez jadra: poradie, platnosť a z čoho je aká kartička.
 
-import type { Datum, DruhPripnutej, Karticka, TypKodu } from '@poznamkovnik/jadro'
+import type { Datum, DenRoka, DruhPripnutej, Id, Karticka, TypKodu } from '@poznamkovnik/jadro'
 import { adresaOdkazu } from '@poznamkovnik/jadro/nastenka'
 import { nazovDlazdice, odkazZTextu } from '../../lib/dlazdice'
 import type { MenoSymbolu } from '../../lib/symboly'
@@ -45,6 +45,27 @@ export const VZHLAD_VECI: Readonly<Record<DruhPripnutej, { readonly symbol: Meno
   recept: { symbol: 'restauracia', farba: 1 },
   jedalnicek: { symbol: 'restauracia', farba: 1 },
 }
+/** Časť aplikácie, v ktorej pripnutá vec býva. */
+export const MODUL_VECI: Readonly<Record<DruhPripnutej, string>> = { zoznam: 'nakupy', poznamka: 'poznamky', pripomienka: 'pripomienky', termin: 'pripomienky', osoba: 'dni', recept: 'recepty', jedalnicek: 'recepty' }
+/** Čo sa z dôležitého dňa pripne: človek (na kartičke má svoj najbližší deň) alebo príležitosť. */
+export const idDna = (d: Pick<DenRoka, 'id'>): Id => d.id.split(':')[0]!
+/** Odpočet na tabuli: buď beží a vie, kedy skončí, alebo stojí. Ráta sa z hodín, nie z tikov, preto sedí aj po uspaní okna. */
+export type Odpocet = { readonly koniec: number; readonly stoji?: never } | { readonly stoji: number; readonly koniec?: never }
+export const ostavaOdpoctu = (o: Odpocet, teraz: number): number => (o.koniec === undefined ? o.stoji : Math.max(0, o.koniec - teraz))
+export const prepniOdpocet = (o: Odpocet, teraz: number): Odpocet => (o.koniec === undefined ? { koniec: teraz + o.stoji } : { stoji: ostavaOdpoctu(o, teraz) })
+/** Vlastný počet minút, aj „1,5“; najviac tri hodiny. */
+export function minutyZTextu(text: string): number | undefined {
+  const n = Number(text.trim().replace(',', '.') || NaN)
+  return n >= 0.1 && n <= 180 ? n : undefined
+}
+
+/** Pomer strán miesta na fotku, po otočení. Na nástenke sa veľmi dlhá alebo široká fotka oreže, aby kartička nebola cez celú obrazovku; na tabuli nie. */
+export function pomerFotky(f: { readonly sirka?: number; readonly vyska?: number; readonly otocenie?: number } | undefined, cela: boolean): number {
+  if (!f?.sirka || !f.vyska) return 4 / 3
+  const pomer = (f.otocenie ?? 0) % 180 === 0 ? f.sirka / f.vyska : f.vyska / f.sirka
+  return cela ? pomer : Math.min(1.8, Math.max(0.7, pomer))
+}
+
 /** Farba oznamu: iná než má posledná kartička. */
 export const inaFarba = (posledna: number | undefined, nahoda: () => number = Math.random): number => {
   const volne = [0, 1, 3, 4, 5, 6].filter((f) => f !== posledna)

@@ -58,7 +58,7 @@ const BALIKY = [
   '@fontsource-variable/atkinson-hyperlegible-next', '@fontsource-variable/onest', 'svelte', 'loro-crdt', 'loro-prosemirror', 'lib0',
   'prosemirror-commands', 'prosemirror-inputrules', 'prosemirror-keymap', 'prosemirror-model', 'prosemirror-state',
   'prosemirror-transform', 'prosemirror-view', 'orderedmap', 'w3c-keyname', 'qr',
-  '@noble/ciphers', '@noble/curves', '@noble/hashes', '@tauri-apps/api', 'esm-env', 'clsx',
+  '@noble/ciphers', '@noble/curves', '@noble/hashes', '@noble/post-quantum', '@tauri-apps/api', 'esm-env', 'clsx',
 ]
 
 /** Balíky pod licenciou MIT, ktoré znenie neprikladajú: ich riadok s autorom podľa zdrojového repozitára. */

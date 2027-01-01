@@ -62,6 +62,7 @@ import {
   type Vratitelne,
   type VysledokHladania,
   type Zaciatok,
+  type StavOchrany,
   type Zariadenie,
   type Zmena,
   type ZmenaPolozky,
@@ -535,11 +536,12 @@ function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean; spolo
   const HODINA = 3_600_000
 
   const profil = new Hodnota<Profil>({ meno: s.ukazka ? 'Mama' : '', farba: 2 }, true)
+  const ochrana = new Hodnota<StavOchrany>({ ucet: 1 }, true)
   const zariadenia = new Hodnota<readonly Zariadenie[]>(
     [
-      { id: 'zar-1', nazov: p.nazovZariadenia, platforma: p.platforma, pridane: teraz - 40 * 24 * HODINA, totoZariadenie: true },
+      { id: 'zar-1', nazov: p.nazovZariadenia, platforma: p.platforma, pridane: teraz - 40 * 24 * HODINA, totoZariadenie: true, poznaOchranu2: true },
       ...(s.ukazka
-        ? [{ id: 'zar-2', nazov: 'Telefón', platforma: 'android' as const, pridane: teraz - 12 * 24 * HODINA, totoZariadenie: false, naposledyVidene: teraz - 2 * HODINA }]
+        ? [{ id: 'zar-2', nazov: 'Telefón', platforma: 'android' as const, pridane: teraz - 12 * 24 * HODINA, totoZariadenie: false, poznaOchranu2: false, naposledyVidene: teraz - 2 * HODINA }]
         : []),
     ],
     true,
@@ -609,6 +611,8 @@ function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean; spolo
           if (rodinny.nahliadni() !== undefined) zmenClena(JA, zmena)
         }),
       zariadenia,
+      ochrana,
+      prejdiNaOchranu2: () => p.zapis(() => ochrana.nastav({ ucet: 2, ...(rodinny.nahliadni() === undefined ? {} : { rodina: { ochrana: 1, cakaNa: ['clen-otec'] } }) })),
       premenujZariadenie: (id, nazov) =>
         p.zapis(() => zariadenia.nastav(zariadenia.nahliadni().map((z) => (z.id === id ? { ...z, nazov } : z)))),
       zablokujZariadenie: (id) =>
@@ -834,7 +838,7 @@ function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean; spolo
 
   const poParovani = (ucel: UcelParovania, rola: 'hlavny' | 'dospely' | 'dieta' | 'zariadenie'): void => {
     if (ucel === 'zariadenie') {
-      const z: Zariadenie = { id: `zar-${zariadenia.nahliadni().length + 1}`, nazov: 'Nové zariadenie', platforma: 'android', pridane: p.teraz(), totoZariadenie: false, naposledyVidene: p.teraz() }
+      const z: Zariadenie = { id: `zar-${zariadenia.nahliadni().length + 1}`, nazov: 'Nové zariadenie', platforma: 'android', pridane: p.teraz(), totoZariadenie: false, poznaOchranu2: true, naposledyVidene: p.teraz() }
       zariadenia.nastav([...zariadenia.nahliadni(), z])
       p.oznam({ druh: 'nove_zariadenie', zariadenie: z })
     } else {

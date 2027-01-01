@@ -7,13 +7,15 @@ import {
   type Bajty,
   type IdHex,
   naHex,
+  type IdentitaPk2,
   vstupIdClena,
   vstupIdSukromneho,
   vstupIdZariadenia,
+  vstupOdtlackuIdentity,
   Zapisovac,
   textNaBajty,
 } from '@poznamkovnik/protokol'
-import { hkdf, hmac, nahodne, type ParKlucov, parDohody, parPodpisu, parZPrehliadaca, sha256 } from './primitiva'
+import { hkdf, hmac, nahodne, type ParKlucov, type ParPodpisu2, parDohody, parPodpisu, parPodpisuPq, parZapuzdrenia, parZPrehliadaca, sha256 } from './primitiva'
 
 export const prvych16 = (bajty: Uint8Array): IdHex => naHex(bajty.subarray(0, 16))
 
@@ -57,6 +59,32 @@ function zlozKluceUctu(koren: Uint8Array, identita: ParKlucov, kx: ParKlucov): K
       semienko: hkdf(koren, 'pn1-semienko'),
     },
   }
+}
+
+/** Čo pri ochrane 2 pribudne ku kľúčom účtu (0026 §2). Id ani kľúče obsahu sa nemenia. */
+export interface KluceUctu2 {
+  readonly identita: ParPodpisu2
+  readonly kx: ParKlucov
+  readonly kem: ParKlucov
+  readonly odtlacok: Bajty
+}
+
+export const odtlacokIdentity = (i: IdentitaPk2): Bajty => sha256(vstupOdtlackuIdentity(i))
+
+const vypocitane = new WeakMap<object, KluceUctu2>()
+/** Výpočet trvá na slabom telefóne desiatky milisekúnd, preto sa robí, len keď ho niečo potrebuje, a pre účet raz. */
+export function kluceUctu2(ucet: Pick<KluceUctu, 'koren' | 'identita' | 'kx'>): KluceUctu2 {
+  const je = vypocitane.get(ucet)
+  if (je !== undefined) return je
+  const identita = { krivka: ucet.identita, pq: parPodpisuPq(hkdf(ucet.koren, 'pn2-identita')) }
+  const nove = {
+    identita,
+    kx: ucet.kx,
+    kem: parZapuzdrenia(hkdf(ucet.koren, 'pn2-kem', undefined, 64)),
+    odtlacok: odtlacokIdentity({ krivka: identita.krivka.verejny, pq: identita.pq.verejny }),
+  }
+  vypocitane.set(ucet, nove)
+  return nove
 }
 
 export interface KluceZariadenia {

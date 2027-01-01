@@ -13,14 +13,16 @@ import {
   type IdHex,
   kodujBalik,
   maPravoNaOkruh,
+  podpisujeAko,
   rovnakeBajty,
   spoj,
   textBalika,
 } from '@poznamkovnik/protokol'
-import { idClena, type KluceUctu } from './kluce'
-import { ChybaSifry, overPodpis, type ParKlucov, podpis, sha256 } from './primitiva'
+import { ochranaPodpisu, overPodpisUctu, type Podpisujuci, podpisUctu, uvadzaSa } from './karta'
+import { idClena, type KluceUctu, kluceUctu2 } from './kluce'
+import { ChybaSifry, sha256 } from './primitiva'
 import type { Retaz } from './retaz'
-import { odpecat, zapecat } from './zapecat'
+import { odpecat, odpecat2, zapecat, zapecat2 } from './zapecat'
 
 export interface KlucOkruhu {
   readonly epocha: number
@@ -45,9 +47,12 @@ export function vyrobBalik(
   okruh: CisloOkruhu,
   k: { readonly epocha: number; readonly kluc: Uint8Array; readonly n: number },
   semienko: Uint8Array,
-  prijemca: { readonly id: IdHex; readonly ucetKxPk: Uint8Array },
-  identita: ParKlucov,
+  prijemca: { readonly id: IdHex; readonly ucetKxPk: Uint8Array; readonly ucetKemPk?: Uint8Array },
+  identita: Podpisujuci,
 ): Bajty {
+  const ochrana = ochranaPodpisu(identita)
+  // Kľúč rodiny s ochranou 2 sa nikdy nezapečatí po starom, ani keby volajúci kartu 2 nemal.
+  if ((prijemca.ucetKemPk === undefined) !== (ochrana === 1)) throw new ChybaSifry('karta nesedí s ochranou')
   const b: BalikKluca = {
     okruh,
     epocha: k.epocha,
@@ -56,10 +61,13 @@ export function vyrobBalik(
     vznik: k.n,
     odtlacokKluca: odtlacok(k.kluc, semienko),
     prijemca: prijemca.id,
-    podpisal: identita.verejny,
+    podpisal: uvadzaSa(identita),
+    ...(ochrana === 1 ? {} : { ochrana }),
   }
   const text = textBalika(retaz.priestor, b)
-  return kodujBalik(b, podpis(identita.tajny, text), zapecat(prijemca.ucetKxPk, spoj(k.kluc, semienko), text))
+  const obsah = spoj(k.kluc, semienko)
+  const { ucetKxPk: kx, ucetKemPk: kem } = prijemca
+  return kodujBalik(b, podpisUctu(identita, text), kem === undefined ? zapecat(kx, obsah, text) : zapecat2({ kx, kem }, obsah, text))
 }
 
 export interface OtvorenyBalik extends BalikKluca {
@@ -67,12 +75,16 @@ export interface OtvorenyBalik extends BalikKluca {
   readonly semienko: Bajty
 }
 
-/** Overí podpis a otvorí balík určený mne. Či podpisujúci smel, posudzuje `posudBalik`. */
-export function otvorBalik(priestor: IdHex, bajty: Uint8Array, ucet: KluceUctu): OtvorenyBalik {
+/**
+ * Overí podpis a otvorí balík určený mne. Či podpisujúci smel, posudzuje `posudBalik`. Balík ochrany 2 uvádza len
+ * odtlačok, kľúče k nemu sú v reťazi; bez nej sa neotvorí.
+ */
+export function otvorBalik(priestor: IdHex, bajty: Uint8Array, ucet: KluceUctu, retaz?: Pick<Retaz, 'stavPo' | 'kartaPodpisu'>): OtvorenyBalik {
   const b = dekodujBalik(bajty)
   const text = textBalika(priestor, b)
-  if (b.prijemca !== ucet.idClena || !overPodpis(b.podpisal, text, b.podpis)) throw new ChybaSifry('neplatný balík kľúča')
-  const obsah = odpecat(ucet.kx, b.zapecatene, text)
+  const kto = b.ochrana === 2 ? retaz?.kartaPodpisu(b.n, b.podpisal) : b.podpisal
+  if (b.prijemca !== ucet.idClena || kto === undefined || !overPodpisUctu(kto, { ...b, identitaPk: b.podpisal, text })) throw new ChybaSifry('neplatný balík kľúča')
+  const obsah = b.ochrana === 2 ? odpecat2(kluceUctu2(ucet), b.zapecatene, text) : odpecat(ucet.kx, b.zapecatene, text)
   if (obsah.length !== 64) throw new ChybaSifry('neplatný balík kľúča')
   const kluc = obsah.slice(0, 32)
   const semienko = obsah.slice(32)
@@ -94,7 +106,8 @@ export function posudBalik(retaz: Retaz, b: BalikKluca): PosudokBalika {
   if (b.n > retaz.n) return 'treba_retaz'
   const vtedy = retaz.stavPo(b.n)
   if (vtedy === undefined || !rovnakeBajty(vtedy.hlava, b.hlava)) return 'zly'
-  if (vtedy.clenovia.get(idClena(b.podpisal))?.rola !== 'hlavny') return 'zly'
+  const podpisujuci = b.ochrana === 2 ? [...vtedy.clenovia.values()].find((c) => rovnakeBajty(podpisujeAko(c), b.podpisal)) : vtedy.clenovia.get(idClena(b.podpisal))
+  if (podpisujuci?.rola !== 'hlavny') return 'zly'
   const prijemca = retaz.clen(b.prijemca)
   if (prijemca === undefined || !maPravoNaOkruh(prijemca.rola, b.okruh)) return 'zly'
   return balikPlati(retaz.stav, b) ? 'dobry' : 'zly'

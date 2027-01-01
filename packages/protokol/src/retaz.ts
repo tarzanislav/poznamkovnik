@@ -3,15 +3,17 @@
 // Pravidlá reťaze členstva (0003 §4) na jednom mieste pre klienta aj server. Funkcia je čistá:
 // podpisy, odtlačky a Id počíta volajúci svojou knižnicou a dodá ich v `Overene`.
 
-import { type Bajty, rovnakeBajty } from './bajty'
+import { type Bajty, dekodujZoznam, rovnakeBajty } from './bajty'
 import { LIMITY } from './konstanty'
-import { type BalikKluca, NULOVA_HLAVA, type ZaznamClenstva } from './podpisy'
-import type { IdHex, RolaClena } from './typy'
+import { type BalikKluca, DLZKA_KARTY2, NULOVA_HLAVA, type ZaznamClenstva } from './podpisy'
+import type { IdHex, Ochrana, RolaClena } from './typy'
 
 export interface ClenRetaze {
   readonly rola: RolaClena
   readonly karta: Bajty
   readonly identitaPk: Bajty
+  /** Odtlačok celej identity z karty 2; pri ochrane 1 chýba. */
+  readonly odtlacok?: Bajty
 }
 
 export interface StavRetaze {
@@ -22,18 +24,29 @@ export interface StavRetaze {
   readonly clenovia: ReadonlyMap<IdHex, ClenRetaze>
   /** Číslo posledného záznamu, po ktorom treba vymeniť kľúč okruhu `[vsetci, dospeli]`; −1 = nikdy (0003 §7.1). */
   readonly vymena: readonly [number, number]
+  /** Akým formátom sa v tejto rodine podpisuje a pečatí (0026 §4.2). Zvyšuje ju jedine úkon `povys`, nikdy neklesne. */
+  readonly ochrana: Ochrana
 }
 
-export const PRAZDNA_RETAZ: StavRetaze = { n: -1, hlava: NULOVA_HLAVA, clenovia: new Map(), vymena: [-1, -1] }
+export const PRAZDNA_RETAZ: StavRetaze = { n: -1, hlava: NULOVA_HLAVA, clenovia: new Map(), vymena: [-1, -1], ochrana: 1 }
+
+/** Čo z karty spočíta volajúci: identita, Id člena a pri karte 2 aj odtlačok. */
+export interface OverenaIdentita {
+  readonly identitaPk: Bajty
+  readonly id: IdHex
+  readonly odtlacok?: Bajty
+}
 
 /** Čo musí volajúci spočítať a kryptograficky overiť ešte pred zavolaním `pouziZaznam`. */
 export interface Overene {
   /** SHA-256 celého záznamu. */
   readonly odtlacok: Bajty
-  /** Id člena vypočítané z `zaznam.podpisal`. */
+  /** Id člena, ktorého kľúčmi volajúci podpis overil (pri ochrane 2 `kartyPodpisu`). */
   readonly idPodpisujuceho: IdHex
   /** Pri úkone `pridaj`: identita z karty a Id člena z nej vypočítané. */
-  readonly karta?: { readonly identitaPk: Bajty; readonly id: IdHex }
+  readonly karta?: OverenaIdentita
+  /** Pri úkone `povys`: to isté pre každú kartu v zázname, v ich poradí. */
+  readonly karty?: readonly (OverenaIdentita & { readonly bajty: Bajty })[]
 }
 
 export type DovodRetaze =
@@ -47,6 +60,7 @@ export type DovodRetaze =
   | 'posledny_hlavny'
   | 'rola'
   | 'plno'
+  | 'ochrana' // formát záznamu nesedí s ochranou rodiny
 
 /** Vráti nový stav, alebo dôvod, prečo je záznam neplatný. Stav nikdy nemení na mieste. */
 export function pouziZaznam(
@@ -57,6 +71,11 @@ export function pouziZaznam(
 ): { readonly stav: StavRetaze } | { readonly chyba: DovodRetaze } {
   if (z.priestor !== priestor) return { chyba: 'priestor' }
   if (z.n !== stav.n + 1 || !rovnakeBajty(z.pred, stav.hlava)) return { chyba: 'poradie' }
+
+  // Rodina môže vzniknúť rovno s ochranou 2; inak ju zmení jediný úkon a späť nevedie žiadny.
+  const ochrana = z.ochrana ?? 1
+  if (z.n !== 0 && ochrana !== (z.ukon === 'povys' ? 2 : stav.ochrana)) return { chyba: 'ochrana' }
+  if (z.ukon === 'povys' && stav.ochrana === 2) return { chyba: 'ochrana' }
 
   const podpisujuci = stav.clenovia.get(overene.idPodpisujuceho)
   if (z.n === 0) {
@@ -75,7 +94,9 @@ export function pouziZaznam(
       if (clen) return { chyba: 'uz_je_clen' }
       if (!z.karta || !z.rola || overene.karta?.id !== z.clen) return { chyba: 'karta' }
       if (clenovia.size >= LIMITY.clenovRodiny) return { chyba: 'plno' }
-      clenovia.set(z.clen, { rola: z.rola, karta: z.karta, identitaPk: overene.karta.identitaPk })
+      if ((overene.karta.odtlacok === undefined) !== (ochrana === 1)) return { chyba: 'karta' }
+      const { identitaPk, odtlacok } = overene.karta
+      clenovia.set(z.clen, { rola: z.rola, karta: z.karta, identitaPk, ...(odtlacok === undefined ? {} : { odtlacok }) })
       break
     }
     case 'zmen_rolu': {
@@ -95,8 +116,24 @@ export function pouziZaznam(
       dospeli = z.n
       break
     }
+    case 'povys': {
+      // Karty všetkých členov a nikoho iného, vzostupne podľa Id, aby mal ten istý stav jediný zápis.
+      const karty = overene.karty ?? []
+      const idcka = [...clenovia.keys()].sort()
+      if (z.clen !== overene.idPodpisujuceho || karty.length !== idcka.length) return { chyba: 'karta' }
+      for (const [i, id] of idcka.entries()) {
+        const { bajty, odtlacok, ...k } = karty[i]!
+        const doteraz = clenovia.get(id)!
+        if (k.id !== id || odtlacok === undefined || !rovnakeBajty(k.identitaPk, doteraz.identitaPk)) return { chyba: 'karta' }
+        clenovia.set(id, { rola: doteraz.rola, karta: bajty, identitaPk: k.identitaPk, odtlacok })
+      }
+      // Doterajšie kľúče okruhov boli zapečatené po starom, preto treba nové.
+      vsetci = z.n
+      dospeli = z.n
+      break
+    }
   }
-  return { stav: { n: z.n, hlava: overene.odtlacok, clenovia, vymena: [vsetci, dospeli] } }
+  return { stav: { n: z.n, hlava: overene.odtlacok, clenovia, vymena: [vsetci, dospeli], ochrana } }
 }
 
 /**
@@ -104,5 +141,22 @@ export function pouziZaznam(
  * odobratý alebo znížený, mohol balík pripraviť vopred; starší balík preto platí len od účtu, ktorý je
  * hlavný aj teraz (0003 §7.1). Klient ostatné odmietne a server ich hlavnému účtu hlási ako chýbajúce.
  */
-export const balikPlati = (stav: StavRetaze, b: Pick<BalikKluca, 'okruh' | 'n' | 'podpisal'>): boolean =>
-  b.n >= stav.vymena[b.okruh] || [...stav.clenovia.values()].some((c) => c.rola === 'hlavny' && rovnakeBajty(c.identitaPk, b.podpisal))
+export const balikPlati = (stav: StavRetaze, b: Pick<BalikKluca, 'okruh' | 'n' | 'podpisal' | 'ochrana'>): boolean =>
+  (b.ochrana ?? 1) === stav.ochrana
+  && (b.n >= stav.vymena[b.okruh] || [...stav.clenovia.values()].some((c) => c.rola === 'hlavny' && rovnakeBajty(podpisujeAko(c), b.podpisal)))
+
+/** Čím sa člen v záznamoch a balíkoch uvádza ako podpisujúci: pri ochrane 1 kľúčom, pri ochrane 2 odtlačkom. */
+export const podpisujeAko = (c: Pick<ClenRetaze, 'identitaPk' | 'odtlacok'>): Bajty => c.odtlacok ?? c.identitaPk
+
+/** Karty v zázname: jedna pri `pridaj`, všetkých členov pri `povys`, inak žiadna. */
+export const kartyZaznamu = (z: ZaznamClenstva): readonly Bajty[] =>
+  z.karta === undefined ? [] : z.ukon === 'povys' ? dekodujZoznam(z.karta, LIMITY.clenovRodiny, DLZKA_KARTY2) : [z.karta]
+
+/**
+ * Záznam ochrany 2 uvádza len odtlačok podpisujúceho. Jeho kľúče sú v karte, ktorú má doterajší stav, alebo pri
+ * založení a pri prechode v samotnom zázname; volajúci z nich vyberie tú s týmto odtlačkom.
+ */
+export const kartyPodpisu = (stav: StavRetaze, z: ZaznamClenstva): readonly Bajty[] =>
+  z.n === 0 || z.ukon === 'povys'
+    ? kartyZaznamu(z)
+    : [...stav.clenovia.values()].filter((c) => c.odtlacok !== undefined && rovnakeBajty(c.odtlacok, z.podpisal)).map((c) => c.karta)

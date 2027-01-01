@@ -11,7 +11,7 @@ import {
   type Bajty,
   bajtyNaText,
   Citac,
-  type IdHex,
+  type IdHex, type Ochrana,
   naB64,
   spoj,
   textNaBajty,
@@ -146,9 +146,9 @@ export function kontrolneKody(t: Uint8Array, uvod: Uint8Array): KontrolneKody {
 }
 
 /** AAD zapečateného účtu: viaže ho na toto párovanie a na podpisový kľúč nového zariadenia. */
-export const aadUctu = (schranka: IdHex, zarPodpisPk: Uint8Array): Bajty =>
-  new Zapisovac().ucel('pn1-koren').id(schranka).pevne(zarPodpisPk, 32).hotovo()
+export const aadUctu = (schranka: IdHex, zarPodpisPk: Uint8Array, pecat: Ochrana = 1): Bajty =>
+  new Zapisovac().ucel(pecat === 1 ? 'pn1-koren' : 'pn2-koren').id(schranka).pevne(zarPodpisPk, 32).hotovo()
 
 /** AAD zapečatených kľúčov rodiny: viaže ich na toto párovanie a na identitu nového člena. */
-export const aadVstupu = (schranka: IdHex, identitaPk: Uint8Array): Bajty =>
-  new Zapisovac().ucel('pn1-vstup').id(schranka).pevne(identitaPk, 32).hotovo()
+export const aadVstupu = (schranka: IdHex, identitaPk: Uint8Array, pecat: Ochrana = 1): Bajty =>
+  new Zapisovac().ucel(pecat === 1 ? 'pn1-vstup' : 'pn2-vstup').id(schranka).pevne(identitaPk, 32).hotovo()

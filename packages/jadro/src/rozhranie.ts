@@ -102,6 +102,8 @@ export type KodChyby =
   | 'este_nie_je'
   /** Úložisko neodpovedá: systém ho bežiacej aplikácii odpojil (iPhone, WebKit 277615). Pomôže nové načítanie. */
   | 'ulozisko_odpojene'
+  /** Pri párovaní: na druhom zariadení je verzia, ktorá ochranu 2 nepozná; najprv ju treba aktualizovať. */
+  | 'stara_druha_strana'
   /** Úložisko v zariadení vie čítať až novšia verzia aplikácie; nič sa nezmazalo. */
   | 'novsie_ulozisko'
   | 'ine';
@@ -1007,6 +1009,8 @@ export type DruhKarticky = 'odkaz' | 'kod' | 'oznam' | 'vec';
 export const DRUHY_KARTICIEK: readonly DruhKarticky[] = ['odkaz', 'kod', 'oznam', 'vec'];
 export type DruhPripnutej = 'zoznam' | 'poznamka' | 'pripomienka' | 'termin' | 'osoba' | 'recept' | 'jedalnicek';
 export const DRUHY_PRIPNUTYCH: readonly DruhPripnutej[] = ['zoznam', 'poznamka', 'pripomienka', 'termin', 'osoba', 'recept', 'jedalnicek'];
+/** `vec_id` pripnutého jedálnička. Priestor má práve jeden a vlastné Id nemá (0025). */
+export const PRIPNUTY_JEDALNICEK = 'jedalnicek';
 export type TypKodu = 'qr' | 'code128' | 'ean13' | 'ean8';
 export const TYPY_KODOV: readonly TypKodu[] = ['qr', 'code128', 'ean13', 'ean8'];
 
@@ -1022,9 +1026,12 @@ export interface Karticka extends Zaznam {
   /** Len pri `kod`. */
   readonly typ_kodu?: TypKodu;
   readonly vec_druh?: DruhPripnutej;
+  /** Pri `osoba` Id človeka alebo príležitosti, pri `jedalnicek` vždy `PRIPNUTY_JEDALNICEK`. */
   readonly vec_id?: Id;
   /** `rodina`: kartička na mojej nástenke ukazuje na vec v rodine. Inak je vec v tom istom priestore ako kartička. */
   readonly vec_kde?: 'rodina';
+  /** Len pri `vec_druh: poznamka`: fotka z tej poznámky, ktorú kartička ukáže namiesto textu. Bez neho sa fotka neukáže. */
+  readonly fotka?: IdPrilohy;
   readonly symbol?: string;
   readonly farba?: number;
   readonly poradie: string;
@@ -1073,6 +1080,7 @@ export interface Recept extends Zaznam {
   readonly varenie_min?: number;
   readonly narocnost?: 1 | 2 | 3;
   readonly jedla_dna: readonly JedloDna[];
+  /** Kategória ako `cast:<kľúč>` (0012); hodnoty, ktoré aplikácia nepozná, nechá tak. */
   readonly stitky: readonly string[];
   readonly zdroj_nazov?: string;
   readonly zdroj_odkaz?: string;
@@ -1410,6 +1418,15 @@ export interface Zariadenie {
    * aktívne aj o týždeň neskôr.
    */
   readonly naposledyVidene?: Cas;
+  /** Beží na ňom verzia, ktorá pozná ochranu 2 (0026). Staršia sa po prechode účtu pripojí až po aktualizácii. */
+  readonly poznaOchranu2: boolean;
+}
+
+/** Ochrana účtu a rodiny (0026): 1 je doterajšia, 2 hybridná. Rastie, nikdy neklesá. */
+export interface StavOchrany {
+  readonly ucet: 1 | 2;
+  /** Pri ochrane 1 členovia, ktorých účet ešte neprešiel; rodina prejde sama, keď nečaká na nikoho. */
+  readonly rodina?: { readonly ochrana: 1 | 2; readonly cakaNa: readonly IdClena[] };
 }
 
 export interface Profil {
@@ -1500,6 +1517,10 @@ export interface Ucet {
   potvrdOdlozenieKodu(): Promise<void>;
   /** Vygeneruje nový kód a starý zneplatní. Potrebuje server. */
   novyZachrannyKod(): Promise<string>;
+
+  readonly ochrana: Sledovane<StavOchrany>;
+  /** Prevedie účet na ochranu 2 (0026 §4.1). Nevratné, údaje sa nemenia. Potrebuje server. */
+  prejdiNaOchranu2(): Promise<void>;
 
   /** Zmaže účet na serveri aj v zariadení. Nevratné. */
   zmazUcet(): Promise<void>;

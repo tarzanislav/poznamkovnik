@@ -5,7 +5,7 @@
 import { type Bajty, cestaZachrany, type IdHex, STAV_ZALOHY } from '@poznamkovnik/protokol'
 import { Chyba } from '../chyby'
 import type { Prostredie } from '../prostredie'
-import type { ParKlucov } from '../sifrovanie/primitiva'
+import type { Podpisujuci } from '../sifrovanie/karta'
 import { kluceZachrany, otvorZalohu, podpisanyPrepis, textNaKod, vyrobZalohu } from '../sifrovanie/zachrana'
 
 const url = (p: Prostredie, id: IdHex): string => p.server + cestaZachrany(id)
@@ -19,7 +19,7 @@ export async function stavZalohy(p: Prostredie, id: IdHex): Promise<'je' | 'chyb
   throw new Chyba('offline')
 }
 
-async function zapis(p: Prostredie, id: IdHex, identita: ParKlucov, zaloha: Uint8Array): Promise<void> {
+async function zapis(p: Prostredie, id: IdHex, identita: Podpisujuci, zaloha: Uint8Array): Promise<void> {
   // Server prijme len novší čas; hodiny zariadenia mohli medzitým cúvnuť, preto druhý pokus s odstupom.
   for (const posun of [0, 12 * 3_600_000]) {
     const o = await p.fetch(url(p, id), { method: 'PUT', body: podpisanyPrepis(id, identita, zaloha, p.teraz() + posun) })
@@ -29,11 +29,11 @@ async function zapis(p: Prostredie, id: IdHex, identita: ParKlucov, zaloha: Uint
   throw new Chyba('ine', 'server má novšiu zálohu')
 }
 
-export const nahrajZalohu = (p: Prostredie, kod: Uint8Array, identita: ParKlucov, koren: Uint8Array): Promise<void> => {
+export const nahrajZalohu = (p: Prostredie, kod: Uint8Array, identita: Podpisujuci, koren: Uint8Array): Promise<void> => {
   const z = kluceZachrany(kod)
   return zapis(p, z.id, identita, vyrobZalohu(z, koren))
 }
-export const zmazZalohu = (p: Prostredie, id: IdHex, identita: ParKlucov): Promise<void> => zapis(p, id, identita, new Uint8Array())
+export const zmazZalohu = (p: Prostredie, id: IdHex, identita: Podpisujuci): Promise<void> => zapis(p, id, identita, new Uint8Array())
 
 /** Koreň účtu podľa kódu. Nesprávny kód, chýbajúca, cudzia alebo zmenená záloha → `neplatne`. */
 export async function korenZKodu(p: Prostredie, text: string): Promise<{ readonly koren: Bajty; readonly kod: Bajty }> {

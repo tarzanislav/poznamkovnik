@@ -390,7 +390,7 @@ describe('úprava receptu', () => {
     expect(rovnake(povodne, [povodne[1]!, povodne[0]!, povodne[2]!])).toBe(false)
   })
   it('druhé uloženie ani vrátenie nezoberie, čo medzitým zmenil niekto iný', () => {
-    const r = (nazov: string, ...suroviny: ReturnType<typeof s>[]) => ({ nazov, porcie: 4, suroviny, kroky: [{ id: 'k', text: 'Zmiešaj.' }] })
+    const r = (nazov: string, ...suroviny: ReturnType<typeof s>[]) => ({ nazov, porcie: 4, suroviny, kroky: [{ id: 'k', text: 'Zmiešaj.' }], stitky: [] as readonly string[] })
     const predtym = r('Koláč', ...povodne)
     const cudzie = r('Koláč', s('1', 'hladká múka', '200'), s('2', 'cukor', '100'), s('3', 'vajcia', '2'), s('4', 'olej'))
     const moje = r('Koláč od babky', povodne[0]!, povodne[1]!, s('3', 'vajcia', '3'), s('5', 'soľ'))
@@ -400,6 +400,13 @@ describe('úprava receptu', () => {
     expect({ ...prve, ...zmenaReceptu(moje, predtym, prve) }).toEqual(cudzie)
     // Obaja opravili názov rovnako: zapísať netreba nič.
     expect(zmenaReceptu(predtym, { ...predtym, nazov: 'Iný' }, { ...predtym, nazov: 'Iný' })).toBeUndefined()
+  })
+  it('zmena kategórie nechá na pokoji iné štítky a dá sa vrátiť', () => {
+    const r = (...stitky: string[]) => ({ nazov: 'Lečo', porcie: 4, suroviny: [], kroky: [], stitky })
+    expect(zmenaReceptu(r(), r('cast:ranajky'), r('iny'))).toEqual({ stitky: ['iny', 'cast:ranajky'] })
+    expect(zmenaReceptu(r('cast:ranajky'), r(), r('iny', 'cast:ranajky'))).toEqual({ stitky: ['iny'] })
+    // Nedotkol som sa jej: čo medzitým zvolil niekto iný, platí.
+    expect(zmenaReceptu(r(), r(), r('cast:sladke'))).toBeUndefined()
   })
   it('poslaný recept sa u druhého človeka rozdelí presne tak, ako bol', () => {
     for (const j of JAZYKY) {

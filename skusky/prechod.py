@@ -17,7 +17,7 @@ from zariadenie import (
 
 # Posledné vydanie, z ktorého ľudia prejdú: commit v `main`, nie značka, aby sa skúška nemenila sama. Po ďalšom vydaní sa prepíše
 # (docs/prevadzka/vydanie.md); ten istý commit má aj skúška v emulátore (.github/workflows/android.yml).
-STARA, COMMIT = "0.4.0", "8cac0f8f75d514299ef202c442d991ac5a15fce5"
+STARA, COMMIT = "0.5.0", "f09cb18d1513cd7d6d5fa0d0844a022040113743"
 VYDANIA = {STARA: COMMIT}
 NOVA = json.loads((KOREN / "package.json").read_text())["version"]
 
@@ -511,6 +511,9 @@ def skuska_j13(s) -> None:
     okno.get_by_role("radio", name="Otec").check(force=True)
     okno.get_by_role("button", name="Uložiť").click()
     okno.wait_for(state="detached")
+    # Pripnutý jedálniček je od 0.6.0: stará verzia taký druh kartičky nepozná a nesmie ho stratiť.
+    mama.menu("Pripnúť na nástenku")
+    mama.s.locator(".toast").filter(has_text="Pripnuté na nástenku").wait_for()
     mama.chod("rozpocet")
     mama.s.get_by_role("radio", name="Dospelí").check(force=True)
     mama.zapis_peniaze("spoločná polička 120,50")
@@ -538,6 +541,19 @@ def skuska_j13(s) -> None:
     cakaj(lambda: {"Múka", "Vajcia", "Mlieko", "Chlieb"} <= set(otec.veci()), f"suroviny u otca: {otec.veci()}", 60)
     s.over(len(otec.vsetky_veci()) == len(otec.veci()), "suroviny z receptu sú v starej verzii bežné veci na zozname, každá raz")
     otec.fot(str(s.priecinok / "j13-stara.png"))
+    if STARA == "0.5.0":
+        # Nástenku už má, len jeden druh kartičky nepozná: ostatné ukáže a vlastnú pridá.
+        otec.chod("nastenka")
+        otec.s.get_by_role("radio", name="Spoločná").check(force=True)
+        otec.s.locator(".karticka a[href='https://skola.example/jedalen']").wait_for(timeout=60_000)
+        otec.fot(str(s.priecinok / "j13-stara-nastenka.png"))
+        otec.tl("Pridať na nástenku").click()
+        o = otec.s.get_by_role("dialog")
+        o.locator("textarea").fill("Otcov oznam zo starej verzie")
+        o.get_by_role("button", name="Uložiť").click()
+        o.wait_for(state="detached")
+        otec.vsetko_odoslane()
+        otec.chod("nakupy")
     pred = nove_moduly(mama)
 
     # Obaja naraz, bez spojenia medzi sebou, tie isté poznámky a veci.
@@ -643,7 +659,9 @@ def skuska_j13(s) -> None:
         z.chod("nastenka")
         z.s.get_by_role("radio", name="Spoločná").check(force=True)
         z.s.locator(".karticka a[href='https://skola.example/jedalen']").filter(has_text="Jedálny lístok").wait_for()
-    s.ok("spoločnú nástenku stará verzia nezmazala a po prechode ju vidí celá rodina, aj bez servera")
+        z.s.locator(".karticka").filter(has_text="Palacinky").wait_for()
+        z.s.locator(".karticka").filter(has_text="Otcov oznam").wait_for()
+    s.ok("spoločnú nástenku stará verzia nepokazila, ani keď do nej pridala svoje, a po prechode ju vidí celá rodina, aj bez servera")
     otec.fot(str(s.priecinok / "j13-po-prechode.png"))
     otec.chod("pripomienky")
     s.over("Od: Mama" in otec.uloha("Kúpiť chlieb").inner_text().replace("\u00a0", " ") and "tajná" not in otec.text(), "pri pripomienke je, kto ju poslal, a mamina súkromná ostala jej")
@@ -757,4 +775,96 @@ def skuska_j14(s) -> None:
     ovladaj("server", co="posunHodiny", udaje=[0])
 
 
-CASTI = [skuska_j12, skuska_j13, skuska_j14]
+def okno_ochrany(z: Zariadenie):
+    z.chod("nastavenia")
+    z.s.locator("button.riadok").filter(has_text="Nová ochrana").click()
+    okno = z.s.get_by_role("dialog", name="Nová ochrana")
+    okno.wait_for()
+    return okno
+
+
+def skuska_j15(s) -> None:
+    """Nová ochrana (0026) v rodine, kde má jedno zariadenie ešte vydanú verziu: nič sa nestratí, staré len čaká na aktualizáciu a rodina prejde, až keď môžu všetci."""
+    zacni_v_starej(s)
+    mama = s.nove("mama").otvor()
+    mama.zacni()
+    zaloz_rodinu(mama, "Mama", "Doma")
+    otec = s.nove("otec").otvor()
+    pridaj_clena(mama, otec, "Otec")
+    tablet = s.nove("tablet", telefon=False).otvor()
+    pripoj_zariadenie(mama, tablet)
+    mama.zavri_okno() if mama.s.get_by_role("dialog").count() else None
+    mama.rychly_zapis("Spoločná spred prechodu\ntelo")
+    mama.otvor_poznamku("Spoločná spred prechodu")
+    mama.menu("Ukázať rodine")
+    mama.vidi("Vidí rodina")
+    mama.zavri_poznamku()
+    mama.rychly_zapis("Mamina\nsúkromná")
+    for z in (otec, tablet):
+        z.ma_poznamku("Spoločná spred prechodu", 60)
+    tablet.ma_poznamku("Mamina", 60)
+    for z in (otec, tablet):
+        z.s.evaluate("navigator.serviceWorker.ready.then(() => 1)")
+        cakaj(lambda: z.s.evaluate("caches.keys().then((k) => k.length)") >= 2, "aplikácia je uložená")  # noqa: B023
+
+    server(s, NOVA)
+    nasad(zostava(s, NOVA))
+    for z in (mama, otec):
+        stiahni_novu(z)
+        otvor_vo_verzii(z, NOVA)
+    nasad(Path("/neexistuje"))
+    tablet.siet("odpojena")
+    tablet.rychly_zapis("Z tabletu\nnapísané v starej verzii bez internetu")
+
+    okno = okno_ochrany(mama)
+    text = okno.inner_text()
+    s.over("Najprv aktualizuj aplikáciu aj tu:" in text and okno.get_by_role("listitem").count() == 3, "okno povie, ktoré zariadenie má ešte starú verziu")
+    mama.fot(str(s.priecinok / "j15-pred.png"))
+    okno.get_by_role("button", name="Zapnúť novú ochranu").click()
+    cakaj(lambda: "Rodina sa pridá sama, keď ju zapnú aj:" in okno.inner_text() and "Otec" in okno.inner_text(), "účet má novú ochranu, čaká sa na otca", 40)
+    mama.fot(str(s.priecinok / "j15-caka.png"))
+    mama.zavri_okno()
+    s.ok("mamin účet prešiel jedným ťuknutím a povie, na koho čaká rodina")
+    mama.rychly_zapis("Po prechode\nnová")
+    mama.vsetko_odoslane()
+
+    # Tablet so starou verziou: všetko v ňom ostalo, len sa nepripojí a povie prečo.
+    tablet.siet("ide")
+    tablet.s.evaluate("dispatchEvent(new Event('online'))")
+    cakaj(lambda: tablet.s.locator("[class*=stav]").filter(has_text="Stará verzia").count() > 0 or "Aktualizuj aplikáciu" in tablet.text() or "Stará verzia" in tablet.text(), "tablet hlási starú verziu", 40)
+    for nazov in ("Mamina", "Spoločná spred prechodu", "Z tabletu"):
+        tablet.ma_poznamku(nazov)
+    tablet.nema_poznamku("Po prechode")
+    tablet.fot(str(s.priecinok / "j15-tablet.png"))
+    s.ok("stará verzia si všetko nechala, aj neodoslanú poznámku, a pýta si aktualizáciu")
+
+    okno = okno_ochrany(otec)
+    okno.get_by_role("button", name="Zapnúť novú ochranu").click()
+    cakaj(lambda: "celá rodina" in okno.inner_text(), "rodina prešla sama", 60)
+    otec.fot(str(s.priecinok / "j15-rodina.png"))
+    otec.zavri_okno()
+    s.ok("keď ju zapol posledný, rodina prešla sama")
+
+    nasad(zostava(s, NOVA))
+    stiahni_novu(tablet)
+    otvor_vo_verzii(tablet, NOVA)
+    tablet.ma_poznamku("Po prechode", 60)
+    mama.ma_poznamku("Z tabletu", 60)
+    for z in (mama, otec, tablet):
+        z.vsetko_odoslane()
+    otec.chod("poznamky")
+    dopis(otec, "Spoločná spred prechodu", " od otca po prechode")
+    cakaj(lambda: "od otca po prechode" in poznamka(tablet, "Spoločná spred prechodu")["telo"], "úprava po prechode", 60)
+    s.ok("po aktualizácii sa tablet pripojí, neodoslaná poznámka príde a rodina píše ďalej")
+
+    # Nový človek aj nové zariadenie už rovno po novom.
+    babka = s.nove("babka").otvor()
+    pridaj_clena(mama, babka, "Babka")
+    babka.ma_poznamku("Spoločná spred prechodu", 60)
+    okno = okno_ochrany(babka)
+    cakaj(lambda: "celá rodina" in okno.inner_text(), "nová členka má ochranu bez ťuknutia", 60)
+    s.ok("kto vstúpi do rodiny s novou ochranou, dostane ju sám")
+    s.bez_chyb()
+
+
+CASTI = [skuska_j12, skuska_j13, skuska_j14, skuska_j15]

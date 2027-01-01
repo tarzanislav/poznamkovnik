@@ -127,31 +127,31 @@ Keď je aplikácia zavretá, systém budí jediný prijímač `BudikyPrijimac`, 
 
 **Pri úniku** môže niekto podpísať falošnú aktualizáciu, ktorú telefón prijme. Výmena kľúča cez [`apksigner rotate`](https://developer.android.com/tools/apksigner) existuje, ale starý kľúč na ňu treba mať a na starších Androidoch ostáva v hre.
 
-**Kľúč zatiaľ nikto nevytvoril.** Postup pre vlastníka vo Windows bez Javy je v [android-kluc.md](android-kluc.md) (skript `src-tauri/nastroje/podpisovy-kluc.ps1`, pri každej zmene sa skúša vo Windows PowerShell 5.1 aj s `apksigner`). Zásady:
+**Kľúč zatiaľ nikto nevytvoril.** Ten istý skript spolu s ním vytvorí aj druhý, ktorým sa podpisuje len verzia pre Windows (0015); zásady platia pre oba. Postup pre vlastníka vo Windows bez Javy je v [android-kluc.md](android-kluc.md) (skript `src-tauri/nastroje/podpisovy-kluc.ps1`, pri každej zmene sa skúša vo Windows PowerShell 5.1 aj s `apksigner`). Zásady:
 
 1. Vytvorí ho **vlastník na svojom počítači** po rozhodnutí o účte, nie pomocník a nie v cloude. RSA 4096, PKCS12, 50 rokov (Google odporúča aspoň 25), meno len `CN=Poznamkovnik`; údaje certifikátu sú v každej APK verejné.
 2. Heslo z generátora hesiel, uložené v správcovi hesiel.
 3. Dve kópie mimo počítača: šifrovaný USB kľúč a núdzová obálka s heslom oddelene od súboru.
-4. Obnovu vyskúšať: skript s voľbou `-Over` otvorí kópiu, skúsi ňou podpísať a ukáže odtlačok.
+4. Obnovu vyskúšať: skript s voľbou `-Over` otvorí oba súbory zálohy, overí ich a ukáže verejné časti.
 5. Kópiu pre zostavovanie vloží vlastník do tajomstiev prostredia `release-android` na GitHube, nie k nasadeniu webu. Tajomstvo sa odtiaľ nedá prečítať späť, takže **nie je zálohou**.
-6. Odtlačok SHA-256 (je verejný) zapíše pomocník do `src-tauri/podpis.json` a `docs/nemenne-hodnoty.md`, vlastník do konzoly Googlu.
+6. Odtlačok SHA-256 a verejnú časť druhého kľúča zapíše pomocník do `src-tauri/podpis.json` a `docs/nemenne-hodnoty.md`, odtlačok vlastník aj do konzoly Googlu.
 
 ## 7. Ostré vydanie v GitHub Actions
 
-`.github/workflows/android-vydanie.yml`. Spustí sa po zlúčení do `main`, ktoré zvýšilo číslo verzie, alebo ručne (**Run workflow**). Kým chýba odtlačok, prostredie `release-android`, adresy alebo kľúč, zrozumiteľne sa preskočí.
+`.github/workflows/android-vydanie.yml`. Spustí sa po zlúčení do `main`, ktoré zvýšilo číslo verzie, alebo ručne (**Run workflow**). Kým chýba verejná časť niektorého kľúča, prostredie `release-android`, adresy alebo kľúč, zrozumiteľne sa preskočí.
 
-1. `rozhodni` (bez tajomstiev): vyššia verzia než v každom doterajšom vydaní, odtlačok v `src-tauri/podpis.json`, chránené prostredie, skutočné adresy.
+1. `rozhodni` (bez tajomstiev): vyššia verzia než v každom doterajšom vydaní, verejné časti oboch kľúčov v `src-tauri/podpis.json`, chránené prostredie, skutočné adresy.
 2. `zostav` (bez tajomstiev): pravidlá, typy, testy a nepodpísaná ostrá APK s Id `app.poznamkovnik` a kontrolným súčtom.
 3. `vydaj` čaká v prostredí `release-android` na schválenie vlastníkom. Potom:
    - porovná súčet a počká, kým web, a teda aj server, beží v tej istej verzii;
-   - podpíše APK nástrojmi `zipalign` a `apksigner` zo sady Androidu. **Nespúšťa kód aplikácie ani neinštaluje závislosti.** Kľúč je len v dočasnom súbore jediného kroku, heslo v premennej prostredia;
+   - podpíše APK nástrojmi `zipalign` a `apksigner` zo sady Androidu. **Nespúšťa kód aplikácie ani neinštaluje závislosti.** Kľúče sú len v dočasných súboroch jediného kroku, heslo v premennej prostredia;
    - skontroluje Id, povolenia, číslo verzie a či odtlačok podpisu sedí s `src-tauri/podpis.json`;
    - založí skrytý koncept vydania, nahrá doň `Poznamkovnik-Android.apk`, `Poznamkovnik-Windows.exe` aj `verzia.json`, skontroluje ich a zverejní naraz. Pri chybe koncept zmaže a ľudia ďalej vidia staré vydanie. Nakoniec si všetky súbory stiahne z adresy, ktorú číta aplikácia.
 
 - Číslo verzie pre Android je `major × 1 000 000 + minor × 1 000 + patch` z `package.json`. Nižšie alebo rovnaké číslo neprejde ani vtedy, keď sa schválenie oneskorí.
 - `vydaj` je jediná úloha v repozitári s právom na zápis. `scripts/kontrola-pravidiel.mjs` pozná jej presný text; každá zmena musí zmeniť aj odtlačok v kontrole.
 - Každá knižnica Androidu má odtlačok SHA-256 v `gen/android/gradle/verification-metadata.xml`; čo v ňom nie je alebo nesedí, zostavenie zastaví. Po zmene verzie knižnice alebo Gradle treba nové: `gh workflow run android.yml --ref <vetva> -f odtlacky=true`. Súbor je potom v prílohe behu `odtlacky-android` a aj vo výpise kroku „Nové odtlačky knižníc“. V žiadosti sa má zmeniť len to, čo sa zmeniť malo.
-- **Windows ide v tom istom vydaní.** Úloha `windows` zostaví inštalátor bez tajomstiev, `vydaj` ho podpíše tým istým kľúčom (0015, Aktualizácie) a zverejní spolu s APK. Časti `android` aj `windows` sú vo `verzia.json` vždy obe, lebo aplikácie čítajú len posledné vydanie.
+- **Windows ide v tom istom vydaní.** Úloha `windows` zostaví inštalátor bez tajomstiev, `vydaj` ho podpíše tým istým kľúčom a navyše druhým (0015, Aktualizácie), pred zverejnením oba podpisy overí a zverejní spolu s APK. Časti `android` aj `windows` sú vo `verzia.json` vždy obe, lebo aplikácie čítajú len posledné vydanie.
 - **Nemennosť vydaní** (Settings → General → Releases → **Enable release immutability**) zapína vlastník v návode, časť E. Zverejnené súbory sa potom nedajú vymeniť ani pridať. Vydania samotné za schválením nie sú: kto smie do repozitára zapisovať, vie pridať **nové** vydanie. Nainštalovaná aplikácia cudzí podpis odmietne, ale človek pri prvej inštalácii nemá s čím porovnať.
 - **Odkaz na prvú inštaláciu** preto na stránke vedie na konkrétne schválené vydanie (`…/releases/download/v<verzia>/Poznamkovnik-Android.apk`), nikdy nie na „latest“. Adresa sa mení v žiadosti, ktorou sa nasadzuje stránka, teda až po schválení.
 - Vyskúšané: celý postup okrem skutočného zverejnenia. Podpis a kontrola ostrej APK bežia v `android.yml` nanečisto, zverejnenie proti náhrade GitHubu (`scripts/test/vydanie-android.test.mjs`). Prvé vydanie treba sledovať.

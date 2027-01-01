@@ -4,7 +4,18 @@ import { describe, expect, it } from 'vitest'
 import { mriezkaQr } from '../src/moduly/rodina/qr'
 import { ciary, platnyEan, typKodu } from '../src/moduly/nastenka/kody'
 import { kartickaZTextu } from '../src/moduly/nastenka/ukony'
-import { castiOznamu, druhZapisu, inaFarba, jePlatna, menoWifi, symbolKodu, zoradKarticky } from '../src/moduly/nastenka/logika'
+import { castiOznamu, druhZapisu, idDna, inaFarba, jePlatna, menoWifi, minutyZTextu, ostavaOdpoctu, pomerFotky, prepniOdpocet, symbolKodu, zoradKarticky } from '../src/moduly/nastenka/logika'
+
+describe('miesto na fotku', () => {
+  it('má pomer strán fotky aj po otočení; na nástenke nie je privysoké ani priúzke, na tabuli je fotka celá', () => {
+    expect(pomerFotky({ sirka: 1200, vyska: 1600 }, false)).toBe(0.75)
+    expect(pomerFotky({ sirka: 1200, vyska: 1600, otocenie: 90 }, false)).toBeCloseTo(4 / 3)
+    expect(pomerFotky({ sirka: 1200, vyska: 1600, otocenie: 180 }, true)).toBe(0.75)
+    expect([pomerFotky({ sirka: 500, vyska: 2000 }, false), pomerFotky({ sirka: 4000, vyska: 1000 }, false)]).toEqual([0.7, 1.8])
+    expect([pomerFotky({ sirka: 500, vyska: 2000 }, true), pomerFotky({ sirka: 4000, vyska: 1000 }, true)]).toEqual([0.25, 4])
+    expect(pomerFotky(undefined, true)).toBeCloseTo(4 / 3)
+  })
+})
 
 describe('čo je napísaný text', () => {
   it('odkaz, kód alebo oznam', () => {
@@ -39,8 +50,25 @@ describe('poradie, platnosť a farba', () => {
     expect(jePlatna(k('1', 'a', '2026-12-30'), '2026-12-31' as never)).toBe(false)
     expect(jePlatna(k('1', 'a'), '2026-12-31' as never)).toBe(true)
   })
+  it('z dôležitého dňa sa pripne človek alebo príležitosť', () => {
+    expect(['o1:narodeniny', 'o1:meniny', 'p7'].map((id) => idDna({ id }))).toEqual(['o1', 'o1', 'p7'])
+  })
   it('dve kartičky za sebou nemajú rovnakú farbu', () => {
     for (let i = 0; i < 1; i += 0.05) expect(inaFarba(3, () => i)).not.toBe(3)
+  })
+})
+
+describe('odpočet na tabuli', () => {
+  it('ráta z hodín: sedí po uspaní okna aj po zastavení', () => {
+    const o = { koniec: 60_000 }
+    expect([0, 45_000, 60_000, 3_600_000].map((t) => ostavaOdpoctu(o, t))).toEqual([60_000, 15_000, 0, 0])
+    const stoji = prepniOdpocet(o, 20_000)
+    expect(ostavaOdpoctu(stoji, 3_600_000)).toBe(40_000)
+    expect(prepniOdpocet(stoji, 100_000)).toEqual({ koniec: 140_000 })
+  })
+  it('vlastný počet minút', () => {
+    expect(['7', ' 1,5 ', '0.5', '180'].map(minutyZTextu)).toEqual([7, 1.5, 0.5, 180])
+    for (const t of ['', ' ', '0', '-3', '181', 'päť', '1e9']) expect(minutyZTextu(t), t).toBeUndefined()
   })
 })
 

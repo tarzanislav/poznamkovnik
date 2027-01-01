@@ -1,8 +1,8 @@
 ﻿# SPDX-License-Identifier: MPL-2.0
 #
 # Skúška skriptu podpisovy-kluc.ps1 vo Windows PowerShell 5.1 (workflow android.yml, úloha „kluc“).
-# Prejde celý rozhovor ako vlastník, len klávesnicu nahradí funkcia Read-Host nižšie, a kľúčom podpíše
-# skutočnú APK nástrojom apksigner. Kľúč je skúšobný a s behom zanikne.
+# Prejde celý rozhovor ako vlastník, len klávesnicu nahradí funkcia Read-Host nižšie, a kľúčmi podpíše
+# skutočnú APK nástrojom apksigner aj verziu pre Windows. Kľúče sú skúšobné a s behom zaniknú.
 param([Parameter(Mandatory)][string]$Pracovny)
 Set-StrictMode -Version 2
 $ErrorActionPreference = 'Stop'
@@ -41,6 +41,7 @@ function global:Read-Host {
 
 New-Item -ItemType Directory -Force $Pracovny | Out-Null
 $subor = Join-Path $Pracovny 'poznamkovnik-podpis.p12'
+$subor2 = Join-Path $Pracovny 'poznamkovnik-podpis2.enc'
 
 # ── vytvorenie ──
 $global:Clovek.zleHeslo = 1
@@ -49,37 +50,53 @@ Write-Host $vypis
 $heslo = $global:Clovek.spravca
 Over ($heslo -cmatch '^[A-HJ-NP-Za-km-z2-9]{32}$') 'heslo má 32 znakov z generátora a do správcu hesiel sa dostalo cez schránku'
 Over ($vypis -like '*nezhoduje*') 'zle vložené heslo skript odmietne a opýta sa znova'
-Over (Test-Path $subor) 'súbor kľúča vznikol'
-Over ($global:Clovek.github.Count -eq 2) 'pre GitHub pripravil dve hodnoty'
+Over ((Test-Path $subor) -and (Test-Path $subor2)) 'súbory oboch kľúčov vznikli'
+Over ($global:Clovek.github.Count -eq 3) 'pre GitHub pripravil tri hodnoty'
 $base64 = $global:Clovek.github[0]
-Over ($global:Clovek.github[1] -ceq $heslo) 'druhá hodnota je heslo'
+$base642 = $global:Clovek.github[1]
+Over ($global:Clovek.github[2] -ceq $heslo) 'tretia hodnota je heslo'
 Over (-not $vypis.Contains($heslo)) 'heslo nie je vo výpise'
-Over (-not $vypis.Contains($base64.Substring(0, 40))) 'kľúč nie je vo výpise'
+Over (-not $vypis.Contains($base64.Substring(0, 40)) -and -not $vypis.Contains($base642.Substring(0, 40))) 'kľúče nie sú vo výpise'
 Over ((Schranka) -eq '') 'schránka je na konci prázdna'
 Over ((@('ExcludeClipboardContentFromMonitorProcessing', 'CanIncludeInClipboardHistory', 'CanUploadToCloudClipboard') | Where-Object { $global:Clovek.zakazy -contains $_ }).Count -eq 3) 'schránka má zákaz histórie a prenosu do iného počítača'
-$odtlacok = ([IO.File]::ReadAllText((Join-Path $Pracovny 'poznamkovnik-odtlacok.txt'))).Trim()
-Over ($odtlacok -cmatch '^[0-9a-f]{64}$' -and $vypis.Contains($odtlacok)) "odtlačok $odtlacok"
+$riadky = [IO.File]::ReadAllLines((Join-Path $Pracovny 'poznamkovnik-verejne.txt'))
+$odtlacok = $riadky[0] -creplace '^androidSha256 ', ''
+$verejny = $riadky[1] -creplace '^windowsSlhDsa ', ''
+Over ($riadky.Count -eq 2 -and $odtlacok -cmatch '^[0-9a-f]{64}$' -and $vypis.Contains($riadky[0])) "odtlačok $odtlacok"
+Over ($verejny -cmatch '^[0-9a-f]{64}$' -and $vypis.Contains($riadky[1])) "verejná časť druhého kľúča $verejny"
 
 # ── druhé spustenie nič neprepíše ──
-$pred = (Get-FileHash $subor).Hash
-Over (Zlyha { & $skript -Priecinok $Pracovny }) 'existujúci kľúč neprepíše'
-Over ((Get-FileHash $subor).Hash -eq $pred) 'súbor kľúča ostal rovnaký'
+$pred = (Get-FileHash $subor, $subor2).Hash -join ' '
+Over (Zlyha { & $skript -Priecinok $Pracovny }) 'existujúce kľúče neprepíše'
+Over (((Get-FileHash $subor, $subor2).Hash -join ' ') -eq $pred) 'súbory kľúčov ostali rovnaké'
+$lenDruhy = Join-Path $Pracovny 'len druhy'
+New-Item -ItemType Directory $lenDruhy | Out-Null
+Copy-Item $subor2 $lenDruhy
+Over ((Zlyha { & $skript -Priecinok $lenDruhy }) -and @(Get-ChildItem $lenDruhy).Count -eq 1) 'neprepíše ani samotný druhý kľúč'
 
 # ── skúška zálohy ──
-$zaloha = Join-Path $Pracovny 'záloha na USB.p12'
-Copy-Item $subor $zaloha
+$zaloha = Join-Path $Pracovny 'záloha na USB'
+New-Item -ItemType Directory $zaloha | Out-Null
+Copy-Item $subor, $subor2 $zaloha
 $vypis = (& $skript -Over $zaloha *>&1 | Out-String)
-Over ($vypis -like '*V PORIADKU*' -and $vypis.Contains($odtlacok) -and -not $vypis.Contains($heslo)) 'záloha sa otvorí a ukáže rovnaký odtlačok'
+Over ($vypis -like '*V PORIADKU*' -and $vypis.Contains($riadky[0]) -and $vypis.Contains($riadky[1]) -and -not $vypis.Contains($heslo)) 'záloha sa otvorí a ukáže rovnaké verejné časti'
 $global:Clovek.zleHeslo = 1
 Over (Zlyha { & $skript -Over $zaloha }) 'zlé heslo zálohu neotvorí'
-$bajty = [IO.File]::ReadAllBytes($zaloha); $bajty[$bajty.Length / 2] = $bajty[$bajty.Length / 2] -bxor 255
-[IO.File]::WriteAllBytes((Join-Path $Pracovny 'poskodena.p12'), $bajty)
-Over (Zlyha { & $skript -Over (Join-Path $Pracovny 'poskodena.p12') }) 'poškodená záloha sa neotvorí'
+Over (Zlyha { & $skript -Over $lenDruhy }) 'neúplná záloha neprejde'
+foreach ($s in $subor, $subor2) {
+  $kopia = Join-Path $zaloha (Split-Path -Leaf $s)
+  $bajty = [IO.File]::ReadAllBytes($s); $stred = [int]($bajty.Length / 2); $bajty[$stred] = $bajty[$stred] -bxor 255
+  [IO.File]::WriteAllBytes($kopia, $bajty)
+  Over (Zlyha { & $skript -Over $zaloha }) "poškodená záloha sa neotvorí ($(Split-Path -Leaf $s))"
+  Copy-Item $s $kopia -Force
+}
 
 # ── hodnoty z GitHubu podpíšu APK ──
 $zGithubu = Join-Path $Pracovny 'z-githubu.p12'
 [IO.File]::WriteAllBytes($zGithubu, [Convert]::FromBase64String($base64))
-Over ((Get-FileHash $zGithubu).Hash -eq (Get-FileHash $subor).Hash) 'hodnota pre GitHub je presne súbor kľúča'
+$zGithubu2 = Join-Path $Pracovny 'z-githubu2.enc'
+[IO.File]::WriteAllBytes($zGithubu2, [Convert]::FromBase64String($base642))
+Over (((Get-FileHash $zGithubu, $zGithubu2).Hash -join ' ') -eq $pred) 'hodnoty pre GitHub sú presne súbory kľúčov'
 $nastroje = (Get-ChildItem (Join-Path $env:ANDROID_HOME 'build-tools') | Sort-Object { [version]($_.Name -replace '[^\d.].*$', '') } | Select-Object -Last 1).FullName
 $jar = (Get-ChildItem (Join-Path $env:ANDROID_HOME 'platforms\*\android.jar') | Sort-Object FullName | Select-Object -Last 1).FullName
 Write-Host "nástroje $nastroje, $jar"
@@ -90,12 +107,17 @@ Spusti "$nastroje\aapt2.exe" @('link', '-o', "$Pracovny\surova.apk", '--manifest
 Spusti "$nastroje\zipalign.exe" @('-P', '16', '4', "$Pracovny\surova.apk", $apk) | Out-Null
 $env:HESLO = $heslo
 try { Spusti "$nastroje\apksigner.bat" @('sign', '--v4-signing-enabled', 'false', '--ks', $zGithubu, '--ks-type', 'PKCS12', '--ks-pass', 'env:HESLO', $apk) | Out-Null
-  # Tým istým kľúčom sa podpisuje aj nová verzia pre Windows.
+  # Tým istým kľúčom a druhým, vlastným, sa podpisuje aj nová verzia pre Windows. Overuje sa verejnými časťami, ktoré ukázal skript.
   $koren = Split-Path (Split-Path $PSScriptRoot)
   Push-Location $koren
   # Vydanie sa podpisuje na Linuxe; OpenSSL so staršími šiframi je vo Windows len pri Gite.
   $env:Path = "$env:ProgramFiles\Git\usr\bin;$env:Path"
-  try { Spusti 'node' @('scripts/vydanie-android.mjs', 'podpis-windows', $zGithubu, $apk, "$Pracovny\windows.json", '1.2.3') | Out-Null } finally { Pop-Location }
+  $over = "import { overWindows } from './scripts/vydanie-android.mjs'; import { readFileSync } from 'node:fs'; const [, json, subor, prvy, druhy] = process.argv; overWindows(JSON.parse(readFileSync(json, 'utf8')), readFileSync(subor), '1.2.3', prvy, druhy)"
+  try {
+    Spusti 'node' @('scripts/vydanie-android.mjs', 'podpis-windows', $zGithubu, $zGithubu2, $apk, "$Pracovny\windows.json", '1.2.3') | Out-Null
+    Over (-not (Zlyha { Spusti 'node' @('--input-type=module', '-e', $over, "$Pracovny\windows.json", $apk, $odtlacok, $verejny) })) 'oba podpisy verzie pre Windows platia'
+    Over (Zlyha { Spusti 'node' @('--input-type=module', '-e', $over, "$Pracovny\windows.json", $apk, $odtlacok, $odtlacok) }) 's iným druhým kľúčom neplatia'
+  } finally { Pop-Location }
 }
 finally { Remove-Item Env:HESLO }
 $podpis = (Spusti "$nastroje\apksigner.bat" @('verify', '--verbose', '--print-certs', $apk)) -join "`n"

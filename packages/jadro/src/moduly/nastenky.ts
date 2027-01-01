@@ -29,7 +29,7 @@ const POPIS_NASTENIEK: PopisKolekcie<Nastenka> = {
 const POPIS_KARTICIEK: PopisKolekcie<Karticka> = {
   dokument: DOKUMENT_NASTENKY,
   koren: 'karticky',
-  polia: ['nastenka', 'druh', 'nazov', 'text', 'adresa', 'typ_kodu', 'vec_druh', 'vec_id', 'vec_kde', 'symbol', 'farba', 'poradie', 'do'],
+  polia: ['nastenka', 'druh', 'nazov', 'text', 'adresa', 'typ_kodu', 'vec_druh', 'vec_id', 'vec_kde', 'fotka', 'symbol', 'farba', 'poradie', 'do'],
   zoSurovych: (s) => {
     const adresa = adresaOdkazu(s['adresa'])
     const vec = jeden(DRUHY_PRIPNUTYCH, s['vec_druh'])
@@ -48,6 +48,7 @@ const POPIS_KARTICIEK: PopisKolekcie<Karticka> = {
       vec_druh: druh === 'vec' ? vec : undefined,
       vec_id: druh === 'vec' ? textAleboNic(s['vec_id']) : undefined,
       vec_kde: s['vec_kde'] === 'rodina' ? ('rodina' as const) : undefined,
+      fotka: druh === 'vec' && vec === 'poznamka' ? textAleboNic(s['fotka']) : undefined,
       ...vzhlad(s),
       do: /^\d{4}-\d{2}-\d{2}$/u.test(text(s['do'])) ? text(s['do']) : undefined,
     })

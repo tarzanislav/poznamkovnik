@@ -21,6 +21,15 @@ export const sk = {
     priklad: { nazov: 'Palacinky', suroviny: '250 g múky\n500 ml mlieka\n2 vajcia\nštipka soli', postup: 'Vymiešaj hladké cesto.\nNechaj ho 20 minút odpočívať.\nPeč z oboch strán.' },
   },
 
+  /** Časti zoznamu receptov; voľba vo formulári je tá istá. */
+  kategorie: {
+    nadpis: 'Kategória',
+    vsetko: 'Všetko',
+    ukazat: (n: number) => `Ukázať všetky (${n})`,
+    vsetkyRecepty: 'Všetky recepty',
+    casti: { polievky: 'Polievky', s_masom: 'Jedlá s mäsom a rybou', bez_masa: 'Jedlá bez mäsa', prilohy: 'Prílohy a šaláty', ranajky: 'Raňajky a desiata', pecivo: 'Chlieb a pečivo', sladke: 'Sladké', ine: 'Ostatné' },
+  },
+
   zapis: {
     upravit: 'Upraviť recept',
     suroviny: 'Suroviny',

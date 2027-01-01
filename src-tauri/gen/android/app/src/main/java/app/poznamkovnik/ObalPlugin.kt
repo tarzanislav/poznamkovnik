@@ -97,6 +97,14 @@ internal class PlanArg {
 internal class PlochaArg {
   /** Čo má byť na ploche alebo v upozornení, ako JSON; jeho tvar pozná `Plocha` a `Budiky.ohlas`. */
   lateinit var obsah: String
+  /** Id vecí odškrtnutých na ploche, ktoré už jadro uložilo. */
+  var prevzate: List<String> = emptyList()
+}
+
+@InvokeArg
+internal class PrevezmiArg {
+  /** Nečakať, či človek na ploche ťuká ďalej. */
+  var hned: Boolean = false
 }
 
 @InvokeArg
@@ -594,9 +602,15 @@ class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
   fun plochaUkaz(invoke: Invoke) {
     val a = argumenty(invoke, PlochaArg::class.java) ?: return
     praca(invoke, vlaknoPlochy) {
-      Plocha.ukaz(aktivita.applicationContext, a.obsah)
+      Plocha.ukaz(aktivita.applicationContext, a.obsah, a.prevzate)
       JSObject()
     }
+  }
+
+  @Command
+  fun plochaPrevezmi(invoke: Invoke) {
+    val a = argumenty(invoke, PrevezmiArg::class.java) ?: return
+    praca(invoke, vlaknoPlochy) { JSObject.fromJSONObject(Plocha.prevezmi(aktivita.applicationContext, a.hned)) }
   }
 
   // ── spoločné ──

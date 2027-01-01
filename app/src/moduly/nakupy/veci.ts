@@ -71,6 +71,13 @@ export function spojDvojnikov(polozky: readonly Polozka[]): { readonly polozky: 
   }
   return { polozky: zastupca.size === 0 ? polozky : polozky.flatMap((p) => (zastupca.has(p.id) ? (zastupca.get(p.id) ?? []) : p)), dvojnici }
 }
+
+/** Id veci a jej dvojníkov, ktorých riadok zastupuje; prvý je ten, ktorý na zozname vidno. */
+export function zastupuje(dvojnici: ReadonlyMap<string, readonly string[]>, id: string): readonly string[] {
+  for (const [prvy, ostatne] of dvojnici) if (prvy === id || ostatne.includes(id)) return [prvy, ...ostatne]
+  return [id]
+}
+
 const spojPoznamku = (veci: readonly Polozka[]): Pick<Polozka, 'poznamka'> => {
   const poznamka = spojPoznamky(veci.map((p) => p.poznamka))
   return poznamka === undefined ? {} : { poznamka }

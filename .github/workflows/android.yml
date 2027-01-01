@@ -39,13 +39,17 @@ jobs:
   kluc:
     name: Skript na podpisový kľúč (Windows)
     if: ${{ !inputs.odtlacky }}
-    # Skript spúšťa vlastník na svojom počítači. Skúša sa vo Windows PowerShell 5.1 s kľúčom, ktorý s behom zanikne.
+    # Skript spúšťa vlastník na svojom počítači. Skúša sa vo Windows PowerShell 5.1 s kľúčmi, ktoré s behom zaniknú.
     runs-on: windows-2025
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # Druhý podpis vie až Node 24 (scripts/podpis2.mjs).
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
       - name: Skúška
         shell: powershell
         run: .\src-tauri\nastroje\skuska-kluca.ps1 -Pracovny "$env:RUNNER_TEMP\kluc"
@@ -199,7 +203,7 @@ jobs:
       OBRAZ: system-images;android-35;google_apis;x86_64
       ANDROID_AVD_HOME: /home/runner/avd
       # Vydanie, ktoré majú ľudia; z neho sa skúša skutočný prechod na túto verziu. Ten istý commit má skusky/prechod.py.
-      VYDANA: 8cac0f8f75d514299ef202c442d991ac5a15fce5 # 0.4.0
+      VYDANA: f09cb18d1513cd7d6d5fa0d0844a022040113743 # 0.5.0
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

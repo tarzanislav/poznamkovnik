@@ -8,11 +8,12 @@
 import { DurableObject } from 'cloudflare:workers'
 import {
   type Bajty, CASY, dekodujPrepisZachrany, type DruhPriestoruNaSieti, type IdHex, LIMITY, LIMITY_ODKAZOV, naHex, type OdkazNaSieti, PING, PONG,
-  type PoziadavkaAutora, PREDPONA_ZACHRANY, rovnakeBajty, SCHRANKA_RAMEC, SCHRANKA_ZATVORENIE, type StavOdpovede, textNaBajty, textZachranaPrepis, ZATVORENIE,
+  type PoziadavkaAutora, PREDPONA_ZACHRANY, rovnakeBajty, SCHRANKA_RAMEC, SCHRANKA_ZATVORENIE, spoj, type StavOdpovede, textNaBajty, textZachranaPrepis, vstupOdtlackuIdentity,
+  ZATVORENIE,
 } from '@poznamkovnik/protokol'
 import { denUtc, najblizsiaPolnoc, teraz } from './hodiny'
 import { UlozisteOdkazov, type VysledokOdkazov } from './odkazy'
-import { overPodpis, sha256 } from './overenie'
+import { overPodpis, overPodpis2, sha256 } from './overenie'
 import { nastavenie, objektBrana, type Prostredie } from './prostredie'
 
 /** Príloha spojenia párovacej schránky. */
@@ -144,8 +145,11 @@ export class Schranka extends DurableObject<Prostredie> {
     if (!meno.startsWith(PREDPONA_ZACHRANY)) return 'nespravne'
     const p = dekodujPrepisZachrany(telo)
     if (p.cas > teraz() + 24 * 3_600_000) return 'nespravne'
-    const text = textZachranaPrepis(meno.slice(PREDPONA_ZACHRANY.length), await sha256(p.zaloha), p.cas)
-    if (!(await overPodpis(p.identitaPk, text, p.podpis))) return 'bez_prava'
+    const { identitaPq: pq } = p
+    const text = textZachranaPrepis(meno.slice(PREDPONA_ZACHRANY.length), await sha256(p.zaloha), p.cas, pq ? 2 : 1)
+    if (!(await (pq ? overPodpis2({ krivka: p.identitaPk, pq }, text, p.podpis) : overPodpis(p.identitaPk, text, p.podpis)))) return 'bez_prava'
+    // Pri ochrane 2 sa pamätá odtlačok celej identity a pred ním značka; dĺžka ho odlíši od samotného kľúča.
+    const identita = pq ? spoj(Uint8Array.of(2), await sha256(vstupOdtlackuIdentity({ krivka: p.identitaPk, pq }))) : p.identitaPk
     if (!this.riadokZalohy()) {
       if (p.zaloha.length === 0) return 'hotovo'
       const smie = await objektBrana(this.env).novaZaloha(adresa)
@@ -153,12 +157,13 @@ export class Schranka extends DurableObject<Prostredie> {
     }
     // Medzi týmto čítaním a zápisom už nie je žiadne čakanie.
     const r = this.riadokZalohy()
-    if (r && !rovnakeBajty(new Uint8Array(r.identita), p.identitaPk)) return 'bez_prava'
+    // Ten istý účet smie zálohu raz prepísať z ochrany 1 na 2; naspäť už nie.
+    if (r && ![identita, p.identitaPk].some((x) => rovnakeBajty(new Uint8Array(r.identita), x))) return 'bez_prava'
     if (r && p.cas <= r.cas) return 'stare'
     this.ctx.storage.sql.exec(
       'CREATE TABLE IF NOT EXISTS zaloha(id INTEGER PRIMARY KEY, identita BLOB NOT NULL, cas INTEGER NOT NULL, data BLOB NOT NULL)',
     )
-    this.ctx.storage.sql.exec('INSERT OR REPLACE INTO zaloha(id, identita, cas, data) VALUES(1, ?, ?, ?)', p.identitaPk, p.cas, p.zaloha)
+    this.ctx.storage.sql.exec('INSERT OR REPLACE INTO zaloha(id, identita, cas, data) VALUES(1, ?, ?, ?)', identita, p.cas, p.zaloha)
     return 'hotovo'
   }
 

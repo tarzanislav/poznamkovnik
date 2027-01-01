@@ -173,6 +173,7 @@ export const cs: Texty = {
     hotovoText: 'Poznámky a seznamy se za chvíli ukážou na obou zařízeních.',
     zlyhalo: 'Připojení se nepovedlo',
     chyby: {
+      stara_druha_strana: 'Na druhém zařízení je stará verze. Aktualizuj tam aplikaci a zkus to znovu.',
       vyprsane: 'Kód mezitím přestal platit. Ukaž nový.',
       neplatne: 'Kód nebo čísla nesedí. Zkontroluj, jestli je na obou zařízeních otevřená správná obrazovka.',
       offline: 'Na jednom ze zařízení chybí internet.',
@@ -554,6 +555,20 @@ export const cs: Texty = {
     bezInternetu: 'Není internet. Všechno funguje dál, zkus to později.',
     nezistene: 'Teď se to nedá zjistit. Všechno funguje dál, zkus to později.',
     coJeNove: 'Co je nového',
+  },
+
+  ochrana: {
+    nadpis: 'Nová ochrana',
+    stav: { vypnuta: 'Můžeš ji zapnout', caka: 'Zapnutá, čeká na rodinu', zapnuta: 'Zapnutá' },
+    popis: 'K dosavadnímu šifrování přibude druhé, odolné i proti kvantovým počítačům.',
+    body: ['Poznámky, nákupy i záchranný kód zůstanou, jak jsou.', 'Zapíná se jednou a zpátky to nejde.'],
+    najprv: 'Nejdřív aktualizuj aplikaci i tady:',
+    najprvText: 'Dokud to neuděláš, tato zařízení se nepřipojí ani je nepůjde na dálku vymazat. Nic se v nich neztratí.',
+    zapnut: 'Zapnout novou ochranu',
+    maUcet: 'Tvůj účet ji má',
+    maRodina: 'Má ji tvůj účet i celá rodina',
+    cakaNa: 'Rodina se přidá sama, až ji zapnou i:',
+    offline: 'K zapnutí je potřeba internet. Zkus to, až budeš v síti.',
   },
 
   nastavenia: {

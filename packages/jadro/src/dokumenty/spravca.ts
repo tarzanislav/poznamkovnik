@@ -143,6 +143,8 @@ export class SpravcaDokumentov {
   readonly riadky = new Map<IdHex, Map<IdHex, RiadokDokumentu>>()
   readonly #otvorene = new Map<string, Promise<Dok>>()
   readonly #hotove = new Map<string, Dok>()
+  /** Dokumenty, ktoré sa práve mažú aj s riadkom. */
+  readonly #zabuda = new Map<string, Promise<unknown>>()
   #cakajuce: CakajuciZapis[] = []
   #zapisuje: Promise<void> | undefined
   #hodiny = 0
@@ -185,6 +187,8 @@ export class SpravcaDokumentov {
   /** Otvorí dokument a podrží ho v pamäti; ku každému volaniu patrí `pusti`. */
   async otvor(kam: Kam): Promise<Dok> {
     const k = kluc(kam.priestor, kam.dok)
+    // Otvoril by sa so starým riadkom, ktorý o chvíľu zanikne: čo by sa doň zapísalo, by sa už nikdy neposlalo.
+    for (let z = this.#zabuda.get(k); z !== undefined; z = this.#zabuda.get(k)) await z
     let s = this.#otvorene.get(k)
     if (s === undefined) {
       s = this.#nacitaj(kam).then((d) => {
@@ -665,12 +669,20 @@ export class SpravcaDokumentov {
 
   /** Zahodí dokument aj s riadkom, akoby tu nikdy nebol: čo z neho ešte niekto pošle, založí ho znova. */
   async zabudniUplne(r: RiadokDokumentu): Promise<void> {
+    const k = kluc(r.priestor, r.dok)
     this.zabudni(r.priestor, r.dok)
-    await this.db.zapis(['snimky', 'zmeny', 'odlozene', 'prilohy', 'dokumenty', 'miestne'], async (t) => {
+    const zmazane = this.db.zapis(['snimky', 'zmeny', 'odlozene', 'prilohy', 'dokumenty', 'miestne'], async (t) => {
       await t.zmazObsah(r.priestor, r.dok)
       t.zmaz('dokumenty', [r.priestor, r.dok])
     })
-    this.riadky.get(r.priestor)?.delete(r.dok)
+    const hotovo = zmazane.then(
+      () => void this.riadky.get(r.priestor)?.delete(r.dok),
+      () => {},
+    )
+    this.#zabuda.set(k, hotovo)
+    await hotovo
+    this.#zabuda.delete(k)
+    await zmazane
     this.odberatel.riadok(r)
   }
 

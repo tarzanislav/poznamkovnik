@@ -22,6 +22,8 @@ Beh sa spustí sám, len keď zlúčenie zvýšilo číslo verzie. Zelený beh e
 
 V Nastaveniach je hneď hore „Skontrolovať novú verziu“ a „Čo je nové“.
 
+**Podpisy.** Telefón prijme novú verziu, len keď ju podpísal prvý kľúč. Windows chce navyše druhý, nezávislý podpis; keď jeden z dvoch chýba alebo nesedí, novú verziu ani neponúkne. Podpisuje beh **Android a Windows (ostré vydanie)** po vašom schválení, vy pri tom nerobíte nič navyše. Oba podpisy pred zverejnením sám overí; keď nesedia, nezverejní nič. Kým kľúče nie sú vytvorené, beh sa preskočí a napíše prečo. Vytvoríte ich raz podľa [android-kluc.md](android-kluc.md).
+
 ## Keď súhrn varuje
 
 Súhrn porovnáva nové vydanie s posledným, ktoré ste schválili a ktoré sa naozaj nasadilo. „Pozor“ znamená, že sa zmenilo aj niečo z toho, čo aplikáciu kontroluje, zostavuje alebo má pri sebe kľúče. Často je to v poriadku (nová knižnica, lepšia kontrola), ale musíte vedieť prečo.
@@ -53,7 +55,7 @@ Súhrn píše skript, ktorý je sám súčasťou repozitára; kto by sa dostal d
 
 - `python3 skusky/skusky.py j j2 j3 j4 j5 j6 j7 j8 j9 j10 j11` a `python3 skusky/webkit.py verzia`: ako sa nová verzia stiahne, ponúkne a prevezme. Obe verzie sú tu zostavené z toho istého kódu.
 - `python3 skusky/skusky.py j12 j13 j14`: **skutočný prechod** a v časti j14 návrat servera. Stará aplikácia aj starý server sú naozaj tie, ktoré majú ľudia. Najprv sa vymení server, potom web, ako pri vydaní. Skúša sa aj zavretie bez internetu, neodoslané a rozpísané veci, záchranný kód zo starej verzie a rodina, v ktorej má jeden starú a druhý novú verziu.
-- Beh **Windows (skúšobný inštalátor)**: aplikácia na skutočnom Windows odmietne verziu so zlým podpisom, pravú stiahne aj po výpadku, vymení sa po ťuknutí aj potichu a poznámky ostanú.
+- Beh **Windows (skúšobný inštalátor)**: aplikácia na skutočnom Windows odmietne verziu so zlým prvým aj zlým druhým podpisom, pravú stiahne aj po výpadku, vymení sa po ťuknutí aj potichu a poznámky ostanú.
 - Beh **Android (skúšobná APK)**: to isté v emulátore, z vydanej APK tlačidlom aplikácie cez okno systému.
 
 **Po každom vydaní** pomocník prepíše v `skusky/prechod.py` (`STARA, COMMIT`) a v `.github/workflows/android.yml` (`VYDANA`) číslo a commit vydania z `main`; že sú rovnaké, stráži test. Inak by sa ďalej skúšal prechod z verzie, ktorú už nikto nemá.

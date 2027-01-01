@@ -5,7 +5,6 @@
   import { untrack } from 'svelte'
   import StavOdosielania from '../../kostra/StavOdosielania.svelte'
   import { jadro, skus } from '../../lib/app.svelte'
-  import { denSuboru } from '../../lib/cas'
   import { chod, vymen } from '../../lib/cesta.svelte'
   import { oznamSoSpat } from '../../lib/toasty.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
@@ -14,8 +13,11 @@
   import Otazka from '../../prvky/Otazka.svelte'
   import Prazdne from '../../prvky/Prazdne.svelte'
   import Segment from '../../prvky/Segment.svelte'
+  import { sledujDnes } from '../recepty/dnes.svelte'
+  import { planNaposledy } from '../recepty/tyzden'
   import KartickaNastenky from './Karticka.svelte'
-  import { jePlatna, zoradKarticky } from './logika'
+  import { jePlatna, MODUL_VECI, zoradKarticky } from './logika'
+  import OknoFotky from './OknoFotky.svelte'
   import OknoKarticky from './OknoKarticky.svelte'
   import OknoNastenky from './OknoNastenky.svelte'
   import OknoVeci from './OknoVeci.svelte'
@@ -49,13 +51,16 @@
   const obe = $derived(zdroj.nastenky.some((v) => v.spolocna) && zdroj.nastenky.some((v) => !v.spolocna))
   const vedla = $derived(zdroj.nastenky.filter((v) => v.spolocna === videna?.spolocna))
   const vsetky = $derived(videna ? zoradKarticky(zdroj.karticky(videna)) : [])
-  const dnes = denSuboru(new Date())
+  const cas = sledujDnes()
+  const dnes = $derived(cas.dnes)
   const platne = $derived(vsetky.filter((k) => jePlatna(k, dnes)))
   const skoncene = $derived(vsetky.filter((k) => !jePlatna(k, dnes)))
   const nadpis = $derived(!videna ? '' : videna.nastenka.id === HLAVNA_NASTENKA && !videna.nastenka.nazov ? natxt().nastenka : videna.nazov)
 
   let pridava = $state(false)
   let zVeci = $state(false)
+  /** Vybraná fotka, ktorá čaká na názov a uloženie. */
+  let fotka = $state.raw<File>()
   let upravuje = $state<Karticka>()
   let nazyva = $state<{ stara?: Nastenka }>()
   let pyta = $state(false)
@@ -68,8 +73,8 @@
   /** Na spoločnej sú rodinné veci; tie sa triede nesmú ukázať omylom. */
   const premietni = () => (videna?.spolocna ? (pyta = true) : naTabulu())
   function otvorVec(k: Karticka) {
-    const kam = { zoznam: 'nakupy', poznamka: 'poznamky', pripomienka: 'pripomienky', termin: 'pripomienky', osoba: 'dni', recept: 'recepty', jedalnicek: 'recepty' }[k.vec_druh!]
-    chod(kam, ...(k.vec_druh === 'jedalnicek' ? ['jedalnicek'] : [k.vec_id!]))
+    if (k.vec_druh === 'jedalnicek') planNaposledy.ktory = videna?.spolocna || k.vec_kde === 'rodina' ? 'rodina' : 'ja'
+    chod(MODUL_VECI[k.vec_druh!], k.vec_id!)
   }
   async function ulozNazov(nazov: string, stara: Nastenka | undefined) {
     const v = videna
@@ -110,7 +115,7 @@
 </script>
 
 {#if videna && naTabuli}
-  <Tabula {videna} {nadpis} karticky={platne} jedna={casti[2]} />
+  <Tabula {videna} {nadpis} karticky={platne} {dnes} jedna={casti[2]} />
 {:else if casti[1] !== 'tabula'}
   <div class="posun">
     <header>
@@ -133,13 +138,13 @@
         <Prazdne obraz="napady" nadpis={natxt().prazdnyNadpis} text={videna.spolocna ? `${natxt().prazdnyText} ${natxt().prazdnaSpolocna}` : natxt().prazdnyText} />
       {/if}
       <ul class="karticky">
-        {#each platne as k (k.id)}<KartickaNastenky karticka={k} priestor={videna.priestor} ukaz={() => naTabulu(k)} otvorVec={() => otvorVec(k)} uprav={() => (upravuje = k)} />{/each}
+        {#each platne as k (k.id)}<KartickaNastenky karticka={k} priestor={videna.priestor} {dnes} ukaz={() => naTabulu(k)} otvorVec={() => otvorVec(k)} uprav={() => (upravuje = k)} />{/each}
       </ul>
       {#if skoncene.length > 0}
         <details>
           <summary>{natxt().skoncene(skoncene.length)}</summary>
           <ul class="karticky">
-            {#each skoncene as k (k.id)}<KartickaNastenky karticka={k} priestor={videna.priestor} ukaz={() => (upravuje = k)} otvorVec={() => otvorVec(k)} uprav={() => (upravuje = k)} />{/each}
+            {#each skoncene as k (k.id)}<KartickaNastenky karticka={k} priestor={videna.priestor} {dnes} ukaz={() => (upravuje = k)} otvorVec={() => otvorVec(k)} uprav={() => (upravuje = k)} />{/each}
           </ul>
           <button class="tl" onclick={() => void odoberSkoncene()}><Ikona meno="kos" velkost={20} />{natxt().odobratSkoncene}</button>
         </details>
@@ -149,9 +154,11 @@
 {/if}
 
 {#if videna && (pridava || upravuje)}
-  <OknoKarticky priestor={videna.priestor} nastenka={videna.nastenka.id} karticka={upravuje} najvyssie={vsetky[0]?.poradie} zVeci={() => ((pridava = false), (zVeci = true))} zavri={() => ((pridava = false), (upravuje = undefined))} />
+  <OknoKarticky priestor={videna.priestor} nastenka={videna.nastenka.id} karticka={upravuje} najvyssie={vsetky[0]?.poradie} zVeci={() => ((pridava = false), (zVeci = true))} zFotky={(f) => ((pridava = false), (fotka = f))} otvorVec={() => upravuje && otvorVec(upravuje)} zavri={() => ((pridava = false), (upravuje = undefined))} />
 {:else if videna && zVeci}
   <OknoVeci priestor={videna.priestor} nastenka={videna.nastenka.id} karticky={vsetky} zavri={() => (zVeci = false)} />
+{:else if videna && fotka}
+  <OknoFotky priestor={videna.priestor} nastenka={videna.nastenka.id} spolocna={videna.spolocna} subor={fotka} zavri={() => (fotka = undefined)} />
 {:else if nazyva}
   {@const stara = nazyva.stara}
   <OknoNastenky nastenka={stara} uloz={(n) => void ulozNazov(n, stara)} zavri={() => (nazyva = undefined)} />

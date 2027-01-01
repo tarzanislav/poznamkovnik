@@ -13,7 +13,8 @@ import {
   zHex,
 } from '@poznamkovnik/protokol'
 import { prvych16 } from './kluce'
-import { ChybaSifry, desifruj, DLZKA_NONCE, hkdf, nahodne, type ParKlucov, podpis, sha256, sifruj } from './primitiva'
+import { ochranaPodpisu, type Podpisujuci, podpisUctu } from './karta'
+import { ChybaSifry, desifruj, DLZKA_NONCE, hkdf, nahodne, sha256, sifruj } from './primitiva'
 
 const ABECEDA = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'
 const BAJTOV = 19
@@ -101,11 +102,11 @@ export function otvorZalohu(z: KluceZachrany, zaloha: Uint8Array): Bajty {
 }
 
 /** Telo zápisu zálohy na server; prázdna `zaloha` ju zmaže. */
-export function podpisanyPrepis(id: IdHex, identita: ParKlucov, zaloha: Uint8Array, cas: number): Bajty {
+export function podpisanyPrepis(id: IdHex, identita: Podpisujuci, zaloha: Uint8Array, cas: number): Bajty {
   return kodujPrepisZachrany({
-    identitaPk: identita.verejny,
+    ...('odtlacok' in identita ? { identitaPk: identita.identita.krivka.verejny, identitaPq: identita.identita.pq.verejny } : { identitaPk: identita.verejny }),
     cas,
-    podpis: podpis(identita.tajny, textZachranaPrepis(id, sha256(zaloha), cas)),
+    podpis: podpisUctu(identita, textZachranaPrepis(id, sha256(zaloha), cas, ochranaPodpisu(identita))),
     zaloha: Uint8Array.from(zaloha),
   })
 }

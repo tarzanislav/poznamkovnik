@@ -90,7 +90,7 @@ const WORKSPACE = {
 const AKCIE = new Set(['actions/checkout', 'actions/setup-node', 'actions/upload-artifact', 'actions/download-artifact'])
 /**
  * Jediné dve úlohy s kľúčom. Každá má vlastné prostredie a smie čítať len svoje tajomstvá, takže schválením webu sa
- * nikto nedostane k podpisovému kľúču Androidu. Povolený je presne ich text a hlavička workflowu: každá zmena v nich
+ * nikto nedostane k podpisovým kľúčom. Povolený je presne ich text a hlavička workflowu: každá zmena v nich
  * musí zmeniť aj odtlačok tu, takže ju v žiadosti vidno. Nový odtlačok vypíše sama kontrola.
  */
 const ULOHY_S_KLUCOM = {
@@ -103,10 +103,10 @@ const ULOHY_S_KLUCOM = {
   '.github/workflows/android-vydanie.yml': {
     uloha: 'vydaj',
     prostredie: 'release-android',
-    tajomstva: ['ANDROID_KLUC_BASE64', 'ANDROID_KLUC_HESLO'],
+    tajomstva: ['ANDROID_KLUC_BASE64', 'WINDOWS_KLUC_BASE64', 'ANDROID_KLUC_HESLO'],
     // Jediné právo na zápis v repozitári: vydanie na GitHube.
     zapis: 'contents: write',
-    odtlacok: '99c477b1efa3a62a27f082a843eab7bbdb25b2709a4c20bfabdc540cae400962',
+    odtlacok: '39f544029743b5d503888b20bbe8bf1fe0bb1345d7a442e2f6aa36b4a739bd8e',
   },
 }
 
