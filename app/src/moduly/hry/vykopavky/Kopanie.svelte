@@ -102,7 +102,7 @@
   function zamet(a: B, b: B) {
     const prec = omet(jama, a, b)
     if (prec > 0.02) {
-      kresba?.zamet(a, b, 0.24, prec)
+      kresba?.zamet(a, b, 0.12, prec)
       suchot(prec)
       rada = ''
       skontroluj()
@@ -117,7 +117,7 @@
   function ukazNastroj(b: B) {
     if (sprite) sprite.style.transform = `translate(${b[0] * (velkost - 18)}px, ${b[1] * (velkost - 18)}px)`
   }
-  const mavni = () => animuj(sprite?.firstElementChild, [{ transform: 'rotate(38deg)' }, { transform: 'rotate(-12deg)', offset: 0.55 }, { transform: 'rotate(0)' }], { duration: 190 })
+  const mavni = () => animuj(sprite?.firstElementChild, [{ transform: 'rotate(34deg)' }, { transform: 'rotate(-9deg)', offset: 0.55 }, { transform: 'rotate(0)' }], { duration: 190 })
   function dole(e: PointerEvent) {
     if (e.button !== 0 || najdene) return
     platno!.setPointerCapture(e.pointerId)
@@ -155,7 +155,7 @@
         buchnutie(k.uder.odpadli.length > 0)
       }
     } else {
-      for (let i = 0; i < 3; i++) kresba?.zamet(i % 2 ? k.kam : k.od, i % 2 ? k.od : k.kam, 0.3, 4)
+      for (let i = 0; i < 3; i++) kresba?.zamet(i % 2 ? k.kam : k.od, i % 2 ? k.od : k.kam, 0.26, 4)
       suchot(2)
     }
     skontroluj()
@@ -178,7 +178,7 @@
       </div>
       <svg class="snura" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M1.500 1.500H98.500V98.500H1.500Z" /></svg>
       {#each [[0, 0], [1, 0], [0, 1], [1, 1]] as const as [x, y] (`${x}${y}`)}<span class="kolik" style:left="{x * 100}%" style:top="{y * 100}%" aria-hidden="true"></span>{/each}
-      <span class="naradie" class:skry={najdene} bind:this={sprite} aria-hidden="true"><span><Nastroj druh={nastroj} /></span></span>
+      <span class="naradie {nastroj}" class:skry={najdene} bind:this={sprite} aria-hidden="true"><span><Nastroj druh={nastroj} /></span></span>
     </div>
   </div>
 
@@ -335,15 +335,22 @@
     transform: translate(120px, 150px);
     pointer-events: none;
   }
-  /* Pracovný koniec nástroja je pod prstom, rúčka ide vpravo hore. */
+  /* Pracovný koniec nástroja je pod prstom: štetec má rúčku vpravo hore, kladivko vpravo dole. */
   .naradie > span {
     position: absolute;
-    bottom: -14px;
-    left: -24px;
-    width: 92px;
-    height: 92px;
+    top: -70px;
+    left: -26px;
+    width: 96px;
+    height: 96px;
     filter: drop-shadow(3px 7px 5px rgb(0 0 0 / 0.45));
-    transform-origin: 90% 10%;
+  }
+  .kladivko > span {
+    top: -27px;
+    left: -27px;
+    transform-origin: 84% 84%;
+  }
+  .kladivko > span > :global(*) {
+    transform: scaleX(-1);
   }
   .skry {
     opacity: 0;

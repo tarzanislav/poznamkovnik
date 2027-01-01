@@ -28,3 +28,14 @@ Aktivita je `samostatna: true`, jej kód je v `moduly/hry/<id>/Hra.svelte`. Náz
 ## Obrázky
 
 Maľované obrázky prídu ako `hra-<id>.webp` (`docs/obrazky/harky.json`, hárky 85 až 100) a chytia sa samy cez `obrazokHry('<id>')`. Kým nie sú, má aktivita vlastnú kresbu v kóde, ktorá vyzerá hotovo. Kresba nesmie učiť nesprávny tvar.
+
+## Vykopávky (`vykopavky`)
+
+Želanie vlastníka z 1. 1. 2027: „ten, čo robí vykopávky a nachádza dinosaurov, prehistorických človekov, tak by sa naučil všetky praveké prehistorické obdobia od najstarších na zemi“.
+
+- **Obdobia** (`data.ts`) majú hranice z platnej medzinárodnej stupnice (International Chronostratigraphic Chart 2026-06); keď sa stupnica zmení, mení sa `data.ts` aj vety `kedy` v obsahu a skúška stráži, že sedia vo všetkých jazykoch. Hodiny hore prepočítavajú čas na jeden deň, pásik pod nimi je v správnom pomere.
+- **Jama** (`logika.ts`, `platno.ts`): platne skaly vydržia dva údery kladivkom, piesok berie štetec po zrnkách, pod skalu sa nedostane. Kto neťahá prstom, čistí tlačidlom „Po kúskoch“. Nález sa nedá pokaziť, kladivko mimo skaly len poradí vziať štetec.
+- **Kostry** (`kosti.ts`) sú vypočítané z kriviek a rozdelené na diely; živé zviera (`zvierata.ts`) je nakreslené na tých istých miestach, preto telo sadne na zložené kosti a tlačidlo Kosti ukáže oboje. Počty prstov, rohov, platní a ostňov stráži skúška; kto kresbu mení, overí ich v múzeu.
+- **Obrázky:** `hra-nalez-nadoba`, `-klin`, `-jantar`, `-amonit`, `-stopa`, `-kladivko`, `-stetec` nahradia kresbu nálezu a nástroja, `hra-<zviera>` (hárok 89) kresbu živého tvora v krajine. Kresba v jame ostáva skamenelina, nie živé zviera.
+- **Moravianska venuša a Gánovce** sú opísané vecne; originál neandertálca je v Národnom múzeu v Prahe.
+- Id nálezov a `kostra-<zviera>` sú v zbierke objavov a po vydaní sa nemenia. Kreslí sa SVG bez vložených štýlov, lebo ich stránka nepovoľuje.

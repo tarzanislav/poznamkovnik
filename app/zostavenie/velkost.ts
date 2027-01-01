@@ -61,7 +61,9 @@ export const CASTI: readonly Cast[] = [
   // osemsmerovka (8 kB, tiež so slovami) a Reversi (6 kB); ich texty v piatich jazykoch pridali 13 kB.
   // Staviteľ kreslí v kóde dve sady dielov, oblohu, tiene aj nočné svetlá a má šesť predlôh: 18 kB a k tomu texty v piatich jazykoch.
   // Elektrotechnik 14 kB: výpočet obvodu, pätnásť úloh, desať súčiastok kreslených dvoma spôsobmi a texty v piatich jazykoch.
-  { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 405 },
+  // Vykopávky 65 kB aj s textami v piatich jazykoch: dvadsaťsedem nálezov, šesť kostier, päť živých zvierat, pätnásť krajín, zem, piesok aj skala sú kreslené v kóde;
+  // ako obrázky by mali niekoľko stoviek kB a kosti by sa nedali rozobrať. Stiahne ich, len kto aktivitu otvorí.
+  { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 472 },
   // 36 obrázkov rastlín a 12 ozdôb Záhradky po 256 bodov má 485 kB; na telefóne sú až 200 bodov široké. Človek stiahne len tie,
   // ktoré v jeho záhrade práve sú.
   { nazov: 'obrázky hier', patri: (s) => OBRAZOK_HRY.test(s), strop: 1390 },

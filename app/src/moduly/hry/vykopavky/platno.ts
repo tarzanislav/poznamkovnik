@@ -73,7 +73,7 @@ export class PlatnoJamy {
     for (const x of [this.#piesok, this.#tma, this.#svetlo]) x.k.setTransform(1, 0, 0, 1, 0, 0)
     const n = Math.round(Math.sqrt(this.#jama.piesok.length))
     this.#jama.piesok.forEach((v, i) => {
-      if (v < 0.97) this.#odober([((i % n) + 0.5) / n, (Math.floor(i / n) + 0.5) / n], (1 - v) * 0.8)
+      if (v < 0.97) for (let k = 0; k < 3; k++) this.#odober([((i % n) + 0.5) / n, (Math.floor(i / n) + 0.5) / n], 1 - v)
     })
     this.#kresliSkalu()
     this.ozyv()
@@ -84,16 +84,16 @@ export class PlatnoJamy {
     const R = STETEC * this.#s * this.#d
     const { p, k } = novePlatno(Math.ceil(R * 2), Math.ceil(R * 2))
     const g = k.createRadialGradient(R, R, 0, R, R, R)
-    g.addColorStop(0, 'rgba(0,0,0,0.5)')
-    g.addColorStop(0.6, 'rgba(0,0,0,0.3)')
+    g.addColorStop(0, 'rgba(0,0,0,0.13)')
+    g.addColorStop(0.6, 'rgba(0,0,0,0.08)')
     g.addColorStop(1, 'rgba(0,0,0,0)')
     k.fillStyle = g
     k.fillRect(0, 0, R * 2, R * 2)
-    for (let j = 0; j < 260; j++) {
-      const [u, d] = [r() * 7, Math.sqrt(r()) * R * 0.97]
-      k.fillStyle = `rgba(0,0,0,${(0.9 * (1 - (d / R) ** 2)).toFixed(2)})`
+    for (let j = 0; j < 64; j++) {
+      const [u, d] = [r() * 7, r() ** 0.62 * R * 0.95]
+      k.fillStyle = '#000'
       k.beginPath()
-      k.arc(R + Math.cos(u) * d, R + Math.sin(u) * d, (0.5 + r() * 2.1) * this.#d, 0, 7)
+      k.arc(R + Math.cos(u) * d, R + Math.sin(u) * d, (0.5 + r() * 2.4 * (1 - (d / R) ** 2)) * this.#d, 0, 7)
       k.fill()
     }
     return p
@@ -168,7 +168,7 @@ export class PlatnoJamy {
     for (const x of stoja) this.#kresliPlatnu(k, x)
   }
   zamet(a: B, b: B, sila: number, ubudlo: number): void {
-    for (const t of odtlacky(a, b)) if (!this.#jama.platne.some((p) => p.zdravie > 0 && Math.hypot(p.stred[0] - t[0], p.stred[1] - t[1]) < 0.06)) this.#odober(t, sila * 1.5)
+    for (const t of odtlacky(a, b)) if (!this.#jama.platne.some((p) => p.zdravie > 0 && Math.hypot(p.stred[0] - t[0], p.stred[1] - t[1]) < 0.06)) this.#odober(t, sila * 7)
     const n = Math.min(12, Math.round(ubudlo * 1.6))
     const [dx, dy] = [b[0] - a[0], b[1] - a[1]]
     const dl = Math.hypot(dx, dy) || 1
@@ -223,7 +223,7 @@ export class PlatnoJamy {
     const ostava = 1 - this.#konci
     k.setTransform(1, 0, 0, 1, 0, 0)
     k.clearRect(0, 0, this.#p.width, this.#p.height)
-    k.globalAlpha = 0.26 * ostava
+    k.globalAlpha = 0.22 * ostava
     k.drawImage(this.#tma.p, 7 * d, 10 * d)
     k.drawImage(this.#tma.p, 4 * d, 6 * d)
     k.drawImage(this.#tma.p, 2 * d, 3 * d)

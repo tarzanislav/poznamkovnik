@@ -80,8 +80,13 @@
   }
   @media (min-width: 900px) {
     .sala {
-      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
-      align-items: start;
+      display: block;
+      columns: 330px;
+      column-gap: 14px;
+    }
+    section {
+      margin-bottom: 14px;
+      break-inside: avoid;
     }
   }
   section {

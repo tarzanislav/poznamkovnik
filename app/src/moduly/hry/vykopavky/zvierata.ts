@@ -102,12 +102,12 @@ function stegosaurus(u: string): string {
   const telo = hladka([[36, 260], [80, 254], [126, 250], [214, 214], [310, 170], [404, 178], [486, 222], [552, 276], [610, 306], [634, 322], [622, 348], [574, 352], [534, 370], [480, 390], [400, 398], [330, 380], [276, 334], [214, 292], [126, 280], [80, 272]], true)
   const zadna = (x: number) => noha([[322 + x, 246], [340 + x, 344], [318 + x, 404], [324 + x, 440]], 58, 27, 20)
   const predna = (x: number) => noha([[488 + x, 300], [464 + x, 350], [474 + x, 408], [476 + x, 440]], 34, 21, 17)
-  const velkost = (t: number) => 30 + 88 * Math.sin(Math.PI * Math.min(1, Math.max(0, (t + 0.06) / 1.1))) ** 1.5
-  const miesta = poKrivke(chrbat, 17, 0.17, 0.97)
+  const velkost = (t: number) => 28 + 83 * Math.sin(Math.PI * Math.min(1, Math.max(0, (t + 0.06) / 1.1))) ** 1.5
+  const miesta = poKrivke(chrbat, 19, 0.17, 0.97)
   const platna = (i: number, k: number, f: string) => {
     const m = miesta[i]!
-    const o = 15 + 12 * Math.sin((Math.PI * i) / 16)
-    const v = velkost(i / 16) * k
+    const o = 15 + 12 * Math.sin((Math.PI * i) / 18)
+    const v = velkost(i / 18) * k
     const T = premen(m.b[0] + Math.sin(m.u) * o, m.b[1] - Math.cos(m.u) * o, v, m.u)
     const d = hladka(T([[-0.17, 0.2], [-0.43, -0.34], [-0.36, -0.66], [0.02, -1.04], [0.34, -0.62], [0.4, -0.3], [0.16, 0.2]]), true, 7.5)
     const zily = `<g fill="none" stroke="#7d2f17" stroke-width="2" opacity="0.35">${[-0.2, 0, 0.2].map((a) => `<path d="${hladka(T([[0, 0.1], [a * 0.8, -0.4], [a * 0.9, -0.82]]))}"/>`).join('')}</g>`
@@ -121,8 +121,8 @@ function stegosaurus(u: string): string {
     `<path d="${zadna(-38)}" fill="#4d6639"/><path d="${predna(-28)}" fill="#4d6639"/>${kopyta(272, 3, 14, '#3c3a25')}${kopyta(434, 4, 9, '#3c3a25')}` +
     skupina(
       'v-telo',
-      [1, 3, 5, 7, 9, 11, 13, 15].map((i) => platna(i, 0.94, '#b85a2b')).join('') +
-        [0, 2, 4, 6, 8, 10, 12, 14, 16].map((i) => platna(i, 1, `url(#${u}-o)`)).join('') +
+      [1, 3, 5, 7, 9, 11, 13, 15, 17].map((i) => platna(i, 0.94, '#b85a2b')).join('') +
+        [0, 2, 4, 6, 8, 10, 12, 14, 16, 18].map((i) => platna(i, 1, `url(#${u}-o)`)).join('') +
         `<g class="v-chvost">${osten([[90, 252], [56, 220], [30, 182]], '#b39a6c')}${osten([[122, 250], [94, 214], [72, 172]], '#b39a6c')}</g>` +
         objem(telo, `${u}-c1`, kv, bodky(21, 46, 150, 190, 560, 290, 8, '#35502b', 0.3) + bodky(22, 30, 200, 200, 540, 270, 5, '#d8d27c', 0.35)) +
         `<g class="v-chvost">${osten([[74, 262], [38, 228], [10, 188]], '#ead9ac')}${osten([[108, 262], [78, 226], [54, 180]], '#ead9ac')}</g>`,

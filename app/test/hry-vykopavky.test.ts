@@ -107,9 +107,9 @@ describe('kostry', () => {
       expect(NALEZY.find((n) => n.kostra === id)?.id).toBe(id)
     }
   })
-  it('počty: 17 platní a 4 ostne stegosaura, 3 rohy triceratopsa, 2 prsty tyranosaura, 8 prstov akantostegy', () => {
+  it('počty: 19 platní a 4 ostne stegosaura, 3 rohy triceratopsa, 2 prsty tyranosaura, 8 prstov akantostegy', () => {
     const diel = (id: (typeof KOSTRY)[number], d: string) => kostra(id).diely.find((x) => x.id === d)!.kosti
-    expect(diel('stegosaurus', 'platne')).toHaveLength(17)
+    expect(diel('stegosaurus', 'platne')).toHaveLength(19)
     expect(diel('stegosaurus', 'chvost').filter((k) => k.t === 'roh').length).toBe(2)
     expect(diel('stegosaurus', 'chvost').filter((k) => k.t === 'zadna').length).toBe(2)
     expect(diel('tyranosaurus', 'predna').filter((k) => k.t === 'roh')).toHaveLength(2)

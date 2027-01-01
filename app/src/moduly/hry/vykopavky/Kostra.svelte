@@ -120,7 +120,7 @@
 
 <div class="kostra" class:zije>
   <div class="scena">
-    <div class="svet">{#if zije}<Krajina id={n.obdobie} cela />{/if}</div>
+    <div class="svet">{#if zije}<Krajina id={n.obdobie} />{/if}</div>
     <svg class="zviera" viewBox="0 0 800 500" bind:this={plocha} role="group" aria-label={t.kostraPlocha}>
       <defs>{@html definicie(u)}</defs>
       {#if zije}
@@ -148,8 +148,8 @@
   </div>
 
   {#if !zije}
-    <p class="harok rada" role="status">{rada || (vybrany ? t.miesto : t.potiahni)}</p>
-    <div class="polica">
+    <p class="harok rada" role="status">{rada || (vybrany && !tahany ? t.miesto : t.potiahni)}</p>
+    <div class="polica" class:sedem={k.diely.length > 6}>
       {#each zamiesane as d (d.id)}
         {@const je = hotove.includes(d.id)}
         <button type="button" class:je class:vybrany={vybrany === d.id} class:prec={tahany?.d === d} disabled={je} aria-pressed={vybrany === d.id} onpointerdown={(e) => dole(e, d)} onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), (vybrany = vybrany === d.id ? undefined : d.id), (rada = ''))}>
@@ -181,9 +181,12 @@
   .scena {
     position: relative;
     display: grid;
-    flex: 1 1 54%;
+    flex: 0 1 auto;
     place-items: center;
+    width: 100%;
+    max-height: calc(100% - 300px);
     min-height: 150px;
+    aspect-ratio: 8 / 6.2;
     overflow: hidden;
     border-radius: 24px;
     background:
@@ -195,6 +198,20 @@
   .svet {
     position: absolute;
     inset: 0;
+  }
+  .zije .scena {
+    flex: 1;
+    align-items: end;
+    max-height: none;
+    aspect-ratio: auto;
+    container-type: size;
+  }
+  /* Zem pod zvieraťom je presne na zemi krajiny, ktorá sa orezáva zhora a zo strán. */
+  .zije .zviera,
+  .zije .malovane {
+    --v: min(92cqh, 62.5cqw);
+    height: var(--v);
+    margin-bottom: max(0px, calc(0.115 * max(100cqh, 62.5cqw) - 0.096 * var(--v)));
   }
   .zije .svet {
     animation: ukaz 1.2s ease-out;
@@ -223,18 +240,20 @@
     outline: none;
   }
   .obrys path {
-    fill: #1d1208;
-    stroke: #1d1208;
-    stroke-width: 2;
-    opacity: 0.4;
+    fill: #2c1c0e;
+    stroke: #f1d9a6;
+    stroke-width: 1;
+    stroke-opacity: 0.55;
+    opacity: 0.55;
   }
   .caka {
     cursor: pointer;
   }
   .caka path {
     stroke: #ffd98a;
-    stroke-width: 1.3;
-    opacity: 0.62;
+    stroke-width: 1.5;
+    stroke-opacity: 0.95;
+    opacity: 0.72;
   }
   .obrys:focus-visible path {
     fill: #ffd98a;
@@ -255,12 +274,12 @@
   }
   .malovane {
     position: absolute;
-    bottom: 6%;
-    left: 50%;
-    width: min(92%, 130cqh);
-    max-height: 88%;
+    bottom: 0;
+    left: 6%;
+    width: 88%;
+    padding-bottom: calc(0.08 * var(--v));
     object-fit: contain;
-    transform: translateX(-50%);
+    object-position: 50% 100%;
     animation: ukaz 1.5s ease-out;
     transition: opacity 0.5s;
   }
@@ -377,17 +396,20 @@
   }
   .polica {
     display: grid;
-    flex: none;
+    flex: 1;
     grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+    grid-auto-rows: minmax(74px, 1fr);
     gap: 8px;
+    min-height: 0;
+    max-height: 340px;
   }
   .polica button {
     display: grid;
-    grid-template-rows: 1fr auto;
+    grid-template-rows: minmax(0, 1fr) auto;
     gap: 2px;
     align-items: center;
     justify-items: center;
-    height: 104px;
+    min-height: 0;
     padding: 7px 5px 6px;
     border: 2px solid transparent;
     border-radius: 18px;
@@ -402,7 +424,7 @@
   }
   .polica svg {
     width: 100%;
-    height: 66px;
+    height: 100%;
     filter: var(--cf) drop-shadow(1px 3px 2px rgb(0 0 0 / 0.35));
     pointer-events: none;
   }
@@ -446,12 +468,14 @@
     margin: 0;
     line-height: 1.4;
   }
-  @media (max-width: 359px) {
+  .sedem {
+    grid-template-columns: repeat(4, 1fr);
+    max-height: 260px;
+  }
+  @media (max-width: 349px) {
     .polica {
       grid-template-columns: repeat(3, 1fr);
-    }
-    .polica button {
-      height: 92px;
+      max-height: 340px;
     }
   }
   @media (max-height: 560px) and (min-width: 600px) {
@@ -461,17 +485,18 @@
     }
     .scena {
       grid-area: scena;
+      height: 100%;
+      max-height: none;
+      aspect-ratio: auto;
     }
     .polica {
       grid-area: polica;
+      grid-template-columns: repeat(3, 1fr);
       align-content: start;
       overflow-y: auto;
     }
-    .polica button {
-      height: 78px;
-    }
-    .polica svg {
-      height: 42px;
+    .polica {
+      grid-auto-rows: 78px;
     }
     .vysledok {
       grid-area: rada / rada / polica / rada;

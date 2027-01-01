@@ -577,28 +577,24 @@
       font-size: 0.9375rem;
     }
   }
-  /* Telefón naležato: hore ostane len to najnutnejšie. */
-  @media (max-height: 520px) {
+  /* Telefón naležato: hodiny a tlačidlá vľavo, zem na celú výšku. */
+  @media (max-height: 520px) and (min-width: 560px) {
+    .rez {
+      display: grid;
+      grid-template: 'panel okno' auto 'dole okno' 1fr / 232px 1fr;
+    }
     .panel {
-      grid-template-columns: auto auto 1fr;
-      padding-block: 4px;
+      grid-area: panel;
+      align-self: start;
     }
-    .hodiny {
-      width: 38px;
-      height: 38px;
+    .okno {
+      grid-area: okno;
     }
-    .pasik {
-      grid-column: auto;
-    }
-    .dole button {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 46px;
-    }
-    .znak {
-      width: 28px;
-      height: 28px;
+    .dole {
+      display: grid;
+      grid-area: dole;
+      grid-template-columns: 1fr 1fr;
+      align-content: start;
     }
   }
 </style>

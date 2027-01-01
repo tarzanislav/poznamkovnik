@@ -33,7 +33,7 @@ export function hlbkaVeku(vek: number, pasy: readonly Pas[]): number {
 // ── jama ──
 export const MRIEZKA = 30
 /** Dosah štetca. */
-export const STETEC = 0.12
+export const STETEC = 0.11
 const TVRDOST = 2
 export interface Platna {
   readonly b: readonly B[]
@@ -91,7 +91,7 @@ export function odtlacky(a: B, b: B): readonly B[] {
   return Array.from({ length: k }, (_, i): B => [a[0] + ((b[0] - a[0]) * (i + 1)) / k, a[1] + ((b[1] - a[1]) * (i + 1)) / k])
 }
 /** Ťah štetcom; vráti, koľko piesku odišlo (v políčkach). Pod skalu sa nedostane. */
-export function omet(j: Jama, a: B, b: B, sila = 0.24): number {
+export function omet(j: Jama, a: B, b: B, sila = 0.12): number {
   let prec = 0
   for (const t of odtlacky(a, b)) {
     for (let i = 0; i < j.piesok.length; i++) {
@@ -122,7 +122,7 @@ export function poKusku(j: Jama): { readonly druh: 'kladivko'; readonly kam: B; 
   }
   const s = stredPolicka(kde)
   const [od, kam]: [B, B] = [[s[0] - 0.11, s[1] + 0.03], [s[0] + 0.11, s[1] - 0.03]]
-  for (let i = 0; i < 3; i++) omet(j, i % 2 ? kam : od, i % 2 ? od : kam, 0.3)
+  for (let i = 0; i < 3; i++) omet(j, i % 2 ? kam : od, i % 2 ? od : kam, 0.26)
   return { druh: 'stetec', od, kam }
 }
 

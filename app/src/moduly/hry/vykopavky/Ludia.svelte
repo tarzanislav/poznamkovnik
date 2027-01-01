@@ -133,6 +133,9 @@
     border-radius: 16px;
     line-height: 1.35;
   }
+  .milnik b {
+    display: block;
+  }
   .cesta {
     display: grid;
     gap: 8px;
@@ -150,6 +153,7 @@
     position: relative;
     display: grid;
     gap: 2px;
+    margin-right: 12px;
   }
   .riadky button {
     display: grid;
@@ -176,8 +180,13 @@
     filter: var(--cf) drop-shadow(1px 3px 2px rgb(0 0 0 / 0.4));
   }
   .meno {
+    position: relative;
+    z-index: 1;
     grid-area: meno;
     align-self: end;
+    justify-self: start;
+    padding-right: 6px;
+    background: var(--papier);
     font-size: 0.875rem;
     font-weight: 560;
     line-height: 1.15;
@@ -224,7 +233,7 @@
   }
   .posuvnik {
     position: relative;
-    margin-left: 62px;
+    margin: 0 12px 0 62px;
   }
   .body {
     position: absolute;

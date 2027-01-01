@@ -185,11 +185,11 @@ function stegosaurus(): Kostra {
     ...prsty([312 + dx, 412], [[348 + dx, 444], [336 + dx, 448], [321 + dx, 449]], 12, 2, 0.8),
   ]
   const L = premen(612, 312, 0.62, 0.16)
-  // Sedemnásť platní v dvoch radoch, ktoré sa striedajú.
-  const velkost = (t: number) => 26 + 84 * Math.sin(Math.PI * Math.min(1, Math.max(0, (t + 0.06) / 1.1))) ** 1.5
+  // Devätnásť platní v dvoch radoch, ktoré sa striedajú, ako na kostre v londýnskom múzeu.
+  const velkost = (t: number) => 24 + 80 * Math.sin(Math.PI * Math.min(1, Math.max(0, (t + 0.06) / 1.1))) ** 1.5
   const nad = (m: { b: B; u: number }, o: number): { b: B; u: number } => ({ u: m.u, b: [m.b[0] + Math.sin(m.u) * o, m.b[1] - Math.cos(m.u) * o] })
-  const miesta = poKrivke(chrbat, 17, 0.17, 0.97)
-  const posun = (i: number) => 14 + 12 * Math.sin((Math.PI * i) / 16)
+  const miesta = poKrivke(chrbat, 19, 0.17, 0.97)
+  const posun = (i: number) => 14 + 12 * Math.sin((Math.PI * i) / 18)
   const ostne = (dx: number, dy: number, t: Kost['t']): Kost[] => [
     { t, d: pozdlz([[74 + dx, 256 + dy], [40 + dx, 226 + dy], [14 + dx, 190 + dy]], mierne(7, 5, 0.8)) },
     { t, d: pozdlz([[108 + dx, 256 + dy], [78 + dx, 222 + dy], [56 + dx, 180 + dy]], mierne(7, 5, 0.8)) },
@@ -198,7 +198,7 @@ function stegosaurus(): Kostra {
     meter: 9,
     zem: 451,
     diely: [
-      diel('platne', [...miesta.flatMap((m, i) => (i % 2 ? [platna(nad(m, posun(i)), velkost(i / 16) * 0.92, 'platz')] : [])), ...miesta.flatMap((m, i) => (i % 2 ? [] : [platna(nad(m, posun(i) - 4), velkost(i / 16), 'plat')]))]),
+      diel('platne', [...miesta.flatMap((m, i) => (i % 2 ? [platna(nad(m, posun(i)), velkost(i / 18) * 0.92, 'platz')] : [])), ...miesta.flatMap((m, i) => (i % 2 ? [] : [platna(nad(m, posun(i) - 4), velkost(i / 18), 'plat')]))]),
       diel('chvost', [...ostne(14, -7, 'zadna'), ...stavce(chrbat, { od: 0, po: 0.4, kolko: 24, vyska: mierne(7, 12, 18), trn: mierne(4, 11, 19), pod: mierne(3, 11, 18) }), ...ostne(0, 0, 'roh')]),
       diel('trup', [
         ...rebra(chrbat, 0.52, 0.77, 12, (t) => 92 + 44 * Math.sin(Math.PI * Math.min(1, 0.12 + t * 0.72)), 22, 3.9),

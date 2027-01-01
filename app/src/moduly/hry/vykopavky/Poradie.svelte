@@ -95,7 +95,7 @@
     display: flex;
     gap: 12px;
     align-items: center;
-    min-height: 70px;
+    min-height: 46px;
     padding: 6px 12px;
     background: var(--papier-2);
     box-shadow: inset 0 9px 9px -8px rgb(20 8 0 / 0.45);
@@ -104,6 +104,7 @@
     background:
       repeating-linear-gradient(177deg, rgb(255 246 222 / 0.16) 0 2px, transparent 2px 13px),
       linear-gradient(var(--f0), var(--f1) 50%, var(--f2));
+    min-height: 70px;
     animation: padni 0.4s cubic-bezier(0.3, 1.3, 0.5, 1);
   }
   @keyframes padni {
@@ -157,7 +158,7 @@
     background: var(--lesk), var(--papier);
     box-shadow: var(--hrana), var(--tien-2);
     color: var(--text);
-    font-size: 0.875rem;
+    font-size: min(0.875rem, 3.7vw);
     font-weight: 600;
     line-height: 1.15;
     cursor: pointer;

@@ -13,7 +13,7 @@
   "paleogen": {
    "nazov": "Paleogén",
    "kedy": "pred 66 až 23 miliónmi rokov",
-   "text": "Po dinosauroch prišiel čas cicavcov. Objavili sa prvé veľryby, netopiere aj malí predkovia koní."
+   "text": "Po dinosauroch prišiel čas cicavcov. Objavili sa prvé veľryby, netopiere aj predkovia koní."
   },
   "krieda": {
    "nazov": "Krieda",
@@ -48,7 +48,7 @@
   "silur": {
    "nazov": "Silúr",
    "kedy": "pred 443 až 420 miliónmi rokov",
-   "text": "Ľadovce sa roztopili a more stúplo. Vznikli prvé veľké koralové útesy a na brehoch sa uchytili malé rastliny."
+   "text": "Ľadovce sa roztopili a more stúplo. Vznikli prvé veľké koralové útesy a na súši sa uchytili malé rastliny."
   },
   "ordovik": {
    "nazov": "Ordovik",
@@ -339,7 +339,7 @@
   {
    "id": "ganovce",
    "nazov": "Gánovce pri Poprade",
-   "text": "Odliatok mozgovne neandertálca, asi 105 000 rokov. Originál je v Prahe, verné kópie na Bratislavskom hrade a výstava je aj v múzeu v Poprade."
+   "text": "Odliatok mozgovne neandertálca, asi 105 000 rokov. Originál je v Prahe, verná kópia na Bratislavskom hrade a výstava je aj v múzeu v Poprade."
   },
   {
    "id": "moravany",
