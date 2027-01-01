@@ -21,11 +21,11 @@
   {
    "id": "kravata",
    "nazov": "Tie: four-in-hand",
-   "veta": "The easiest knot, goes with everything",
+   "veta": "An easy knot, goes with everything",
    "kroky": [
     {
      "text": "Turn up your collar and drape the tie around your neck. Keep the wide end on your right and longer.",
-     "pozn": "It should hang about a third lower than the narrow one."
+     "pozn": "It should hang about 30 centimetres lower than the narrow one."
     },
     {
      "text": "Cross the wide end over the narrow end, to your left."
@@ -309,7 +309,7 @@
      "text": "Chewing gum: use ice or put the item in the freezer. Peel it off once it is hard."
     },
     {
-     "text": "Never mix cleaning products. Above all, not bleach with vinegar.",
+     "text": "Never mix cleaning products. Above all, not bleach with vinegar or anything else acidic.",
      "pozn": "That creates a toxic gas."
     }
    ]
@@ -405,7 +405,7 @@
      "pozn": "Tell everyone it is not water for tea."
     },
     {
-     "text": "Pour it out and rinse the kettle well."
+     "text": "The water is still hot, so pour it out carefully. Rinse the kettle well."
     },
     {
      "text": "Boil clean water once and pour it away. Done."

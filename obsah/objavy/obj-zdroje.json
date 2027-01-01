@@ -17,8 +17,8 @@
     {
       "nazov": "Planetary Fact Sheet",
       "kto": "NASA",
-      "odkaz": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/index.html",
-      "overene": "2027-01-01"
+      "odkaz": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/",
+      "overene": "neoverene"
     },
     {
       "nazov": "Approximate Positions of the Planets",
@@ -188,8 +188,8 @@
     },
     {
       "nazov": "How to Tie a Half Windsor Knot",
-      "kto": "etonshirts.com",
-      "odkaz": "https://www.etonshirts.com/journal/guides/how-to-tie-a-half-windsor-knot",
+      "kto": "Eton",
+      "odkaz": "https://www.etonshirts.com/ca/en/journal/guides/how-to-tie-a-half-windsor-knot",
       "overene": "neoverene"
     },
     {
@@ -211,9 +211,9 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "Four Ways To Wear A Scarf",
-      "kto": "mrporter.com",
-      "odkaz": "https://www.mrporter.com/en-hk/journal/fashion/how-to-tie-a-scarf-691732",
+      "nazov": "How To Tie A Scarf",
+      "kto": "MR PORTER",
+      "odkaz": "https://www.mrporter.com/en-de/journal/fashion/how-to-tie-a-scarf-691732",
       "overene": "neoverene"
     },
     {
@@ -223,21 +223,21 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "How to tie a scarf",
-      "kto": "themanual.com",
-      "odkaz": "https://themanual.com/fashion/how-to-tie-a-scarf",
+      "nazov": "The best ways to tie a scarf",
+      "kto": "The Manual",
+      "odkaz": "https://www.themanual.com/fashion/best-ways-to-tie-a-scarf/",
       "overene": "neoverene"
     },
     {
       "nazov": "Sew a Button",
-      "kto": "ru.ifixit.com",
-      "odkaz": "https://ru.ifixit.com/Guide/Sew+a+Button/19501?lang=en",
+      "kto": "iFixit",
+      "odkaz": "https://www.ifixit.com/Guide/Sew+a+Button/19501",
       "overene": "neoverene"
     },
     {
       "nazov": "How to replace a button",
-      "kto": "ru.ifixit.com",
-      "odkaz": "https://ru.ifixit.com/Guide/How+to+replace+a+button/169524?lang=en",
+      "kto": "iFixit",
+      "odkaz": "https://www.ifixit.com/Guide/How+to+replace+a+button/169524",
       "overene": "neoverene"
     },
     {
@@ -247,9 +247,9 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "How to Fold a T-Shirt",
-      "kto": "instructables.com",
-      "odkaz": "https://instructables.com/How-to-Fold-a-T-Shirt",
+      "nazov": "How to Fold a Shirt (the Liberty Laundry Way)",
+      "kto": "Instructables",
+      "odkaz": "https://www.instructables.com/How-to-Fold-a-Shirt-the-Liberty-Laundry-way/",
       "overene": "neoverene"
     },
     {
@@ -259,15 +259,15 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "Jak žehlit košile",
-      "kto": "skrblik.cz",
-      "odkaz": "https://www.skrblik.cz/?p=86028",
+      "nazov": "How to Iron a Button-up Shirt",
+      "kto": "Instructables",
+      "odkaz": "https://www.instructables.com/How-to-Iron-a-Button-up-Shirt/",
       "overene": "neoverene"
     },
     {
-      "nazov": "Care labelling",
-      "kto": "ginetex.net",
-      "odkaz": "https://www.ginetex.net/en/labelling/",
+      "nazov": "Textile Care Symbols",
+      "kto": "GINETEX",
+      "odkaz": "https://www.ginetex.net/userfiles/files/Textile_care_symbols_en.pdf",
       "overene": "neoverene"
     },
     {
@@ -283,9 +283,9 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "What are the best ways to remove stains from my laundry?",
-      "kto": "samsung.com",
-      "odkaz": "https://www.samsung.com/uk/support/home-appliances/what-are-the-best-ways-to-remove-stains-from-my-laundry/",
+      "nazov": "Improper mixing of common household cleaning products",
+      "kto": "Transport Canada, CANUTEC",
+      "odkaz": "https://tc.canada.ca/en/dangerous-goods/canutec/articles/improper-mixing-common-household-cleaning-products",
       "overene": "neoverene"
     },
     {
@@ -296,8 +296,8 @@
     },
     {
       "nazov": "Víte, jak správně stolovat?",
-      "kto": "perdonahome.cz",
-      "odkaz": "https://perdonahome.cz/en/blogs/inspirace-a-novinky-ze-sveta-designu/vite-jak-spravne-stolovat",
+      "kto": "Perdona Home",
+      "odkaz": "https://perdonahome.cz/blogs/inspirace-a-novinky-ze-sveta-designu/vite-jak-spravne-stolovat",
       "overene": "neoverene"
     },
     {
@@ -325,39 +325,39 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "Recyklácia a odpadové hospodárstvo (názov podľa adresy)",
+      "nazov": "Recyklácia a odpadové hospodárstvo",
       "kto": "slovensko.sk",
       "odkaz": "https://www.slovensko.sk/sk/zivotne-situacie/zivotna-situacia/_recyklacia-a-odpadove-hospodar1/",
       "overene": "neoverene"
     },
     {
-      "nazov": "Ako správne triediť odpad a čo kam patrí, leták",
-      "kto": "www1.obecpredajna.sk",
-      "odkaz": "https://www1.obecpredajna.sk/region/predajna/home.nsf/FF695E77B5A18C36C12580500033124A/$file/Ako-spravne-triedit-odpad.pdf",
+      "nazov": "Farebné rozdelenie kontajnerov a spresnenie druhu odpadu, ktorý do nich patrí",
+      "kto": "ENVI-PAK",
+      "odkaz": "https://cms.envipak.sk/media/files/na-stiahnutie/vseobecne-informacie/envi_pak_vseobecne_informacie_co_patri_do_triedeneho_zberu.pdf",
       "overene": "neoverene"
     },
     {
       "nazov": "15 suitcase packing tips to maximise space",
-      "kto": "skyscanner.net",
-      "odkaz": "https://www.skyscanner.net/news/15-best-ever-packing-tips",
+      "kto": "Skyscanner",
+      "odkaz": "https://www.skyscanner.net/flights/advice/15-best-ever-packing-tips",
       "overene": "neoverene"
     },
     {
-      "nazov": "Suitcase packing tips",
-      "kto": "kayak.co.uk",
+      "nazov": "How to pack a suitcase efficiently: 13 smart tips",
+      "kto": "KAYAK",
       "odkaz": "https://www.kayak.co.uk/news/suitcase-packing-tips/",
       "overene": "neoverene"
     },
     {
-      "nazov": "Knots Book",
-      "kto": "my.girlscouts.org",
-      "odkaz": "https://my.girlscouts.org/content/dam/gswo/documents/Annual%20Documents/Program/traditions/Knots%20Book.pdf",
+      "nazov": "Clove Hitch",
+      "kto": "Animated Knots",
+      "odkaz": "https://www.animatedknots.com/clove-hitch-knot-using-loops",
       "overene": "neoverene"
     },
     {
       "nazov": "How to Tie Knots in Rope",
-      "kto": "almanac.com",
-      "odkaz": "https://almanac.com/how-tie-knots",
+      "kto": "The Old Farmer’s Almanac",
+      "odkaz": "https://www.almanac.com/how-tie-knots-rope",
       "overene": "neoverene"
     },
     {
@@ -382,6 +382,12 @@
       "nazov": "Learning the Ropes",
       "kto": "mindef.gov.sg",
       "odkaz": "https://www.mindef.gov.sg/navy/life-in-the-navy/naval-traditions/learning-the-ropes",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Jak zabalit dárek: krabice se dá zabalit velice snadno",
+      "kto": "Deník.cz",
+      "odkaz": "https://www.denik.cz/bydleni/video-jak-zabalit-darek/",
       "overene": "neoverene"
     }
   ],
@@ -781,16 +787,16 @@
   ],
   "meteorolog": [
     {
-      "nazov": "International Cloud Atlas: Levels",
+      "nazov": "International Cloud Atlas",
       "kto": "World Meteorological Organization",
-      "odkaz": "https://cloudatlas.wmo.int/en/some-useful-concepts-levels.html",
-      "overene": "2027-01-01"
+      "odkaz": "https://cloudatlas.wmo.int/",
+      "overene": "neoverene"
     },
     {
       "nazov": "Lightning Safety",
       "kto": "National Weather Service",
       "odkaz": "https://www.weather.gov/safety/lightning",
-      "overene": "2027-01-01"
+      "overene": "neoverene"
     },
     {
       "nazov": "Slovenský hydrometeorologický ústav",
@@ -810,13 +816,13 @@
       "nazov": "Drotárstvo, wire craft and art",
       "kto": "UNESCO",
       "odkaz": "https://ich.unesco.org/en/RL/drotarstvo-wire-craft-and-art-01478",
-      "overene": "2027-01-01"
+      "overene": "neoverene"
     },
     {
       "nazov": "Blaudruck, Modrotisk, Kékfestés, Modrotlač",
       "kto": "UNESCO",
-      "odkaz": "https://ich.unesco.org/en/RL/blaudruck-modrotisk-kekfestes-modrotla-resist-block-printing-and-indigo-dyeing-in-europe-01365",
-      "overene": "2027-01-01"
+      "odkaz": "https://ich.unesco.org/en/RL/blaudruck-modrotisk-kekfestes-modrotlac-resist-block-printing-and-indigo-dyeing-in-europe-01365",
+      "overene": "neoverene"
     }
   ],
   "historik": [
@@ -878,18 +884,12 @@
       "nazov": "História mesta",
       "kto": "Mesto Trnava",
       "odkaz": "https://www.trnava.sk/en/article/history-1",
-      "overene": "2027-01-01"
+      "overene": "neoverene"
     },
     {
       "nazov": "Karlova univerzita",
       "kto": "CzechTourism",
       "odkaz": "https://www.kudyznudy.cz/ceska-nej/historicke/karlova-univerzita",
-      "overene": "neoverene"
-    },
-    {
-      "nazov": "The beginnings of the Alma Mater Rudolphina",
-      "kto": "Universität Wien",
-      "odkaz": "https://geschichte.univie.ac.at/de/node/30360",
       "overene": "neoverene"
     },
     {
@@ -935,28 +935,28 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "Banícka a lesnícka akadémia v Banskej Štiavnici 1769 – 1918, katalóg",
-      "kto": "Štátny ústredný banský archív",
-      "odkaz": "https://www.minv.sk/swift_data/source/verejna_sprava/sba/doc/AS.pdf",
-      "overene": "2027-01-01"
+      "nazov": "Banícka škola v Banskej Štiavnici",
+      "kto": "Slovenský banský archív",
+      "odkaz": "https://minv.sk/swift_data/source/verejna_sprava/sba/doc/Banicka_skola_BS.pdf",
+      "overene": "neoverene"
     },
     {
       "nazov": "Objav, ktorý uľahčil prácu baníkom",
       "kto": "The Slovak Spectator",
       "odkaz": "https://spectator.sme.sk/c/20461505/discovery-made-hard-mining-work-more-efficient.html",
-      "overene": "2027-01-01"
+      "overene": "neoverene"
     },
     {
-      "nazov": "Na Slovensku máme 700-ročný podnik (Mincovňa Kremnica)",
-      "kto": "Pravda",
-      "odkaz": "https://cestovanie.pravda.sk/mesta/clanok/385417-tomu-sa-hovori-firma-na-slovensku-mame-700-rocny-podnik/",
-      "overene": "2027-01-01"
+      "nazov": "Mincovňa Kremnica (Kremnické naj)",
+      "kto": "Slovenská agentúra životného prostredia",
+      "odkaz": "https://www.sazp.sk/dokument/f/kremnicke-naj.pdf",
+      "overene": "neoverene"
     },
     {
-      "nazov": "Povinná školní docházka (Marie Terezie)",
-      "kto": "Česká televize",
-      "odkaz": "https://www.ceskatelevize.cz/porady/11258030360-marie-terezie/12570-casova-osa/69806-povinna-skolni-dochazka/",
-      "overene": "2027-01-01"
+      "nazov": "Historie školní inspekce",
+      "kto": "Česká školní inspekce",
+      "odkaz": "https://www.csicr.cz/html/2019/Historie_skolni_inspekce/resources/_pdfs_/HISTORIE120_23.pdf",
+      "overene": "neoverene"
     },
     {
       "nazov": "Mária Terézia a školy v Uhorsku 1777",
@@ -1031,18 +1031,6 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "Pred 79 rokmi sa začali deportácie Židov zo Slovenska",
-      "kto": "Holokaust.sk",
-      "odkaz": "https://www.holokaust.sk/pred-79-rokmi-sa-zacali-deportacie-zidov-zo-slovenska",
-      "overene": "2027-01-01"
-    },
-    {
-      "nazov": "Prvá vlna deportácií Židov zo Slovenska v roku 1942 (štúdia)",
-      "kto": "Slovenský národopis 1/2022, SAV",
-      "odkaz": "https://www.sav.sk/journals/uploads/04031927SN.2022.1.04.pdf",
-      "overene": "2027-01-01"
-    },
-    {
       "nazov": "The Holocaust in Slovakia",
       "kto": "United States Holocaust Memorial Museum",
       "odkaz": "https://encyclopedia.ushmm.org/content/en/article/the-holocaust-in-slovakia",
@@ -1055,10 +1043,10 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "Pomníky, pamätníky a pamätné tabule v Banskej Bystrici",
-      "kto": "Mesto Banská Bystrica",
-      "odkaz": "https://cdn.banskabystrica.sk/2022/09/6336a4e2a8c33-6336a4e2a8c34Publikacia-Pomniky-pamatniky-a-pamatne-tabule-v-Banskej-Bystrici.pdf.pdf",
-      "overene": "2027-01-01"
+      "nazov": "Slovenské národné povstanie",
+      "kto": "Ústav pamäti národa",
+      "odkaz": "https://www.upn.gov.sk/data/files/SKL-SNP-SK-151211-web.pdf",
+      "overene": "neoverene"
     },
     {
       "nazov": "VE Day Fact Sheet",
@@ -1079,10 +1067,10 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "December 1989 at Devín: the fall of the Iron Curtain",
-      "kto": "Hrad Devín, Mestské múzeum v Bratislave",
-      "odkaz": "https://hraddevin.mmb.sk/en/december-1989-at-devin-the-human-chain-and-the-fall-of-the-iron-curtain/",
-      "overene": "2027-01-01"
+      "nazov": "Nežná revolúcia",
+      "kto": "Ústav pamäti národa",
+      "odkaz": "https://www.upn.gov.sk/data/files/SKL-NEZNA-SK-web.pdf",
+      "overene": "neoverene"
     },
     {
       "nazov": "Slovakia celebrates the 20th anniversary of the Velvet Split",
@@ -1142,7 +1130,7 @@
       "nazov": "Prvá univerzita na území Slovenska",
       "kto": "The Slovak Spectator",
       "odkaz": "https://spectator.sme.sk/culture-and-lifestyle/c/first-university-on-slovak-territory-was-550-years-ago",
-      "overene": "2027-01-01"
+      "overene": "neoverene"
     },
     {
       "nazov": "Out the Window: a Defenestration in Prague",
@@ -1305,12 +1293,6 @@
       "kto": "University of Waterloo Computer Museum",
       "odkaz": "https://uwaterloo.ca/computer-museum/early-portable-computers",
       "overene": "neoverene"
-    },
-    {
-      "nazov": "Envirorezort si pripomína udalosti pádu železnej opony",
-      "kto": "Ministerstvo životného prostredia SR",
-      "odkaz": "https://www.minzp.sk/spravy/envirorezort-si-pripomina-udalosti-padu-zeleznej-opony.html",
-      "overene": "2027-01-01"
     }
   ],
   "rastliny": [
@@ -1327,27 +1309,27 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "Galanthus nivalis",
+      "nazov": "Galanthus nivalis (Common Snowdrop)",
       "kto": "NC State Extension",
-      "odkaz": "https://plants.ces.ncsu.edu/plants/all/galanthus-nivalis/",
+      "odkaz": "https://plants.ces.ncsu.edu/plants/galanthus-nivalis/",
       "overene": "neoverene"
     },
     {
-      "nazov": "Floral color change in lungwort",
-      "kto": "Oecologia, Springer",
-      "odkaz": "https://link.springer.com/doi/10.1007/s004420050943",
+      "nazov": "Floral color change and the attraction of insect pollinators in lungwort (Pulmonaria collina)",
+      "kto": "Oecologia, PubMed",
+      "odkaz": "https://pubmed.ncbi.nlm.nih.gov/28308328/",
       "overene": "neoverene"
     },
     {
-      "nazov": "Cowslip",
+      "nazov": "Cowslip (Primula veris)",
       "kto": "Woodland Trust",
-      "odkaz": "https://woodlandtrust.org.uk/trees-woods-and-wildlife/plants/wild-flowers/cowslip/",
+      "odkaz": "https://www.woodlandtrust.org.uk/visiting-woods/trees-woods-and-wildlife/plants-and-fungi/woodland-wildflowers/cowslip/",
       "overene": "neoverene"
     },
     {
-      "nazov": "Taraxacum",
+      "nazov": "Dandelion",
       "kto": "Encyclopedia of Life",
-      "odkaz": "https://api.eol.org/pages/49106/articles",
+      "odkaz": "https://eol.org/pages/49106/articles?locale_code=show_all",
       "overene": "neoverene"
     },
     {
@@ -1363,39 +1345,39 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "Wild garlic",
-      "kto": "AGES, Rakúsko",
-      "odkaz": "https://www.ages.at/en/human/nutrition-food/food-information/wild-garlic",
+      "nazov": "Ako zbierať medvedí cesnak a neotráviť sa. Pozor na zámeny!",
+      "kto": "Národné toxikologické informačné centrum",
+      "odkaz": "https://www.ntic.sk/medvedi-cesnak/",
       "overene": "neoverene"
     },
     {
-      "nazov": "Why do nettles sting?",
+      "nazov": "Why Do Nettles Sting? Do Dock Leaves Help?",
       "kto": "Woodland Trust",
-      "odkaz": "https://woodlandtrust.org.uk/blog/2019/05/why-do-nettles-sting/",
+      "odkaz": "https://woodlandtrust.org.uk/blog/2019/05/why-do-nettles-sting",
       "overene": "neoverene"
     },
     {
-      "nazov": "Peacock",
+      "nazov": "Peacock (Aglais io)",
       "kto": "Woodland Trust",
-      "odkaz": "https://woodlandtrust.org.uk/trees-woods-and-wildlife/animals/butterflies/peacock",
+      "odkaz": "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/animals/butterflies/peacock",
       "overene": "neoverene"
     },
     {
-      "nazov": "Oxeye daisy",
+      "nazov": "Oxeye daisy (Leucanthemum vulgare)",
       "kto": "Woodland Trust",
-      "odkaz": "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/plants/wild-flowers/oxeye-daisy/",
+      "odkaz": "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/plants/wild-flowers/oxeye-daisy",
       "overene": "neoverene"
     },
     {
-      "nazov": "Papaver rhoeas",
-      "kto": "Museum für Naturkunde Berlin",
-      "odkaz": "https://naturblick.museumfuernaturkunde.berlin/species/portrait/274?lang=en",
+      "nazov": "Papaver rhoeas L.",
+      "kto": "BOTANY.cz",
+      "odkaz": "https://botany.cz/cs/papaver-rhoeas/",
       "overene": "neoverene"
     },
     {
-      "nazov": "Asteraceae: mayweeds",
-      "kto": "Botanical Society of Britain and Ireland",
-      "odkaz": "https://bsbi.org/wp-content/uploads/dlm_uploads/Asteraceae_mayweeds_Crib.pdf",
+      "nazov": "Matricaria, Květena České republiky",
+      "kto": "Botanický ústav AV ČR",
+      "odkaz": "https://files.ibot.cas.cz/cevs/images/taxa/kvetena_cr/Matricaria.pdf",
       "overene": "neoverene"
     },
     {
@@ -1411,13 +1393,13 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "English oak",
+      "nazov": "English Oak (Quercus robur)",
       "kto": "Woodland Trust",
       "odkaz": "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/english-oak",
       "overene": "neoverene"
     },
     {
-      "nazov": "Common beech",
+      "nazov": "Beech, common (Fagus sylvatica)",
       "kto": "Woodland Trust",
       "odkaz": "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/common-beech",
       "overene": "neoverene"
@@ -1435,25 +1417,25 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "Silver birch",
+      "nazov": "Silver Birch (Betula pendula)",
       "kto": "Woodland Trust",
       "odkaz": "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/silver-birch",
       "overene": "neoverene"
     },
     {
-      "nazov": "Norway maple",
+      "nazov": "Norway Maple (Acer platanoides)",
       "kto": "Woodland Trust",
       "odkaz": "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/norway-maple",
       "overene": "neoverene"
     },
     {
-      "nazov": "Horse chestnut",
+      "nazov": "Horse Chestnut (Aesculus hippocastanum)",
       "kto": "Woodland Trust",
-      "odkaz": "https://woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/horse-chestnut/",
+      "odkaz": "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/horse-chestnut",
       "overene": "neoverene"
     },
     {
-      "nazov": "Is it a pine, spruce or fir?",
+      "nazov": "Is It Pine, Spruce, or Fir?",
       "kto": "Ohio State University Extension",
       "odkaz": "https://ohioline.osu.edu/factsheet/anr-80",
       "overene": "neoverene"
@@ -1473,7 +1455,7 @@
     {
       "nazov": "Zoznam rastlín, Biologická olympiáda",
       "kto": "NIVaM",
-      "odkaz": "https://nivam.sk/wp-content/uploads/2024/10/BEmlbot25-aktualizovane.pdf",
+      "odkaz": "https://nivam.sk/wp-content/uploads/BEmlbot25-aktualizovane.pdf",
       "overene": "neoverene"
     },
     {
@@ -1507,7 +1489,7 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "Parasol",
+      "nazov": "Macrolepiota procera, Parasol Mushroom",
       "kto": "First Nature",
       "odkaz": "https://www.first-nature.com/fungi/macrolepiota-procera.php",
       "overene": "neoverene"
@@ -1519,7 +1501,7 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "Fly agaric",
+      "nazov": "Amanita muscaria, Fly Agaric",
       "kto": "First Nature",
       "odkaz": "https://www.first-nature.com/fungi/amanita-muscaria.php",
       "overene": "neoverene"
@@ -1537,9 +1519,9 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "Deathcap mushroom",
-      "kto": "Australian National Botanic Gardens",
-      "odkaz": "https://anbg.gov.au/fungi/deathcap.html",
+      "nazov": "Huby",
+      "kto": "Národné toxikologické informačné centrum",
+      "odkaz": "https://www.ntic.sk/huby/",
       "overene": "neoverene"
     },
     {
@@ -1561,9 +1543,9 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "Ako postupovať pri rôznych otravách",
-      "kto": "Penta Hospitals",
-      "odkaz": "https://pentahospitals.sk/wp-content/uploads/2023/09/eb-omis-001-ako-postupovat-pri-roznych-otravach-a4-v0.pdf",
+      "nazov": "Čo robiť pri otrave",
+      "kto": "Národné toxikologické informačné centrum",
+      "odkaz": "https://www.ntic.sk/co-robit-pri-otrave/",
       "overene": "neoverene"
     },
     {
@@ -1582,6 +1564,48 @@
       "nazov": "Why sunflowers face east",
       "kto": "UC Davis",
       "odkaz": "https://www.ucdavis.edu/curiosity/news/why-sunflowers-face-east",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Rastliny",
+      "kto": "Národné toxikologické informačné centrum",
+      "odkaz": "https://www.ntic.sk/rastliny/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Vlčí mák: jedovatý šperk našich polí",
+      "kto": "Masarykova univerzita, magazín em",
+      "odkaz": "https://www.em.muni.cz/vite/3805-vlci-mak-jedovaty-sperk-nasich-poli",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Intoxication due to Papaver rhoeas (Corn Poppy): Five Case Reports",
+      "kto": "PubMed Central",
+      "odkaz": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4444563/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Anthemis, Květena České republiky",
+      "kto": "Botanický ústav AV ČR",
+      "odkaz": "https://files.ibot.cas.cz/cevs/images/taxa/kvetena_cr/Anthemis.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Omphalotus olearius",
+      "kto": "First Nature",
+      "odkaz": "https://www.first-nature.com/fungi/omphalotus-olearius.php",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Pozor na bedly: V Česku rostou i jedovaté, některé dokonce smrtelně",
+      "kto": "CNN Prima News",
+      "odkaz": "https://cnn.iprima.cz/pozor-na-bedly-v-cesku-rostou-i-jedovate-nektere-dokonce-smrtelne-poznate-je-520652",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Rubroboletus satanas, Devil’s Bolete",
+      "kto": "First Nature",
+      "odkaz": "https://www.first-nature.com/fungi/rubroboletus-satanas.php",
       "overene": "neoverene"
     }
   ],
@@ -1635,7 +1659,7 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "Chaffinch",
+      "nazov": "Chaffinch Bird Facts",
       "kto": "RSPB",
       "odkaz": "https://www.rspb.org.uk/birds-and-wildlife/chaffinch",
       "overene": "neoverene"
@@ -1659,7 +1683,7 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "Nuthatch",
+      "nazov": "Nuthatch Bird Facts",
       "kto": "RSPB",
       "odkaz": "https://www.rspb.org.uk/birds-and-wildlife/nuthatch",
       "overene": "neoverene"
@@ -1683,7 +1707,7 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "Mute Swan",
+      "nazov": "Mute Swan Facts",
       "kto": "RSPB",
       "odkaz": "https://www.rspb.org.uk/birds-and-wildlife/mute-swan",
       "overene": "neoverene"
@@ -1713,19 +1737,19 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "Skylark",
+      "nazov": "Skylark Bird Facts",
       "kto": "RSPB",
       "odkaz": "https://www.rspb.org.uk/birds-and-wildlife/skylark",
       "overene": "neoverene"
     },
     {
-      "nazov": "Buzzard",
-      "kto": "The Wildlife Trusts",
-      "odkaz": "https://www.wildlifetrusts.org/wildlife-explorer/birds/birds-prey/buzzard",
+      "nazov": "Pták roku 2021: káně lesní",
+      "kto": "Česká společnost ornitologická",
+      "odkaz": "https://www.birdlife.cz/ptak-roku-2021-kane-lesni/",
       "overene": "neoverene"
     },
     {
-      "nazov": "Golden Eagle",
+      "nazov": "Golden Eagle Facts",
       "kto": "RSPB",
       "odkaz": "https://www.rspb.org.uk/birds-and-wildlife/golden-eagle",
       "overene": "neoverene"
@@ -1737,9 +1761,9 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "Uhu",
-      "kto": "Vogelwarte Sempach",
-      "odkaz": "https://www.vogelwarte.ch/uhu",
+      "nazov": "Výr skalný (Bubo bubo)",
+      "kto": "Ochrana dravcov na Slovensku",
+      "odkaz": "https://www.dravce.sk/web/index.php/sk/vyr-skalny-97220",
       "overene": "neoverene"
     },
     {
@@ -1749,15 +1773,15 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "Potreba prikrmovania vtákov v zime, zvyšky z kuchyne sú nebezpečné",
-      "kto": "SITA a SOS/BirdLife Slovensko",
-      "odkaz": "https://sita.sk/ornitologovia-pripominaju-potrebu-prikrmovania-vtakov-v-zime-zvysky-z-kuchyne-su-nebezpecne/",
+      "nazov": "Zimná starostlivosť o vtáctvo",
+      "kto": "Štátna ochrana prírody SR",
+      "odkaz": "https://www.sopsr.sk/zimna-starostlivost-o-vtactvo/",
       "overene": "neoverene"
     },
     {
-      "nazov": "Ptáčata: nezachraňovat! Učíme se létat",
-      "kto": "Český svaz ochránců přírody",
-      "odkaz": "https://csop.cz/ptacata-nezachranovat-ucime-se-letat/",
+      "nazov": "Vtáčia prvá pomoc",
+      "kto": "Štátna ochrana prírody SR, CHKO Záhorie",
+      "odkaz": "https://chkozahorie.sopsr.sk/wp-content/uploads/2022/07/Vtacia_prva_pomoc_2022.pdf",
       "overene": "neoverene"
     },
     {
@@ -1767,7 +1791,7 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "Nistkästen im Winter",
+      "nazov": "Nistkästen im Winter: Ein Platz zum Kuscheln",
       "kto": "NABU",
       "odkaz": "https://www.nabu.de/tiere-und-pflanzen/voegel/helfen/nistkaesten/13134.html",
       "overene": "neoverene"

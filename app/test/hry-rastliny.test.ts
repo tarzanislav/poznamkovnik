@@ -127,6 +127,10 @@ describe('huby a bezpečnosť', () => {
     }
     expect(sk.rastliny.hubyVeta).toBe('Podľa aplikácie sa huby na jedenie nezbierajú.')
   })
+  it('huby, ktoré sa pletú s jedovatými, na to upozornia v každom jazyku', () => {
+    const jed = { sk: /jedovat|smrteľn/i, cs: /jedovat|smrteln/i, en: /poisonous|deadly/i, de: /giftig|tödlich/i, ru: /ядовит/i }
+    for (const j of JAZYKY) for (const id of ['kuriatko', 'bedla', 'peciarka', 'plavka', 'podhrib'] as const) expect(obsah(j).druhy[id].preco, `${j} ${id}`).toMatch(jed[j])
+  })
   it('nikde sa nepíše, že je niečo jedlé, ani koľko toho vziať', () => {
     const zakazane = { sk: /jedl[áéýo]|dá sa jesť|môžeš zjesť|gramov|lyžičk/i, cs: /jedl[áéý]|dá se jíst|gramů|lžičk/i, en: /edible|tasty|delicious|you can eat|grams|teaspoon/i, de: /essbar|lecker|Gramm|Teelöffel/i, ru: /съедобн|вкусн|грамм|ложк/i }
     for (const j of JAZYKY) expect(JSON.stringify(obsah(j)).match(zakazane[j]), j).toBeNull()

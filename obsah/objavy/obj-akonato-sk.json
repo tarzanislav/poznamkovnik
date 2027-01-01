@@ -21,11 +21,11 @@
   {
    "id": "kravata",
    "nazov": "Kravata: štvorka",
-   "veta": "Najjednoduchší uzol, hodí sa ku všetkému",
+   "veta": "Jednoduchý uzol, hodí sa ku všetkému",
    "kroky": [
     {
      "text": "Zdvihni golier a prehoď si kravatu okolo krku. Široký koniec maj vpravo a nechaj ho dlhší.",
-     "pozn": "Asi o tretinu dĺžky nižšie než úzky."
+     "pozn": "Asi o 30 centimetrov nižšie než úzky."
     },
     {
      "text": "Široký koniec prelož krížom ponad úzky, doľava."
@@ -309,7 +309,7 @@
      "text": "Žuvačka: prilož ľad alebo daj vec do mrazničky. Stvrdnutú ju odlúp."
     },
     {
-     "text": "Čistiace prostriedky nikdy nemiešaj. Najmä nie chlór s octom.",
+     "text": "Čistiace prostriedky nikdy nemiešaj. Najmä nie chlórové s octom ani s iným kyslým.",
      "pozn": "Vznikol by jedovatý plyn."
     }
    ]
@@ -405,7 +405,7 @@
      "pozn": "Povedz doma, že v nej nie je voda na čaj."
     },
     {
-     "text": "Vodu vylej a kanvicu dobre vypláchni."
+     "text": "Voda je ešte horúca, vylej ju opatrne. Kanvicu dobre vypláchni."
     },
     {
      "text": "Prevar v nej raz čistú vodu a tú vylej. Hotovo."
