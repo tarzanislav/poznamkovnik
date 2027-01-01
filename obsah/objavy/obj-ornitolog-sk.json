@@ -1,0 +1,418 @@
+{
+ "vtaky": {
+  "sykorka": {
+   "nazov": "Sýkorka veľká",
+   "znaky": "Čierna hlava, biele líca (preto aj bielolíca) a čierny pás cez žlté brucho.",
+   "potrava": "V lete húsenice a iný hmyz, v zime semená a loj.",
+   "kedy": "Celý rok.",
+   "pravda": "Jeden pár nanosí mláďatám za jar tisíce húseníc."
+  },
+  "belasa": {
+   "nazov": "Sýkorka belasá",
+   "znaky": "Belasá čiapočka, biela tvár s tmavým pásikom cez oko a žlté brucho.",
+   "potrava": "Drobný hmyz a jeho vajíčka, v zime semená.",
+   "kedy": "Celý rok.",
+   "pravda": "Váži asi 11 gramov a pri hľadaní hmyzu visí na konárikoch aj dolu hlavou."
+  },
+  "vrabec": {
+   "nazov": "Vrabec domový",
+   "znaky": "Samček má sivé temeno, hnedé boky hlavy a čierny podbradník. Samička je hnedosivá.",
+   "potrava": "Semená a obilie, mláďatá kŕmi hmyzom.",
+   "kedy": "Celý rok.",
+   "pravda": "Žije takmer všade, kde bývajú ľudia, a rád sa kúpe v prachu."
+  },
+  "drozd": {
+   "nazov": "Drozd čierny",
+   "znaky": "Samček je čierny, zobák a krúžok okolo oka má oranžovožlté. Samička je hnedá.",
+   "potrava": "Dážďovky, hmyz a bobule.",
+   "kedy": "Celý rok, časť odlieta na zimu na juh.",
+   "pravda": "Kedysi žil len v lesoch, dnes spieva aj uprostred miest."
+  },
+  "cervienka": {
+   "nazov": "Červienka obyčajná",
+   "znaky": "Oranžová tvár a hruď, hnedý chrbát a veľké tmavé oči.",
+   "potrava": "Hmyz, pavúky a červy, v zime aj bobule.",
+   "kedy": "Celý rok, časť odlieta na zimu na juh.",
+   "pravda": "Spieva aj na jeseň a v zime, a to samčeky aj samičky."
+  },
+  "stehlik": {
+   "nazov": "Stehlík obyčajný",
+   "znaky": "Červená tvár, čierno-biela hlava a žltý pás na krídle.",
+   "potrava": "Semená bodliakov a iných bylín.",
+   "kedy": "Celý rok.",
+   "pravda": "Tenkým zobákom vytiahne semienka aj z pichľavého bodliaka."
+  },
+  "pinka": {
+   "nazov": "Pinka obyčajná",
+   "znaky": "Samček má sivomodré temeno, hrdzavoružovú hruď a dva biele pásy na krídle.",
+   "potrava": "Semená, bukvice a hmyz.",
+   "kedy": "Celý rok, mnohé odlietajú na zimu na juh.",
+   "pravda": "Latinské meno coelebs znamená slobodný: samičky odlietajú častejšie, samčeky ostávajú samy."
+  },
+  "straka": {
+   "nazov": "Straka obyčajná",
+   "znaky": "Čierno-biela, dlhý chvost sa jej leskne dozelena a domodra.",
+   "potrava": "Hmyz, červy, bobule, vajíčka aj zvyšky jedla.",
+   "kedy": "Celý rok.",
+   "pravda": "Hniezdo si stavia z konárikov a dáva mu aj strechu."
+  },
+  "sojka": {
+   "nazov": "Sojka obyčajná",
+   "znaky": "Ružovohnedá s čiernym fúzom a modrým prúžkovaným zrkadielkom na krídle.",
+   "potrava": "Žalude, bukvice a hmyz, občas vajíčka.",
+   "kedy": "Celý rok.",
+   "pravda": "Na zimu zahrabáva žalude. Na niektoré zabudne a vyrastú z nich duby."
+  },
+  "datel": {
+   "nazov": "Ďateľ veľký",
+   "znaky": "Čierno-biely, pod chvostom červený. Samček má červenú škvrnu aj v tyle.",
+   "potrava": "Larvy hmyzu z dreva, v zime semená zo šišiek.",
+   "kedy": "Celý rok.",
+   "pravda": "Keď bubnuje, nehľadá potravu. Ohlasuje, že toto územie je jeho."
+  },
+  "brhlik": {
+   "nazov": "Brhlík obyčajný",
+   "znaky": "Sivomodrý chrbát, oranžové brucho a čierny pásik cez oko.",
+   "potrava": "Hmyz a pavúky z kôry, semená a oriešky.",
+   "kedy": "Celý rok.",
+   "pravda": "Po kmeni vie liezť aj hlavou nadol. Vchod do dutiny si zmenší blatom."
+  },
+  "kukucka": {
+   "nazov": "Kukučka obyčajná",
+   "znaky": "Sivá, prúžkované brucho ako krahulec a žltý krúžok okolo oka.",
+   "potrava": "Húsenice, aj tie chlpaté, ktorým sa iné vtáky vyhýbajú.",
+   "kedy": "Od apríla do konca leta, zimuje v Afrike.",
+   "pravda": "Hniezdo si nestavia. Vajíčko znesie inému vtákovi a ten jej mláďa vychová."
+  },
+  "sova": {
+   "nazov": "Sova obyčajná",
+   "znaky": "Veľká okrúhla hlava, čierne oči a škvrnité perie ako kôra stromu.",
+   "potrava": "Myši, hraboše a iné drobné živočíchy.",
+   "kedy": "Celý rok, cez deň spí na konári.",
+   "pravda": "Očami pohnúť nevie, zato hlavu otočí až o tri štvrtiny kruhu."
+  },
+  "kacica": {
+   "nazov": "Kačica divá",
+   "znaky": "Samček má zelenú hlavu a biely krúžok na krku, samička je hnedá. Obom sa na krídle leskne modré zrkadielko.",
+   "potrava": "Vodné rastliny, semená, slimáky a hmyz.",
+   "kedy": "Celý rok.",
+   "pravda": "Nahlas kváka samička. Samček sa ozýva oveľa tichšie."
+  },
+  "labut": {
+   "nazov": "Labuť veľká",
+   "znaky": "Biela, dlhý krk a oranžový zobák s čiernym hrboľom.",
+   "potrava": "Vodné rastliny, na ktoré dočiahne dlhým krkom.",
+   "kedy": "Celý rok.",
+   "pravda": "Patrí k najťažším vtákom, ktoré vedia lietať. Samec váži aj vyše 10 kilogramov."
+  },
+  "volavka": {
+   "nazov": "Volavka popolavá",
+   "znaky": "Vysoká a sivá, čierny pás za okom a dlhý žltý zobák.",
+   "potrava": "Ryby, žaby, hmyz a hraboše.",
+   "kedy": "Celý rok, časť odlieta na zimu na juh.",
+   "pravda": "Pri lietaní má krk zložený do písmena S. Bocian ho má natiahnutý."
+  },
+  "rybarik": {
+   "nazov": "Rybárik riečny",
+   "znaky": "Žiarivo modrý chrbát, oranžové brucho a dlhý rovný zobák.",
+   "potrava": "Drobné rybky a vodný hmyz.",
+   "kedy": "Celý rok, v zime pri vode, ktorá nezamŕza.",
+   "pravda": "Hniezdi na konci nory, ktorú si vyhrabe v hlinenom brehu."
+  },
+  "bocian": {
+   "nazov": "Bocian biely",
+   "znaky": "Biely, konce krídel má čierne, zobák a nohy červené.",
+   "potrava": "Hraboše, žaby, hmyz a dážďovky.",
+   "kedy": "Od marca do augusta, zimuje v Afrike.",
+   "pravda": "Nespieva. S druhým bocianom sa víta klopaním zobáka."
+  },
+  "lastovicka": {
+   "nazov": "Lastovička obyčajná",
+   "znaky": "Tmavomodrý chrbát, červené hrdlo a dlhý chvost do vidlice.",
+   "potrava": "Hmyz, ktorý chytá za letu.",
+   "kedy": "Od apríla do septembra, zimuje v Afrike.",
+   "pravda": "Hniezdo lepí z hrudiek blata, najradšej v maštali alebo v kôlni."
+  },
+  "skovranok": {
+   "nazov": "Škovránok poľný",
+   "znaky": "Hnedý a čiarkovaný s krátkym chocholom, ktorý vie zdvihnúť.",
+   "potrava": "Hmyz, semená a zelené lístky.",
+   "kedy": "Od konca februára do jesene.",
+   "pravda": "Spieva vysoko vo vzduchu, aj niekoľko minút bez prestávky."
+  },
+  "mysiak": {
+   "nazov": "Myšiak hôrny",
+   "znaky": "Hnedý dravec so širokými krídlami, ktorý krúži nad poľami.",
+   "potrava": "Hraboše a iné drobné živočíchy, aj uhynuté zvieratá.",
+   "kedy": "Celý rok.",
+   "pravda": "Patrí k našim najhojnejším dravcom. Jeho hlas znie ako mňaukanie."
+  },
+  "orol": {
+   "nazov": "Orol skalný",
+   "znaky": "Veľký a tmavohnedý, tylo má zlatisté a nohy operené až po prsty.",
+   "potrava": "Svište, zajace aj uhynuté zvieratá.",
+   "kedy": "Celý rok, v horách.",
+   "pravda": "Rozpätie krídel má okolo dvoch metrov."
+  },
+  "sokol": {
+   "nazov": "Sokol sťahovavý",
+   "znaky": "Sivomodrý chrbát, tmavý fúz pod okom a prúžkované brucho.",
+   "potrava": "Vtáky, ktoré loví za letu.",
+   "kedy": "Celý rok.",
+   "pravda": "Keď sa vrhá na korisť, letí rýchlejšie než 300 kilometrov za hodinu. Rýchlejší vták nie je."
+  },
+  "vyr": {
+   "nazov": "Výr skalný",
+   "znaky": "Naša najväčšia sova, má oranžové oči a ušká z peria.",
+   "potrava": "Hraboše, ježe, zajace a vtáky.",
+   "kedy": "Celý rok, cez deň odpočíva.",
+   "pravda": "Ušká z peria nie sú uši. Tie má po stranách hlavy skryté v perí."
+  }
+ },
+ "ulohy": {
+  "volavka": {
+   "zadanie": "Bude stáť v plytkej vode a čakať na ryby.",
+   "preco": "Na dlhých nohách ostane perie suché a dlhý zobák rybu bleskovo chytí."
+  },
+  "datel": {
+   "zadanie": "Bude loziť po kmeni a vyberať larvy z dreva.",
+   "preco": "Dva prsty hore a dva dolu ho udržia na kôre a zobák vyseká dieru."
+  },
+  "kacica": {
+   "zadanie": "Bude plávať a hľadať drobnú potravu vo vode.",
+   "preco": "Blany medzi prstami sú ako veslá a plochý zobák vodu precedí."
+  },
+  "orol": {
+   "zadanie": "Bude v horách loviť svište a zajace.",
+   "preco": "Pazúry korisť pevne uchopia a zahnutý zobák ju rozdelí na kúsky."
+  },
+  "vrabec": {
+   "zadanie": "Bude sedieť na konároch a lúskať semená.",
+   "preco": "Prsty obopnú konárik a krátky hrubý zobák semienko rozlúskne."
+  },
+  "lastovicka": {
+   "zadanie": "Bude celé hodiny lietať a chytať muchy.",
+   "preco": "Malý zobák sa otvorí doširoka. Nohy stačia krátke, po zemi takmer nechodí."
+  }
+ },
+ "zobaky": {
+  "dyka": {
+   "nazov": "Dlhý a špicatý",
+   "preco": "Rýchlo chytí rybu alebo žabu."
+  },
+  "dlato": {
+   "nazov": "Pevný ako dláto",
+   "preco": "Vyseká dieru do dreva."
+  },
+  "plochy": {
+   "nazov": "Široký a plochý",
+   "preco": "Precedí z vody drobnú potravu."
+  },
+  "hak": {
+   "nazov": "Zahnutý ako hák",
+   "preco": "Rozdelí mäso na kúsky."
+  },
+  "kuzel": {
+   "nazov": "Krátky a hrubý",
+   "preco": "Rozlúskne semienka."
+  },
+  "kratky": {
+   "nazov": "Malý, otvorí sa doširoka",
+   "preco": "Chytí hmyz za letu."
+  }
+ },
+ "nohy": {
+  "brod": {
+   "nazov": "Dlhé a tenké",
+   "preco": "Brodia sa vodou a perie ostane suché."
+  },
+  "splh": {
+   "nazov": "Dva prsty hore, dva dolu",
+   "preco": "Udržia sa na kolmom kmeni."
+  },
+  "plav": {
+   "nazov": "S plávacou blanou",
+   "preco": "Veslujú vo vode."
+  },
+  "pazur": {
+   "nazov": "S veľkými pazúrmi",
+   "preco": "Uchopia korisť."
+  },
+  "konar": {
+   "nazov": "S prstami okolo konárika",
+   "preco": "Obopnú konárik a nepustia ho ani v spánku."
+  },
+  "mala": {
+   "nazov": "Krátke a drobné",
+   "preco": "Stačia vtákovi, ktorý stále lieta."
+  }
+ },
+ "hlasy": {
+  "kukucka": "„Ku-ku“: dva tóny, druhý je nižší. Tak volá samček.",
+  "sykorka": "„Ci-ci-be“: dva vysoké tóny, potom nižší, a stále dokola.",
+  "drozd": "Pokojné tóny ako z flauty a na konci tiché švitorenie.",
+  "vrabec": "„Čim, čim“: krátke čimčarovanie bez pevného rytmu.",
+  "pinka": "Rad tónov, ktorý rýchlo klesá a končí sa krátkou ozdobou.",
+  "skovranok": "Dlhé trilkovanie bez prestávky, vysoko vo vzduchu.",
+  "sova": "Dlhé zahúkanie, ticho a potom chvejivé „hu-hu-húúú“.",
+  "vyr": "Hlboké „u-hú“, ktoré sa v noci nesie ďaleko.",
+  "datel": "Toto nie je hlas. Ďateľ bubnuje zobákom na suchý konár.",
+  "kacica": "„Kvá-kvá-kvá“, každé tichšie. Takto nahlas kváka samička.",
+  "bocian": "Klopanie zobáka, ktoré zrýchľuje a spomaľuje.",
+  "mysiak": "Tiahle „hié“, ktoré klesá a znie ako mňaukanie."
+ },
+ "pomoc": [
+  {
+   "id": "krmenie",
+   "nadpis": "Kŕm len v zime",
+   "text": "Keď mrzne alebo leží sneh, daj do kŕmidla slnečnicu, ovsené vločky alebo nesolený loj. Chlieb, slané a korenené jedlo vtákom škodí."
+  },
+  {
+   "id": "cistota",
+   "nadpis": "Udržuj kŕmidlo čisté",
+   "text": "Sýp radšej menej a častejšie a staré zvyšky vymeť. Kŕmidlo patrí tam, kde sa k nemu neprikradne mačka."
+  },
+  {
+   "id": "voda",
+   "nadpis": "Daj im vodu",
+   "text": "Plytká miska s čistou vodou poslúži na pitie aj na kúpanie. Vodu často vymieňaj."
+  },
+  {
+   "id": "budka",
+   "nadpis": "Zaves búdku",
+   "text": "Najlepšie na jeseň alebo v zime, aby si ju vtáky do jari našli. Čisti ju, až keď v nej nikto nebýva."
+  },
+  {
+   "id": "hniezdo",
+   "nadpis": "Hniezdo nechaj na pokoji",
+   "text": "Nedotýkaj sa ho a nezdržuj sa pri ňom. Vyrušení rodičia nekŕmia a mláďatám je zima."
+  },
+  {
+   "id": "mlada",
+   "nadpis": "Mláďa nechaj na mieste",
+   "text": "Operené mláďa na zemi nebýva opustené, rodičia ho kŕmia. Pred autom alebo mačkou ho prenes na blízky krík. Zranenému pomôže záchranná stanica."
+  }
+ ],
+ "kviz": [
+  {
+   "id": "hniezdo",
+   "otazka": "Ktorý vták si nestavia hniezdo a vajíčko znesie inému?",
+   "moznosti": [
+    "Kukučka",
+    "Lastovička",
+    "Bocian"
+   ],
+   "preco": "Cudzí rodičia potom vychovajú mladú kukučku."
+  },
+  {
+   "id": "bubnovanie",
+   "otazka": "Prečo ďateľ bubnuje na suchý konár?",
+   "moznosti": [
+    "Ohlasuje svoje územie",
+    "Hľadá v ňom larvy",
+    "Brúsi si zobák"
+   ],
+   "preco": "Bubnovanie je jeho pieseň. Potravu hľadá tichším ďobaním."
+  },
+  {
+   "id": "kedykrmit",
+   "otazka": "Kedy treba vtáky prikrmovať?",
+   "moznosti": [
+    "V zime, keď mrzne alebo leží sneh",
+    "Celé leto",
+    "Na jar, keď majú mláďatá"
+   ],
+   "preco": "V zime sa potrava hľadá ťažko. Mláďatá potrebujú hmyz, nie semená."
+  },
+  {
+   "id": "nekrmit",
+   "otazka": "Čo do kŕmidla nepatrí?",
+   "moznosti": [
+    "Slaný chlieb",
+    "Slnečnicové semienka",
+    "Nesolený loj"
+   ],
+   "preco": "Soľ vtákom škodí a chlieb im nedá, čo v zime potrebujú."
+  },
+  {
+   "id": "mlada",
+   "otazka": "Na zemi sedí operené mláďa. Čo je najlepšie?",
+   "moznosti": [
+    "Nechať ho tam, rodičia sú nablízku",
+    "Vziať ho domov",
+    "Dať mu chlieb"
+   ],
+   "preco": "Mláďatá často vyletia z hniezda skôr, než vedia dobre lietať. Rodičia ich kŕmia ďalej."
+  },
+  {
+   "id": "nohy",
+   "otazka": "Načo sú volavke dlhé nohy?",
+   "moznosti": [
+    "Brodí sa na nich vodou a perie má suché",
+    "Rýchlo na nich beží",
+    "Šplhá sa na nich po stromoch"
+   ],
+   "preco": "Stojí nehybne v plytkej vode a čaká, kým pripláva ryba."
+  },
+  {
+   "id": "afrika",
+   "otazka": "Ktorý z týchto vtákov odlieta na zimu do Afriky?",
+   "moznosti": [
+    "Lastovička",
+    "Straka",
+    "Vrabec"
+   ],
+   "preco": "V zime u nás nelieta hmyz, ktorým sa lastovička živí."
+  },
+  {
+   "id": "sojka",
+   "otazka": "Podľa čoho hneď spoznáš sojku?",
+   "moznosti": [
+    "Podľa modrého zrkadielka na krídle",
+    "Podľa červenej hrude",
+    "Podľa zeleného chvosta"
+   ],
+   "preco": "Modré pierka s čiernymi prúžkami nemá žiadny iný náš vták."
+  },
+  {
+   "id": "rychly",
+   "otazka": "Ktorý vták je najrýchlejší?",
+   "moznosti": [
+    "Sokol sťahovavý",
+    "Orol skalný",
+    "Lastovička"
+   ],
+   "preco": "Keď sa vrhá na korisť, letí rýchlejšie než 300 kilometrov za hodinu."
+  },
+  {
+   "id": "duby",
+   "otazka": "Ako pomáha sojka lesu?",
+   "moznosti": [
+    "Zabudne na zahrabané žalude a vyrastú duby",
+    "Zalieva mladé stromy",
+    "Odháňa srnky"
+   ],
+   "preco": "Na zimu si ich schová veľmi veľa a všetky nikdy nenájde."
+  },
+  {
+   "id": "hlava",
+   "otazka": "Prečo otáča sova hlavu tak ďaleko?",
+   "moznosti": [
+    "Očami pohnúť nevie",
+    "Bolí ju krk",
+    "Chce nás vystrašiť"
+   ],
+   "preco": "Oči má veľké a pevne uložené, preto sa pozerá celou hlavou."
+  },
+  {
+   "id": "bocian",
+   "otazka": "Čo robí bocian namiesto spevu?",
+   "moznosti": [
+    "Klope zobákom",
+    "Hvízda",
+    "Húka"
+   ],
+   "preco": "Páry sa klopaním vítajú na hniezde."
+  }
+ ]
+}

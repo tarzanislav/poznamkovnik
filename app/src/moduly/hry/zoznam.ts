@@ -43,6 +43,7 @@ export const HRY: readonly Hra[] = [
   { id: 'hydraulika', kategoria: 'objavuj', odtien: 215, nahrada: 'symbol-koleso', nacitaj: () => import('./hydraulika/Hra.svelte').then(hra) },
   { id: 'genetik', kategoria: 'objavuj', odtien: 318, nahrada: 'symbol-biologia', nacitaj: () => import('./genetik/Hra.svelte').then(hra), samostatna: true },
   { id: 'meteorolog', kategoria: 'objavuj', odtien: 226, nahrada: 'symbol-pocasie', nacitaj: () => import('./meteorolog/Hra.svelte').then(hra), samostatna: true },
+  { id: 'ornitolog', kategoria: 'objavuj', odtien: 96, nahrada: 'symbol-sova', nacitaj: () => import('./ornitolog/Hra.svelte').then(hra), samostatna: true },
   { id: 'astronom', kategoria: 'objavuj', odtien: 262, nahrada: 'symbol-mesiac', nacitaj: () => import('./astronom/Hra.svelte').then(hra), samostatna: true },
   { id: 'rastliny', kategoria: 'objavuj', odtien: 128, nahrada: 'symbol-hubarcenie', nacitaj: () => import('./rastliny/Hra.svelte').then(hra), samostatna: true },
   { id: 'robot', kategoria: 'objavuj', odtien: 190, nahrada: 'symbol-informatika', nacitaj: () => import('./robot/Hra.svelte').then(hra), samostatna: true },

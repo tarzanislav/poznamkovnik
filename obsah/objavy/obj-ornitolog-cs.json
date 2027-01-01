@@ -1,0 +1,418 @@
+{
+ "vtaky": {
+  "sykorka": {
+   "nazov": "Sýkora koňadra",
+   "znaky": "Černá hlava, bílé tváře a černý pruh přes žluté břicho.",
+   "potrava": "V létě housenky a jiný hmyz, v zimě semena a lůj.",
+   "kedy": "Celý rok.",
+   "pravda": "Jeden pár nanosí mláďatům za jaro tisíce housenek."
+  },
+  "belasa": {
+   "nazov": "Sýkora modřinka",
+   "znaky": "Modrá čepička, bílá tvář s tmavým proužkem přes oko a žluté břicho.",
+   "potrava": "Drobný hmyz a jeho vajíčka, v zimě semena.",
+   "kedy": "Celý rok.",
+   "pravda": "Váží asi 11 gramů a při hledání hmyzu visí na větvičkách i hlavou dolů."
+  },
+  "vrabec": {
+   "nazov": "Vrabec domácí",
+   "znaky": "Sameček má šedé temeno, hnědé boky hlavy a černou náprsenku. Samička je hnědošedá.",
+   "potrava": "Semena a obilí, mláďata krmí hmyzem.",
+   "kedy": "Celý rok.",
+   "pravda": "Žije skoro všude, kde bydlí lidé, a rád se koupe v prachu."
+  },
+  "drozd": {
+   "nazov": "Kos černý",
+   "znaky": "Sameček je černý, zobák a kroužek kolem oka má oranžově žluté. Samička je hnědá.",
+   "potrava": "Žížaly, hmyz a bobule.",
+   "kedy": "Celý rok, část odlétá na zimu na jih.",
+   "pravda": "Kdysi žil jen v lesích, dnes zpívá i uprostřed měst."
+  },
+  "cervienka": {
+   "nazov": "Červenka obecná",
+   "znaky": "Oranžová tvář a hruď, hnědý hřbet a velké tmavé oči.",
+   "potrava": "Hmyz, pavouci a červi, v zimě i bobule.",
+   "kedy": "Celý rok, část odlétá na zimu na jih.",
+   "pravda": "Zpívá i na podzim a v zimě, a to samečci i samičky."
+  },
+  "stehlik": {
+   "nazov": "Stehlík obecný",
+   "znaky": "Červená tvář, černobílá hlava a žlutý pruh na křídle.",
+   "potrava": "Semena bodláků a jiných bylin.",
+   "kedy": "Celý rok.",
+   "pravda": "Tenkým zobákem vytáhne semínka i z pichlavého bodláku."
+  },
+  "pinka": {
+   "nazov": "Pěnkava obecná",
+   "znaky": "Sameček má šedomodré temeno, rezavě růžovou hruď a dva bílé pruhy na křídle.",
+   "potrava": "Semena, bukvice a hmyz.",
+   "kedy": "Celý rok, mnohé odlétají na zimu na jih.",
+   "pravda": "Latinské jméno coelebs znamená svobodný: samičky odlétají častěji, samečci zůstávají sami."
+  },
+  "straka": {
+   "nazov": "Straka obecná",
+   "znaky": "Černobílá, dlouhý ocas se jí leskne dozelena a domodra.",
+   "potrava": "Hmyz, červi, bobule, vajíčka i zbytky jídla.",
+   "kedy": "Celý rok.",
+   "pravda": "Hnízdo si staví z větviček a dává mu i střechu."
+  },
+  "sojka": {
+   "nazov": "Sojka obecná",
+   "znaky": "Růžovohnědá s černým vousem a modrým proužkovaným zrcátkem na křídle.",
+   "potrava": "Žaludy, bukvice a hmyz, občas vajíčka.",
+   "kedy": "Celý rok.",
+   "pravda": "Na zimu zahrabává žaludy. Na některé zapomene a vyrostou z nich duby."
+  },
+  "datel": {
+   "nazov": "Strakapoud velký",
+   "znaky": "Černobílý, pod ocasem červený. Sameček má červenou skvrnu i v týle.",
+   "potrava": "Larvy hmyzu ze dřeva, v zimě semena ze šišek.",
+   "kedy": "Celý rok.",
+   "pravda": "Když bubnuje, nehledá potravu. Ohlašuje, že tohle území je jeho."
+  },
+  "brhlik": {
+   "nazov": "Brhlík lesní",
+   "znaky": "Šedomodrý hřbet, oranžové břicho a černý proužek přes oko.",
+   "potrava": "Hmyz a pavouci z kůry, semena a oříšky.",
+   "kedy": "Celý rok.",
+   "pravda": "Po kmeni umí lézt i hlavou dolů. Vchod do dutiny si zmenší blátem."
+  },
+  "kukucka": {
+   "nazov": "Kukačka obecná",
+   "znaky": "Šedá, proužkované břicho jako krahujec a žlutý kroužek kolem oka.",
+   "potrava": "Housenky, i ty chlupaté, kterým se jiní ptáci vyhýbají.",
+   "kedy": "Od dubna do konce léta, zimuje v Africe.",
+   "pravda": "Hnízdo si nestaví. Vejce snese jinému ptákovi a ten její mládě vychová."
+  },
+  "sova": {
+   "nazov": "Puštík obecný",
+   "znaky": "Velká kulatá hlava, černé oči a skvrnité peří jako kůra stromu.",
+   "potrava": "Myši, hraboši a jiní drobní živočichové.",
+   "kedy": "Celý rok, přes den spí na větvi.",
+   "pravda": "Očima pohnout neumí, zato hlavu otočí až o tři čtvrtiny kruhu."
+  },
+  "kacica": {
+   "nazov": "Kachna divoká",
+   "znaky": "Kačer má zelenou hlavu a bílý kroužek na krku, samička je hnědá. Oběma se na křídle leskne modré zrcátko.",
+   "potrava": "Vodní rostliny, semena, plži a hmyz.",
+   "kedy": "Celý rok.",
+   "pravda": "Nahlas kváká samička. Kačer se ozývá mnohem tišeji."
+  },
+  "labut": {
+   "nazov": "Labuť velká",
+   "znaky": "Bílá, dlouhý krk a oranžový zobák s černým hrbolem.",
+   "potrava": "Vodní rostliny, na které dosáhne dlouhým krkem.",
+   "kedy": "Celý rok.",
+   "pravda": "Patří k nejtěžším ptákům, kteří umějí létat. Samec váží i přes 10 kilogramů."
+  },
+  "volavka": {
+   "nazov": "Volavka popelavá",
+   "znaky": "Vysoká a šedá, černý pruh za okem a dlouhý žlutý zobák.",
+   "potrava": "Ryby, žáby, hmyz a hraboši.",
+   "kedy": "Celý rok, část odlétá na zimu na jih.",
+   "pravda": "Při letu má krk složený do písmene S. Čáp ho má natažený."
+  },
+  "rybarik": {
+   "nazov": "Ledňáček říční",
+   "znaky": "Zářivě modrý hřbet, oranžové břicho a dlouhý rovný zobák.",
+   "potrava": "Drobné rybky a vodní hmyz.",
+   "kedy": "Celý rok, v zimě u vody, která nezamrzá.",
+   "pravda": "Hnízdí na konci nory, kterou si vyhrabe v hliněném břehu."
+  },
+  "bocian": {
+   "nazov": "Čáp bílý",
+   "znaky": "Bílý, konce křídel má černé, zobák a nohy červené.",
+   "potrava": "Hraboši, žáby, hmyz a žížaly.",
+   "kedy": "Od března do srpna, zimuje v Africe.",
+   "pravda": "Nezpívá. S druhým čápem se vítá klapáním zobáku."
+  },
+  "lastovicka": {
+   "nazov": "Vlaštovka obecná",
+   "znaky": "Tmavě modrý hřbet, červené hrdlo a dlouhý ocas do vidlice.",
+   "potrava": "Hmyz, který chytá za letu.",
+   "kedy": "Od dubna do září, zimuje v Africe.",
+   "pravda": "Hnízdo lepí z hrudek bláta, nejraději ve stáji nebo v kůlně."
+  },
+  "skovranok": {
+   "nazov": "Skřivan polní",
+   "znaky": "Hnědý a čárkovaný s krátkou chocholkou, kterou umí zvednout.",
+   "potrava": "Hmyz, semena a zelené lístky.",
+   "kedy": "Od konce února do podzimu.",
+   "pravda": "Zpívá vysoko ve vzduchu, i několik minut bez přestávky."
+  },
+  "mysiak": {
+   "nazov": "Káně lesní",
+   "znaky": "Hnědý dravec se širokými křídly, který krouží nad poli.",
+   "potrava": "Hraboši a jiní drobní živočichové, i uhynulá zvířata.",
+   "kedy": "Celý rok.",
+   "pravda": "Patří k našim nejhojnějším dravcům. Jeho hlas zní jako mňoukání."
+  },
+  "orol": {
+   "nazov": "Orel skalní",
+   "znaky": "Velký a tmavě hnědý, týl má zlatavý a nohy opeřené až po prsty.",
+   "potrava": "Svišti, zajíci i uhynulá zvířata.",
+   "kedy": "Celý rok, v horách.",
+   "pravda": "Rozpětí křídel má kolem dvou metrů."
+  },
+  "sokol": {
+   "nazov": "Sokol stěhovavý",
+   "znaky": "Šedomodrý hřbet, tmavý vous pod okem a proužkované břicho.",
+   "potrava": "Ptáci, které loví za letu.",
+   "kedy": "Celý rok.",
+   "pravda": "Když se vrhá na kořist, letí rychleji než 300 kilometrů za hodinu. Rychlejší pták není."
+  },
+  "vyr": {
+   "nazov": "Výr velký",
+   "znaky": "Naše největší sova, má oranžové oči a ouška z peří.",
+   "potrava": "Hraboši, ježci, zajíci a ptáci.",
+   "kedy": "Celý rok, přes den odpočívá.",
+   "pravda": "Ouška z peří nejsou uši. Ty má po stranách hlavy schované v peří."
+  }
+ },
+ "ulohy": {
+  "volavka": {
+   "zadanie": "Bude stát v mělké vodě a čekat na ryby.",
+   "preco": "Na dlouhých nohách zůstane peří suché a dlouhý zobák rybu bleskově chytí."
+  },
+  "datel": {
+   "zadanie": "Bude lézt po kmeni a vybírat larvy ze dřeva.",
+   "preco": "Dva prsty nahoru a dva dolů ho udrží na kůře a zobák vyseká díru."
+  },
+  "kacica": {
+   "zadanie": "Bude plavat a hledat drobnou potravu ve vodě.",
+   "preco": "Blány mezi prsty jsou jako vesla a plochý zobák vodu procedí."
+  },
+  "orol": {
+   "zadanie": "Bude v horách lovit sviště a zajíce.",
+   "preco": "Drápy kořist pevně uchopí a zahnutý zobák ji rozdělí na kousky."
+  },
+  "vrabec": {
+   "zadanie": "Bude sedět na větvích a louskat semena.",
+   "preco": "Prsty obejmou větvičku a krátký tlustý zobák semínko rozlouskne."
+  },
+  "lastovicka": {
+   "zadanie": "Bude celé hodiny létat a chytat mouchy.",
+   "preco": "Malý zobák se otevře doširoka. Nohy stačí krátké, po zemi skoro nechodí."
+  }
+ },
+ "zobaky": {
+  "dyka": {
+   "nazov": "Dlouhý a špičatý",
+   "preco": "Rychle chytí rybu nebo žábu."
+  },
+  "dlato": {
+   "nazov": "Pevný jako dláto",
+   "preco": "Vyseká díru do dřeva."
+  },
+  "plochy": {
+   "nazov": "Široký a plochý",
+   "preco": "Procedí z vody drobnou potravu."
+  },
+  "hak": {
+   "nazov": "Zahnutý jako hák",
+   "preco": "Rozdělí maso na kousky."
+  },
+  "kuzel": {
+   "nazov": "Krátký a tlustý",
+   "preco": "Rozlouskne semínka."
+  },
+  "kratky": {
+   "nazov": "Malý, otevře se doširoka",
+   "preco": "Chytí hmyz za letu."
+  }
+ },
+ "nohy": {
+  "brod": {
+   "nazov": "Dlouhé a tenké",
+   "preco": "Brodí se vodou a peří zůstane suché."
+  },
+  "splh": {
+   "nazov": "Dva prsty nahoru, dva dolů",
+   "preco": "Udrží se na kolmém kmeni."
+  },
+  "plav": {
+   "nazov": "S plovací blánou",
+   "preco": "Veslují ve vodě."
+  },
+  "pazur": {
+   "nazov": "S velkými drápy",
+   "preco": "Uchopí kořist."
+  },
+  "konar": {
+   "nazov": "S prsty kolem větvičky",
+   "preco": "Obejmou větvičku a nepustí ji ani ve spánku."
+  },
+  "mala": {
+   "nazov": "Krátké a drobné",
+   "preco": "Stačí ptákovi, který pořád létá."
+  }
+ },
+ "hlasy": {
+  "kukucka": "„Ku-ku“: dva tóny, druhý je nižší. Tak volá sameček.",
+  "sykorka": "„Ci-ci-be“: dva vysoké tóny, pak nižší, a pořád dokola.",
+  "drozd": "Klidné tóny jako z flétny a na konci tiché švitoření.",
+  "vrabec": "„Čim, čim“: krátké čimčarování bez pevného rytmu.",
+  "pinka": "Řada tónů, která rychle klesá a končí krátkou ozdobou.",
+  "skovranok": "Dlouhé trylkování bez přestávky, vysoko ve vzduchu.",
+  "sova": "Dlouhé zahoukání, ticho a potom chvějivé „hu-hu-húúú“.",
+  "vyr": "Hluboké „u-hú“, které se v noci nese daleko.",
+  "datel": "Tohle není hlas. Strakapoud bubnuje zobákem na suchou větev.",
+  "kacica": "„Kvá-kvá-kvá“, každé tišší. Takhle nahlas kváká samička.",
+  "bocian": "Klapání zobáku, které zrychluje a zpomaluje.",
+  "mysiak": "Táhlé „hié“, které klesá a zní jako mňoukání."
+ },
+ "pomoc": [
+  {
+   "id": "krmenie",
+   "nadpis": "Krm jen v zimě",
+   "text": "Když mrzne nebo leží sníh, dej do krmítka slunečnici, ovesné vločky nebo nesolený lůj. Chléb, slané a kořeněné jídlo ptákům škodí."
+  },
+  {
+   "id": "cistota",
+   "nadpis": "Udržuj krmítko čisté",
+   "text": "Sypej raději méně a častěji a staré zbytky vymeť. Krmítko patří tam, kde se k němu nepřikrade kočka."
+  },
+  {
+   "id": "voda",
+   "nadpis": "Dej jim vodu",
+   "text": "Mělká miska s čistou vodou poslouží k pití i ke koupání. Vodu často vyměňuj."
+  },
+  {
+   "id": "budka",
+   "nadpis": "Pověs budku",
+   "text": "Nejlépe na podzim nebo v zimě, aby si ji ptáci do jara našli. Čisti ji, až když v ní nikdo nebydlí."
+  },
+  {
+   "id": "hniezdo",
+   "nadpis": "Hnízdo nech na pokoji",
+   "text": "Nedotýkej se ho a nezdržuj se u něj. Vyrušení rodiče nekrmí a mláďatům je zima."
+  },
+  {
+   "id": "mlada",
+   "nadpis": "Mládě nech na místě",
+   "text": "Opeřené mládě na zemi nebývá opuštěné, rodiče ho krmí. Před autem nebo kočkou ho přenes na blízký keř. Zraněnému pomůže záchranná stanice."
+  }
+ ],
+ "kviz": [
+  {
+   "id": "hniezdo",
+   "otazka": "Který pták si nestaví hnízdo a vejce snese jinému?",
+   "moznosti": [
+    "Kukačka",
+    "Vlaštovka",
+    "Čáp"
+   ],
+   "preco": "Cizí rodiče pak vychovají mladou kukačku."
+  },
+  {
+   "id": "bubnovanie",
+   "otazka": "Proč strakapoud bubnuje na suchou větev?",
+   "moznosti": [
+    "Ohlašuje své území",
+    "Hledá v ní larvy",
+    "Brousí si zobák"
+   ],
+   "preco": "Bubnování je jeho píseň. Potravu hledá tišším klováním."
+  },
+  {
+   "id": "kedykrmit",
+   "otazka": "Kdy je dobré ptáky přikrmovat?",
+   "moznosti": [
+    "V zimě, když mrzne nebo leží sníh",
+    "Celé léto",
+    "Na jaře, když mají mláďata"
+   ],
+   "preco": "V zimě se potrava hledá těžko. Mláďata potřebují hmyz, ne semena."
+  },
+  {
+   "id": "nekrmit",
+   "otazka": "Co do krmítka nepatří?",
+   "moznosti": [
+    "Slaný chléb",
+    "Slunečnicová semínka",
+    "Nesolený lůj"
+   ],
+   "preco": "Sůl ptákům škodí a chléb jim nedá, co v zimě potřebují."
+  },
+  {
+   "id": "mlada",
+   "otazka": "Na zemi sedí opeřené mládě. Co je nejlepší?",
+   "moznosti": [
+    "Nechat ho tam, rodiče jsou poblízku",
+    "Vzít ho domů",
+    "Dát mu chléb"
+   ],
+   "preco": "Mláďata často opouštějí hnízdo dřív, než umějí dobře létat. Rodiče je krmí dál."
+  },
+  {
+   "id": "nohy",
+   "otazka": "Nač jsou volavce dlouhé nohy?",
+   "moznosti": [
+    "Brodí se na nich vodou a peří má suché",
+    "Rychle na nich běhá",
+    "Šplhá na nich po stromech"
+   ],
+   "preco": "Stojí nehybně v mělké vodě a čeká, až připluje ryba."
+  },
+  {
+   "id": "afrika",
+   "otazka": "Který z těchto ptáků odlétá na zimu do Afriky?",
+   "moznosti": [
+    "Vlaštovka",
+    "Straka",
+    "Vrabec"
+   ],
+   "preco": "V zimě u nás nelétá hmyz, kterým se vlaštovka živí."
+  },
+  {
+   "id": "sojka",
+   "otazka": "Podle čeho hned poznáš sojku?",
+   "moznosti": [
+    "Podle modrého zrcátka na křídle",
+    "Podle červené hrudi",
+    "Podle zeleného ocasu"
+   ],
+   "preco": "Modrá pírka s černými proužky nemá žádný jiný náš pták."
+  },
+  {
+   "id": "rychly",
+   "otazka": "Který pták je nejrychlejší?",
+   "moznosti": [
+    "Sokol stěhovavý",
+    "Orel skalní",
+    "Vlaštovka"
+   ],
+   "preco": "Když se vrhá na kořist, letí rychleji než 300 kilometrů za hodinu."
+  },
+  {
+   "id": "duby",
+   "otazka": "Jak pomáhá sojka lesu?",
+   "moznosti": [
+    "Zapomene na zahrabané žaludy a vyrostou duby",
+    "Zalévá mladé stromy",
+    "Odhání srnky"
+   ],
+   "preco": "Na zimu si jich schová velmi mnoho a všechny nikdy nenajde."
+  },
+  {
+   "id": "hlava",
+   "otazka": "Proč puštík otáčí hlavu tak daleko?",
+   "moznosti": [
+    "Očima pohnout neumí",
+    "Bolí ho krk",
+    "Chce nás vystrašit"
+   ],
+   "preco": "Oči má velké a pevně uložené, proto se dívá celou hlavou."
+  },
+  {
+   "id": "bocian",
+   "otazka": "Co dělá čáp místo zpěvu?",
+   "moznosti": [
+    "Klape zobákem",
+    "Píská",
+    "Houká"
+   ],
+   "preco": "Páry se klapáním vítají na hnízdě."
+  }
+ ]
+}

@@ -76,7 +76,9 @@ export const CASTI: readonly Cast[] = [
   // namiesto obrázkov; stiahne ho len ten, kto ho otvorí.
   // Rastliny a huby 66 kB aj s textami v piatich jazykoch: dvadsať rastlín, listy, kôra a plody ôsmich stromov, desať húb a dvadsať podôb
   // krajiny sú kreslené v kóde; ako obrázky by mali vyše 1 MB. Stiahne ich, len kto aktivitu otvorí.
-  { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 905 },
+  // Ornitológ 50 kB aj s textami v piatich jazykoch: stavba 24 vtákov s pierkami, päť krajín v štyroch obdobiach, pohyb a hlasy sú
+  // v kóde; ako obrázky by mali vyše megabajtu a vtáky by sa nehýbali. Stiahne ho, len kto aktivitu otvorí.
+  { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 990 },
   // 36 obrázkov rastlín a 12 ozdôb Záhradky po 256 bodov má 485 kB; na telefóne sú až 200 bodov široké. Človek stiahne len tie,
   // ktoré v jeho záhrade práve sú.
   { nazov: 'obrázky hier', patri: (s) => OBRAZOK_HRY.test(s), strop: 1390 },
