@@ -63,6 +63,13 @@
     font-size: 0.75rem;
     font-weight: 700;
   }
+  /* Na najužšom telefóne dostane dlhšie slovo širšie tlačidlo, aby sa nezlomilo. */
+  @media (max-width: 359px) {
+    button {
+      flex-basis: auto;
+      padding-inline: 2px;
+    }
+  }
   @media (min-width: 900px) {
     .slovo {
       font-size: min(0.8125rem, 15px);
