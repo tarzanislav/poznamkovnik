@@ -5,7 +5,7 @@ import type { TextyHier } from './sk'
 
 export const cs: TextyHier = {
   kategorie: { tvorive: 'Tvořivé', klasika: 'Klasika', logika: 'Logika', karty: 'Karty', pamat: 'Paměť a slova', dvaja: 'Pro dva', staram: 'Naše zahrádka', akonato: 'Jak na to', objavuj: 'Mladý objevitel' },
-  uvod: { rozohrate: 'Pokračuj', hry: 'Hry', vsetky: 'Všechny', druh: 'Druh hry' },
+  uvod: { naposledy: 'Naposledy', skupiny: 'Části Oddechu', rozohrate: 'Pokračuj', hry: 'Hry', vsetky: 'Všechny', druh: 'Druh hry' },
   obal: {
     hrat: 'Hrát',
     novaHra: 'Nová hra',
