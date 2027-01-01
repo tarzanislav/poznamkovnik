@@ -15,7 +15,7 @@
   import Okno from '../../prvky/Okno.svelte'
   import IkonaHry from './IkonaHry.svelte'
   import { konfety, pripojIskry, zhasni } from './iskry'
-  import { obrazok, pripravObrazky, ulozKodHry } from './obrazky'
+  import { obrazok, obrazokHry, pripravObrazky, ulozKodHry } from './obrazky'
   import { malyPohyb } from './pohyb'
   import type { Hra, Hrac, KomponentHry, Stol, Vysledok } from './rozhranie'
   import { htxt } from './texty.svelte'
@@ -105,6 +105,8 @@
     try {
       const Komponent = await hra.nacitaj()
       ulozKodHry()
+      // Pohár z výsledku, aby pri výhre nepreblikol a bol tu aj bez internetu.
+      void pripravObrazky([obrazokHry('vec-pohar') ?? ''])
       zaznam = pokracuje ? zaznam! : { ...zaznam, obtaznost, volby, hraci: idHracov }
       if (!pokracuje) void ulozZaznam(hra, zaznam)
       cakajuce = undefined
