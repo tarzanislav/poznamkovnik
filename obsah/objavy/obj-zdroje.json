@@ -787,10 +787,22 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "Lightning Safety",
+      "nazov": "Lightning Safety: Crouch",
       "kto": "National Weather Service",
-      "odkaz": "https://www.weather.gov/safety/lightning",
-      "overene": "neoverene"
+      "odkaz": "https://www.weather.gov/safety/lightning-crouch",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Lightning Safety Rules",
+      "kto": "NOAA, JetStream",
+      "odkaz": "https://www.noaa.gov/jetstream/lightning/lightning-safety",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Búrky prinášajú riziká",
+      "kto": "Úrad verejného zdravotníctva SR, TASR",
+      "odkaz": "https://www.teraz.sk/import/burky-prinasaju-rizika-pocas-nich/986376-clanok.html",
+      "overene": "2027-01-01"
     },
     {
       "nazov": "Slovenský hydrometeorologický ústav",
@@ -1290,6 +1302,12 @@
     }
   ],
   "rastliny": [
+    {
+      "nazov": "Otravy hubami: príznaky po 6 až 24 hodinách, amanitín poškodzuje pečeň",
+      "kto": "Národné toxikologické informačné centrum, TASR",
+      "odkaz": "https://www.teraz.sk/zdravie/minuly-tyzden-konzultovali-desat-ot/829204-clanok.html",
+      "overene": "2027-01-01"
+    },
     {
       "nazov": "Snowdrop",
       "kto": "Woodland Trust",
