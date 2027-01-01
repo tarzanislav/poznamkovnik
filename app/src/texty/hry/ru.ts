@@ -1337,6 +1337,7 @@ export const ru: TextyHier = {
     pravda: 'Знаешь ли ты?',
     este: 'Ещё не найдена',
     hladatTu: (kde: string) => `Искать здесь: ${kde}`,
+    pohlady: { let: 'В полёте', voda: 'На воде', samicka: 'Самка', pero: 'Перо из крыла' },
     kdeJe: 'Где живёт',
     hlas: 'Послушать голос',
     napodobenina: 'Голоса сделаны из звуков, это подражание, а не записи.',

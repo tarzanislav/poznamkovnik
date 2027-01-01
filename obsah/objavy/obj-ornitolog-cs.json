@@ -302,7 +302,8 @@
     "Vlaštovka",
     "Čáp"
    ],
-   "preco": "Cizí rodiče pak vychovají mladou kukačku."
+   "preco": "Cizí rodiče pak vychovají mladou kukačku.",
+   "obrazok": "vajicka"
   },
   {
    "id": "bubnovanie",
@@ -335,7 +336,7 @@
     "Nesolený lůj"
    ],
    "preco": "Sůl ptákům škodí a chléb jim nedá, co v zimě potřebují.",
-   "obrazok": "vtak-stehlik"
+   "obrazok": "titul-krmidlo"
   },
   {
    "id": "mlada",
@@ -345,7 +346,8 @@
     "Vzít ho domů",
     "Dát mu chléb"
    ],
-   "preco": "Mláďata často opouštějí hnízdo dřív, než umějí dobře létat. Rodiče je krmí dál."
+   "preco": "Mláďata často opouštějí hnízdo dřív, než umějí dobře létat. Rodiče je krmí dál.",
+   "obrazok": "hniezdo"
   },
   {
    "id": "nohy",
@@ -355,7 +357,8 @@
     "Rychle na nich běhá",
     "Šplhá na nich po stromech"
    ],
-   "preco": "Stojí nehybně v mělké vodě a čeká, až připluje ryba."
+   "preco": "Stojí nehybně v mělké vodě a čeká, až připluje ryba.",
+   "obrazok": "vtak-volavka"
   },
   {
    "id": "afrika",
@@ -397,7 +400,7 @@
     "Odhání srnky"
    ],
    "preco": "Na zimu si jich schová velmi mnoho a všechny nikdy nenajde.",
-   "obrazok": "vtak-sojka"
+   "obrazok": "pero"
   },
   {
    "id": "hlava",

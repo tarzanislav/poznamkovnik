@@ -1337,6 +1337,7 @@ export const en: TextyHier = {
     pravda: 'Did you know?',
     este: 'Not found yet',
     hladatTu: (kde: string) => `Look here: ${kde}`,
+    pohlady: { let: 'In flight', voda: 'On the water', samicka: 'Female', pero: 'Wing feather' },
     kdeJe: 'Where it lives',
     hlas: 'Hear its voice',
     napodobenina: 'The voices are imitations made of tones, not recordings.',

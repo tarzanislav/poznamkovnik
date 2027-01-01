@@ -13,7 +13,7 @@ Farebné maľované obrázky k receptom, oddeleniam obchodu, prázdnym obrazovk�
   - 45 časti receptov a jedlá dňa: `kresba-cast-<id>.webp`, 96 bodov.
   - 49 až 56 ročné obdobia: `obdobie-<jar|leto|jesen|zima>-<den|noc>.webp` a k nim `-nahlad` do Nastavení. Hárky 43 a 44 (krajina bez obdobia) už netreba.
   - 46 a 78 členovia rodiny: `clen-<id>.webp`; 82 nástroje a prázdne obrazovky, 84 `kresba-zaciatok-<čie>.webp` a `kresba-prazdne-<čo>.webp`.
-- **Hry, tvorivé veci a náučné aktivity** (hárky 62 až 100) idú ako `hra-<meno>.webp` a ukazuje ich `obrazokHry('<meno>')`. Titulok aktivity je `hra-titul-<id>.webp` (360 bodov, celý viditeľný). Aké meno, veľkosť a najviac koľko bajtov dostane políčko, hovorí tabuľka `ODDYCH` v `scripts/obrazky.py`. Čo sa po narezaní poskladalo ručne (`RUCNE`) alebo čo aplikácia neukazuje (`NEUKAZUJE`), skript nechá tak.
+- **Hry, tvorivé veci a náučné aktivity** (hárky 62 až 104) idú ako `hra-<meno>.webp` a ukazuje ich `obrazokHry('<meno>')`. Titulok aktivity je `hra-titul-<id>.webp` (360 bodov, celý viditeľný). Aké meno, veľkosť a najviac koľko bajtov dostane políčko, hovorí tabuľka `ODDYCH` v `scripts/obrazky.py`. Čo sa po narezaní poskladalo ručne (`RUCNE`) alebo čo aplikácia neukazuje (`NEUKAZUJE`), skript nechá tak.
 - Čo sa pohybuje, mení farbu alebo ukazuje stav, kreslí ďalej kód; namaľovaný obrázok je predmet, ktorý v ňom stojí. Keď sa obrázok nenačíta, ostane kresba z kódu alebo pokojné miesto a dá sa hrať ďalej.
 - Hárky, ktoré sú už nakreslené, `vyrob.py` neprepisuje (`NAKRESLENE`), ani keď sa zmení poradie receptov.
 

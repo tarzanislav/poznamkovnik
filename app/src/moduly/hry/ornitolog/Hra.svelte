@@ -19,7 +19,7 @@
   import { type IdVtaka, ktoJeTu, OBDOBIA, obdobieDna, type ObsahOrnitologa, PROSTREDIA, type Prostredie, ULOHY, VTAKY, vtakId } from './vtaky'
 
   type Kde = { readonly druh: 'mapa' | 'hlasy' | 'mieru' | 'kviz' | 'pomoc' } | { readonly druh: 'dennik'; readonly id?: IdVtaka | undefined; /** Odkiaľ sa prišlo; tam sa aj vráti. */ readonly z?: Prostredie } | { readonly druh: 'pozorovanie'; readonly p: Prostredie }
-  void pripravObrazky(['les', 'vtak-sykorka', 'vtak-drozd', 'vtak-kacica', 'vtak-mysiarka', 'vtak-vrabec'].map((m) => obrazokHry(m)!))
+  void pripravObrazky(['les', 'vtak-sykorka', 'titul-spev', 'vtak-kacica', 'titul-kviz', 'titul-krmidlo'].map((m) => obrazokHry(m)!))
   const obsah = new Obsah<ObsahOrnitologa>('ornitolog')
   const t = $derived(htxt().ornitolog)
   let pripravene = $state(obsah.priprav())
@@ -77,10 +77,10 @@
           </button>
         {/each}
       </div>
-      <!-- Maľované vtáky na maľovanej lúke; všetkých päť, aby rad pôsobil ako celok. -->
+      <!-- Maľované obrázky na maľovanej lúke; všetkých päť, aby rad pôsobil ako celok. -->
       <div class="casti" style:--les="url({obrazokHry('les')})">
-        {#each [['dennik', 'sykorka', t.dennik, t.najdenych(najdene, VTAKY.length)], ['hlasy', 'drozd', t.hlasy, ''], ['mieru', 'kacica', t.mieru, t.najdenych(splnene, ULOHY.length)], ['kviz', 'mysiarka', htxt().objavy.kviz, ''], ['pomoc', 'vrabec', t.pomoc, '']] as const as [druh, id, meno, kolko], i (druh)}
-          <button type="button" class="cast" onclick={() => chod({ druh })}><span class="vtak" style:--i={i}><img src={obrazokHry(`vtak-${id}`)} alt="" draggable="false" /></span><span class="meno"><b>{meno}</b>{#if kolko}<i>{kolko}</i>{/if}</span></button>
+        {#each [['dennik', 'vtak-sykorka', t.dennik, t.najdenych(najdene, VTAKY.length)], ['hlasy', 'titul-spev', t.hlasy, ''], ['mieru', 'vtak-kacica', t.mieru, t.najdenych(splnene, ULOHY.length)], ['kviz', 'titul-kviz', htxt().objavy.kviz, ''], ['pomoc', 'titul-krmidlo', t.pomoc, '']] as const as [druh, obraz, meno, kolko], i (druh)}
+          <button type="button" class="cast" onclick={() => chod({ druh })}><span class="vtak" style:--i={i}><img src={obrazokHry(obraz)} alt="" draggable="false" /></span><span class="meno"><b>{meno}</b>{#if kolko}<i>{kolko}</i>{/if}</span></button>
         {/each}
       </div>
     {:else if kde.druh === 'pozorovanie'}

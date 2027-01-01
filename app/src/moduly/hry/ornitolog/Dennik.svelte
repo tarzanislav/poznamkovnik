@@ -17,6 +17,12 @@
   let id = $state(untrack(() => otvoreny))
   const ma = (x: string) => zbierka.ma('ornitolog', x)
   const v = $derived(vtakId(id))
+
+  /** Ako vyzerá inokedy: v letku, na vode, samička, pierko. */
+  const INOKEDY: Readonly<Partial<Record<IdVtaka, readonly (readonly [obrazok: string, popis: keyof typeof t.pohlady])[]>>> = {
+    bocian: [['let-bocian', 'let']], lastovicka: [['let-lastovicka', 'let']], skovranok: [['let-skovranok', 'let']], mysiak: [['let-mysiak', 'let']], orol: [['let-orol', 'let']], sokol: [['let-sokol', 'let']],
+    kacica: [['voda-kacica', 'voda'], ['kacica-samica', 'samicka']], sojka: [['pero', 'pero']],
+  }
 </script>
 
 <div class="dennik">
@@ -42,8 +48,9 @@
   {@const je = ma(v.id)}
   <Okno nadpis={je ? o.nazov : t.este} zavri={() => (id = undefined)}>
     <div class="karta">
-      <figure class:je class:lucka={je && VSETCI} style:--les="url({obrazokHry('les')})">{#key v.id}<Vtak id={v.id} tien={!je} popis={je ? o.nazov : ''} />{/key}</figure>
+      <figure class:je class:lucka={je && VSETCI} class:jazero={v.id === 'labut'} style:--les="url({obrazokHry('les')})">{#key v.id}<Vtak id={v.id} tien={!je} popis={je ? o.nazov : ''} />{/key}</figure>
       {#if je}
+        {#if INOKEDY[v.id]}<ul class="inokedy">{#each INOKEDY[v.id]! as [obrazok, popis] (obrazok)}<li><img src={obrazokHry(obrazok)} alt="" loading="lazy" draggable="false" /><span>{t.pohlady[popis]}</span></li>{/each}</ul>{/if}
         <p class="latin" lang="la">{v.latin}</p>
         <p class="pravda"><b>{t.pravda}</b> {o.pravda}</p>
       {/if}
@@ -62,6 +69,28 @@
 {/if}
 
 <style>
+  .inokedy {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+  .inokedy li {
+    display: grid;
+    gap: 2px;
+    justify-items: center;
+    width: 128px;
+    padding: 8px 8px 6px;
+    border-radius: 16px;
+    background: var(--papier-2);
+    color: var(--text-2);
+    font-size: 0.875rem;
+  }
+  .inokedy img {
+    width: 104px;
+    height: 78px;
+    object-fit: contain;
+    filter: var(--cf);
+  }
   .dennik {
     display: grid;
     gap: 12px;
@@ -158,6 +187,12 @@
     height: 172px;
     padding-bottom: 12px;
     background: var(--les) 50% 62% / cover #cfe3b4;
+  }
+  /* Labuť je namaľovaná na hladine, pod ňou preto je voda. */
+  figure.lucka.jazero {
+    background:
+      linear-gradient(transparent 60%, rgb(160 208 222 / 0.96) 60.5%, rgb(104 168 192) 76%, rgb(66 132 164)),
+      var(--les) 50% 62% / cover #cfe3b4;
   }
   :global([data-rezim='noc']) figure.lucka {
     background-color: #6f8a78;

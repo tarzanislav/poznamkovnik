@@ -302,7 +302,8 @@
     "Schwalbe",
     "Storch"
    ],
-   "preco": "Die fremden Eltern ziehen dann den jungen Kuckuck groß."
+   "preco": "Die fremden Eltern ziehen dann den jungen Kuckuck groß.",
+   "obrazok": "vajicka"
   },
   {
    "id": "bubnovanie",
@@ -335,7 +336,7 @@
     "Ungesalzener Talg"
    ],
    "preco": "Salz schadet Vögeln, und Brot gibt ihnen nicht, was sie im Winter brauchen.",
-   "obrazok": "vtak-stehlik"
+   "obrazok": "titul-krmidlo"
   },
   {
    "id": "mlada",
@@ -345,7 +346,8 @@
     "Ihn nach Hause mitnehmen",
     "Ihm Brot geben"
    ],
-   "preco": "Junge verlassen das Nest oft, bevor sie gut fliegen können. Die Eltern füttern sie weiter."
+   "preco": "Junge verlassen das Nest oft, bevor sie gut fliegen können. Die Eltern füttern sie weiter.",
+   "obrazok": "hniezdo"
   },
   {
    "id": "nohy",
@@ -355,7 +357,8 @@
     "Er rennt damit schnell",
     "Er klettert damit auf Bäume"
    ],
-   "preco": "Er steht still im flachen Wasser und wartet, bis ein Fisch vorbeischwimmt."
+   "preco": "Er steht still im flachen Wasser und wartet, bis ein Fisch vorbeischwimmt.",
+   "obrazok": "vtak-volavka"
   },
   {
    "id": "afrika",
@@ -397,7 +400,7 @@
     "Er vertreibt Rehe"
    ],
    "preco": "Für den Winter versteckt er sehr viele und findet nie alle wieder.",
-   "obrazok": "vtak-sojka"
+   "obrazok": "pero"
   },
   {
    "id": "hlava",

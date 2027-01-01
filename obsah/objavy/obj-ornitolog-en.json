@@ -302,7 +302,8 @@
     "Swallow",
     "Stork"
    ],
-   "preco": "The other parents then raise the young cuckoo."
+   "preco": "The other parents then raise the young cuckoo.",
+   "obrazok": "vajicka"
   },
   {
    "id": "bubnovanie",
@@ -335,7 +336,7 @@
     "Unsalted suet"
    ],
    "preco": "Salt harms birds and bread does not give them what they need in winter.",
-   "obrazok": "vtak-stehlik"
+   "obrazok": "titul-krmidlo"
   },
   {
    "id": "mlada",
@@ -345,7 +346,8 @@
     "Take it home",
     "Give it bread"
    ],
-   "preco": "Chicks often leave the nest before they can fly well. Their parents keep feeding them."
+   "preco": "Chicks often leave the nest before they can fly well. Their parents keep feeding them.",
+   "obrazok": "hniezdo"
   },
   {
    "id": "nohy",
@@ -355,7 +357,8 @@
     "Running fast",
     "Climbing trees"
    ],
-   "preco": "It stands still in shallow water and waits for a fish to swim by."
+   "preco": "It stands still in shallow water and waits for a fish to swim by.",
+   "obrazok": "vtak-volavka"
   },
   {
    "id": "afrika",
@@ -397,7 +400,7 @@
     "It chases deer away"
    ],
    "preco": "It hides a great many for winter and never finds them all.",
-   "obrazok": "vtak-sojka"
+   "obrazok": "pero"
   },
   {
    "id": "hlava",

@@ -1340,6 +1340,7 @@ export const sk = {
     pravda: 'Vieš, že…',
     este: 'Ešte nenájdený',
     hladatTu: (kde: string) => `Hľadať: ${kde}`,
+    pohlady: { let: 'V letku', voda: 'Na hladine', samicka: 'Samička', pero: 'Pierko z krídla' },
     kdeJe: 'Kde žije',
     hlas: 'Vypočuť hlas',
     napodobenina: 'Hlasy sú napodobeniny z tónov, nie nahrávky.',

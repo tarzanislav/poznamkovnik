@@ -62,10 +62,10 @@ TITULY = {"krtko": "krtko", "slova": "slovo", "styri-v-rade": "styri", "volne-po
 #: Po narezaní ručne poskladané alebo prefarbené pre pohyb a presnú polohu; skript ich neprepisuje.
 RUCNE = {f"hydro-{x}" for x in ("auto", "bremeno", "hadica", "nadrz", "plosina", "poistny", "pumpa", "tlakomer", "valec", "ventil")} | {
     "obvod-led", "obvod-led-svieti", "obvod-odpor", "obvod-vrtula", "robot-debna", "hra-stol", "hra-karty", "hra-luka", "karta-rub"}
-#: Políčka hárkov 62 až 100, ktoré aplikácia neukazuje: nahradili ich diely alebo je kresba v kóde presnejšia.
+#: Políčka hárkov 62 až 104, ktoré aplikácia neukazuje: nahradili ich diely alebo je kresba v kóde presnejšia.
 NEUKAZUJE = {"hydro-koleno", "hydro-piest", "obvod-vypinac", "obvod-vypinac-zapnuty", "nalez-noha", "nalez-rebra", "nalez-chvost",
     "oblak-dazdovy", "oblak-kopky", "oblak-riasa", "oblak-sloha", "pocasie-vlocka",
-    "had-hlava", "hra-zahrada-den", "hra-zahrada-noc", "hra-dielna",
+    "had-hlava", "ovocie-kosik", "hra-zahrada-den", "hra-zahrada-noc", "hra-dielna",
     "lopticka", "rampa", "pruzina", "trampolina", "koleso", "vetrak", "kocka", "kladka", "balonik", "tlacidlo", "kosik", "raketka"}
 #: Pozadia Oddychu: meno v aplikácii.
 POZADIA_ODDYCHU = {"objav-obloha": "hra-obloha", "objav-nalezisko": "hra-nalezisko", "objav-les": "hra-les"}

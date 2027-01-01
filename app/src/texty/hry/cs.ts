@@ -1337,6 +1337,7 @@ export const cs: TextyHier = {
     pravda: 'Víš, že…',
     este: 'Ještě nenalezený',
     hladatTu: (kde: string) => `Hledat: ${kde}`,
+    pohlady: { let: 'V letu', voda: 'Na hladině', samicka: 'Samička', pero: 'Pírko z křídla' },
     kdeJe: 'Kde žije',
     hlas: 'Poslechnout hlas',
     napodobenina: 'Hlasy jsou napodobeniny z tónů, ne nahrávky.',
