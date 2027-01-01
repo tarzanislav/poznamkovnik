@@ -98,9 +98,4 @@
     height: 38px;
     filter: drop-shadow(0 1px 2px oklch(0% 0 0 / 0.22));
   }
-  @media (prefers-reduced-motion: reduce) {
-    .pastelka span {
-      transition: none;
-    }
-  }
 </style>

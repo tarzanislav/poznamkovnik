@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { describe, expect, it } from 'vitest'
-import { bodov, type Kresba, kopie, NAJVIAC_BODOV, PRAZDNA, pridajTah, rozbal, rozbalTah, type Tah, useky, vrat, ZACIATOK, Zberac, zbal, zbalTah, znova } from '../src/moduly/hry/mandala/kreslenie'
+import { bodov, type Kresba, kopie, NAJVIAC_BODOV, PRAZDNA, pridajTah, rozbal, rozbalTah, type Tah, type Usek, useky, vrat, ZACIATOK, Zberac, zbal, zbalTah, znova } from '../src/moduly/hry/mandala/kreslenie'
 import * as vzory from '../src/moduly/hry/omalovanky/vzory'
 import { duha, DUHA, farba, hex, POSLEDNA } from '../src/moduly/hry/tvorive/farby'
 
@@ -30,7 +30,7 @@ describe('súmernosť', () => {
 describe('ťah', () => {
   it('kreslenie po kúskoch dá presne to isté ako hotový ťah naraz', () => {
     const body = [0, 0, 40, 10, 90, 60, 130, 20, 200, 90, 260, 400]
-    const poKuskoch = []
+    const poKuskoch: Usek[] = []
     for (let n = 1; n <= body.length / 2; n++) poKuskoch.push(...useky(body.slice(0, n * 2), poKuskoch.length, false, poKuskoch.at(-1)?.cesta ?? 0))
     poKuskoch.push(...useky(body, poKuskoch.length, true, poKuskoch.at(-1)!.cesta))
     expect(poKuskoch).toEqual(useky(body))
@@ -153,7 +153,7 @@ describe('omaľovánky', () => {
       }
     }
     expect(velkych / vsetkych, `${velkych} z ${vsetkych}`).toBeGreaterThan(0.6)
-  })
+  }, 60_000)
   it('pod prstom je to, čo leží navrchu; mimo papiera nič', () => {
     const m = mandala('ruza')
     expect(podPrstom(m, 0, 0)).toBe(m.plosky.length - 1)

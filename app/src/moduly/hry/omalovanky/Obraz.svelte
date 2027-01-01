@@ -69,8 +69,9 @@
     touch-action: manipulation;
   }
   .zive path {
-    outline: none;
-    transition: fill 160ms ease-out;
+    /* Obdĺžnik okolo plôšky by mýlil, fokus ukazuje jej obrys (.vyber). */
+    outline-color: transparent;
+    transition: fill var(--rychlo) var(--krivka);
   }
   .vyber {
     display: none;
@@ -83,10 +84,5 @@
   }
   .zive:has(:focus-visible) .vyber {
     display: block;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .zive path {
-      transition: none;
-    }
   }
 </style>
