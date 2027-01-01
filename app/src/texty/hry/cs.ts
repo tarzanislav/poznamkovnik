@@ -311,6 +311,7 @@ export const cs: TextyHier = {
     prehra: 'Had si zdříml',
   },
   mahjong: {
+    obrazky: ['autobus', 'kolo', 'beruška', 'duha', 'dinosaurus', 'divadlo', 'kakao', 'kostky', 'kůň', 'kufr', 'letadlo', 'liška', 'šaty', 'panda', 'pláž', 'drak', 'raketa', 'pizza', 'slon', 'stan', 'míč', 'tučňák', 'včela', 'medaile', 'paleta s barvami', 'kytice', 'kytara a buben', 'košík s houbami', 'šachy', 'popcorn', 'hrad', 'srdce', 'žába', 'dort', 'prasátko', 'slunečnice'],
     ostava: 'Zbývá',
     ziadnaDvojica: 'Žádná volná dvojice už není. Zamíchej kameny.',
     kamen: (obraz) => `Kámen ${obraz}`,
@@ -369,7 +370,6 @@ export const cs: TextyHier = {
   pexeso: {
     dvojice: 'Dvojice',
     karta: (n) => `Karta ${n}`,
-    obrazok: (n) => `obrázek ${n}`,
     zakryta: 'zakrytá',
     najdena: 'nalezená',
   },
