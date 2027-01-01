@@ -4,7 +4,7 @@
 import { sPoctom } from '../mnozne'
 
 export const sk = {
-  kategorie: { tvorive: 'Tvorivé', klasika: 'Klasika', logika: 'Logika', karty: 'Karty', pamat: 'Pamäť a slová', dvaja: 'Pre dvoch', staram: 'Naša záhradka' },
+  kategorie: { tvorive: 'Tvorivé', klasika: 'Klasika', logika: 'Logika', karty: 'Karty', pamat: 'Pamäť a slová', dvaja: 'Pre dvoch', staram: 'Naša záhradka', akonato: 'Ako na to', objavuj: 'Mladý objaviteľ' },
   uvod: { rozohrate: 'Pokračuj', hry: 'Hry', vsetky: 'Všetky', druh: 'Druh hry' },
   obal: {
     hrat: 'Hrať',
@@ -303,6 +303,23 @@ export const sk = {
     obrazok: (n: number) => `obrázok ${n}`,
     zakryta: 'zakrytá',
     najdena: 'nájdená',
+  },
+  objavy: {
+    ako: 'Ako na to',
+    zdroje: 'Odkiaľ to vieme',
+    spravne: 'Správne.',
+    skoro: 'Skoro.',
+    dalej: 'Ďalej',
+    vysledok: 'Výsledok',
+    esteRaz: 'Ešte raz',
+    hotovo: 'Hotovo',
+    novy: 'Nový objav!',
+    zbierka: 'Moje objavy',
+    kviz: 'Kvíz',
+    nestiahlo: 'Toto sa prvýkrát otvorí len s internetom. Skús to znova.',
+    otazka: (n: number, z: number) => `Otázka ${n} z ${z}`,
+    skore: (n: number, z: number) => `Správne ${n} z ${z}`,
+    objavene: (n: number, z: number) => `Objavené ${n} z ${z}`,
   },
   tvorive: {
     ako: 'Ako na to',

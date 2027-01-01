@@ -273,10 +273,11 @@
     /* Tvorenie a záhradka vedľa seba, kartičky ostanú rovnako široké ako pri hrách. */
     .mimo {
       display: flex;
-      gap: var(--m-4);
+      flex-wrap: wrap;
+      gap: var(--m-5) var(--m-4);
     }
     .mimo section {
-      flex: 0 1 calc(var(--kusov) * 16.1rem + (var(--kusov) - 1) * var(--m-4));
+      flex: 0 1 min(100%, calc(var(--kusov) * 16.1rem + (var(--kusov) - 1) * var(--m-4)));
     }
     .mimo section + section {
       margin-top: 0;

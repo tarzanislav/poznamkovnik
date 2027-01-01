@@ -4,7 +4,7 @@ import { tvarDvoch } from '../mnozne'
 import type { TextyHier } from './sk'
 
 export const en: TextyHier = {
-  kategorie: { tvorive: 'Creative', klasika: 'Classics', logika: 'Logic', karty: 'Cards', pamat: 'Memory and words', dvaja: 'For two', staram: 'Our garden' },
+  kategorie: { tvorive: 'Creative', klasika: 'Classics', logika: 'Logic', karty: 'Cards', pamat: 'Memory and words', dvaja: 'For two', staram: 'Our garden', akonato: 'How to', objavuj: 'Young explorer' },
   uvod: { rozohrate: 'Pick up where you left off', hry: 'Games', vsetky: 'All', druh: 'Kind of game' },
   obal: {
     hrat: 'Play',
@@ -302,6 +302,23 @@ export const en: TextyHier = {
     obrazok: (n) => `picture ${n}`,
     zakryta: 'face down',
     najdena: 'found',
+  },
+  objavy: {
+    ako: 'How it works',
+    zdroje: 'How we know this',
+    spravne: 'Correct.',
+    skoro: 'Almost.',
+    dalej: 'Next',
+    vysledok: 'Result',
+    esteRaz: 'Once more',
+    hotovo: 'Done',
+    novy: 'New discovery!',
+    zbierka: 'My discoveries',
+    kviz: 'Quiz',
+    nestiahlo: 'You need the internet to open this the first time. Try again.',
+    otazka: (n, z) => `Question ${n} of ${z}`,
+    skore: (n, z) => `${n} of ${z} correct`,
+    objavene: (n, z) => `${n} of ${z} discovered`,
   },
   tvorive: {
     ako: 'How it works',

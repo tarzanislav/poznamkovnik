@@ -5,7 +5,7 @@
 import type { Component } from 'svelte'
 
 /** Oddych, ktorý nie je hra: na úvode je nad hrami a výber kategórie hier sa ho netýka. */
-export const KATEGORIE_MIMO = ['tvorive', 'staram'] as const
+export const KATEGORIE_MIMO = ['tvorive', 'staram', 'akonato', 'objavuj'] as const
 export const KATEGORIE_HIER = ['klasika', 'logika', 'karty', 'pamat', 'dvaja'] as const
 export type KategoriaHry = (typeof KATEGORIE_HIER)[number] | (typeof KATEGORIE_MIMO)[number]
 

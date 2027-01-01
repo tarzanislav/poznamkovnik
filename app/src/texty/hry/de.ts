@@ -4,7 +4,7 @@ import { tvarDvoch } from '../mnozne'
 import type { TextyHier } from './sk'
 
 export const de: TextyHier = {
-  kategorie: { tvorive: 'Kreativ', klasika: 'Klassiker', logika: 'Logisch denken', karty: 'Karten', pamat: 'Gedächtnis und Wörter', dvaja: 'Zu zweit', staram: 'Unser Garten' },
+  kategorie: { tvorive: 'Kreativ', klasika: 'Klassiker', logika: 'Logisch denken', karty: 'Karten', pamat: 'Gedächtnis und Wörter', dvaja: 'Zu zweit', staram: 'Unser Garten', akonato: 'So geht’s', objavuj: 'Junge Entdecker' },
   uvod: { rozohrate: 'Weitermachen', hry: 'Spiele', vsetky: 'Alle', druh: 'Art des Spiels' },
   obal: {
     hrat: 'Spielen',
@@ -302,6 +302,23 @@ export const de: TextyHier = {
     obrazok: (n) => `Bild ${n}`,
     zakryta: 'verdeckt',
     najdena: 'gefunden',
+  },
+  objavy: {
+    ako: 'So geht’s',
+    zdroje: 'Woher wir das wissen',
+    spravne: 'Richtig.',
+    skoro: 'Fast.',
+    dalej: 'Weiter',
+    vysledok: 'Ergebnis',
+    esteRaz: 'Noch einmal',
+    hotovo: 'Fertig',
+    novy: 'Neue Entdeckung!',
+    zbierka: 'Meine Entdeckungen',
+    kviz: 'Quiz',
+    nestiahlo: 'Beim ersten Öffnen brauchst du Internet. Versuch es noch einmal.',
+    otazka: (n, z) => `Frage ${n} von ${z}`,
+    skore: (n, z) => `${n} von ${z} richtig`,
+    objavene: (n, z) => `${n} von ${z} entdeckt`,
   },
   tvorive: {
     ako: 'So geht es',

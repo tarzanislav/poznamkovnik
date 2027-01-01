@@ -87,6 +87,8 @@ export const CASTI: readonly Cast[] = [
   { nazov: 'zvieratká, pochvaly a výzvy', patri: (s) => RODINA.test(s), strop: 360 },
   // 169 úloh v piatich jazykoch; jeden človek stiahne jeden jazyk (6 až 7 kB), a to až keď nejakú výzvu má alebo si ju vyberá.
   { nazov: 'úlohy výziev', patri: (s) => /(^|\/)vyzvy-[^/]*\.json$/.test(s), strop: 36 },
+  // Texty náučných aktivít a rád v piatich jazykoch (0031); jeden človek stiahne jeden jazyk tej, ktorú otvorí.
+  { nazov: 'obsah objavov a rád', patri: (s) => /(^|\/)obj-[^/]*\.json$/.test(s), strop: 420 },
 ]
 
 /** Koľko bajtov naozaj príde: text a WebAssembly stlačí Cloudflare (brotli 4), písmo a obrázky už stlačené sú. */

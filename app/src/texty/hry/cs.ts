@@ -4,7 +4,7 @@ import { sPoctom } from '../mnozne'
 import type { TextyHier } from './sk'
 
 export const cs: TextyHier = {
-  kategorie: { tvorive: 'Tvořivé', klasika: 'Klasika', logika: 'Logika', karty: 'Karty', pamat: 'Paměť a slova', dvaja: 'Pro dva', staram: 'Naše zahrádka' },
+  kategorie: { tvorive: 'Tvořivé', klasika: 'Klasika', logika: 'Logika', karty: 'Karty', pamat: 'Paměť a slova', dvaja: 'Pro dva', staram: 'Naše zahrádka', akonato: 'Jak na to', objavuj: 'Mladý objevitel' },
   uvod: { rozohrate: 'Pokračuj', hry: 'Hry', vsetky: 'Všechny', druh: 'Druh hry' },
   obal: {
     hrat: 'Hrát',
@@ -302,6 +302,23 @@ export const cs: TextyHier = {
     obrazok: (n) => `obrázek ${n}`,
     zakryta: 'zakrytá',
     najdena: 'nalezená',
+  },
+  objavy: {
+    ako: 'Jak na to',
+    zdroje: 'Odkud to víme',
+    spravne: 'Správně.',
+    skoro: 'Skoro.',
+    dalej: 'Dál',
+    vysledok: 'Výsledek',
+    esteRaz: 'Ještě jednou',
+    hotovo: 'Hotovo',
+    novy: 'Nový objev!',
+    zbierka: 'Moje objevy',
+    kviz: 'Kvíz',
+    nestiahlo: 'Poprvé se tohle otevře jen s internetem. Zkus to znovu.',
+    otazka: (n, z) => `Otázka ${n} z ${z}`,
+    skore: (n, z) => `Správně ${n} z ${z}`,
+    objavene: (n, z) => `Objeveno ${n} z ${z}`,
   },
   tvorive: {
     ako: 'Jak na to',

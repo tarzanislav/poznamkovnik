@@ -1,0 +1,152 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<!-- Obrazovka náučnej aktivity a rád: hlavička, obsah, ktorý sa posúva alebo vypĺňa celú plochu, a okno „Ako na to“ so zdrojmi. -->
+<script lang="ts">
+  import type { Snippet } from 'svelte'
+  import { spat as krokSpat } from '../../../lib/cesta.svelte'
+  import { txt } from '../../../lib/vzhlad.svelte'
+  import Ikona from '../../../prvky/Ikona.svelte'
+  import Okno from '../../../prvky/Okno.svelte'
+  import IkonaHry from '../IkonaHry.svelte'
+  import { pripojIskry } from '../iskry'
+  import { htxt } from '../texty.svelte'
+  import { nacitajZvuk, uspiZvuky, zvuk } from '../zvuky.svelte'
+  import { nacitajZdroje, type Zdroj } from './obsah.svelte'
+  import { pripravZbierku } from './zbierka.svelte'
+
+  let { id, nazov, podnadpis, spat, pevna = false, sZvukom = true, children }: {
+    id: string
+    /** Nadpis, keď je človek hlbšie; inak názov aktivity. */
+    nazov?: string | undefined
+    podnadpis?: string | undefined
+    /** O úroveň vyššie v aktivite; bez neho sa ide na úvod Oddychu. */
+    spat?: (() => void) | undefined
+    /** Obsah si výšku delí sám (plátno, doska); inak sa celý posúva. */
+    pevna?: boolean
+    sZvukom?: boolean
+    children: Snippet
+  } = $props()
+
+  let ako = $state(false)
+  let zdroje = $state.raw<readonly Zdroj[]>([])
+  void pripravZbierku()
+  void nacitajZvuk()
+  $effect(() => () => uspiZvuky())
+
+  function otvorAko() {
+    ako = true
+    void nacitajZdroje(id).then((z) => (zdroje = z)).catch(() => {})
+  }
+</script>
+
+<div class="objavy">
+  <header>
+    <button class="tl-ikona" aria-label={txt().spolocne.spat} onclick={spat ?? (() => krokSpat('hry'))}><Ikona meno="dozadu" /></button>
+    <div class="nazov"><h1>{nazov ?? htxt().hry[id]!.nazov}</h1>{#if podnadpis}<span class="male tlmene">{podnadpis}</span>{/if}</div>
+    <button class="tl-ikona" aria-label={htxt().objavy.ako} onclick={otvorAko}><Ikona meno="info" /></button>
+    {#if sZvukom}<button class="tl-ikona" aria-label={htxt().obal.zvuk} aria-pressed={zvuk.zapnuty} onclick={zvuk.prepni}><IkonaHry meno={zvuk.zapnuty ? 'zvuk' : 'ticho'} /></button>{/if}
+  </header>
+  <div class="obsah" class:pevna>{@render children()}</div>
+  <canvas class="iskry" {@attach pripojIskry} aria-hidden="true"></canvas>
+</div>
+
+{#if ako}
+  <Okno nadpis={htxt().objavy.ako} zavri={() => (ako = false)}>
+    <ol>{#each htxt().hry[id]!.pravidla as p (p)}<li>{p}</li>{/each}</ol>
+    {#if zdroje.length > 0}
+      <h3>{htxt().objavy.zdroje}</h3>
+      <ul>{#each zdroje as z (z.odkaz)}<li><a href={z.odkaz} target="_blank" rel="noopener noreferrer">{z.nazov}</a><span class="male tlmene">{z.kto}</span></li>{/each}</ul>
+    {/if}
+  </Okno>
+{/if}
+
+<style>
+  .objavy {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    min-height: 0;
+    padding: calc(var(--hore) + 8px) calc(8px + var(--vpravo)) calc(var(--dole) + 8px) calc(8px + var(--vlavo));
+  }
+  header {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 2px;
+    min-height: 52px;
+    padding: 4px;
+    border-radius: 18px;
+    background: var(--papier);
+    box-shadow: var(--hrana), var(--tien-1);
+  }
+  .nazov {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    padding-left: 2px;
+  }
+  h1 {
+    font-size: min(var(--p-4), 6.4vw);
+    line-height: 1.15;
+  }
+  .obsah {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--m-3);
+    width: 100%;
+    max-width: 1080px;
+    min-height: 0;
+    margin-inline: auto;
+    padding: 2px 2px var(--m-4);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .obsah > :global(*) {
+    flex: none;
+  }
+  .pevna {
+    max-width: none;
+    padding: 0;
+    overflow: hidden;
+  }
+  .pevna > :global(*) {
+    flex: 1;
+    min-height: 0;
+  }
+  .iskry {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    width: 100%;
+    height: 100%;
+    filter: var(--cf);
+    pointer-events: none;
+  }
+  ol,
+  ul {
+    display: grid;
+    gap: var(--m-3);
+  }
+  ol {
+    padding-left: 1.4em;
+    list-style: decimal;
+  }
+  ul li {
+    display: grid;
+  }
+  h3 {
+    margin: var(--m-4) 0 var(--m-2);
+    font-size: var(--p-3);
+    font-weight: 620;
+  }
+  @media (min-width: 900px) {
+    .objavy {
+      padding: 14px 20px 16px 8px;
+    }
+  }
+</style>

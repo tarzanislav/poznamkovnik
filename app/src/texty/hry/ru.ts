@@ -4,7 +4,7 @@ import { tvarRu } from '../mnozne'
 import type { TextyHier } from './sk'
 
 export const ru: TextyHier = {
-  kategorie: { tvorive: 'Творчество', klasika: 'Классика', logika: 'Логика', karty: 'Карты', pamat: 'Память и слова', dvaja: 'Для двоих', staram: 'Наш сад' },
+  kategorie: { tvorive: 'Творчество', klasika: 'Классика', logika: 'Логика', karty: 'Карты', pamat: 'Память и слова', dvaja: 'Для двоих', staram: 'Наш сад', akonato: 'Как это сделать', objavuj: 'Юный исследователь' },
   uvod: { rozohrate: 'Продолжить', hry: 'Игры', vsetky: 'Все', druh: 'Вид игры' },
   obal: {
     hrat: 'Играть',
@@ -302,6 +302,23 @@ export const ru: TextyHier = {
     obrazok: (n) => `картинка ${n}`,
     zakryta: 'закрыта',
     najdena: 'найдена',
+  },
+  objavy: {
+    ako: 'Как это работает',
+    zdroje: 'Откуда мы это знаем',
+    spravne: 'Верно.',
+    skoro: 'Почти.',
+    dalej: 'Дальше',
+    vysledok: 'Результат',
+    esteRaz: 'Ещё раз',
+    hotovo: 'Готово',
+    novy: 'Новое открытие!',
+    zbierka: 'Мои открытия',
+    kviz: 'Викторина',
+    nestiahlo: 'Первый раз это откроется только с интернетом. Попробуй ещё раз.',
+    otazka: (n, z) => `Вопрос ${n} из ${z}`,
+    skore: (n, z) => `Верно ${n} из ${z}`,
+    objavene: (n, z) => `Открыто ${n} из ${z}`,
   },
   tvorive: {
     ako: 'Как это работает',
