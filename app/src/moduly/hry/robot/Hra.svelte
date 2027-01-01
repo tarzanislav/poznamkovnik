@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Robot: kocky, kód a hľadanie chýb. Tu je rozcestník, kvíz a okno o jazykoch; úlohu kreslí Uloha.svelte. -->
 <script lang="ts">
+  import { untrack } from 'svelte'
+  import { otvorVrstvu } from '../../../lib/cesta.svelte'
   import Okno from '../../../prvky/Okno.svelte'
   import IkonaHry from '../IkonaHry.svelte'
   import { Obsah, nacitajZdroje, type Zdroj } from '../objavy/obsah.svelte'
@@ -46,6 +48,9 @@
     uklad.hned()
     kde = 'mapa'
   }
+  // Tlačidlo späť v telefóne ide z úlohy alebo kvízu na prehľad, nie preč z aktivity.
+  const hlbsie = $derived(kde !== 'mapa')
+  $effect(() => (hlbsie ? untrack(() => otvorVrstvu(naMapu)) : undefined))
   /** Číslo úlohy v jej časti: kocky, písanie a chyby sa číslujú zvlášť. */
   const cislo = (i: number) => ULOHY.slice(0, i + 1).filter((u) => u.cast === ULOHY[i]!.cast).length
   const CASTI: readonly Cast[] = ['kocky', 'pisem', 'chyby']
@@ -70,7 +75,7 @@
     {:else}
       <section class="harok uvod">
         <div class="obraz"><Scena {ostrov} {dej} trvanie={0} popis={t.uvitanie} /></div>
-        <div class="text">
+        <div class="vedla">
           <h2>{t.uvitanie}</h2>
           <p class="pas" role="img" aria-label={t.hotovych(hotovych, ULOHY.length)}><i style:width="{(hotovych / ULOHY.length) * 100}%"></i></p>
           <p class="cisla male">{t.hotovych(hotovych, ULOHY.length)}</p>
@@ -156,7 +161,7 @@
   .obraz {
     height: clamp(150px, 42vw, 300px);
   }
-  .text {
+  .vedla {
     display: grid;
     gap: 8px;
     align-content: center;
@@ -168,10 +173,10 @@
     line-height: 1.2;
     text-wrap: balance;
   }
-  .text p {
+  .vedla p {
     margin: 0;
   }
-  .text .tl {
+  .vedla .tl {
     display: flex;
   }
   .pas {
