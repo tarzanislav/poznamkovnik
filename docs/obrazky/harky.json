@@ -4257,5 +4257,62 @@
    }
   ],
   "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of TWELVE separate small paintings that will be used as symbols in a family app.\n\nLAYOUT\n- Exactly 4 columns and 3 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of the cell height.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book, but SCULPTURAL: every object is modelled with strong light and shade so that it looks solid, round and three-dimensional, as if you could pick it up. Opaque layers, soft visible brush marks. Not a photo, not a computer 3D render, not glass or plastic, not flat vector, not cartoon, no black outlines.\n- Colour: fresh, joyful and clearly saturated, but natural. These pictures teach children, so every thing has its true shape, its true proportions and its true colours. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left with a bright highlight on the upper left edge, a deep soft shade on the lower right side of the object itself.\n- Shapes: gently simplified and rounded, but correct, with a clear silhouette.\n- Every picture is one compact object or one tight little group; all twelve have the same visual size and weight.\n- They are shown as small as 32 pixels. A child must recognise each one at that size, so use a bold simple silhouette and only a few large details.\n- View: exactly as written in each line; where nothing is written, a slight three-quarter view. A written viewing direction is more important than any other rule. No ground, no cast shadow outside the object, no background shape, no white outline or glow.\n- They stand side by side, so together they must look like one small collection made by one artist: the same thickness, the same roundness, the same light, the same size.\n- They stand on pastel tiles, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or human faces anywhere in the image. Do not imitate the icon of any real company, app or operating system, and no known cartoon character.\n\nTHE TWELVE PICTURES\nTop row, 1st: a Eurasian eagle-owl sitting upright: very big and broad, bright orange eyes, two long ear tufts, tawny feathers with black streaks.\nTop row, 2nd: a white stork gliding, seen from the side and slightly from below: white body, wide wings with black flight feathers, neck stretched forward, long red legs stretched back.\nTop row, 3rd: a barn swallow in flight, seen from the side: long pointed dark blue wings, rusty red throat, cream belly, long forked tail.\nTop row, 4th: a Eurasian skylark hovering and singing with an open beak and raised wings, seen from the side: sandy brown, white belly.\nMiddle row, 1st: a common buzzard circling, seen exactly from below with fully spread broad rounded wings and a short fan-shaped tail: brown body, pale flight feathers with dark tips.\nMiddle row, 2nd: a golden eagle gliding, seen exactly from below with fully spread long broad wings with finger-like tips and a fairly long tail: dark brown, golden head.\nMiddle row, 3rd: a peregrine falcon in flight, seen exactly from below with spread long pointed wings and a narrow tail: pale barred belly, dark head.\nMiddle row, 4th: a male mallard swimming, seen from the side: shiny green head, white neck ring, brown breast, grey body, yellow beak; only the part of the body above the water, a straight lower edge, no water painted.\nBottom row, 1st: a female mallard standing, seen from the side: streaked brown feathers, orange and brown beak, a small blue patch on the wing.\nBottom row, 2nd: a round nest of twigs and moss with four small light blue eggs.\nBottom row, 3rd: five birds' eggs of different sizes lying side by side: a big white one, a greenish one, a blue one, a brown speckled one and a tiny white one with red dots.\nBottom row, 4th: one blue and black barred wing feather of a jay with a fluffy white base, lying diagonally."
+ },
+ {
+  "cislo": 104,
+  "skupina": "Oddych",
+  "druh": "menu",
+  "nazov": "Ovocný sad",
+  "policka": [
+   {
+    "id": "ovocie-cucoriedky",
+    "nazov": "Čučoriedky"
+   },
+   {
+    "id": "ovocie-ceresne",
+    "nazov": "Čerešne"
+   },
+   {
+    "id": "ovocie-jahoda",
+    "nazov": "Jahoda"
+   },
+   {
+    "id": "ovocie-slivka",
+    "nazov": "Slivka"
+   },
+   {
+    "id": "ovocie-citron",
+    "nazov": "Citrón"
+   },
+   {
+    "id": "ovocie-pomaranc",
+    "nazov": "Pomaranč"
+   },
+   {
+    "id": "ovocie-jablko",
+    "nazov": "Jablko"
+   },
+   {
+    "id": "ovocie-hruska",
+    "nazov": "Hruška"
+   },
+   {
+    "id": "ovocie-hrozno",
+    "nazov": "Hrozno"
+   },
+   {
+    "id": "ovocie-ananas",
+    "nazov": "Ananás"
+   },
+   {
+    "id": "ovocie-melon",
+    "nazov": "Melón"
+   },
+   {
+    "id": "ovocie-kosik",
+    "nazov": "Košík na ovocie"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of TWELVE separate small paintings that will be used as symbols in a family app.\n\nLAYOUT\n- Exactly 4 columns and 3 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of the cell height.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book, but SCULPTURAL: every object is modelled with strong light and shade so that it looks solid, round and three-dimensional, as if you could pick it up. Opaque layers, soft visible brush marks. Not a photo, not a computer 3D render, not glass or plastic, not flat vector, not cartoon, no black outlines.\n- Colour: fresh, joyful and clearly saturated, but natural. These pictures teach children, so every thing has its true shape, its true proportions and its true colours. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left with a bright highlight on the upper left edge, a deep soft shade on the lower right side of the object itself.\n- Shapes: gently simplified and rounded, but correct, with a clear silhouette.\n- Every picture is one compact object or one tight little group; all twelve have the same visual size and weight.\n- They are shown as small as 32 pixels. A child must recognise each one at that size, so use a bold simple silhouette and only a few large details.\n- View: exactly as written in each line; where nothing is written, a slight three-quarter view. A written viewing direction is more important than any other rule. No ground, no cast shadow outside the object, no background shape, no white outline or glow.\n- They stand side by side, so together they must look like one small collection made by one artist: the same thickness, the same roundness, the same light, the same size.\n- They stand on pastel tiles, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or human faces anywhere in the image. Do not imitate the icon of any real company, app or operating system, and no known cartoon character.\n\nTHE TWELVE PICTURES\nTop row, 1st: five plump blueberries pressed together into one ROUND ball-like cluster with one small green leaf, frosted blue.\nTop row, 2nd: two shiny red cherries close together forming one ROUND shape, short green stalks and one leaf.\nTop row, 3rd: one very plump, almost ROUND strawberry with a small green crown of leaves and a few pale seeds, seen exactly from the front.\nTop row, 4th: one ROUND dark violet plum with a soft bloom, a visible crease and one small leaf.\nMiddle row, 1st: one plump, almost ROUND yellow lemon with a small tip on the lower left and one green leaf.\nMiddle row, 2nd: one perfectly ROUND orange with fine dimpled peel and one small green leaf.\nMiddle row, 3rd: one ROUND shiny red apple with a short stalk and one green leaf, seen exactly from the front.\nMiddle row, 4th: one short, very wide and ROUND yellow-green pear with an orange blush and a short stalk.\nBottom row, 1st: one bunch of violet grapes pressed into a ROUND ball-like shape with one vine leaf on top.\nBottom row, 2nd: one short, ROUND golden pineapple with a small green crown of leaves.\nBottom row, 3rd: one perfectly ROUND whole watermelon with light and dark green stripes and one round slice-shaped cut showing the red inside with a few black seeds.\nBottom row, 4th: an empty low wide wicker basket seen exactly from the front."
  }
 ]

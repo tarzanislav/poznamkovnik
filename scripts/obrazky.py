@@ -55,15 +55,18 @@ ODDYCH = {
     85: ("hra-titul", 300, 24_000), 86: ("hra-titul", 300, 24_000), 87: ("hra-rada", 300, 26_000), 88: ("hra-rada", 300, 26_000),
     89: ("hra-tvor", 300, 22_000), 90: ("hra-remeslo", 280, 26_000), 91: ("hra-vtak", 300, 18_000), 95: ("hra", 224, 16_000),
     96: ("hra", 224, 16_000), 97: ("hra", 224, 18_000), 98: ("hra", 240, 22_000), 99: ("hra", 256, 22_000), 100: ("hra", 256, 18_000),
+    101: ("hra-titul", 300, 24_000), 102: ("hra", 320, 20_000), 103: ("hra", 320, 20_000), 104: ("hra", 256, 16_000),
 }  # fmt: skip
 #: Id aktivity sa od mena v hárku niekde líši.
 TITULY = {"krtko": "krtko", "slova": "slovo", "styri-v-rade": "styri", "volne-polia": "volne", "robot-cesta": "robot", "ako-na-to": "akonato"}
 #: Po narezaní ručne poskladané alebo prefarbené pre pohyb a presnú polohu; skript ich neprepisuje.
 RUCNE = {f"hydro-{x}" for x in ("auto", "bremeno", "hadica", "nadrz", "plosina", "poistny", "pumpa", "tlakomer", "valec", "ventil")} | {
-    "obvod-led", "obvod-led-svieti", "obvod-odpor", "obvod-vrtula", "robot-debna"}
+    "obvod-led", "obvod-led-svieti", "obvod-odpor", "obvod-vrtula", "robot-debna", "hra-stol", "hra-karty", "hra-luka", "karta-rub"}
 #: Políčka hárkov 62 až 100, ktoré aplikácia neukazuje: nahradili ich diely alebo je kresba v kóde presnejšia.
 NEUKAZUJE = {"hydro-koleno", "hydro-piest", "obvod-vypinac", "obvod-vypinac-zapnuty", "nalez-noha", "nalez-rebra", "nalez-chvost",
-    "oblak-dazdovy", "oblak-kopky", "oblak-riasa", "oblak-sloha", "pocasie-vlocka"}
+    "oblak-dazdovy", "oblak-kopky", "oblak-riasa", "oblak-sloha", "pocasie-vlocka",
+    "had-hlava", "hra-zahrada-den", "hra-zahrada-noc", "hra-dielna",
+    "lopticka", "rampa", "pruzina", "trampolina", "koleso", "vetrak", "kocka", "kladka", "balonik", "tlacidlo", "kosik", "raketka"}
 #: Pozadia Oddychu: meno v aplikácii.
 POZADIA_ODDYCHU = {"objav-obloha": "hra-obloha", "objav-nalezisko": "hra-nalezisko", "objav-les": "hra-les"}
 #: Rastliny a ozdoby Záhradky (0030) sú na telefóne až 200 bodov široké, preto sú väčšie než ostatné ikony.
@@ -197,7 +200,7 @@ def main() -> None:
             cely.thumbnail((POZADIE[0], POZADIE[0]), Image.Resampling.LANCZOS)
             (priecinok / f"{h['policka'][0]['id']}.webp").write_bytes(bajty := webp(cely, POZADIE[1]))
             meno = POZADIA_ODDYCHU.get(h["policka"][0]["id"], h["policka"][0]["id"])
-            if do_aplikacie and meno not in BEZ_OBDOBIA:
+            if do_aplikacie and meno not in BEZ_OBDOBIA | RUCNE | NEUKAZUJE:
                 (KOREN / "app/src/obrazky" / f"{meno}.webp").write_bytes(bajty)
                 if meno.startswith("obdobie-"):
                     nahlad = cely.copy()

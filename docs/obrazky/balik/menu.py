@@ -556,4 +556,18 @@ DOPLNKY_DRUHE = [
         ('vajicka', 'Vtáčie vajíčka', 'five birds\' eggs of different sizes lying side by side: a big white one, a greenish one, a blue one, a brown speckled one and a tiny white one with red dots'),
         ('pero', 'Pierko', 'one blue and black barred wing feather of a jay with a fluffy white base, lying diagonally'),
     ]),
+    ('Ovocný sad', 'naucna', [
+        ('ovocie-cucoriedky', 'Čučoriedky', 'five plump blueberries pressed together into one ROUND ball-like cluster with one small green leaf, frosted blue'),
+        ('ovocie-ceresne', 'Čerešne', 'two shiny red cherries close together forming one ROUND shape, short green stalks and one leaf'),
+        ('ovocie-jahoda', 'Jahoda', 'one very plump, almost ROUND strawberry with a small green crown of leaves and a few pale seeds, seen exactly from the front'),
+        ('ovocie-slivka', 'Slivka', 'one ROUND dark violet plum with a soft bloom, a visible crease and one small leaf'),
+        ('ovocie-citron', 'Citrón', 'one plump, almost ROUND yellow lemon with a small tip on the lower left and one green leaf'),
+        ('ovocie-pomaranc', 'Pomaranč', 'one perfectly ROUND orange with fine dimpled peel and one small green leaf'),
+        ('ovocie-jablko', 'Jablko', 'one ROUND shiny red apple with a short stalk and one green leaf, seen exactly from the front'),
+        ('ovocie-hruska', 'Hruška', 'one short, very wide and ROUND yellow-green pear with an orange blush and a short stalk'),
+        ('ovocie-hrozno', 'Hrozno', 'one bunch of violet grapes pressed into a ROUND ball-like shape with one vine leaf on top'),
+        ('ovocie-ananas', 'Ananás', 'one short, ROUND golden pineapple with a small green crown of leaves'),
+        ('ovocie-melon', 'Melón', 'one perfectly ROUND whole watermelon with light and dark green stripes and one round slice-shaped cut showing the red inside with a few black seeds'),
+        ('ovocie-kosik', 'Košík na ovocie', 'an empty low wide wicker basket seen exactly from the front'),
+    ]),
 ]
