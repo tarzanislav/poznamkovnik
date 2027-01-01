@@ -68,6 +68,8 @@
   let kresliar: Kresliar | undefined
   let pohlad = $state.raw<Pohlad>({ m: 1, x0: 0, y0: 0 })
   let beh = 0
+  let nakreslene = false
+  let rozmerIzby: Velkost | undefined
   /** Kusy, ktoré má človek práve pod prstom, v izbe chýbajú. */
   let zdvihnute: ReadonlySet<number> = new Set()
 
@@ -88,6 +90,9 @@
     // Na hrubom displeji sa kreslí dvojnásobne a zmenší, aby boli hrany hladké; veľké okno má strop.
     ostrost = Math.min(dpr >= 2 ? Math.min(3, dpr) : 2, Math.sqrt(2.3e6 / (w * v)))
     const [W, H] = [Math.round(w * ostrost), Math.round(v * ostrost)]
+    // Na novom plátne a v inak veľkej izbe sa najprv ukážu steny, nábytok pribudne, keď je hotový.
+    if (platno.width !== W || platno.height !== H || rozmerIzby !== izba.velkost) nakreslene = false
+    rozmerIzby = izba.velkost
     for (const c of [spodok, platno, stare, znacky]) if (c.width !== W || c.height !== H) ((c.width = W), (c.height = H))
     if (P?.w !== W || P.h !== H) P = new Platno(W, H, Math.max(2, Math.round(ostrost)))
     const u = umiestni(izba, W, H, 6 * ostrost)
@@ -141,7 +146,6 @@
   }
 
   const snimka = () => new Promise((s) => requestAnimationFrame(s))
-  let nakreslene = false
   /** Dobehne výpočet po kúskoch, aby sa stránka nezasekla; `false`, keď ho medzitým nahradil novší. */
   async function dobehni(g: Generator<undefined, void>, b: number): Promise<boolean> {
     for (let dokedy = performance.now() + 14; !g.next().done; ) {

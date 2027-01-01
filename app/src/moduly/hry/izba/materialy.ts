@@ -334,7 +334,9 @@ export function povrch(l: Latka, x: number, y: number, z: number, nx: number, ny
     case 'latka': {
       const [a, b] = abs(nz) > 0.6 ? [x, y] : [x + y, z]
       nastav(l.f, 0.95 + 0.05 * (1 - no) + (0.1 * (sum(a * 1.3, b * 1.3) - 0.5) + 0.06 * (sum(a * 3.1, b * 0.9) - 0.5)) * kl(px) + 0.06 * (sum(x * 0.07, y * 0.07 + z * 0.06) - 0.5))
-      if (l.g) zmes(l.g, vzorLatky(l.n ?? 0, a, b, px))
+      // Sedací vak: švy medzi dielmi sa zbiehajú hore v strede.
+      const sev = l.n === 7 ? kl((0.75 - abs(mod(Math.atan2(y - 19, x - 40) + 0.26, 1.0472) - 0.5236) * hypot(x - 40, y - 19)) * px + 0.5) * 0.8 : 0
+      if (l.g) zmes(l.g, sev || vzorLatky(l.n ?? 0, a, b, px))
       break
     }
     case 'pletenie': {

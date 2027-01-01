@@ -55,9 +55,15 @@ const naMieste = (k: Kus, x0: number, x1: number, y0: number, y1: number): reado
   const [p, q] = [otoc(x0, y0, k.r, w, d), otoc(x1, y1, k.r, w, d)]
   return [k.a + Math.min(p[0], q[0]), k.a + Math.max(p[0], q[0]), k.b + Math.min(p[1], q[1]), k.b + Math.max(p[1], q[1])]
 }
+const TELESA = new WeakMap<Kus, readonly Kvader[]>()
 export function telesa(k: Kus): readonly Kvader[] {
-  const v = VECI[k.id]
-  return (v.t ?? [[0, v.r[0], 0, v.r[1], 0, v.r[2]] as const]).map(([x0, x1, y0, y1, z0, z1]) => [...naMieste(k, x0, x1, y0, y1), k.z + z0, k.z + z1])
+  let t = TELESA.get(k)
+  if (!t) {
+    const v = VECI[k.id]
+    t = (v.t ?? [[0, v.r[0], 0, v.r[1], 0, v.r[2]] as const]).map(([x0, x1, y0, y1, z0, z1]) => [...naMieste(k, x0, x1, y0, y1), k.z + z0, k.z + z1])
+    TELESA.set(k, t)
+  }
+  return t
 }
 /** Miesta, na ktoré sa dá niečo postaviť. */
 export const plochy = (k: Kus): readonly (readonly [a0: number, a1: number, b0: number, b1: number, z: number])[] => (VECI[k.id].p ?? []).map(([x0, x1, y0, y1, z]) => [...naMieste(k, x0, x1, y0, y1), k.z + z])
@@ -113,20 +119,20 @@ export function zmesti(izba: Izba, k: Kus, okrem: ReadonlySet<number> = new Set(
 
 /** Posunie skupinu a povie, či sa na nové miesto zmestí celá. */
 function skupinaNa(izba: Izba, cleny: ReadonlySet<number>, zmen: (k: Kus, i: number) => Kus): Izba | undefined {
+  // Čo trčí z izby, sa zistí najrýchlejšie.
+  for (const i of cleny) if (!vIzbe(izba.velkost, zmen(izba.kusy[i]!, i))) return undefined
   const kusy = izba.kusy.map((k, i) => (cleny.has(i) ? zmen(k, i) : k))
   const nova = { ...izba, kusy }
   for (const i of cleny) {
     const k = kusy[i]!
-    if (!vIzbe(izba.velkost, k)) return undefined
     if (VECI[k.id].kde === 'male' && opora(kusy, k) === undefined) return undefined
     if (kusy.some((q, j) => !cleny.has(j) && prekaza(k, q))) return undefined
   }
   return nova
 }
 /** Položí kus (aj s tým, čo na ňom stojí) na nové miesto; `undefined`, keď sa tam nezmestí. */
-export function premiestni(izba: Izba, i: number, kam: Kus): Izba | undefined {
+export function premiestni(izba: Izba, i: number, kam: Kus, cleny = skupina(izba.kusy, i)): Izba | undefined {
   const k = izba.kusy[i]!
-  const cleny = skupina(izba.kusy, i)
   if (kam.r !== k.r || cleny.size === 1) return skupinaNa(izba, cleny.size === 1 ? cleny : new Set([i]), (q, j) => (j === i ? kam : q))
   return skupinaNa(izba, cleny, (q, j) => (j === i ? kam : { ...q, a: q.a + kam.a - k.a, b: q.b + kam.b - k.b, z: q.z + kam.z - k.z }))
 }
@@ -137,11 +143,12 @@ const SUSEDIA: readonly (readonly [number, number])[] = Array.from({ length: 41 
 /** Najbližšie voľné miesto do vzdialenosti `dosah`. */
 export function najblizsie(izba: Izba, i: number, kam: Kus, dosah = 40): Izba | undefined {
   const stena = VECI[kam.id].kde === 'stena'
+  const cleny = skupina(izba.kusy, i)
   for (const [x, y] of SUSEDIA) {
     if (Math.hypot(x, y) > dosah) break
     // Na stene sa hľadá po stene a hore-dole.
     const skus = stena ? (kam.r ? { ...kam, b: kam.b + x, z: kam.z + y } : { ...kam, a: kam.a + x, z: kam.z + y }) : { ...kam, a: kam.a + x, b: kam.b + y }
-    const n = premiestni(izba, i, skus)
+    const n = premiestni(izba, i, skus, cleny)
     if (n) return n
   }
   return undefined
@@ -266,16 +273,30 @@ export function pridaj(izba: Izba, id: IdVeci, f?: Farba, blizko?: number): Izba
       }
     }
   }
+  const sam = new Set([i])
   const kStene = v.s === 'skrine' || v.s === 'kuchyna' || v.s === 'kupelna' || v.s === 'spanie'
   if (kStene) {
     for (let b = 0; b + d <= B; b += KROK) {
       for (let x = 0; x < A; x += KROK) for (const q of [x, -x]) {
-        const n = premiestni(s, i, { ...k, a: kratne((A - w) / 2) + q, b })
+        const n = premiestni(s, i, { ...k, a: kratne((A - w) / 2) + q, b }, sam)
         if (n) return n
       }
     }
   }
-  return najblizsie(s, i, { ...k, a: kratne((A - w) / 2), b: kratne((B - d) / 2) }, 400)
+  const stredny = { ...k, a: kratne((A - w) / 2), b: kratne((B - d) / 2) }
+  // Najprv miesto, kde vec nezmizne pod stolom.
+  if (v.kde !== 'koberec') {
+    for (const [x, y] of SUSEDIA) {
+      const q = { ...stredny, a: stredny.a + x, b: stredny.b + y }
+      const zakryty = izba.kusy.some((o) => {
+        const [ow, od] = podorys(o)
+        return VECI[o.id].kde !== 'koberec' && q.a < o.a + ow && o.a < q.a + w && q.b < o.b + od && o.b < q.b + d
+      })
+      const n = zakryty ? undefined : premiestni(s, i, q, sam)
+      if (n) return n
+    }
+  }
+  return najblizsie(s, i, stredny, 400)
 }
 
 /** Posun šípkou: po zemi doprava a dozadu, po stene do strán a hore-dole, malá vec si pod sebou nájde plochu. */

@@ -99,6 +99,11 @@ describe('Návrh izby', () => {
     expect(plna.kusy.length).toBeLessThanOrEqual(NAJVIAC)
     expect(precitaj(zapis(plna))).toEqual(plna)
   })
+  it('pridaná lopta nezmizne pod stolom', () => {
+    const i = s(P, { id: 'stol', a: 140, b: 160 })
+    const k = pridaj(i, 'lopta')!.kusy[1]!
+    expect(k.a >= 260 || k.a + 30 <= 140 || k.b >= 240 || k.b + 30 <= 160).toBe(true)
+  })
   it('prst nájde zem, stôl aj stenu', () => {
     const i = s(P, { id: 'stol', a: 100, b: 100 })
     for (const [a, b, z] of [[123, 77, 0], [310, 20, 75]] as const) {
