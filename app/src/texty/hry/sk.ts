@@ -228,7 +228,7 @@ export const sk = {
     robot: {
       nazov: 'Robot',
       veta: 'Poskladaj program a preveď robota cez ostrovy.',
-      pravidla: ['Ťukni na príkaz alebo ho potiahni do programu. Robot urobí presne to, čo je v programe, nič viac.', 'Keď sa niečo nepodarí, vyznačí sa kocka, pri ktorej sa to stalo. Oprav ju a skús to znova.', 'Tlačidlom Kód vidíš ten istý program v Pythone alebo v JavaScripte.', 'Neskôr píšeš vlastné programy a hľadáš chyby v cudzích. Tri hviezdy sú za najkratšie známe riešenie.'],
+      pravidla: ['Ťukni na príkaz alebo ho potiahni do programu. Robot urobí presne to, čo je v programe, nič viac.', 'Keď sa niečo nepodarí, vyznačí sa kocka, pri ktorej sa to stalo. Oprav ju a skús to znova.', 'Tlačidlom Kód vidíš ten istý program v Pythone alebo v JavaScripte.', 'Neskôr píšeš vlastné programy a hľadáš chyby v cudzích. Tri hviezdy sú za najkratšie známe riešenie.', 'Na klávesnici z poľa s kódom odídeš klávesom Esc a potom Tab.'],
     },
     meteorolog: {
       nazov: 'Meteorológ',
@@ -517,7 +517,7 @@ export const sk = {
     sady: { ziarive: 'žiarivé', jemne: 'jemné', zemite: 'zemité' },
     sada: (teraz: string, dalsia: string) => `Pastelky: ${teraz}. Vymeniť za ${dalsia}`,
     duha: 'dúhová',
-    farby: { f0: 'červená', f1: 'oranžová', f2: 'broskyňová', f3: 'žltá', f4: 'limetková', f5: 'zelená', f6: 'tyrkysová', f7: 'belasá', f8: 'modrá', f9: 'fialová', f10: 'ružová', f11: 'atramentová', f12: 'sivá', f13: 'hnedá' },
+    farby: { f0: 'červená', f1: 'oranžová', f2: 'broskyňová', f3: 'žltá', f4: 'limetková', f5: 'zelená', f6: 'tyrkysová', f7: 'belasá', f8: 'modrá', f9: 'fialová', f10: 'ružová', f11: 'atramentová', f12: 'sivá', f13: 'hnedá', f14: 'krémová', f15: 'tmavomodrá' },
     mandaly: { lekno: 'Lekno', srdiecka: 'Srdiečka', hviezda: 'Hviezda', slniecko: 'Slniečko', kvet: 'Kvet', ruza: 'Ruža', pav: 'Páv', listky: 'Lístky', rosa: 'Rosa', okno: 'Okienka' },
     obrazok: 'Omaľovánka. Šípkami sa hýbeš po plôškach, Enter vyfarbí.',
     ploska: (kruh: string, kus: string) => `Kruh ${kruh}, plôška ${kus}`,
@@ -978,6 +978,7 @@ export const sk = {
     uvitanie: 'Nauč robota, čo má robiť',
     zacat: 'Začať',
     pokracovat: 'Pokračovať',
+    zPola: 'Z poľa s kódom odídeš klávesom Esc a potom Tab.',
     casti: { kocky: 'Kocky', pisem: 'Vlastný kód', chyby: 'Nájdi chybu' },
     jazyky: 'Ktorý jazyk na čo',
     jazykyVeta: 'Čím sa píšu weby a hry a čím sa hľadá v údajoch',

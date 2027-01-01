@@ -88,6 +88,8 @@ export function overNadobu(x: unknown): Nadoba | undefined {
 
 // ── Kresba ──
 export const GLAZURY = ['#e9e2d2', '#c9553d', '#e6a23c', '#5f9e6b', '#3f86c4', '#31508f', '#7c5aa8', '#4a3a34'] as const
+/** Ich mená v `tvorive.farby`, v tom istom poradí. */
+export const MENA_GLAZUR = ['f14', 'f0', 'f1', 'f5', 'f8', 'f15', 'f9', 'f13'] as const
 export type Ozdoba = 'pas' | 'vlna' | 'bodky' | 'listky'
 export interface Zdobenie {
   readonly druh: Ozdoba

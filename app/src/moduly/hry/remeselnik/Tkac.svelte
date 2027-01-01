@@ -10,7 +10,7 @@
   import { htxt } from '../texty.svelte'
   import { zahraj, zahrajSilno } from '../zvuky.svelte'
   import { dielna, ziveplatno } from './platno'
-  import { drzi, kresliLatku, type Latka, MENA_VAZIEB, NITE, PREDLOHY, type Predloha, rovnake, type Vazba, VAZBY } from './tkanie'
+  import { drzi, kresliLatku, type Latka, MENA_NITI, MENA_VAZIEB, NITE, PREDLOHY, type Predloha, rovnake, type Vazba, VAZBY } from './tkanie'
 
   let { predloha, splnil, dalej }: { predloha: Predloha | undefined; splnil: (p: Predloha) => void; dalej: () => void } = $props()
   const t = $derived(htxt().remeselnik)
@@ -182,10 +182,10 @@
     {/if}
     <div class="nite">
       {#each [['osnova', osnova, t.osnova], ['utok', utok, t.utok]] as const as [kde, r, nazov] (kde)}
-        <div class="rad"><span>{nazov}</span>{#each r as f, i (i)}<button type="button" class="cievka" class:teraz={vybrate[0] === kde && vybrate[1] === i} aria-pressed={vybrate[0] === kde && vybrate[1] === i} aria-label="{nazov} {i + 1}" style:--f={NITE[f]} onclick={() => ((vybrate = [kde, i]), zahraj('vyber'))}></button>{/each}</div>
+        <div class="rad"><span>{nazov}</span>{#each r as f, i (i)}<button type="button" class="cievka" class:teraz={vybrate[0] === kde && vybrate[1] === i} aria-pressed={vybrate[0] === kde && vybrate[1] === i} aria-label="{nazov} {i + 1}: {htxt().tvorive.farby[MENA_NITI[f]!]}" style:--f={NITE[f]} onclick={() => ((vybrate = [kde, i]), zahraj('vyber'))}></button>{/each}</div>
       {/each}
     </div>
-    <div class="rad farby">{#each NITE as f, i (f)}<button type="button" class="farba" aria-label="{t.farbaNite} {i + 1}" style:--f={f} onclick={() => daj(i)}></button>{/each}</div>
+    <div class="rad farby">{#each NITE as f, i (f)}<button type="button" class="farba" aria-label="{t.farbaNite}: {htxt().tvorive.farby[MENA_NITI[i]!]}" style:--f={f} onclick={() => daj(i)}></button>{/each}</div>
     <div class="rad"><button type="button" class="tl" onclick={vsade}>{t.vsade}</button><button type="button" class="tl hlavne" disabled={!pevna} aria-pressed={tka} onclick={() => ((tka = !tka), zahraj('vyber'))}><IkonaHry meno={tka ? 'pauza' : 'hraj'} />{tka ? t.stat : t.tkat}</button></div>
   </div>
   {#if vyhra && predloha}<Vyhra nadpis={t.latky[predloha].nazov} text={t.latky[predloha].text} pozriet={{ text: t.tkatDalej, klik: () => ((vyhra = false), (tka = true)) }} dalej={{ text: htxt().objavy.dalej, klik: dalej }} />{/if}

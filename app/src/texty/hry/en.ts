@@ -227,7 +227,7 @@ export const en: TextyHier = {
     robot: {
       nazov: 'Robot',
       veta: 'Build a program and guide the robot across the islands.',
-      pravidla: ['Tap a command or drag it into the program. The robot does exactly what the program says, nothing more.', 'When something goes wrong, the block where it happened is marked. Fix it and try again.', 'The Code button shows the same program in Python or JavaScript.', 'Later you write programs yourself and find bugs in others. Three stars are for the shortest known solution.'],
+      pravidla: ['Tap a command or drag it into the program. The robot does exactly what the program says, nothing more.', 'When something goes wrong, the block where it happened is marked. Fix it and try again.', 'The Code button shows the same program in Python or JavaScript.', 'Later you write programs yourself and find bugs in others. Three stars are for the shortest known solution.', 'On a keyboard, leave the code field with Esc and then Tab.'],
     },
     meteorolog: {
       nazov: 'Meteorologist',
@@ -515,7 +515,7 @@ export const en: TextyHier = {
     sady: { ziarive: 'bright', jemne: 'soft', zemite: 'earthy' },
     sada: (teraz, dalsia) => `Crayons: ${teraz}. Switch to ${dalsia}`,
     duha: 'rainbow',
-    farby: { f0: 'red', f1: 'orange', f2: 'peach', f3: 'yellow', f4: 'lime', f5: 'green', f6: 'turquoise', f7: 'sky blue', f8: 'blue', f9: 'purple', f10: 'pink', f11: 'ink', f12: 'grey', f13: 'brown' },
+    farby: { f0: 'red', f1: 'orange', f2: 'peach', f3: 'yellow', f4: 'lime', f5: 'green', f6: 'turquoise', f7: 'sky blue', f8: 'blue', f9: 'purple', f10: 'pink', f11: 'ink', f12: 'grey', f13: 'brown', f14: 'cream', f15: 'dark blue' },
     mandaly: { lekno: 'Water lily', srdiecka: 'Hearts', hviezda: 'Star', slniecko: 'Sunshine', kvet: 'Flower', ruza: 'Rose', pav: 'Peacock', listky: 'Leaves', rosa: 'Dewdrops', okno: 'Windows' },
     obrazok: 'Colouring picture. Move between shapes with the arrows, colour with Enter.',
     ploska: (kruh, kus) => `Ring ${kruh}, shape ${kus}`,
@@ -976,6 +976,7 @@ export const en: TextyHier = {
     uvitanie: 'Teach the robot what to do',
     zacat: 'Start',
     pokracovat: 'Continue',
+    zPola: 'To leave the code field, press Esc and then Tab.',
     casti: { kocky: 'Blocks', pisem: 'Write it yourself', chyby: 'Find the bug' },
     jazyky: 'Which language for what',
     jazykyVeta: 'What websites and games are written in and how data is searched',

@@ -227,7 +227,7 @@ export const cs: TextyHier = {
     robot: {
       nazov: 'Robot',
       veta: 'Poskládej program a proveď robota přes ostrovy.',
-      pravidla: ['Ťukni na příkaz nebo ho přetáhni do programu. Robot udělá přesně to, co je v programu, nic víc.', 'Když se něco nepovede, označí se kostka, u které se to stalo. Oprav ji a zkus to znovu.', 'Tlačítkem Kód uvidíš stejný program v Pythonu nebo v JavaScriptu.', 'Později píšeš vlastní programy a hledáš chyby v cizích. Tři hvězdy jsou za nejkratší známé řešení.'],
+      pravidla: ['Ťukni na příkaz nebo ho přetáhni do programu. Robot udělá přesně to, co je v programu, nic víc.', 'Když se něco nepovede, označí se kostka, u které se to stalo. Oprav ji a zkus to znovu.', 'Tlačítkem Kód uvidíš stejný program v Pythonu nebo v JavaScriptu.', 'Později píšeš vlastní programy a hledáš chyby v cizích. Tři hvězdy jsou za nejkratší známé řešení.', 'Na klávesnici z pole s kódem odejdeš klávesou Esc a potom Tab.'],
     },
     meteorolog: {
       nazov: 'Meteorolog',
@@ -515,7 +515,7 @@ export const cs: TextyHier = {
     sady: { ziarive: 'zářivé', jemne: 'jemné', zemite: 'zemité' },
     sada: (teraz, dalsia) => `Pastelky: ${teraz}. Vyměnit za ${dalsia}`,
     duha: 'duhová',
-    farby: { f0: 'červená', f1: 'oranžová', f2: 'broskvová', f3: 'žlutá', f4: 'limetková', f5: 'zelená', f6: 'tyrkysová', f7: 'blankytná', f8: 'modrá', f9: 'fialová', f10: 'růžová', f11: 'inkoustová', f12: 'šedá', f13: 'hnědá' },
+    farby: { f0: 'červená', f1: 'oranžová', f2: 'broskvová', f3: 'žlutá', f4: 'limetková', f5: 'zelená', f6: 'tyrkysová', f7: 'blankytná', f8: 'modrá', f9: 'fialová', f10: 'růžová', f11: 'inkoustová', f12: 'šedá', f13: 'hnědá', f14: 'krémová', f15: 'tmavomodrá' },
     mandaly: { lekno: 'Leknín', srdiecka: 'Srdíčka', hviezda: 'Hvězda', slniecko: 'Sluníčko', kvet: 'Květ', ruza: 'Růže', pav: 'Páv', listky: 'Lístky', rosa: 'Rosa', okno: 'Okénka' },
     obrazok: 'Omalovánka. Šipkami se pohybuješ po ploškách, Enter vybarví.',
     ploska: (kruh, kus) => `Kruh ${kruh}, ploška ${kus}`,
@@ -976,6 +976,7 @@ export const cs: TextyHier = {
     uvitanie: 'Nauč robota, co má dělat',
     zacat: 'Začít',
     pokracovat: 'Pokračovat',
+    zPola: 'Z pole s kódem odejdeš klávesou Esc a potom Tab.',
     casti: { kocky: 'Kostky', pisem: 'Vlastní kód', chyby: 'Najdi chybu' },
     jazyky: 'Který jazyk na co',
     jazykyVeta: 'Čím se píšou weby a hry a čím se hledá v datech',

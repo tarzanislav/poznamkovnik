@@ -96,6 +96,7 @@
         bind:this={pole}
         value={text}
         aria-label={t.program}
+        aria-describedby="z-pola"
         readonly={!upravuje}
         inputmode={klavesnica ? 'text' : 'none'}
         spellcheck="false"
@@ -113,6 +114,7 @@
   </div>
 </div>
 
+<p class="len-citacka" id="z-pola">{t.zPola}</p>
 <div class="spodok">
   <div class="klavesy" class:skryta={!upravuje} inert={!upravuje}>
     <div class="posuv" style:order="1">

@@ -10,7 +10,7 @@
   import { htxt } from '../texty.svelte'
   import { zahraj, zahrajSilno } from '../zvuky.svelte'
   import { dielna, ziveplatno } from './platno'
-  import { BODOV, GLAZURY, HRUDA, hviezdyVzoru, kresliNadobu, MENA_VZOROV, type Nadoba, type Ozdoba, podobnost, tahaj, tlac, VZORY, vyhlad, type Vzor, type Zdobenie } from './tocenie'
+  import { BODOV, GLAZURY, HRUDA, hviezdyVzoru, kresliNadobu, MENA_GLAZUR, MENA_VZOROV, type Nadoba, type Ozdoba, podobnost, tahaj, tlac, VZORY, vyhlad, type Vzor, type Zdobenie } from './tocenie'
 
   let { vzor, uloz, splnil, dalej, polica }: { vzor: Vzor | undefined; uloz: (n: Nadoba, glazura: number, zdobenia: readonly Zdobenie[]) => void; splnil: (v: Vzor, h: number) => void; dalej: () => void; polica: () => void } = $props()
   const t = $derived(htxt().remeselnik)
@@ -201,9 +201,9 @@
   </div>
   <div class="harok paky">
     {#if krok === 'zdobi' || krok === 'hotovo'}
-      <div class="rad" role="radiogroup" aria-label={t.glazura}><span>{t.glazura}</span><div class="farby">{#each GLAZURY as f, i (f)}<button type="button" class="farba" role="radio" aria-checked={glazura === i} aria-label="{t.glazura} {i + 1}" style:--f={f} onclick={() => ((glazura = i), zahraj('vyber'))}></button>{/each}</div></div>
+      <div class="rad" role="radiogroup" aria-label={t.glazura}><span>{t.glazura}</span><div class="farby">{#each GLAZURY as f, i (f)}<button type="button" class="farba" role="radio" aria-checked={glazura === i} aria-label={htxt().tvorive.farby[MENA_GLAZUR[i]!]} style:--f={f} onclick={() => ((glazura = i), zahraj('vyber'))}></button>{/each}</div></div>
       <div class="rad" role="radiogroup" aria-label={t.ozdoba}><span>{t.ozdoba}</span>{#each OZDOBY as o (o)}<button type="button" class="ozdoba" role="radio" aria-checked={druh === o} aria-label={t.ozdoby[o]} onclick={() => ((druh = o), zahraj('vyber'))}><svg viewBox="0 0 40 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">{#if o === 'pas'}<path d="M3 12h34" stroke-width="6" />{:else if o === 'vlna'}<path d="M3 12q4.250-10 8.500 0t8.500 0 8.500 0 8.500 0" />{:else if o === 'bodky'}{#each [7, 20, 33] as x (x)}<circle cx={x} cy="12" r="2.500" fill="currentColor" />{/each}{:else}<path d="M3 12h34M9 12q3-8 8-8M9 12q3 8 8 8M22 12q3-8 8-8M22 12q3 8 8 8" stroke-width="2.200" />{/if}</svg></button>{/each}</div>
-      <div class="rad" role="radiogroup" aria-label={t.farbaOzdoby}><span>{t.farbaOzdoby}</span><div class="farby">{#each GLAZURY as f, i (f)}<button type="button" class="farba mala" role="radio" aria-checked={farba === i} aria-label="{t.farbaOzdoby} {i + 1}" style:--f={f} onclick={() => ((farba = i), zahraj('vyber'))}></button>{/each}</div></div>
+      <div class="rad" role="radiogroup" aria-label={t.farbaOzdoby}><span>{t.farbaOzdoby}</span><div class="farby">{#each GLAZURY as f, i (f)}<button type="button" class="farba mala" role="radio" aria-checked={farba === i} aria-label={htxt().tvorive.farby[MENA_GLAZUR[i]!]} style:--f={f} onclick={() => ((farba = i), zahraj('vyber'))}></button>{/each}</div></div>
       <div class="rad"><button type="button" class="tl" disabled={zdobenia.length === 0} onclick={krokSpat}><IkonaHry meno="spat" />{htxt().stol.vratit}</button><button type="button" class="tl hlavne" onclick={hotovo}>{t.hotovo}</button></div>
     {:else}
       <div class="rad">

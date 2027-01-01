@@ -227,7 +227,7 @@ export const de: TextyHier = {
     robot: {
       nazov: 'Roboter',
       veta: 'Baue ein Programm und führe den Roboter über die Inseln.',
-      pravidla: ['Tippe auf einen Befehl oder ziehe ihn ins Programm. Der Roboter tut genau das, was im Programm steht, nicht mehr.', 'Geht etwas schief, wird der Baustein markiert, bei dem es passiert ist. Verbessere ihn und versuche es noch einmal.', 'Mit Code siehst du dasselbe Programm in Python oder JavaScript.', 'Später schreibst du selbst Programme und suchst Fehler in fremden. Drei Sterne gibt es für die kürzeste bekannte Lösung.'],
+      pravidla: ['Tippe auf einen Befehl oder ziehe ihn ins Programm. Der Roboter tut genau das, was im Programm steht, nicht mehr.', 'Geht etwas schief, wird der Baustein markiert, bei dem es passiert ist. Verbessere ihn und versuche es noch einmal.', 'Mit Code siehst du dasselbe Programm in Python oder JavaScript.', 'Später schreibst du selbst Programme und suchst Fehler in fremden. Drei Sterne gibt es für die kürzeste bekannte Lösung.', 'Mit der Tastatur verlässt du das Codefeld mit Esc und dann Tab.'],
     },
     meteorolog: {
       nazov: 'Wetterforscher',
@@ -515,7 +515,7 @@ export const de: TextyHier = {
     sady: { ziarive: 'leuchtend', jemne: 'zart', zemite: 'erdig' },
     sada: (teraz, dalsia) => `Stifte: ${teraz}. Wechseln zu ${dalsia}`,
     duha: 'Regenbogen',
-    farby: { f0: 'Rot', f1: 'Orange', f2: 'Pfirsich', f3: 'Gelb', f4: 'Limette', f5: 'Grün', f6: 'Türkis', f7: 'Himmelblau', f8: 'Blau', f9: 'Lila', f10: 'Rosa', f11: 'Tinte', f12: 'Grau', f13: 'Braun' },
+    farby: { f0: 'Rot', f1: 'Orange', f2: 'Pfirsich', f3: 'Gelb', f4: 'Limette', f5: 'Grün', f6: 'Türkis', f7: 'Himmelblau', f8: 'Blau', f9: 'Lila', f10: 'Rosa', f11: 'Tinte', f12: 'Grau', f13: 'Braun', f14: 'Creme', f15: 'Dunkelblau' },
     mandaly: { lekno: 'Seerose', srdiecka: 'Herzen', hviezda: 'Stern', slniecko: 'Sonne', kvet: 'Blüte', ruza: 'Rose', pav: 'Pfau', listky: 'Blätter', rosa: 'Tautropfen', okno: 'Fenster' },
     obrazok: 'Ausmalbild. Mit den Pfeiltasten gehst du von Feld zu Feld, Enter malt aus.',
     ploska: (kruh, kus) => `Ring ${kruh}, Feld ${kus}`,
@@ -976,6 +976,7 @@ export const de: TextyHier = {
     uvitanie: 'Bring dem Roboter bei, was er tun soll',
     zacat: 'Anfangen',
     pokracovat: 'Weiter',
+    zPola: 'Aus dem Codefeld kommst du mit Esc und dann Tab.',
     casti: { kocky: 'Bausteine', pisem: 'Selbst schreiben', chyby: 'Finde den Fehler' },
     jazyky: 'Welche Sprache wofür',
     jazykyVeta: 'Womit man Websites und Spiele schreibt und Daten durchsucht',

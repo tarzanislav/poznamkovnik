@@ -16,6 +16,8 @@ export type MenoVazby = keyof typeof VAZBY
 export const MENA_VAZIEB = Object.keys(VAZBY) as readonly MenoVazby[]
 
 export const NITE = ['#f4ecdc', '#2c3550', '#c33f38', '#e39a35', '#f0cf5c', '#4f9a5e', '#3b8fb8', '#7a5aa6'] as const
+/** Ich mená v `tvorive.farby`, v tom istom poradí. */
+export const MENA_NITI = ['f14', 'f15', 'f0', 'f1', 'f3', 'f5', 'f8', 'f9'] as const
 /** Farby osnovy a útoku: štyri miesta, ktoré sa opakujú, každé po dve nite. */
 export interface Latka {
   readonly vazba: Vazba
