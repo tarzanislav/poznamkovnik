@@ -1,12 +1,12 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Skladanie kostry: diely sa ťahajú z police do obrysu alebo sa ťukne na diel a na miesto. Po poslednom zviera ožije
-     v krajine svojho obdobia, vedľa neho stojí človek v rovnakej mierke. -->
+     v krajine svojho obdobia, vedľa neho stojí človek v rovnakej mierke. Zviera je vždy kreslené v kóde, lebo len tak
+     sedí na kosti aj na mierku; maľovaný obrázok je na karte v múzeu. -->
 <script lang="ts">
   import { untrack } from 'svelte'
   import IkonaHry from '../IkonaHry.svelte'
   import { konfety, vybuch } from '../iskry'
   import { nahodaZo, zamiesaj } from '../nahoda'
-  import { obrazokHry } from '../obrazky'
   import { zbierka } from '../objavy/zbierka.svelte'
   import { pockaj, zavibruj } from '../pohyb'
   import { htxt } from '../texty.svelte'
@@ -25,7 +25,6 @@
   const k = untrack(() => kostra(id))
   const n = untrack(() => nalezId(id)!)
   const zamiesane = zamiesaj(k.diely, nahodaZo(untrack(() => id.length * 7)))
-  const maluj = $derived(obrazokHry(n.zivy ?? ''))
   /** Kam sa postaví človek na porovnanie: za chvost, kde je voľno. */
   const KDE_CLOVEK: Readonly<Record<IdKostry, number>> = { dimetrodon: 92, stegosaurus: 118, triceratops: 96, tyranosaurus: 130, mamut: 50 }
 
@@ -138,9 +137,8 @@
           {/if}
         {/each}
       </g>
-      {#if zije && !maluj}<g class="telo" class:priesvitne={rontgen}>{@html zviera(id, `${u}z`)}</g>{/if}
+      {#if zije}<g class="telo" class:priesvitne={rontgen}>{@html zviera(id, `${u}z`)}</g>{/if}
     </svg>
-    {#if zije && maluj}<img class="malovane" class:priesvitne={rontgen} src={maluj} alt="" />{/if}
     {#if zije}
       <span class="popis">{t.clovek}</span>
       <button type="button" class="ront" aria-pressed={rontgen} onclick={() => ((rontgen = !rontgen), zahraj('otoc'))}><IkonaHry meno="obrazok" velkost={20} />{t.kosti}</button>
@@ -207,14 +205,13 @@
     container-type: size;
   }
   /* Zem pod zvieraťom je presne na zemi krajiny, ktorá sa orezáva zhora a zo strán. */
-  .zije .zviera,
-  .zije .malovane {
+  .zije .zviera {
     --v: min(92cqh, 62.5cqw);
     height: var(--v);
     margin-bottom: max(0px, calc(0.115 * max(100cqh, 62.5cqw) - 0.096 * var(--v)));
   }
   .zije .svet {
-    animation: ukaz 1.2s ease-out;
+    animation: ukaz calc(var(--pohyb) * 5) ease-out;
   }
   .zviera {
     position: relative;
@@ -231,13 +228,10 @@
   }
   .kosti {
     opacity: 0;
-    transition: opacity 0.9s;
+    transition: opacity calc(var(--pohyb) * 3.8);
   }
   .ukaz {
     opacity: 1;
-  }
-  .obrys {
-    outline: none;
   }
   .obrys path {
     fill: #2c1c0e;
@@ -261,27 +255,16 @@
   }
   .sadol {
     filter: drop-shadow(2px 4px 3px rgb(0 0 0 / 0.45));
-    animation: sadni 0.32s cubic-bezier(0.3, 1.6, 0.5, 1);
+    animation: sadni calc(var(--pohyb) * 1.3) cubic-bezier(0.3, 1.6, 0.5, 1);
     transform-box: fill-box;
     transform-origin: center;
   }
   .clovek {
-    animation: ukaz 1.4s 0.8s ease-out backwards;
+    animation: ukaz calc(var(--pohyb) * 5.8) calc(var(--pohyb) * 3.3) ease-out backwards;
   }
   .telo {
-    animation: ukaz 1.5s ease-out;
-    transition: opacity 0.5s;
-  }
-  .malovane {
-    position: absolute;
-    bottom: 0;
-    left: 6%;
-    width: 88%;
-    padding-bottom: calc(0.08 * var(--v));
-    object-fit: contain;
-    object-position: 50% 100%;
-    animation: ukaz 1.5s ease-out;
-    transition: opacity 0.5s;
+    animation: ukaz calc(var(--pohyb) * 6.2) ease-out;
+    transition: opacity calc(var(--pohyb) * 2.1);
   }
   .priesvitne {
     opacity: 0.16;
@@ -296,23 +279,23 @@
   }
   .telo :global(.v-telo) {
     transform-origin: 400px 440px;
-    animation: dych 3.6s ease-in-out infinite;
+    animation: dych calc(var(--pohyb) * 15) ease-in-out infinite;
   }
   .telo :global(.v-hlava) {
     transform-origin: 560px 240px;
-    animation: hlava 6.4s ease-in-out infinite;
+    animation: hlava calc(var(--pohyb) * 26.7) ease-in-out infinite;
   }
   .telo :global(.v-ruka) {
     transform-origin: 526px 250px;
-    animation: ruka 2.8s ease-in-out infinite;
+    animation: ruka calc(var(--pohyb) * 11.7) ease-in-out infinite;
   }
   .telo :global(.v-chobot) {
     transform-origin: 610px 190px;
-    animation: chobot 5s ease-in-out infinite;
+    animation: chobot calc(var(--pohyb) * 20.8) ease-in-out infinite;
   }
   .telo :global(.v-chvost) {
     transform-origin: 122px 250px;
-    animation: chvost 4.4s ease-in-out infinite;
+    animation: chvost calc(var(--pohyb) * 18.3) ease-in-out infinite;
   }
   @keyframes dych {
     50% {
@@ -508,9 +491,8 @@
     .sadol,
     .clovek,
     .telo,
-    .malovane,
     .zije .svet {
-      animation: none;
+      animation-name: none;
     }
   }
 </style>

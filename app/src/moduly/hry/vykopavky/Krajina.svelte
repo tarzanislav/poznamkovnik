@@ -17,16 +17,16 @@
     height: 100%;
   }
   svg :global(.k-vazka) {
-    animation: vznasa 5s ease-in-out infinite;
+    animation: vznasa calc(var(--pohyb) * 20.8) ease-in-out infinite;
   }
   svg :global(.k-bubliny) {
-    animation: stupa 7s linear infinite;
+    animation: stupa calc(var(--pohyb) * 29.2) linear infinite;
   }
   svg :global(.k-luce) {
-    animation: blika 9s ease-in-out infinite;
+    animation: blika calc(var(--pohyb) * 37.5) ease-in-out infinite;
   }
   svg :global(.k-lava) {
-    animation: blika 4s ease-in-out infinite;
+    animation: blika calc(var(--pohyb) * 16.7) ease-in-out infinite;
   }
   @keyframes vznasa {
     50% {
@@ -53,7 +53,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     svg :global(*) {
-      animation: none !important;
+      animation-name: none !important;
     }
   }
 </style>

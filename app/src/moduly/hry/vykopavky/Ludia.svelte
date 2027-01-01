@@ -104,12 +104,12 @@
     width: 172px;
     height: 172px;
     filter: var(--cf) drop-shadow(3px 8px 7px rgb(20 8 0 / 0.5));
-    animation: vyjdi 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+    animation: vyjdi calc(var(--pohyb) * 1.9) cubic-bezier(0.3, 1.4, 0.5, 1);
   }
   .vec :global(.plamen) {
     transform-box: fill-box;
     transform-origin: 50% 100%;
-    animation: hori 0.9s ease-in-out infinite alternate;
+    animation: hori calc(var(--pohyb) * 3.8) ease-in-out infinite alternate;
   }
   @keyframes hori {
     from {
@@ -174,7 +174,7 @@
     width: 52px;
     height: 52px;
     filter: grayscale(0.9) opacity(0.42);
-    transition: filter 0.3s;
+    transition: filter calc(var(--pohyb) * 1.2);
   }
   .je svg {
     filter: var(--cf) drop-shadow(1px 3px 2px rgb(0 0 0 / 0.4));
@@ -373,7 +373,7 @@
   @media (prefers-reduced-motion: reduce) {
     .vec,
     .vec :global(.plamen) {
-      animation: none;
+      animation-name: none;
     }
   }
 </style>

@@ -38,6 +38,8 @@ export class PlatnoJamy {
   #naposledy = 0
   #konci = 0
   #zivo = true
+  /** Čo treba prekresliť, v bodoch: ľavý, horný, pravý a dolný okraj. Celé plátno len pri páde skaly a na konci. */
+  #zmena: [number, number, number, number] = [0, 0, 0, 0]
 
   constructor(p: HTMLCanvasElement, jama: Jama, o: Obdobie) {
     this.#p = p
@@ -76,7 +78,12 @@ export class PlatnoJamy {
       if (v < 0.97) for (let k = 0; k < 3; k++) this.#odober([((i % n) + 0.5) / n, (Math.floor(i / n) + 0.5) / n], 1 - v)
     })
     this.#kresliSkalu()
+    this.#zmena = [0, 0, s, s]
     this.ozyv()
+  }
+  #zmenene(x: number, y: number, r: number): void {
+    const z = this.#zmena
+    this.#zmena = z[2] > z[0] ? [Math.min(z[0], x - r), Math.min(z[1], y - r), Math.max(z[2], x + r), Math.max(z[3], y + r)] : [x - r, y - r, x + r, y + r]
   }
   /** Štetec neberie rovnomerne, ale po zrnkách. */
   #peciatka(i: number): HTMLCanvasElement {
@@ -106,6 +113,7 @@ export class PlatnoJamy {
       x.k.globalAlpha = Math.min(1, sila)
       x.k.drawImage(o, b[0] * S - o.width / 2, b[1] * S - o.height / 2)
     }
+    this.#zmenene(b[0] * this.#s, b[1] * this.#s, STETEC * this.#s + 12)
   }
   #obrys(k: CanvasRenderingContext2D, p: Platna, m: number): void {
     k.beginPath()
@@ -199,6 +207,7 @@ export class PlatnoJamy {
     }
     this.#zrnka = this.#zrnka.slice(-260)
     this.#kresliSkalu()
+    this.#zmena = [0, 0, this.#s, this.#s]
     this.ozyv()
   }
   /** Zvyšok piesku a skaly sa rozplynie. */
@@ -221,17 +230,29 @@ export class PlatnoJamy {
     const [k, d] = [this.#k, this.#d]
     if (this.#konci) this.#konci = Math.min(1, this.#konci + (malyPohyb() ? 1 : dt / 0.7))
     const ostava = 1 - this.#konci
+    if (this.#konci || this.#kusy.length) this.#zmena = [0, 0, this.#s, this.#s]
+    const S = this.#p.width
+    const [x1, y1, x2, y2] = [Math.max(0, Math.floor(this.#zmena[0] * d)), Math.max(0, Math.floor(this.#zmena[1] * d)), Math.min(S, Math.ceil(this.#zmena[2] * d)), Math.min(S, Math.ceil(this.#zmena[3] * d))]
+    this.#zmena = [0, 0, 0, 0]
+    const [w, h] = [x2 - x1, y2 - y1]
     k.setTransform(1, 0, 0, 1, 0, 0)
-    k.clearRect(0, 0, this.#p.width, this.#p.height)
-    k.globalAlpha = 0.22 * ostava
-    k.drawImage(this.#tma.p, 7 * d, 10 * d)
-    k.drawImage(this.#tma.p, 4 * d, 6 * d)
-    k.drawImage(this.#tma.p, 2 * d, 3 * d)
-    k.globalAlpha = 0.6 * ostava
-    k.drawImage(this.#svetlo.p, -1.3 * d, -1.6 * d)
-    k.globalAlpha = ostava
-    k.drawImage(this.#piesok.p, 0, 0)
-    k.drawImage(this.#skala.p, 0, 0)
+    k.save()
+    if (w > 0 && h > 0) {
+      k.beginPath()
+      k.rect(x1, y1, w, h)
+      k.clip()
+      k.clearRect(x1, y1, w, h)
+      const kus = (p: HTMLCanvasElement, dx: number, dy: number, o: number) => {
+        k.globalAlpha = o * ostava
+        k.drawImage(p, x1 - dx * d, y1 - dy * d, w, h, x1, y1, w, h)
+      }
+      kus(this.#tma.p, 6, 9, 0.3)
+      kus(this.#tma.p, 3, 4, 0.34)
+      kus(this.#svetlo.p, -1.3, -1.6, 0.6)
+      kus(this.#piesok.p, 0, 0, 1)
+      if (this.#jama.platne.some((x) => x.zdravie > 0)) kus(this.#skala.p, 0, 0, 1)
+    }
+    k.restore()
     this.#kusy = this.#kusy.filter((x) => (x.zije += dt) < 0.75)
     for (const x of this.#kusy) {
       x.vy += 900 * dt
@@ -256,6 +277,8 @@ export class PlatnoJamy {
       z.vy = z.vy * Math.exp(-2.4 * dt) + (z.prach ? -20 : 420) * dt
       z.x += z.vx * dt
       z.y += z.vy * dt
+      // kde zrnko práve je, to sa v ďalšej snímke zotrie
+      this.#zmenene(z.x, z.y, z.r * 1.7 + 2)
       k.globalAlpha = (1 - c) * (z.prach ? 0.2 : 1)
       k.fillStyle = z.f
       k.beginPath()

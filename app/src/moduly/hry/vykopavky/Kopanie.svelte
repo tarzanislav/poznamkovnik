@@ -168,13 +168,14 @@
     <span class="draha" role="progressbar" aria-valuenow={percent} aria-valuemin="0" aria-valuemax="100" aria-label={t.odkryte(percent)}><i style:width="{percent}%"></i></span>
     <p role="status">{najdene ? text.nazov : rada || chyba}</p>
   </div>
+  <p class="len-citacka">{t.jama}</p>
   <div class="pole" bind:this={pole}>
     <canvas class="zem" {@attach zem} aria-hidden="true"></canvas>
     <div class="jama" style:width="{velkost}px" style:height="{velkost}px" style:--f0={o.f[0]} style:--f1={o.f[1]} style:--f2={o.f[2]} class:najdene>
       <div class="dno">
         <span class="lesk" aria-hidden="true"></span>
         <div class="nalez"><Obraz {id} /></div>
-        <canvas bind:this={platno} aria-label={t.jama} onpointerdown={dole} onpointermove={pohyb} onpointerup={hore} onpointercancel={hore}></canvas>
+        <canvas bind:this={platno} aria-hidden="true" onpointerdown={dole} onpointermove={pohyb} onpointerup={hore} onpointercancel={hore}></canvas>
       </div>
       <svg class="snura" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M1.500 1.500H98.500V98.500H1.500Z" /></svg>
       {#each [[0, 0], [1, 0], [0, 1], [1, 1]] as const as [x, y] (`${x}${y}`)}<span class="kolik" style:left="{x * 100}%" style:top="{y * 100}%" aria-hidden="true"></span>{/each}
@@ -234,7 +235,7 @@
     height: 100%;
     border-radius: 99px;
     background: linear-gradient(oklch(84% calc(0.14 * var(--cs)) 85), oklch(70% calc(0.15 * var(--cs)) 65));
-    transition: width 0.2s;
+    transition: width calc(var(--pohyb) * 0.8);
   }
   .pole {
     position: relative;
@@ -280,7 +281,7 @@
     inset: 0;
     background: radial-gradient(46% 46% at 50% 48%, rgb(255 226 150 / 0.75), transparent);
     opacity: 0;
-    transition: opacity 0.7s;
+    transition: opacity calc(var(--pohyb) * 2.9);
   }
   .najdene .lesk {
     opacity: 1;
@@ -288,8 +289,9 @@
   .nalez {
     position: absolute;
     inset: 4%;
+    will-change: transform;
     filter: drop-shadow(3px 6px 5px rgb(0 0 0 / 0.6));
-    transition: transform 0.7s cubic-bezier(0.3, 1.5, 0.5, 1);
+    transition: transform calc(var(--pohyb) * 2.9) cubic-bezier(0.3, 1.5, 0.5, 1);
   }
   .najdene .nalez {
     transform: scale(1.04);
@@ -354,7 +356,7 @@
   }
   .skry {
     opacity: 0;
-    transition: opacity 0.3s;
+    transition: opacity calc(var(--pohyb) * 1.2);
   }
   .nastroje {
     display: flex;
@@ -445,11 +447,11 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .vysledok {
-      animation: none;
+      animation-name: none;
     }
     .nalez,
     .lesk {
-      transition: none;
+      transition-property: none;
     }
   }
   /* Naležato: jama vľavo, nástroje vpravo. */

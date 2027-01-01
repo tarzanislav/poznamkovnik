@@ -105,7 +105,7 @@
       repeating-linear-gradient(177deg, rgb(255 246 222 / 0.16) 0 2px, transparent 2px 13px),
       linear-gradient(var(--f0), var(--f1) 50%, var(--f2));
     min-height: 70px;
-    animation: padni 0.4s cubic-bezier(0.3, 1.3, 0.5, 1);
+    animation: padni calc(var(--pohyb) * 1.7) cubic-bezier(0.3, 1.3, 0.5, 1);
   }
   @keyframes padni {
     from {
@@ -180,7 +180,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     ol .plny {
-      animation: none;
+      animation-name: none;
     }
   }
 </style>
