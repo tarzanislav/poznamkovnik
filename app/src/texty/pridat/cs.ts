@@ -8,7 +8,7 @@ export const cs: TextyPridania = {
   coZToho: 'Co z toho',
   formy: { odkaz: 'Odkaz', kod: 'Kód', text: 'Text', fotka: 'Fotka' },
   fotiek: (n: number) => sPoctom(n, 'fotka', 'fotky', 'fotek'),
-  pozera: 'Dívá se, jestli na fotce není kód…',
+  pozera: 'Zjišťuje se, jestli na fotce není kód…',
   uklada: 'Ukládá se…',
   upravitText: 'Upravit text',
   upravit: 'Upravit',
@@ -23,7 +23,7 @@ export const cs: TextyPridania = {
   pusti: 'Pusť to sem',
   neznamy: 'Sem se dá dát odkaz, text nebo obrázek.',
   ako: 'Jak sem něco přidat',
-  android: ['V jakékoli aplikaci ťukni na Sdílet a vyber Poznámkovník.', 'Pak ťukni, kam to dáme. Hotovo.', 'QR kód stačí vyfotit nebo poslat jeho snímek, přečte se sám.'],
-  iphone: ['U odkazu, textu nebo fotky ťukni na Kopírovat.', 'Tady ťukni na Přidat na nástěnku a na Vložit zkopírované.', 'QR kód stačí vyfotit nebo zkopírovat jeho snímek, přečte se sám.'],
+  android: ['V jakékoli aplikaci klepni na Sdílet a vyber Poznámkovník.', 'Pak klepni, kam to dáme. Hotovo.', 'QR kód stačí vyfotit nebo poslat jeho snímek, přečte se sám.'],
+  iphone: ['U odkazu, textu nebo fotky klepni na Kopírovat.', 'Tady klepni na Přidat na nástěnku a na Vložit zkopírované.', 'QR kód stačí vyfotit nebo zkopírovat jeho snímek, přečte se sám.'],
   pocitac: (klaves: string) => [`Zkopíruj odkaz, text nebo obrázek a tady stiskni ${klaves} + V.`, 'Nebo to sem rovnou přetáhni myší.', 'Z obrázku s QR kódem se kód přečte sám.'],
 }

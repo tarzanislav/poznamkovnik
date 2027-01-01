@@ -44,7 +44,7 @@ export const de: TextyHier = {
     had: {
       nazov: 'Schlange',
       veta: 'Sammle Obst auf der Wiese und wachse.',
-      pravidla: ['Die Schlange lenkst du mit dem Finger, den Pfeiltasten oder den Knöpfen.', 'Mit jedem Obst wächst sie und wird schneller; der Stern ist selten und bringt die meisten Punkte.', 'Das Spiel endet, wenn die Schlange sich selbst oder die Hecke berührt.'],
+      pravidla: ['Die Schlange lenkst du mit dem Finger, den Pfeiltasten oder den Knöpfen.', 'Mit jeder Frucht wächst sie und wird schneller; der Stern ist selten und bringt die meisten Punkte.', 'Das Spiel endet, wenn die Schlange sich selbst oder die Hecke berührt.'],
       obtaznosti: { pokojna: 'Ruhig', stredna: 'Mittel', rychla: 'Schnell' },
       volby: { okraj: { nazov: 'Rand der Wiese', plot: 'Hecke', volny: 'Durch Wände' } },
     },
@@ -79,7 +79,7 @@ export const de: TextyHier = {
     pasians: {
       nazov: 'Patience',
       veta: 'Ein ruhiges Kartenspiel. Jede Runde lässt sich gewinnen.',
-      pravidla: ['Lege in den Spalten absteigend, abwechselnd rot und schwarz.', 'Oben sammelst du jede Farbe einzeln, vom Ass bis zum König.', 'Auf eine leere Spalte darf nur ein König.', 'Tippe eine Karte an und sie springt an den besten Platz, oder zieh sie selbst.', 'Geht nichts mehr, tippe oben links auf den Stapel.'],
+      pravidla: ['Lege in den Spalten absteigend, abwechselnd rot und schwarz.', 'Oben sammelst du jede Farbe einzeln, vom Ass bis zum König.', 'In eine leere Spalte darf nur ein König.', 'Tippe eine Karte an und sie springt an den besten Platz, oder zieh sie selbst.', 'Geht nichts mehr, tippe oben links auf den Stapel.'],
       volby: { tahanie: { nazov: 'Vom Stapel', jedna: 'Eine Karte', tri: 'Drei Karten' } },
     },
     pavuk: {
@@ -202,8 +202,8 @@ export const de: TextyHier = {
   sach: {
     pocitac: 'Computer',
     doska: 'Schachbrett. Mit den Pfeiltasten wechselst du das Feld, Enter wählt.',
-    biela: 'weiß',
-    cierna: 'braun',
+    biela: 'Weiß',
+    cierna: 'Braun',
     figury: { pesiak: 'Bauer', jazdec: 'Springer', strelec: 'Läufer', veza: 'Turm', dama: 'Dame', kral: 'König' },
     mozno: 'hierhin geht es',
     otocit: 'Drehen',
@@ -219,13 +219,13 @@ export const de: TextyHier = {
     farby: { f0: 'Herz', f1: 'Karo', f2: 'Kreuz', f3: 'Pik' },
     zasoba: (n) => `Stapel, Karten: ${n}`,
     nietTahu: 'Ich sehe keinen Zug mehr. Nimm ein paar Züge zurück oder beginne neu.',
-    prazdnyStlpec: 'Lege zuerst eine Karte auf jede leere Spalte.',
+    prazdnyStlpec: 'Lege zuerst eine Karte in jede leere Spalte.',
     dolozit: 'Ablegen',
   },
   dama: {
     doska: 'Damebrett. Mit den Pfeiltasten wechselst du das Feld, Enter wählt.',
-    svetly: 'heller',
-    tmavy: 'dunkler',
+    svetly: 'Hell',
+    tmavy: 'Dunkel',
     kamen: 'Stein',
     dama: 'Dame',
     musiBrat: 'Du musst schlagen',
@@ -276,7 +276,7 @@ export const de: TextyHier = {
     prebi: 'Stich oder lass den Stapel',
     zacinas: 'Du beginnst, leg eine beliebige Karte',
     nechat: 'Lassen',
-    vysledok: (my, oni) => `Du hast ${my} Punkte, die Gegner ${oni}.`,
+    vysledok: (my, oni) => `Du hast ${my} Punkte, die andere Seite ${oni}.`,
   },
 
 }

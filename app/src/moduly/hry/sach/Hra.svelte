@@ -69,7 +69,7 @@
   })
   const figury = $derived(partia.figurky.map((f) => ({ ...f, prec: f.zobrata === true })))
   const naPoli = (p: number): Figurka | undefined => partia.figurky.find((f) => f.pole === p && !f.zobrata)
-  const menoFigury = (f: number) => `${f > 0 ? t.biela : t.cierna} ${t.figury[MENA[Math.abs(f)] as 'kral']}`
+  const menoFigury = (f: number) => `${f > 0 ? t.biela : t.cierna}, ${t.figury[MENA[Math.abs(f)] as 'kral']}`
 
   /** Zobraté figúrky od najcennejšej a o koľko pešiakov je kto vpredu. */
   const zobral = (kto: Farba) => partia.zobrate.filter((f) => Math.sign(f) === -kto).sort((a, b) => CENA[Math.abs(b)]! - CENA[Math.abs(a)]!)
