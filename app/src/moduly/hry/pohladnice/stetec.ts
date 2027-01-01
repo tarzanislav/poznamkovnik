@@ -126,7 +126,7 @@ export function obal(d: string): readonly [number, number, number, number] {
 
 /** Vyplň: jedna farba alebo prechod `[od, …, do]` zhora doľava nadol doprava. */
 type Vypln = string | readonly string[]
-const DALEKO = 20000
+const DALEKO = 6000
 
 export class Pero {
   constructor(readonly c: CanvasRenderingContext2D, /** Koľko bodov obrázka má jedna jednotka. */ public k: number) {}

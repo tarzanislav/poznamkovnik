@@ -15,11 +15,13 @@ function odtlacok(druh: Kvet | Vetvicka, farba: string, bodov: number): Odtlacok
   let o = kvety.get(kluc)
   if (!o) {
     o = odtlac((s) => druhKvetu(druh).kresli(s, farba), k)
-    if (kvety.size > 160) kvety.delete(kvety.keys().next().value!)
+    if (kvety.size > 90) kvety.delete(kvety.keys().next().value!)
     kvety.set(kluc, o)
   }
   return o
 }
+/** Po odchode z aktivity nemajú obrázky čo zaberať pamäť. */
+export const zabudniKvety = (): void => kvety.clear()
 /** Jeden druh má vo väzbe len dve veľkosti obrázka, kusy medzi nimi sa zmenšia; inak by sa každý maľoval zvlášť. */
 function polozKus(c: CanvasRenderingContext2D, k: number, kus: Kus, l: Ladenie, tien: number): void {
   const o = odtlacok(kus.druh, farbaKusa(kus.druh, kus.f, l), (kus.r > 28 ? 46 : kus.r > 15 ? 24 : 14) * k)

@@ -5,6 +5,7 @@ import { oznam } from '../../../lib/toasty.svelte'
 import { novyZarodok } from '../nahoda'
 import { htxt } from '../texty.svelte'
 import { zahraj } from '../zvuky.svelte'
+import { rozmer } from './kresli'
 import { type IdNalepky, NALEPKY } from './nalepky'
 import { type Karta, naMedze, NAJVIAC_VECI, otocPapier, type Papier, PISMO, type Pismo, umiestni, type Vec, type VecText, type VecVazba, type VlastnaNalepka, vrstva, volneMiesto, zmaz, zmenVec } from './logika'
 
@@ -83,19 +84,25 @@ export class Stav {
     zahraj('poloz')
     return true
   }
+  /** Voľné miesto na novú vec. Zakryť text je horšie ako zakryť nálepku. */
+  private miesto(w: number, h: number): readonly [number, number] {
+    const k = this.karta
+    return volneMiesto(k, w, h, k.veci.map((v) => [v.x, v.y, ...rozmer(k, v), v.d === 't' ? 6 : v.d === 'e' ? 3 : v.d === 'k' ? 2 : 1] as const))
+  }
   pridajNalepku(i: IdNalepky, f = -1): void {
     const v = SIRKA_NALEPKY * ('v' in NALEPKY[i] ? (NALEPKY[i] as { v: number }).v : 1)
-    const [x, y] = volneMiesto(this.karta, v)
+    const [x, y] = this.miesto(v / 2, v / 2)
     // Mierne pootočená vyzerá ako nalepená rukou; páska a známka nie viac ako o pár stupňov.
     this.pridaj({ d: 'n', i, f, x, y, v, u: Math.round(Math.random() * 12 - 6), zr: false })
   }
   pridajVlastnu(n: VlastnaNalepka): void {
-    const [x, y] = volneMiesto(this.karta, SIRKA_NALEPKY)
+    const [x, y] = this.miesto(SIRKA_NALEPKY / 2, SIRKA_NALEPKY / 2)
     this.pridaj({ d: 'v', i: n.id, x, y, v: SIRKA_NALEPKY, u: 0, zr: false })
   }
   pridajText(t: string, z: Partial<VecText> = {}): void {
-    const [x] = volneMiesto(this.karta, 600)
-    this.pridaj({ ...PISMO, d: 't', t, p: 'listok', pf: 'biela', y: volneMiesto(this.karta, 420)[1], v: 78, u: 0, zr: false, ...z, x: (x + (this.karta.naSirku ? 700 : 500) * 2) / 3 })
+    const v: VecText = { ...PISMO, d: 't', t, p: 'listok', pf: 'biela', x: 500, y: 500, v: 78, u: 0, zr: false, ...z }
+    const [x, y] = this.miesto(...rozmer(this.karta, v))
+    this.pridaj({ ...v, x, y })
   }
   pridajVazbu(d: 'k' | 'e', t: string): void {
     const v: VecVazba = { ...PISMO, d, t: d === 'e' ? t : '', x: this.karta.naSirku ? 700 : 500, y: this.karta.naSirku ? 500 : 620, v: 860, u: 0, zr: false, druhy: d === 'k' ? ['ruza', 'pivonka', 'margareta', 'eukalypt', 'zavoj'] : ['ruza', 'sasanka', 'ceresna', 'eukalypt', 'oliva'], hustota: 1, ladenie: d === 'k' ? 'ruzove' : 'broskynove', zarodok: novyZarodok(), stuha: -1 }

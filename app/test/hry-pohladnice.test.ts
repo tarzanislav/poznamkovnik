@@ -145,11 +145,14 @@ describe('Pohľadnice: veci a vrstvy', () => {
     for (const [i, v] of o.veci.entries()) expect(v.x / 1400).toBeCloseTo(k.veci[i]!.x / 1000, 2)
   })
   it('nová vec ide na voľné miesto na papieri', () => {
-    const k = karta([text({ x: 500, y: 700 })])
-    const [x, y] = volneMiesto(k, 250)
-    expect(Math.hypot(x - 500, y - 700)).toBeGreaterThan(150)
-    expect(x > 100 && x < 900 && y > 100 && y < 1300).toBe(true)
-    expect(volneMiesto(karta([]), 250)).toEqual([500, 700])
+    const k = karta([])
+    expect(volneMiesto(k, 125, 125, [])).toEqual([500, 700])
+    const [x, y] = volneMiesto(k, 125, 125, [[500, 700, 300, 100, 6]])
+    expect(Math.abs(y - 700)).toBeGreaterThanOrEqual(200)
+    expect(x >= 125 && x <= 875 && y >= 125 && y <= 1275).toBe(true)
+    // Keď je plno, radšej zakryje nálepku ako text.
+    const plno = volneMiesto(k, 200, 200, [[500, 350, 500, 350, 6], [500, 1050, 500, 350, 1]])
+    expect(plno[1]).toBeGreaterThan(800)
   })
 })
 

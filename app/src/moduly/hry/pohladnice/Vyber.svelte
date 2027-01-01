@@ -140,7 +140,6 @@
     display: block;
     width: 100%;
     height: 100%;
-    filter: var(--cf);
   }
   .moja {
     position: relative;
@@ -148,8 +147,8 @@
   }
   .kos {
     position: absolute;
-    right: -6px;
-    bottom: -10px;
+    right: 2px;
+    bottom: 2px;
     display: grid;
     place-items: center;
     width: 48px;

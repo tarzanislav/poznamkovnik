@@ -5,7 +5,7 @@ import { type Karta, sirka, type VlastnaNalepka } from './logika'
 import { Kreslic } from './kresli'
 
 /** Spoločná zásoba malých obrázkov; obrazovka má vlastnú. */
-export const drobny = new Kreslic(420)
+export const drobny = new Kreslic(420, 860, 12e6)
 
 let rad: (() => void)[] = []
 let bezi = false

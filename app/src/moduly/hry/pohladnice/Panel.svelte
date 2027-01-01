@@ -300,7 +300,6 @@
     height: 56px;
     border-radius: 6px;
     box-shadow: 0 0 0 1px oklch(20% 0.02 300 / 0.14);
-    filter: var(--cf);
   }
   .dlazdica .nizka {
     width: 68px;
@@ -334,7 +333,6 @@
       inset 0 2px 3px oklch(100% 0 0 / 0.4),
       0 1px 3px oklch(0% 0 0 / 0.2);
     color: #2b2030;
-    filter: var(--cf);
   }
   .povodna :global(svg) {
     padding: 2px;
@@ -364,7 +362,6 @@
     inset: 1px;
     width: calc(100% - 2px);
     height: calc(100% - 2px);
-    filter: var(--cf);
   }
   .siroka {
     grid-column: span 2;
@@ -500,7 +497,6 @@
   }
   .bodky {
     display: flex;
-    filter: var(--cf);
   }
   .bodky b {
     width: 26px;
@@ -535,7 +531,6 @@
   .nove canvas {
     width: clamp(78px, 24vw, 112px);
     aspect-ratio: 1;
-    filter: var(--cf);
   }
   .nove p {
     color: var(--text-2);

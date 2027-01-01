@@ -5,7 +5,7 @@
 import { MENA_KVETOV, MENA_VETVICIEK } from './kvety'
 import { MENA_NALEPIEK, type IdNalepky, NALEPKY, type Druh } from './nalepky'
 import { HUSTOTY, type Hustota, LADENIA, type Ladenie, type Rastlina } from './skladba'
-import { jas, kontrast } from './stetec'
+import { kontrast, ton } from './stetec'
 
 export const KRATSIA = 1000
 export const DLHSIA = 1400
@@ -74,9 +74,10 @@ export type Zarovnanie = (typeof ZAROVNANIA)[number]
 /** Farba, ktorou sa na daný podklad naozaj píše: z dvojice tá čitateľnejšia, na stredne tmavom papieri sa ešte stmaví. */
 export function farbaPisma(a: Atrament, podklad: string): string {
   const [tmava, svetla] = ATRAMENTY[a]
-  const lepsia = kontrast(tmava, podklad) >= kontrast(svetla, podklad) ? tmava : svetla
-  if (kontrast(lepsia, podklad) >= 4.5) return lepsia
-  return jas(podklad) > 0.18 ? '#22182c' : '#ffffff'
+  const jeTmava = kontrast(tmava, podklad) >= kontrast(svetla, podklad)
+  let f: string = jeTmava ? tmava : svetla
+  for (let i = 0; i < 14 && kontrast(f, podklad) < 4.5; i++) f = ton(f, jeTmava ? -0.03 : 0.03)
+  return f
 }
 
 /** Farby na prefarbenie nálepiek a stuhy; ukladá sa poradie. */
@@ -171,18 +172,23 @@ export function otocPapier(k: Karta): Karta {
   const [a, b] = [sirka(n) / sirka(k), vyska(n) / vyska(k)]
   return { ...n, veci: k.veci.map((v) => umiestni(v, n, { x: v.x * a, y: v.y * b, v: v.d === 'e' || v.d === 'k' ? Math.min(v.v, 940) : v.v })) }
 }
-/** Kam dať novú vec, aby nezakryla to, čo tam už je: najvoľnejšie miesto, pri zhode bližšie k stredu. */
-export function volneMiesto(k: Karta, v: number): readonly [number, number] {
-  const [w, h] = [sirka(k), vyska(k)]
-  const okraj = Math.min(w / 2, 60 + v * 0.45)
-  let naj: readonly [number, number] = [w / 2, h / 2]
-  let skore = -Infinity
-  for (let i = 0; i <= 6; i++)
-    for (let j = 0; j <= 6; j++) {
-      const [x, y] = [okraj + ((w - 2 * okraj) * i) / 6, okraj + ((h - 2 * okraj) * j) / 6]
-      const blizko = Math.min(600, ...k.veci.map((q) => Math.hypot(q.x - x, q.y - y) - (q.d === 't' ? q.v * 2.2 : q.v * 0.42)))
-      const s = blizko - Math.hypot(x - w / 2, y - h / 2) * 0.25
-      if (s > skore) ((skore = s), (naj = [x, y]))
+/** Miesto, ktoré už niečo zaberá: stred, polovičné rozmery a ako veľmi vadí, keď sa zakryje. */
+export type Zabrate = readonly [x: number, y: number, w: number, h: number, vaha: number]
+/** Kam dať novú vec s polovičnými rozmermi `w` a `h`, aby zakryla čo najmenej; pri zhode bližšie k stredu. */
+export function volneMiesto(k: Pick<Karta, 'naSirku'>, w: number, h: number, zabrate: readonly Zabrate[]): readonly [number, number] {
+  const [W, H] = [sirka(k), vyska(k)]
+  const [ox, oy] = [Math.min(W / 2, w + 30), Math.min(H / 2, h + 30)]
+  let naj: readonly [number, number] = [W / 2, H / 2]
+  let cena = Infinity
+  for (let i = 0; i <= 10; i++)
+    for (let j = 0; j <= 10; j++) {
+      const [x, y] = [ox + ((W - 2 * ox) * i) / 10, oy + ((H - 2 * oy) * j) / 10]
+      let c = Math.hypot(x - W / 2, y - H / 2) / 2500
+      for (const [a, b, p, q, vaha] of zabrate) {
+        const [dx, dy] = [Math.min(x + w, a + p) - Math.max(x - w, a - p), Math.min(y + h, b + q) - Math.max(y - h, b - q)]
+        if (dx > 0 && dy > 0) c += (vaha * dx * dy) / (4 * w * h)
+      }
+      if (c < cena - 1e-9) ((cena = c), (naj = [x, y]))
     }
   return naj
 }

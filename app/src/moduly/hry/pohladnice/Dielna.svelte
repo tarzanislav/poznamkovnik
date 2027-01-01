@@ -50,7 +50,7 @@
   })
   $effect(() => {
     kreslic.vlastne = vlastne
-    kreslic.zabudni()
+    kreslic.zabudni('v')
     untrack(() => verzia++)
   })
   // Nový rez písma (kurzíva) sa môže ešte len sťahovať.

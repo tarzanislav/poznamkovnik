@@ -10,11 +10,12 @@
   import { nacitaj, ukladac } from '../tvorive/ulozenie'
   import { pripravZvuky, zahraj } from '../zvuky.svelte'
   import Dielna from './Dielna.svelte'
-  import { pripravPismo } from './kresli'
+  import { pripravPismo, vmestnaj } from './kresli'
   import { type Karta, type Prilezitost, PRILEZITOSTI, rozbalKarty, rozbalNalepky, upracNalepky, type VlastnaNalepka, zarad, zbalKarty } from './logika'
   import { drobny } from './nahlady'
   import { PREDLOHY, zPredlohy } from './predlohy'
   import { Stav } from './stav.svelte'
+  import { zabudniKvety } from './viazanie'
   import Vyber from './Vyber.svelte'
 
   const t = $derived(htxt().pohladnice)
@@ -28,7 +29,7 @@
   const ukladN = ukladac('pohladnice.nalepky')
   const hned = () => (uklad.hned(), ukladN.hned())
   const noveId = () => crypto.randomUUID().slice(0, 13)
-  const zPredloh = (pre: Prilezitost, i: number, id: string): Karta => zPredlohy(pre, i, t.priania[pre], id, Date.now())
+  const zPredloh = (pre: Prilezitost, i: number, id: string): Karta => vmestnaj(zPredlohy(pre, i, t.priania[pre], id, Date.now()))
 
   void Promise.all([nacitaj('pohladnice'), nacitaj('pohladnice.nalepky')]).then(async ([a, b]) => {
     karty = rozbalKarty(a)
@@ -37,7 +38,7 @@
     drobny.zabudni()
     nacitane = true
   })
-  $effect(() => () => hned())
+  $effect(() => () => (hned(), drobny.zabudni(), zabudniKvety()))
 
   const ulozKartu = (k: Karta) => {
     karty = zarad(karty, k)
@@ -45,7 +46,7 @@
   }
   const ulozNalepky = (n: readonly VlastnaNalepka[]) => {
     vlastne = n
-    drobny.zabudni()
+    drobny.zabudni('v')
     ukladN.zmena(() => ({ nalepky: vlastne }))
   }
 

@@ -31,7 +31,7 @@ export const PREDLOHY: Readonly<Record<Prilezitost, readonly Predloha[]>> = {
     {
       s: true,
       p: { f: 'maslova', v: 'bodky', r: 'konfety' },
-      veci: [n('balon', 205, 400, 400, -10), n('balon', 1195, 400, 400, 10, 6), n('balon', 1050, 560, 300, 4, 11), n('balon', 345, 570, 300, 4, 5), t(1, 700, 400, 76, 'listok', 'biela', 'tmava', -2), n('darcek', 700, 770, 310, 0), n('ciapka', 470, 800, 210, -14), n('konfety', 930, 795, 230, 4)],
+      veci: [n('balon', 205, 400, 400, -10), n('balon', 1195, 400, 400, 10, 6), n('balon', 1050, 560, 300, 4, 8), n('balon', 345, 570, 300, 4, 5), t(1, 700, 400, 76, 'listok', 'biela', 'tmava', -2), n('darcek', 700, 770, 310, 0), n('ciapka', 470, 800, 210, -14), n('konfety', 930, 795, 230, 4)],
     },
   ],
   meniny: [
@@ -64,7 +64,7 @@ export const PREDLOHY: Readonly<Record<Prilezitost, readonly Predloha[]>> = {
     {
       s: true,
       p: { f: 'ruzova', v: 'srdiecka', t: 'hore', tf: 'biela' },
-      veci: [n('caj', 360, 585, 560, 0, 9), n('siska', 655, 790, 220, 14), n('macka', 1115, 690, 380, 6), t(2, 850, 290, 88, 'stuha', 'koralova'), n('srdcia', 640, 500, 170, 6), n('paskaBodky', 120, 90, 320, -28)],
+      veci: [n('caj', 360, 585, 560, 0, 9), n('siska', 655, 790, 220, 14), n('macka', 1115, 690, 380, 6), t(2, 880, 250, 74, 'stuha', 'koralova'), n('srdcia', 640, 500, 170, 6), n('paskaBodky', 120, 90, 320, -28)],
     },
   ],
   uzdravenie: [
@@ -86,7 +86,7 @@ export const PREDLOHY: Readonly<Record<Prilezitost, readonly Predloha[]>> = {
     {
       s: true,
       p: { f: 'kremova', v: 'ziadny', r: 'linka' },
-      veci: [k(1010, 500, 820, ['tulipan', 'ruza', 'ceresna', 'jarny', 'zavoj'], 'broskynove', 260, 1), t(0, 430, 400, 84, 'utrzok', 'ruzova', 'vinova', -2, { rez: 'kurziva' }), n('motyl', 300, 700, 190, -12), n('srdcia', 560, 735, 150, 8)],
+      veci: [k(995, 500, 800, ['tulipan', 'ruza', 'ceresna', 'jarny', 'zavoj'], 'broskynove', 260, 1), t(0, 430, 400, 84, 'utrzok', 'ruzova', 'vinova', -2, { rez: 'kurziva' }), n('motyl', 300, 700, 190, -12), n('srdcia', 560, 735, 150, 8)],
     },
   ],
   otec: [
@@ -108,7 +108,7 @@ export const PREDLOHY: Readonly<Record<Prilezitost, readonly Predloha[]>> = {
     {
       s: true,
       p: { f: 'matova', v: 'listky', t: 'dole', tf: 'kremova' },
-      veci: [n('konvalinka', 205, 560, 480, -6), n('snezienka', 420, 590, 430, 4), n('narcis', 300, 800, 250, 0), n('tulipan', 1180, 560, 500, 8), n('tulipan', 1010, 610, 420, -6, 2), n('ceresna', 1110, 830, 210), t(1, 710, 330, 92, 'stuha', 'ruzova', 'zelena'), n('vtacik', 715, 700, 300), n('lienka', 560, 860, 110, 40)],
+      veci: [n('konvalinka', 190, 640, 480, -6), n('snezienka', 410, 660, 430, 4), n('narcis', 300, 850, 230, 0), n('tulipan', 1195, 640, 480, 8), n('tulipan', 1020, 680, 410, -6, 2), n('ceresna', 1115, 870, 190), t(1, 700, 215, 86, 'stuha', 'ruzova', 'zelena'), n('vtacik', 715, 640, 330), n('lienka', 575, 860, 110, 40), n('motyl', 1215, 190, 170, 12)],
     },
   ],
   velkanoc: [
@@ -145,7 +145,7 @@ export const PREDLOHY: Readonly<Record<Prilezitost, readonly Predloha[]>> = {
     {
       s: true,
       p: { f: 'belasa', v: 'vlocky', t: 'dole', tf: 'biela' },
-      veci: [n('snehuliak', 310, 510, 660, -2), t(1, 890, 400, 86, 'stuha', 'polnocna', 'zlata'), n('stvorlistok', 740, 770, 220, 10), n('lienka', 960, 800, 160, -24), n('vtacik', 1185, 745, 280, 0, 0, true), n('vlocka', 1200, 170, 190, 12, 13)],
+      veci: [n('snehuliak', 310, 510, 660, -2), t(1, 935, 380, 80, 'stuha', 'polnocna', 'zlata'), n('stvorlistok', 740, 770, 220, 10), n('lienka', 960, 800, 160, -24), n('vtacik', 1185, 745, 280, 0, 0, true), n('vlocka', 1200, 170, 190, 12, 13)],
     },
   ],
   prazdna: [

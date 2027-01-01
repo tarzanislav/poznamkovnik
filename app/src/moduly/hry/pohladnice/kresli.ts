@@ -94,7 +94,7 @@ function podklad(v: VecText, r: Rozlozenie): Podklad {
     }
   }
   if (v.p === 'odznak') {
-    const R = Math.max(...r.riadky.map((x) => Math.hypot(x.w / 2, Math.max(Math.abs(x.y - x.v * 0.78), Math.abs(x.y + x.v * 0.2))))) + q * 0.42
+    const R = okolo(r) + q * 0.42
     return {
       w: R * 1.13, h: R * 1.13, y: 0,
       kresli: (s) => {
@@ -139,12 +139,19 @@ function podklad(v: VecText, r: Rozlozenie): Podklad {
     },
   }
 }
-const najviacText = (k: Karta, v: VecText) => sirka(k) * (v.p === 'odznak' ? 0.56 : v.p === 'stuha' ? 0.66 : 0.76)
+/** Najmenší kruh okolo riadkov textu. */
+const okolo = (r: Rozlozenie) => Math.max(...r.riadky.map((x) => Math.hypot(x.w / 2, Math.max(Math.abs(x.y - x.v * 0.78), Math.abs(x.y + x.v * 0.2)))))
+/** Riadky textu na štítku. Odznak je okrúhly, preto si vyberie také zalomenie, pri ktorom je najmenší. */
+function riadky(k: Karta, v: VecText): Rozlozenie {
+  const pri = (podiel: number) => rozloz(v.t, v.v, sirka(k) * podiel, v.nadpis, meraj(v.rez))
+  if (v.p !== 'odznak') return pri(v.p === 'stuha' ? 0.66 : 0.76)
+  return [0.46, 0.36, 0.28, 0.22].map(pri).reduce((a, b) => (b.riadky[0]!.v >= a.riadky[0]!.v * 0.99 && okolo(b) < okolo(a) ? b : a), pri(0.56))
+}
 
 /** Polovica šírky a výšky veci na papieri, bez otočenia. */
 export function rozmer(k: Karta, v: Vec): readonly [number, number] {
   if (v.d === 't') {
-    const p = podklad(v, rozloz(v.t, v.v, najviacText(k, v), v.nadpis, meraj(v.rez)))
+    const p = podklad(v, riadky(k, v))
     return [p.w, p.h]
   }
   if (v.d === 'k') return [v.v * 0.47, v.v * 0.49]
@@ -152,6 +159,20 @@ export function rozmer(k: Karta, v: Vec): readonly [number, number] {
   const vys = v.d === 'n' ? (druh(v.i).vyska ?? 50) : 50
   const o = v.d === 'n' && druh(v.i).bezOkraja ? 0 : OKRAJ_NALEPKY
   return [(v.v * (50 + o)) / 100, (v.v * (vys + o)) / 100]
+}
+
+/** Prianie je v každom jazyku inak dlhé: text, ktorý by presahoval papier, sa zmenší. */
+export function vmestnaj(k: Karta): Karta {
+  const w = sirka(k)
+  return {
+    ...k,
+    veci: k.veci.map((v) => {
+      if (v.d !== 't') return v
+      let q = v
+      while (q.v > 30 && rozmer(k, q)[0] > Math.min(q.x, w - q.x) - 14) q = { ...q, v: Math.round(q.v * 9.6) / 10 }
+      return q
+    }),
+  }
 }
 
 /** Farba stuhy kytice. */
@@ -181,6 +202,8 @@ interface Zaznam {
   readonly o: Odtlacok
   /** Pri texte veľkosť písma, v ktorej vznikol; pri ťahaní sa obrázok len natiahne. */
   readonly v: number
+  /** Kedy ho naposledy bolo treba (poradie kreslenia). */
+  kedy: number
 }
 export class Kreslic {
   private readonly zasoba = new Map<string, Zaznam>()
@@ -189,27 +212,39 @@ export class Kreslic {
   private papier: { readonly kluc: string; readonly p: HTMLCanvasElement } | undefined
   vlastne: readonly VlastnaNalepka[] = []
   /** `strop` je najväčší rozmer jednej veci v bodoch; väčšia sa už len natiahne, aby telefón nečakal. */
-  constructor(private readonly najviac = 90, private readonly strop = 860) {}
+  constructor(private readonly najviac = 90, private readonly strop = 860, /** Koľko bodov smú mať všetky obrázky spolu. */ private readonly pamat = 14e6) {}
+  private poradie = 0
 
   /** Nové písmo alebo zmenená vlastná nálepka. */
-  zabudni(): void {
-    this.zasoba.clear()
+  zabudni(len = ''): void {
+    for (const k of [...this.zasoba.keys()]) if (k.startsWith(len)) this.zasoba.delete(k)
+  }
+  /** Najdlhšie nepoužité idú preč; čo je na pohľadnici práve teraz, ostane vždy. */
+  private uprac(): void {
+    let bodov = 0
+    for (const z of this.zasoba.values()) bodov += z.o.obraz.width * z.o.obraz.height
+    for (const [k, z] of this.zasoba) {
+      if ((bodov <= this.pamat && this.zasoba.size <= this.najviac) || z.kedy >= this.poradie - 1) return
+      bodov -= z.o.obraz.width * z.o.obraz.height
+      this.zasoba.delete(k)
+    }
   }
   /** `k` je počet bodov na jednotku kresby. Počas ťahania stačí aj obrázok v inej veľkosti. */
   private zaznam(kluc: string, k: number, presne: boolean, v: number, sprav: (k: number) => Odtlacok): Zaznam {
     const z = this.zasoba.get(kluc)
     if (z && (!presne || (z.v === v && z.k >= k * 0.97 && z.k <= k * 2.1))) {
+      z.kedy = this.poradie
       this.zasoba.delete(kluc)
       this.zasoba.set(kluc, z)
       return z
     }
     // Kým sa nezaostrí, stačí rýchla hrubá podoba.
     const q = k * (presne ? 1.08 : 0.42)
-    const nove = { k: q, v, o: sprav(q) }
+    const nove: Zaznam = { k: q, v, o: sprav(q), kedy: this.poradie }
     if (presne) this.ostrych++
     this.zasoba.delete(kluc)
     this.zasoba.set(kluc, nove)
-    if (this.zasoba.size > this.najviac) this.zasoba.delete(this.zasoba.keys().next().value!)
+    this.uprac()
     return nove
   }
   private vezmi(kluc: string, k: number, presne: boolean, sprav: (k: number) => Odtlacok): Odtlacok {
@@ -244,7 +279,7 @@ export class Kreslic {
   }
   private text(karta: Karta, v: VecText, k: number, presne: boolean): Zaznam {
     return this.zaznam(JSON.stringify([v.t, v.a, v.rez, v.nadpis, v.kam, v.p, v.pf, karta.naSirku]), k, presne, v.v, (q) => {
-      const r = rozloz(v.t, v.v, najviacText(karta, v), v.nadpis, meraj(v.rez))
+      const r = riadky(karta, v)
       const p = podklad(v, r)
       return odtlac((s) => (p.kresli(s), napis(s.c, r, v.rez, farbaPisma(v.a, PAPIERE[v.pf]), v.kam, p.y, p.x)), q, p.w, p.h, 0, 9)
     })
@@ -311,6 +346,7 @@ export class Kreslic {
   /** Celá pohľadnica do plátna, ktoré má `k` bodov na jednotku. */
   karta(c: CanvasRenderingContext2D, karta: Karta, k: number, presne = true): void {
     this.vrstvy = undefined
+    this.poradie++
     const [w, v] = [sirka(karta), vyska(karta)]
     const kluc = JSON.stringify([karta.p, karta.naSirku, k])
     if (this.papier?.kluc !== kluc) {

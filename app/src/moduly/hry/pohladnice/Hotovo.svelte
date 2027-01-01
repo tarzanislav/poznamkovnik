@@ -59,7 +59,7 @@
       {#if daSaPoslat}<button type="button" class="tl hlavne siroke" onclick={posli}><IkonaHry meno="poslat" velkost={21} />{t.poslat}</button>{/if}
       <button type="button" class="tl siroke" class:hlavne={!daSaPoslat} disabled={!png} onclick={() => void ulozObrazok('pohladnica', () => document.createElement('canvas'), png)}><IkonaHry meno="stiahnut" velkost={21} />{t.ulozitObrazok}</button>
     </div>
-    <p class="male tlmene">{t.poslatVeta}</p>
+    {#if daSaPoslat}<p class="male tlmene">{t.poslatVeta}</p>{/if}
   </div>
 </Okno>
 
