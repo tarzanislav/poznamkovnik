@@ -1,0 +1,542 @@
+{
+ "obdobia": {
+  "kvarter": {
+   "nazov": "Quaternary",
+   "kedy": "2.6 million years ago until today",
+   "text": "Ice ages came and went, and mammoths roamed the steppe. Our own species spread across almost the whole world."
+  },
+  "neogen": {
+   "nazov": "Neogene",
+   "kedy": "23 to 2.6 million years ago",
+   "text": "The world cooled and many forests gave way to grassland. In Africa the ancestors of people began to walk on two legs."
+  },
+  "paleogen": {
+   "nazov": "Paleogene",
+   "kedy": "66 to 23 million years ago",
+   "text": "With the dinosaurs gone, mammals had their chance. The first whales, bats and small ancestors of horses appeared."
+  },
+  "krieda": {
+   "nazov": "Cretaceous",
+   "kedy": "143 to 66 million years ago",
+   "text": "Flowering plants spread, and bees with them. At the end an asteroid 10 to 15 kilometres wide struck, and all dinosaurs except birds died out."
+  },
+  "jura": {
+   "nazov": "Jurassic",
+   "kedy": "201 to 143 million years ago",
+   "text": "The giant continent of Pangaea was splitting in two, and it rained more often. Long-necked dinosaurs fed among ferns and conifers."
+  },
+  "trias": {
+   "nazov": "Triassic",
+   "kedy": "252 to 201 million years ago",
+   "text": "All the land was one continent, Pangaea, with hot deserts. This is when the first dinosaurs appeared."
+  },
+  "perm": {
+   "nazov": "Permian",
+   "kedy": "299 to 252 million years ago",
+   "text": "The middle of Pangaea was one huge desert, and reptiles spread across the land. It ended with the biggest extinction ever."
+  },
+  "karbon": {
+   "nazov": "Carboniferous",
+   "kedy": "359 to 299 million years ago",
+   "text": "Enormous forests grew in warm swamps. Their trees turned into coal."
+  },
+  "devon": {
+   "nazov": "Devonian",
+   "kedy": "420 to 359 million years ago",
+   "text": "The seas were full of fish and the first forests grew on land. Towards the end the first four-legged animals left the water."
+  },
+  "silur": {
+   "nazov": "Silurian",
+   "kedy": "443 to 420 million years ago",
+   "text": "Glaciers melted and the sea rose. The first large coral reefs formed and small plants took hold on the shore."
+  },
+  "ordovik": {
+   "nazov": "Ordovician",
+   "kedy": "487 to 443 million years ago",
+   "text": "Hunters with long straight shells swam in the sea, and moss-like plants were the first on land. An ice age and a great extinction ended it."
+  },
+  "kambrium": {
+   "nazov": "Cambrian",
+   "kedy": "539 to 487 million years ago",
+   "text": "Life in the sea took off. Most of the main groups of invertebrates appeared, and trilobites crowded the sea floor."
+  },
+  "proterozoikum": {
+   "nazov": "Proterozoic",
+   "kedy": "2.5 billion to 539 million years ago",
+   "text": "Tiny cyanobacteria made so much oxygen that it filled the air too. Towards the end the first large animals lived in the sea."
+  },
+  "archaikum": {
+   "nazov": "Archean",
+   "kedy": "4 to 2.5 billion years ago",
+   "text": "Earth cooled and the first continents formed. The only life was bacteria, and the air would have been poisonous to us."
+  },
+  "hadaikum": {
+   "nazov": "Hadean",
+   "kedy": "4.6 to 4 billion years ago",
+   "text": "Objects from space kept hitting the young Earth, and it was molten. A giant collision gave us the Moon."
+  }
+ },
+ "nalezy": {
+  "nadoba": {
+   "nazov": "Clay pot",
+   "vek": "about 20,000 years",
+   "kde": "a cave in southern China",
+   "fakt": "That is the age of the oldest pots we know. Hunter-gatherers made them and cooked in them."
+  },
+  "venusa": {
+   "nazov": "Venus of Moravany",
+   "vek": "about 22,800 years",
+   "velkost": "7.6 cm tall",
+   "kde": "Moravany nad Váhom, Slovakia",
+   "fakt": "Somebody carved her from a mammoth tusk. You can see a copy in the Slovak National Museum at Bratislava Castle."
+  },
+  "mamut": {
+   "nazov": "Woolly mammoth",
+   "vek": "Ice Age",
+   "velkost": "3 to 3.5 metres at the shoulder",
+   "kde": "Europe, Asia and North America",
+   "fakt": "Small ears and thick hair kept the cold out. The last mammoths lived on an Arctic island only 4,000 years ago."
+  },
+  "malba": {
+   "nazov": "Hand on a rock wall",
+   "vek": "about 67,800 years",
+   "kde": "a cave on Muna island, Indonesia",
+   "fakt": "Someone pressed a hand to the wall and sprayed paint around it with their mouth. It is the oldest rock art we know."
+  },
+  "ganovce": {
+   "nazov": "Neanderthal from Gánovce",
+   "vek": "about 105,000 years",
+   "kde": "Gánovce near Poprad, Slovakia",
+   "fakt": "A mineral spring filled the skull with stone and left an exact cast of the braincase. It was found in 1926; the original is in the National Museum in Prague."
+  },
+  "sablozuby-tiger": {
+   "nazov": "Sabre-toothed cat",
+   "vek": "Ice Age",
+   "velkost": "canine teeth up to 18 cm",
+   "kde": "North and South America",
+   "fakt": "Smilodon had a short tail and lay in wait for its prey rather than chasing it."
+  },
+  "klin": {
+   "nazov": "Hand axe",
+   "vek": "about 1.6 million years",
+   "kde": "Africa, Asia and Europe",
+   "fakt": "This drop-shaped stone cut meat and worked wood. People went on making it for more than a million years."
+  },
+  "laetoli": {
+   "nazov": "Laetoli footprints",
+   "vek": "3.6 million years",
+   "velkost": "a trail 27 metres long",
+   "kde": "Laetoli, Tanzania",
+   "fakt": "Three human ancestors walked across wet volcanic ash. They walked on two legs, as we do."
+  },
+  "zub-zraloka": {
+   "nazov": "Megalodon tooth",
+   "vek": "3.6 to 23 million years",
+   "velkost": "up to 18 cm",
+   "kde": "the floor of ancient seas",
+   "fakt": "A great white shark's tooth is about 5 cm long. Megalodon's skeleton was cartilage, so mostly its teeth are left."
+  },
+  "jantar": {
+   "nazov": "Amber with a mosquito",
+   "vek": "about 50 million years",
+   "kde": "the shores of the Baltic Sea",
+   "fakt": "Amber is tree resin that turned hard. Insects that got stuck in it are still there today."
+  },
+  "tyranosaurus": {
+   "nazov": "Tyrannosaurus",
+   "vek": "66 to 68 million years",
+   "velkost": "12 metres long",
+   "kde": "USA and Canada",
+   "fakt": "It had 60 teeth, the longest up to 20 cm. Its arms were only about a metre long, with two fingers each."
+  },
+  "triceratops": {
+   "nazov": "Triceratops",
+   "vek": "66 to 68 million years",
+   "velkost": "9 metres long",
+   "kde": "USA",
+   "fakt": "A plant-eater with three horns, a bony frill and a beak like a parrot's."
+  },
+  "pteranodon": {
+   "nazov": "Pteranodon",
+   "vek": "about 85 million years",
+   "velkost": "wingspan of 6 metres",
+   "kde": "Kansas, USA",
+   "fakt": "Not a dinosaur but a flying reptile. It had no teeth and caught fish."
+  },
+  "stegosaurus": {
+   "nazov": "Stegosaurus",
+   "vek": "145 to 152 million years",
+   "velkost": "9 metres long",
+   "kde": "USA",
+   "fakt": "The plates on its back stood in two staggered rows. It had four spikes on its tail and a brain about the size of a plum."
+  },
+  "brachiosaurus": {
+   "nazov": "Brachiosaurus arm bone",
+   "vek": "145 to 152 million years",
+   "velkost": "bone 2 metres, animal 22 metres",
+   "kde": "Colorado, USA",
+   "fakt": "This single bone is longer than a grown-up is tall. Its front legs were longer than its back legs."
+  },
+  "amonit": {
+   "nazov": "Ammonite",
+   "vek": "Jurassic",
+   "velkost": "from millimetres to 1.8 metres",
+   "kde": "the sea floor",
+   "fakt": "A relative of octopuses and squid that lived in a shell with chambers. Nearly all ammonites died out together with the dinosaurs."
+  },
+  "stopa": {
+   "nazov": "Dinosaur footprint",
+   "vek": "late Triassic",
+   "kde": "hardened mud on a shore",
+   "fakt": "The mud dried in the sun and another layer covered it. Three slender toes mean a meat-eating dinosaur."
+  },
+  "plateosaurus": {
+   "nazov": "Plateosaurus",
+   "vek": "about 210 million years",
+   "velkost": "7 metres long",
+   "kde": "Germany, France and Switzerland",
+   "fakt": "One of the first big dinosaurs, and a plant-eater. It had five fingers and a large claw on each thumb."
+  },
+  "dimetrodon": {
+   "nazov": "Dimetrodon",
+   "vek": "about 290 million years",
+   "velkost": "2 to 4.5 metres",
+   "kde": "North America and Europe",
+   "fakt": "Not a dinosaur: it is closer to us than to them. It lived about 60 million years before the first dinosaurs."
+  },
+  "pravazka": {
+   "nazov": "Meganeura, a giant dragonfly relative",
+   "vek": "about 300 million years",
+   "velkost": "wingspan of 70 cm",
+   "kde": "Commentry, France",
+   "fakt": "It hunted on the wing in the swamp forests. The largest dragonfly today has a wingspan under 20 cm."
+  },
+  "akantostega": {
+   "nazov": "Foot of Acanthostega",
+   "vek": "about 360 million years",
+   "kde": "Greenland",
+   "fakt": "One of the first animals with legs had eight toes on each foot. It breathed with gills and lungs and lived mostly in water."
+  },
+  "pancierova-ryba": {
+   "nazov": "Armoured fish",
+   "vek": "about 360 million years",
+   "velkost": "about 4 metres",
+   "kde": "Cleveland, USA",
+   "fakt": "Dunkleosteus had no teeth, just sharp blades of bone. Armour protected its head and chest."
+  },
+  "morsky-skorpion": {
+   "nazov": "Sea scorpion",
+   "vek": "418 to 432 million years",
+   "velkost": "13 to 23 cm",
+   "kde": "USA, Canada and Estonia",
+   "fakt": "Eurypterus had four pairs of legs and a pair of wide paddles for swimming."
+  },
+  "ortoceras": {
+   "nazov": "Cephalopod with a straight shell",
+   "vek": "443 to 470 million years",
+   "velkost": "shell over 3 metres",
+   "kde": "North America and Europe",
+   "fakt": "Endoceras was related to today's nautilus. It probably lay in wait on the sea floor."
+  },
+  "trilobit": {
+   "nazov": "Trilobite",
+   "vek": "oldest 520 million years",
+   "velkost": "1.5 mm to 72 cm",
+   "kde": "the floor of ancient seas",
+   "fakt": "It is named after the three lobes of its body. We know over 20,000 species, and their eyes were made of crystal."
+  },
+  "dickinsonia": {
+   "nazov": "Dickinsonia",
+   "vek": "about 558 million years",
+   "velkost": "up to 1.4 metres",
+   "kde": "the White Sea coast, Russia",
+   "fakt": "It looked like a quilted cushion. Traces of cholesterol in the fossils showed that it was an animal."
+  },
+  "stromatolit": {
+   "nazov": "Stromatolite",
+   "vek": "3.48 billion years",
+   "kde": "Western Australia",
+   "fakt": "Mats of tiny microbes built it layer by layer. It is among the oldest traces of life on Earth."
+  }
+ },
+ "kostry": {
+  "dimetrodon": {
+   "zije": "It lived in the Permian, about 290 million years ago.",
+   "porovnanie": "With the sail on its back it was about as tall as a grown-up."
+  },
+  "stegosaurus": {
+   "zije": "It lived in the Jurassic, 152 to 145 million years ago.",
+   "porovnanie": "It was 9 metres from nose to tail, like two cars in a row."
+  },
+  "triceratops": {
+   "zije": "It lived at the end of the Cretaceous, 68 to 66 million years ago.",
+   "porovnanie": "It was 9 metres long and weighed about 10 tonnes."
+  },
+  "tyranosaurus": {
+   "zije": "It lived at the end of the Cretaceous, 68 to 66 million years ago.",
+   "porovnanie": "It was 12 metres long, and its hips were as high as two people on top of each other."
+  },
+  "mamut": {
+   "zije": "It lived in the Ice Age; the last ones were alive 4,000 years ago.",
+   "porovnanie": "It stood 3 to 3.5 metres at the shoulder. A trunk has no bones, so the skeleton has none."
+  }
+ },
+ "ludia": {
+  "afarensis": {
+   "nazov": "Australopithecus",
+   "latinsky": "Australopithecus afarensis",
+   "kedy": "3.7 to 3 million years ago",
+   "text": "It walked upright but could still climb trees. The most famous one is Lucy from Ethiopia, about 105 cm tall."
+  },
+  "habilis": {
+   "nazov": "Handy man",
+   "latinsky": "Homo habilis",
+   "kedy": "2.4 to 1.4 million years ago",
+   "text": "The name comes from the stone tools found next to the bones. It was about 1.2 metres tall."
+  },
+  "erectus": {
+   "nazov": "Upright man",
+   "latinsky": "Homo erectus",
+   "kedy": "2 million to 110,000 years ago",
+   "text": "The first with a body shaped like ours. From Africa it reached as far as East Asia."
+  },
+  "neandertalec": {
+   "nazov": "Neanderthal",
+   "latinsky": "Homo neanderthalensis",
+   "kedy": "400,000 to 40,000 years ago",
+   "text": "Stocky, with a brain at least as big as ours. Neanderthals cared for the sick and buried some of their dead."
+  },
+  "sapiens": {
+   "nazov": "Modern human",
+   "latinsky": "Homo sapiens",
+   "kedy": "300,000 years ago until today",
+   "text": "Our species appeared in Africa and step by step settled almost the whole world. That is us, everyone on Earth."
+  }
+ },
+ "milniky": {
+  "stopy": {
+   "nazov": "First footprints",
+   "text": "Three ancestors crossed wet ash from a volcano. They walked on two legs."
+  },
+  "klin": {
+   "nazov": "Hand axe",
+   "text": "A drop-shaped stone tool. People were still making it a million years later."
+  },
+  "ohen": {
+   "nazov": "Fire",
+   "text": "The oldest hearths we know are about 790,000 years old. People gathered around them and prepared food."
+  },
+  "malba": {
+   "nazov": "Art on rock",
+   "text": "A hand outlined in paint that somebody sprayed with their mouth."
+  },
+  "nadoba": {
+   "nazov": "First pots",
+   "text": "Hunter-gatherers made clay pots before anyone grew grain."
+  }
+ },
+ "slovensko": [
+  {
+   "id": "ganovce",
+   "nazov": "Gánovce near Poprad",
+   "text": "A cast of a Neanderthal braincase, about 105,000 years old. The original is in Prague, an exact copy is at Bratislava Castle, and the museum in Poprad has an exhibition too."
+  },
+  {
+   "id": "moravany",
+   "nazov": "Moravany nad Váhom",
+   "text": "A woman carved from a mammoth tusk, 7.6 cm tall. A farmer found her while ploughing."
+  },
+  {
+   "id": "sandberg",
+   "nazov": "Sandberg, Devínska Nová Ves",
+   "text": "Today it is a hill; once it was the sea floor. Bones and teeth of sharks, seals and whales were found here."
+  }
+ ],
+ "kviz": [
+  {
+   "id": "zem",
+   "otazka": "How old is Earth?",
+   "moznosti": [
+    "About 4.6 billion years",
+    "About 4.6 million years",
+    "About 66 million years"
+   ],
+   "preco": "A billion is a thousand million. The dinosaurs died out only 66 million years ago."
+  },
+  {
+   "id": "den",
+   "otazka": "If Earth's history were one day, when would our species appear?",
+   "moznosti": [
+    "A few seconds before midnight",
+    "At six in the morning",
+    "Exactly at noon"
+   ],
+   "preco": "Modern humans are about 300,000 years old. Out of a whole day, that is six seconds."
+  },
+  {
+   "id": "stromatolit",
+   "otazka": "Who built stromatolites?",
+   "moznosti": [
+    "Tiny microbes",
+    "Dinosaurs",
+    "The first people"
+   ],
+   "preco": "Their mats were already growing layer by layer 3.48 billion years ago."
+  },
+  {
+   "id": "trilobit",
+   "otazka": "What are trilobites named after?",
+   "moznosti": [
+    "The three lobes of their body",
+    "Their three eyes",
+    "Their three legs"
+   ],
+   "preco": "Lengthwise, the body is divided into three parts.",
+   "obrazok": "trilobit"
+  },
+  {
+   "id": "prsty",
+   "otazka": "How many toes did Acanthostega have on one foot?",
+   "moznosti": [
+    "Eight",
+    "Five",
+    "Three"
+   ],
+   "preco": "The first four-legged animals had more toes than we do."
+  },
+  {
+   "id": "uhlie",
+   "otazka": "What did coal come from?",
+   "moznosti": [
+    "Swamp forests",
+    "Dinosaur bones",
+    "Lava"
+   ],
+   "preco": "Most of it comes from forests that grew in the Carboniferous."
+  },
+  {
+   "id": "vazka",
+   "otazka": "How wide were the wings of Meganeura?",
+   "moznosti": [
+    "About 70 cm",
+    "About 7 cm",
+    "About 7 metres"
+   ],
+   "preco": "That is more than three times as much as the biggest dragonfly today."
+  },
+  {
+   "id": "dimetrodon",
+   "otazka": "Was Dimetrodon a dinosaur?",
+   "moznosti": [
+    "No, it is closer to mammals",
+    "Yes, the biggest of all",
+    "Yes, but it could fly"
+   ],
+   "preco": "It lived about 60 million years before the first dinosaurs.",
+   "obrazok": "dimetrodon"
+  },
+  {
+   "id": "pangea",
+   "otazka": "What was the continent called when all land was joined together?",
+   "moznosti": [
+    "Pangaea",
+    "Australia",
+    "Greenland"
+   ],
+   "preco": "It began to break up towards the end of the Triassic."
+  },
+  {
+   "id": "rohy",
+   "otazka": "How many horns did Triceratops have?",
+   "moznosti": [
+    "Three",
+    "One",
+    "Five"
+   ],
+   "preco": "Two long ones above the eyes and a short one on the nose."
+  },
+  {
+   "id": "ostne",
+   "otazka": "Where did Stegosaurus have its spikes?",
+   "moznosti": [
+    "On its tail",
+    "On its nose",
+    "On its knees"
+   ],
+   "preco": "Four spikes at the end of the tail, and two rows of plates on the back."
+  },
+  {
+   "id": "rex",
+   "otazka": "How many fingers did Tyrannosaurus have on one hand?",
+   "moznosti": [
+    "Two",
+    "Five",
+    "Eight"
+   ],
+   "preco": "And the whole arm was only about a metre long."
+  },
+  {
+   "id": "pteranodon",
+   "otazka": "What was Pteranodon?",
+   "moznosti": [
+    "A flying reptile",
+    "A bird",
+    "A dinosaur"
+   ],
+   "preco": "It only shared distant ancestors with the dinosaurs.",
+   "obrazok": "pteranodon"
+  },
+  {
+   "id": "koniec",
+   "otazka": "What happened 66 million years ago?",
+   "moznosti": [
+    "A big asteroid struck",
+    "An ice age began",
+    "People appeared"
+   ],
+   "preco": "The impact blocked the sunlight, plants stopped growing and three quarters of animal species died out."
+  },
+  {
+   "id": "jantar",
+   "otazka": "What is amber?",
+   "moznosti": [
+    "Hardened tree resin",
+    "Stone from a volcano",
+    "A shark's tooth"
+   ],
+   "preco": "That is why it can hold insects that got stuck.",
+   "obrazok": "nalez-jantar"
+  },
+  {
+   "id": "megalodon",
+   "otazka": "Why do we mostly find megalodon's teeth?",
+   "moznosti": [
+    "Its skeleton was cartilage",
+    "Its teeth were made of gold",
+    "Fish ate its bones"
+   ],
+   "preco": "Cartilage falls apart; a tooth is the hardest part, so it stays."
+  },
+  {
+   "id": "mamut",
+   "otazka": "When did the last mammoths live?",
+   "moznosti": [
+    "About 4,000 years ago",
+    "66 million years ago",
+    "100 years ago"
+   ],
+   "preco": "They held on on an island in the Arctic.",
+   "obrazok": "mamut"
+  },
+  {
+   "id": "gano",
+   "otazka": "What was found in Gánovce near Poprad?",
+   "moznosti": [
+    "A cast of a Neanderthal braincase",
+    "A Tyrannosaurus skeleton",
+    "A megalodon tooth"
+   ],
+   "preco": "Stone from a mineral spring filled the skull."
+  }
+ ]
+}

@@ -125,10 +125,11 @@ export function pytajHned(html: string): string {
   return subory.map(([, druh, adresa]) => `\n    <link rel="${druh === 'stylesheet' ? 'preload" as="style' : 'modulepreload'}" crossorigin href="${adresa}" />`).join('')
 }
 
-/** Priečinok hry → `hry-<id>`, texty → `hry-text-<jazyk>`, ostatné (úvod, obal, zvuky) → `hry`. */
+/** Priečinok hry → `hry-<id>`, adresy obsahu náučných aktivít k ich rámu, texty → `hry-text-<jazyk>`, ostatné (úvod, obal, zvuky) → `hry`. */
 export function menoSuboruHry(modul: string): string {
   const [, text] = /\/texty\/hry\/([a-z]+)\.ts/.exec(modul) ?? []
   const [, hra] = /\/moduly\/hry\/([\w-]+)\//.exec(modul) ?? []
+  if (modul.includes('/obsah/objavy/')) return 'hry-objavy'
   return text ? `hry-text-${text}` : hra ? `hry-${hra}` : 'hry'
 }
 
@@ -146,7 +147,7 @@ export const SKUPINY = [
   { name: 'ulohy', test: /\/app\/src\/moduly\/pripomienky\/(logika|ukony|dni|zdroje\.svelte|texty\.svelte|Riadok|StavPridelenia|OknoOdlozenia)\.(svelte|ts)(\?|$)|\/jadro\/src\/(pripomienky\/(cas|ics|opakovanie|plan|ticho|zaznamy)|dni\/dni|rozpocet\/platby)\.ts$/ },
   { name: 'prehlad', test: /\/app\/src\/moduly\/(prehlad\/(?!OknoPanelov|OknoObce)|ucitel\/(skola|slovom|zdroje\.svelte)\.)|\/obsah\/meniny\/(sk|cz)\.json|\/jadro\/src\/sviatky\.ts$/ },
   // Rám hier v jednom súbore, každá hra vo vlastnom (moduly/hry/<id>) a texty po jazykoch; meno `hry-…` spozná `NA_VYZIADANIE` aj strop.
-  { name: menoSuboruHry, test: /\/app\/src\/(moduly|texty)\/hry\// },
+  { name: menoSuboruHry, test: /\/app\/src\/(moduly|texty)\/hry\/|\/obsah\/objavy\// },
 ].map((s) => ({ ...s, priority: 1, includeDependenciesRecursively: false })).concat({ name: 'prva', tags: ['$initial'] } as never)
 
 /**
