@@ -10,7 +10,7 @@
   <g transform={zrkadlovo ? 'translate(320 0) scale(-1 1)' : undefined}>
     {#each tvary as t, i (i)}
       {#if t.t !== undefined}<g transform={t.m}><text x={zrkadlovo ? -(t.x ?? 0) : t.x} y={t.y} font-size={t.v} fill={t.f} transform={zrkadlovo ? 'scale(-1 1)' : undefined}>{t.t}</text></g>
-      {:else}<path d={t.d} fill={t.f ?? 'none'} stroke={t.s} stroke-width={t.w} opacity={t.o} stroke-dasharray={t.c} transform={t.m} class={t.hybe} class:ostre={t.ostre} />{/if}
+      {:else}<path d={t.d} fill={t.f ?? 'none'} stroke={t.s} stroke-width={t.w} opacity={t.o} stroke-dasharray={t.c} transform={t.m} class={t.hybe} class:ostre={t.ostre} class:sipka={t.smer} style:--x={t.smer && `${t.smer[0]}px`} style:--y={t.smer && `${t.smer[1]}px`} />{/if}
     {/each}
   </g>
 </svg>
@@ -35,19 +35,16 @@
     text-anchor: middle;
   }
   @media (prefers-reduced-motion: no-preference) {
-    .dole {
-      animation: dole 1.1s ease-in-out infinite;
+    .sipka {
+      animation: sipka calc(var(--pohyb) * 5) ease-in-out infinite;
     }
     .blika {
-      animation: blika 1.5s ease-in-out infinite;
-    }
-    .pulz {
-      animation: blika 1.1s ease-in-out infinite;
+      animation: blika calc(var(--pohyb) * 7) ease-in-out infinite;
     }
   }
-  @keyframes dole {
+  @keyframes sipka {
     50% {
-      translate: 0 5px;
+      translate: var(--x) var(--y);
     }
   }
   @keyframes blika {

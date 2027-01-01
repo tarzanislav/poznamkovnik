@@ -2,6 +2,7 @@
 <!-- Kroky po jednom: kresba, veľký text, vpred a späť. Displej nezhasne, ako pri varení. -->
 <script lang="ts">
   import { type Snippet, tick, untrack } from 'svelte'
+  import { zameraj } from '../../../lib/zameraj'
   import { platforma } from '../../../platforma'
   import Ikona from '../../../prvky/Ikona.svelte'
   import { htxt } from '../texty.svelte'
@@ -38,7 +39,7 @@
     zahraj('vyber')
     void tick().then(() => {
       karta.scrollTop = 0
-      nadpis.focus({ preventScroll: true })
+      zameraj(nadpis)
     })
   }
   function klaves(e: KeyboardEvent) {
@@ -67,8 +68,8 @@
   </div>
   <div class="spodok">
     <section class="harok karta" bind:this={karta}>
-      <p class="kde" bind:this={nadpis} tabindex="-1"><span class="len-citacka">{t.krok(krok + 1, spolu)}</span>{#each { length: spolu } as _, i (i)}<i class:bol={i < krok} class:je={i === krok}></i>{/each}</p>
-      <p class="text">{text}</p>
+      <p class="kde" aria-hidden="true">{#each { length: spolu } as _, i (i)}<i class:bol={i < krok} class:je={i === krok}></i>{/each}</p>
+      <p class="text" bind:this={nadpis}><span class="len-citacka">{t.krok(krok + 1, spolu)}:</span> {text}</p>
       {#if pozn}<p class="pozn">{pozn}</p>{/if}
       {@render pod?.()}
     </section>
@@ -135,7 +136,6 @@
   .kde {
     display: flex;
     gap: 5px;
-    outline: none;
   }
   .kde i {
     flex: 1;
@@ -176,7 +176,7 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .kresba {
-      animation: pridi 0.32s var(--krivka);
+      animation: pridi calc(var(--pohyb) * 1.5) var(--krivka);
     }
     @keyframes pridi {
       from {

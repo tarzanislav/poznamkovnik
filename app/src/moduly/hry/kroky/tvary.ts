@@ -20,8 +20,10 @@ export interface Tvar {
   readonly x?: number
   readonly y?: number
   readonly v?: number
-  /** Šípka alebo vec, ktorá sa jemne hýbe. */
-  readonly hybe?: 'dole' | 'pulz' | 'blika'
+  /** Zvuk, para alebo voda sa jemne rozsvecujú. */
+  readonly hybe?: 'blika'
+  /** Kam sa šípka pohupuje. */
+  readonly smer?: Bod
 }
 export type Bod = readonly [number, number]
 
@@ -87,9 +89,10 @@ export function sipka(b: readonly Bod[], f: string = F.cervena, w = 5.5, r = 26)
   const hrot = `${hladka([rameno(0.62), k, rameno(-0.62)], 1)}Z`
   const koniec: Bod = [k[0] - Math.cos(u) * w * 1.6, k[1] - Math.sin(u) * w * 1.6]
   const d = hladka([...b.slice(0, -1), koniec], r)
+  const smer: Bod = [z(Math.cos(u) * 4), z(Math.sin(u) * 4)]
   return [
-    { d, s: F.biela, w: w + 4.5 }, { d: hrot, f: F.biela, s: F.biela, w: 6 },
-    { d, s: f, w }, { d: hrot, f, s: f, w: 2 },
+    { d, s: F.biela, w: w + 4.5, smer }, { d: hrot, f: F.biela, s: F.biela, w: 6, smer },
+    { d, s: f, w, smer }, { d: hrot, f, s: f, w: 2, smer },
   ]
 }
 

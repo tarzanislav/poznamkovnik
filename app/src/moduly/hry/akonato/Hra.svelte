@@ -81,7 +81,7 @@
     {@const vidno = RADY.filter((r) => !hladane.trim() || najde(hladane.trim(), ...o.rady.filter((x) => x.id === r.id).flatMap((x) => [x.nazov, x.veta, ...x.kroky.map((k) => k.text)])))}
     <Obrazovka id="akonato">
       <div class="hladaj">
-        <label class="pole"><Ikona meno="hladaj" /><input type="search" bind:value={hladane} placeholder={t.hladat} aria-label={t.hladat} enterkeyhint="search" autocomplete="off" /></label>
+        <input class="pole" type="search" bind:value={hladane} placeholder={t.hladat} aria-label={t.hladat} enterkeyhint="search" autocomplete="off" />
         <p class="harok stav" aria-label="{t.viem}: {htxt().objavy.objavene(vies, RADY.length)}"><IkonaHry meno="kontrola" /><b class="cisla">{vies}/{RADY.length}</b></p>
       </div>
       {#each o.skupiny as s (s.id)}
@@ -121,30 +121,11 @@
     gap: 8px;
     align-items: stretch;
   }
-  label {
-    display: flex;
-    flex: 1;
-    gap: 8px;
-    align-items: center;
-    min-width: 0;
-    min-height: 50px;
-    padding: 0 14px;
-    border-radius: 16px;
-    background: var(--papier);
-    color: var(--text-2);
-  }
-  label:focus-within {
-    outline: 2px solid var(--pero);
-  }
   input {
     flex: 1;
     min-width: 0;
-    height: 48px;
-    border: 0;
-    outline: 0;
-    background: none;
-    color: var(--text);
-    font: inherit;
+    min-height: 50px;
+    border-radius: 16px;
   }
   .stav {
     display: flex;
