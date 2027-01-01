@@ -126,7 +126,6 @@ export function obal(d: string): readonly [number, number, number, number] {
 
 /** Vyplň: jedna farba alebo prechod `[od, …, do]` zhora doľava nadol doprava. */
 type Vypln = string | readonly string[]
-const DALEKO = 6000
 
 export class Pero {
   constructor(readonly c: CanvasRenderingContext2D, /** Koľko bodov obrázka má jedna jednotka. */ public k: number) {}
@@ -164,15 +163,17 @@ export class Pero {
     const von = new Path2D()
     von.rect(-600, -600, 1200, 1200)
     von.addPath(p)
+    // Za okrajom musí byť celý obdĺžnik aj pri veľkom obrázku na uloženie a pootočený, inak vnútri ostane čierna.
+    const daleko = 860 * k + c.canvas.width
     const vnutro = (farba: string, mat: number, posun: number) => {
       c.save()
       c.shadowColor = farba
       c.shadowBlur = mat * mensi * k
-      c.shadowOffsetX = DALEKO + posun * mensi * k * 0.7
+      c.shadowOffsetX = daleko + posun * mensi * k * 0.7
       c.shadowOffsetY = posun * mensi * k
       // Samotný tvar leží ďaleko za okrajom, dnu padne len jeho tieň.
       const t = c.getTransform()
-      c.setTransform(t.a, t.b, t.c, t.d, t.e - DALEKO, t.f)
+      c.setTransform(t.a, t.b, t.c, t.d, t.e - daleko, t.f)
       c.fillStyle = '#000'
       c.fill(von, 'evenodd')
       c.restore()
