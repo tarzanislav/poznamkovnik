@@ -145,6 +145,11 @@ export const cs: TextyHier = {
       obtaznosti: { lahka: 'Lehká', stredna: 'Střední', tazka: 'Těžká' },
       volby: { farba: { nazov: 'Hraješ s kameny', cierna: 'Černé, začínáš', biela: 'Bílé' } },
     },
+    slovo: {
+      nazov: 'Uhodni slovo',
+      veta: 'Pět písmen, šest pokusů. Barvy ti napoví.',
+      pravidla: ['Napiš libovolných pět písmen a dej Zkusit.', 'Zelené písmeno je na správném místě, žluté s tečkou ve slově je, ale jinde, šedé v něm není.', 'Píše se bez háčků a čárek; A může být i Á, E taky É nebo Ě.', 'Uzná se každý pokus, i když takové slovo není. Nové slovo máš, kdy chceš.'],
+    },
     zahradka: { nazov: 'Zahrádka', veta: 'Zasaď si rostlinku. Roste, když se doma něco podaří.', pravidla: ['Kapku dostaneš za vyřízenou připomínku, nákup, krok výzvy nebo pochvalu.', 'Vylij ji na svou nebo i cizí rostlinku. Nevylitá počká a nic neuschne.', 'Dorostlou rostlinku sklidíš do alba a zasadíš si novou. Z kapek všech přibývají ozdoby.'] },
   },
   had: {
@@ -221,6 +226,16 @@ export const cs: TextyHier = {
     prazdne: 'prázdné',
     caka: (meno) => `${meno} nemá tah a čeká`,
     vysledok: (cierne, biele) => `Černé ${cierne}, bílé ${biele}.`,
+  },
+  slovo: {
+    mriezka: 'Šest řádků po pěti písmenech',
+    klavesnica: 'Klávesnice',
+    skusit: 'Zkusit',
+    zmazat: 'Smazat písmeno',
+    prazdne: 'prázdné',
+    farby: { sedi: 'na správném místě', inde: 've slově je, ale jinde', mimo: 've slově není' },
+    uhadol: (slovo) => `Ano, ${slovo}!`,
+    bolo: (slovo) => `Hledané slovo bylo ${slovo}. Zkusíš další?`,
   },
   zahradka: {
     rastliny: { slnecnica: 'Slunečnice', rajciak: 'Rajče', jahoda: 'Jahoda', tulipan: 'Tulipány', tekvica: 'Dýně', jablon: 'Jabloň', levandula: 'Levandule', mrkva: 'Mrkev', ruza: 'Růže' },

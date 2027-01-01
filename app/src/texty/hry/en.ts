@@ -145,6 +145,11 @@ export const en: TextyHier = {
       obtaznosti: { lahka: 'Easy', stredna: 'Medium', tazka: 'Hard' },
       volby: { farba: { nazov: 'Your discs', cierna: 'Black, you start', biela: 'White' } },
     },
+    slovo: {
+      nazov: 'Guess the word',
+      veta: 'Five letters, six tries. The colours give you clues.',
+      pravidla: ['Type any five letters and press Try.', 'Green means the right place, yellow with a dot means it’s in the word but elsewhere, grey means it isn’t there.', 'Every try counts, even if it isn’t a real word.', 'You can have a new word whenever you like.'],
+    },
     zahradka: { nazov: 'Garden', veta: 'Plant something. It grows when things go well at home.', pravidla: ['You get a drop for a finished reminder, a shopping trip, a challenge step or a word of praise.', 'Pour it on your plant or on someone else’s. Unused drops wait and nothing ever withers.', 'Pick a grown plant for the album and plant a new one. Everyone’s drops together bring decorations.'] },
   },
   had: {
@@ -221,6 +226,16 @@ export const en: TextyHier = {
     prazdne: 'empty',
     caka: (meno) => `${meno} has no move and waits`,
     vysledok: (cierne, biele) => `Black ${cierne}, White ${biele}.`,
+  },
+  slovo: {
+    mriezka: 'Six rows of five letters',
+    klavesnica: 'Keyboard',
+    skusit: 'Try',
+    zmazat: 'Delete letter',
+    prazdne: 'empty',
+    farby: { sedi: 'in the right place', inde: 'in the word, but elsewhere', mimo: 'not in the word' },
+    uhadol: (slovo) => `Yes, ${slovo}!`,
+    bolo: (slovo) => `The word was ${slovo}. Another one?`,
   },
   zahradka: {
     rastliny: { slnecnica: 'Sunflower', rajciak: 'Tomato', jahoda: 'Strawberry', tulipan: 'Tulips', tekvica: 'Pumpkin', jablon: 'Apple tree', levandula: 'Lavender', mrkva: 'Carrot', ruza: 'Rose' },

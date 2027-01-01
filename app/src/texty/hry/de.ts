@@ -145,6 +145,11 @@ export const de: TextyHier = {
       obtaznosti: { lahka: 'Leicht', stredna: 'Mittel', tazka: 'Schwer' },
       volby: { farba: { nazov: 'Deine Steine', cierna: 'Schwarz, du beginnst', biela: 'Weiß' } },
     },
+    slovo: {
+      nazov: 'Errate das Wort',
+      veta: 'Fünf Buchstaben, sechs Versuche. Die Farben helfen dir.',
+      pravidla: ['Tipp fünf beliebige Buchstaben und dann Versuchen.', 'Grün steht richtig, Gelb mit Punkt kommt im Wort woanders vor, Grau kommt nicht vor.', 'Umlaute schreibst du ohne Punkte: A kann auch Ä sein.', 'Jeder Versuch gilt, auch wenn es das Wort nicht gibt. Ein neues Wort bekommst du, wann du willst.'],
+    },
     zahradka: { nazov: 'Garten', veta: 'Pflanz etwas. Es wächst, wenn zu Hause etwas gelingt.', pravidla: ['Einen Tropfen bekommst du für eine erledigte Erinnerung, einen Einkauf, einen Schritt der Challenge oder ein Lob.', 'Gieß damit deine Pflanze oder auch eine fremde. Tropfen warten auf dich und nichts vertrocknet.', 'Eine ausgewachsene Pflanze kommt ins Album und du pflanzt eine neue. Alle Tropfen zusammen bringen Deko.'] },
   },
   had: {
@@ -221,6 +226,16 @@ export const de: TextyHier = {
     prazdne: 'leer',
     caka: (meno) => `${meno} kann nicht ziehen und wartet`,
     vysledok: (cierne, biele) => `Schwarz ${cierne}, Weiß ${biele}.`,
+  },
+  slovo: {
+    mriezka: 'Sechs Zeilen mit fünf Buchstaben',
+    klavesnica: 'Tastatur',
+    skusit: 'Versuchen',
+    zmazat: 'Buchstaben löschen',
+    prazdne: 'leer',
+    farby: { sedi: 'an der richtigen Stelle', inde: 'kommt vor, aber woanders', mimo: 'kommt nicht vor' },
+    uhadol: (slovo) => `Ja, ${slovo}!`,
+    bolo: (slovo) => `Das Wort war ${slovo}. Noch eins?`,
   },
   zahradka: {
     rastliny: { slnecnica: 'Sonnenblume', rajciak: 'Tomate', jahoda: 'Erdbeere', tulipan: 'Tulpen', tekvica: 'Kürbis', jablon: 'Apfelbaum', levandula: 'Lavendel', mrkva: 'Karotte', ruza: 'Rose' },

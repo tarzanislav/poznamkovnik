@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<!-- Kresby titulkov Go a Reversi, kým nepríde hra-titul-<id>.webp. -->
+<!-- Kresby titulkov Go, Reversi a hier so slovami, kým nepríde hra-titul-<id>.webp. -->
 <script lang="ts" module>
-  export const KAMENE: readonly string[] = ['go', 'reversi']
+  export const KAMENE: readonly string[] = ['go', 'reversi', 'slovo', 'osemsmerovka']
 </script>
 
 <script lang="ts">
@@ -38,6 +38,18 @@
       {#each [[1, 0, 2], [2, 0, 1], [0, 1, 1], [1, 1, 2], [3, 1, 2], [1, 2, 1], [3, 2, 1], [0, 3, 2], [2, 3, 2], [3, 3, 1]] as [x, y, f] (`${x}${y}`)}<circle cx={69.7 + x! * 33.5} cy={41.7 + y! * 33.5} r="13.2" fill="url(#{u}-{f === 1 ? 'cierny' : 'biely'})" />{/each}
     </g>
     <g transform="translate(138 76) rotate(-24)" filter="url(#{u}-tien)"><ellipse cy="6" rx="31" ry="15" fill="#20262d" /><path d="M-31 0v6a31 15 0 0 0 62 0V0Z" fill="#20262d" /><ellipse rx="31" ry="15" fill="url(#{u}-biely)" /><ellipse cx="-11" cy="-5" rx="9" ry="3.4" fill="#fff" /></g>
+  {:else if id === 'slovo'}
+    {#each [['S', 20, 52, -7, '#6b7684', '#9aa4b1'], ['L', 61, 46, 4, '#2b8f52', '#63c980'], ['O', 102, 50, -3, '#e0920f', '#ffd05c'], ['V', 143, 45, 5, '#2b8f52', '#63c980'], ['O', 184, 51, -5, '#2b8f52', '#63c980']] as const as [z, x, y, o, dolna, horna], i (i)}
+      <g transform="translate({x + 18} {y + 22}) rotate({o})" filter="url(#{u}-tien)">
+        <rect x="-20" y="-20" width="40" height="40" rx="9" fill={dolna} /><rect x="-20" y="-20" width="40" height="36" rx="9" fill={horna} /><path d="M-13-16.500H13" stroke="#fff" stroke-opacity="0.7" stroke-width="2.4" stroke-linecap="round" />
+        <text y="9.500" font-size="28" text-anchor="middle" fill="#fff">{z}</text>
+      </g>
+    {/each}
+    {#each [0, 1, 2, 3, 4] as i (i)}<rect x={40 + i * 33} y="112" width="28" height="28" rx="7" fill="#fff" fill-opacity="0.72" stroke="#1d5a38" stroke-opacity="0.35" stroke-width="1.5" />{/each}
+  {:else if id === 'osemsmerovka'}
+    <g filter="url(#{u}-tien)"><rect x="40" y="16" width="160" height="150" rx="14" fill="#fffdf6" /></g>
+    <g fill="none" stroke-width="23" stroke-linecap="round" stroke-opacity="0.85"><path d="M62 38L157 133" stroke="#8fd3a4" /><path d="M178 38V110" stroke="#ffc870" /><path d="M62 143H126" stroke="#9cc8f5" /></g>
+    {#each [...'MRKAOTASLKRIOEČRAVPKOKSAIIAPLESS'].slice(0, 20) as z, i (i)}<text x={62 + (i % 5) * 29 + 0} y={47 + Math.floor(i / 5) * 32} font-size="20" text-anchor="middle" fill="#2c3550">{z}</text>{/each}
   {/if}
 </svg>
 
@@ -46,5 +58,9 @@
     display: block;
     width: 100%;
     height: 100%;
+  }
+  text {
+    font-family: var(--pismo);
+    font-weight: 740;
   }
 </style>

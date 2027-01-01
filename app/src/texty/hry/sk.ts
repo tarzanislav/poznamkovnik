@@ -146,6 +146,11 @@ export const sk = {
       obtaznosti: { lahka: 'Ľahká', stredna: 'Stredná', tazka: 'Ťažká' },
       volby: { farba: { nazov: 'Hráš s kameňmi', cierna: 'Čierne, začínaš', biela: 'Biele' } },
     },
+    slovo: {
+      nazov: 'Uhádni slovo',
+      veta: 'Päť písmen, šesť pokusov. Farby ti napovedia.',
+      pravidla: ['Napíš ľubovoľných päť písmen a daj Skúsiť.', 'Zelené písmeno je na správnom mieste, žlté s bodkou v slove je, ale inde, sivé v ňom nie je.', 'Píše sa bez dĺžňov a mäkčeňov; A môže byť aj Á alebo Ä, C aj Č.', 'Uzná sa každý pokus, aj keď také slovo nie je. Nové slovo máš, kedy chceš.'],
+    },
     zahradka: { nazov: 'Záhradka', veta: 'Zasaď si rastlinku. Rastie, keď sa doma niečo podarí.', pravidla: ['Kvapku dostaneš za vybavenú pripomienku, nákup, krok výzvy alebo pochvalu.', 'Vylej ju na svoju alebo aj cudziu rastlinku. Nevyliata počká a nič neuschne.', 'Dorastenú rastlinku oberieš do albumu a zasadíš si novú. Z kvapiek všetkých pribúdajú ozdoby.'] },
   },
   had: {
@@ -222,6 +227,16 @@ export const sk = {
     prazdne: 'prázdne',
     caka: (meno: string) => `${meno} nemá ťah a čaká`,
     vysledok: (cierne: number, biele: number) => `Čierne ${cierne}, biele ${biele}.`,
+  },
+  slovo: {
+    mriezka: 'Šesť riadkov po päť písmen',
+    klavesnica: 'Klávesnica',
+    skusit: 'Skúsiť',
+    zmazat: 'Zmazať písmeno',
+    prazdne: 'prázdne',
+    farby: { sedi: 'na správnom mieste', inde: 'v slove je, ale inde', mimo: 'v slove nie je' },
+    uhadol: (slovo: string) => `Áno, ${slovo}!`,
+    bolo: (slovo: string) => `Hľadané slovo bolo ${slovo}. Skúsiš ďalšie?`,
   },
   zahradka: {
     rastliny: { slnecnica: 'Slnečnica', rajciak: 'Rajčiak', jahoda: 'Jahoda', tulipan: 'Tulipány', tekvica: 'Tekvica', jablon: 'Jabloň', levandula: 'Levanduľa', mrkva: 'Mrkva', ruza: 'Ruža' },
