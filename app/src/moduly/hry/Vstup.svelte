@@ -21,7 +21,7 @@
     pokracuj: (r: Rozohrana) => void
   } = $props()
 
-  const t = $derived(htxt().obal)
+  const t = $derived({ ...htxt().obal, ...htxt().hry[hra.id]!.slova })
   const nazvy = $derived(htxt().hry[hra.id]!)
   const id = $props.id()
 

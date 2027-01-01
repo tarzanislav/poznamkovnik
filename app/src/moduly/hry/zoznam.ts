@@ -22,6 +22,7 @@ export const HRY: readonly Hra[] = [
   { id: 'sedma', kategoria: 'karty', odtien: 60, nahrada: 'symbol-hry', nacitaj: () => import('./sedma/Hra.svelte').then(hra), volby: [{ id: 'superi', moznosti: ['jeden', 'pary'] }], hraci: [1] },
   { id: 'zahradka', kategoria: 'staram', odtien: 118, nahrada: 'symbol-zahrada', nacitaj: () => import('./zahradka/Hra.svelte').then(hra), samostatna: true },
   { id: 'dielna', kategoria: 'logika', odtien: 178, nahrada: 'symbol-kocky', nacitaj: () => import('./dielna/Hra.svelte').then(hra) },
+  { id: 'stavby', kategoria: 'tvorive', odtien: 72, nahrada: 'symbol-dejepis', nacitaj: () => import('./stavby/Hra.svelte').then(hra) },
 ]
 
 export const najdiHru = (id: string | undefined): Hra | undefined => HRY.find((h) => h.id === id)
