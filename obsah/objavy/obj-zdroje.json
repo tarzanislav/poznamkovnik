@@ -787,22 +787,10 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "Lightning Safety: Crouch",
+      "nazov": "Lightning Safety",
       "kto": "National Weather Service",
-      "odkaz": "https://www.weather.gov/safety/lightning-crouch",
-      "overene": "2027-01-01"
-    },
-    {
-      "nazov": "Lightning Safety Rules",
-      "kto": "NOAA, JetStream",
-      "odkaz": "https://www.noaa.gov/jetstream/lightning/lightning-safety",
-      "overene": "2027-01-01"
-    },
-    {
-      "nazov": "Búrky prinášajú riziká",
-      "kto": "Úrad verejného zdravotníctva SR, TASR",
-      "odkaz": "https://www.teraz.sk/import/burky-prinasaju-rizika-pocas-nich/986376-clanok.html",
-      "overene": "2027-01-01"
+      "odkaz": "https://www.weather.gov/safety/lightning",
+      "overene": "neoverene"
     },
     {
       "nazov": "Slovenský hydrometeorologický ústav",
@@ -1299,12 +1287,6 @@
       "kto": "University of Waterloo Computer Museum",
       "odkaz": "https://uwaterloo.ca/computer-museum/early-portable-computers",
       "overene": "neoverene"
-    },
-    {
-      "nazov": "Deportácie židovského obyvateľstva zo Slovenska v roku 1942",
-      "kto": "Ján Hlavinka, Slovenský národopis, SAV",
-      "odkaz": "https://www.sav.sk/journals/uploads/04031927SN.2022.1.04.pdf",
-      "overene": "2027-01-01"
     }
   ],
   "rastliny": [
