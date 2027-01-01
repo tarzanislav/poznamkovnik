@@ -20,8 +20,9 @@ function odtlacok(druh: Kvet | Vetvicka, farba: string, bodov: number): Odtlacok
   }
   return o
 }
+/** Jeden druh má vo väzbe len dve veľkosti obrázka, kusy medzi nimi sa zmenšia; inak by sa každý maľoval zvlášť. */
 function polozKus(c: CanvasRenderingContext2D, k: number, kus: Kus, l: Ladenie, tien: number): void {
-  const o = odtlacok(kus.druh, farbaKusa(kus.druh, kus.f, l), kus.r * k)
+  const o = odtlacok(kus.druh, farbaKusa(kus.druh, kus.f, l), (kus.r > 28 ? 46 : kus.r > 15 ? 24 : 14) * k)
   poloz(c, o, kus.x, kus.y, kus.r / 50, kus.u, kus.zrkadlo, tien, 1)
 }
 

@@ -9,7 +9,7 @@
   import Paleta from '../tvorive/Paleta.svelte'
   import { zahraj } from '../zvuky.svelte'
   import { kresliVlastnu, OKRAJ_NALEPKY } from './kresli'
-  import { HRUBKY, NAJVIAC_BODOV, type TahNalepky, type VlastnaNalepka } from './logika'
+  import { HRUBKY, NAJVIAC_BODOV, type TahNalepky, type VlastnaNalepka, vyrez } from './logika'
   import { odtlac, poloz } from './stetec'
 
   let { zavri, hotova }: { zavri: () => void; hotova: (n: VlastnaNalepka) => void } = $props()
@@ -37,14 +37,14 @@
   })
   let ramec = 0
   $effect(() => {
-    const [p, v, n] = [platno, strana, { id: '', t: teraz ? [...tahy, teraz] : tahy }]
+    const [p, v, n] = [platno, strana, { id: '', o: [0, 0, 1] as const, t: teraz ? [...tahy, teraz] : tahy }]
     if (!p || v === 0) return
     cancelAnimationFrame(ramec)
     ramec = requestAnimationFrame(() => {
       p.width = p.height = v
       // Rovno ako nálepka: biely okraj rastie pri kreslení.
       const k = v / 116
-      poloz(p.getContext('2d')!, odtlac((s) => kresliVlastnu(s, n), k, 50, 50, OKRAJ_NALEPKY), v / 2, v / 2, k, 0)
+      poloz(p.getContext('2d')!, odtlac((s) => kresliVlastnu(s, n), k, 50, 50, OKRAJ_NALEPKY, 2.6, true), v / 2, v / 2, k, 0)
     })
   })
 
@@ -98,7 +98,7 @@
         <button type="button" class="volba" aria-label={htxt().stol.vratit} title={htxt().stol.vratit} disabled={tahy.length === 0} onclick={() => ((tahy = tahy.slice(0, -1)), zahraj('spat'))}><IkonaHry meno="spat" /></button>
       {/snippet}
     </Paleta>
-    <button type="button" class="tl hlavne siroke" disabled={prazdna} onclick={() => hotova({ id: crypto.randomUUID().slice(0, 13), t: tahy })}>{t.hotovaNalepka}</button>
+    <button type="button" class="tl hlavne siroke" disabled={prazdna} onclick={() => hotova({ id: crypto.randomUUID().slice(0, 13), t: tahy, o: vyrez(tahy) })}>{t.hotovaNalepka}</button>
   </div>
 </Okno>
 

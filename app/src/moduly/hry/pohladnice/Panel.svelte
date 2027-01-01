@@ -60,13 +60,13 @@
   const nalepka = (i: IdNalepky, f = -1) =>
     kedVidno((c, w, h) => {
       const d = druh(i)
-      const k = (Math.min(w, h) / 112) * (d.vyska === 13 ? 1.02 : 1)
+      const k = Math.min(w / 112, h / ((d.vyska ?? 50) * 2 + 12))
       poloz(c, drobny.nalepka(i, f, k), w / 2, h / 2, k, 0, false, d.bezOkraja === 'farba' ? 0 : 0.34)
     })
   const mojaNalepka = (n: VlastnaNalepka) =>
     kedVidno((c, w, h) => {
       drobny.vlastne = vlastne
-      const k = w / 112
+      const k = Math.min(w, h) / 112
       const o = drobny.vlastna(n.id, k)
       if (o) poloz(c, o, w / 2, h / 2, k, 0)
     })
@@ -142,7 +142,7 @@
         {#each moje as n, i (n.id)}
           <div class="vlastna">
             <button type="button" class="nalepka" aria-label={t.vlastna(i + 1)} onclick={() => stav.pridajVlastnu(n)}><canvas {@attach mojaNalepka(n)} aria-hidden="true"></canvas></button>
-            <button type="button" class="prec" aria-label="{t.zmazatNalepku}: {t.vlastna(i + 1)}" onclick={() => zmazNalepku(n)}><span><IkonaHry meno="kos" velkost={15} /></span></button>
+            <button type="button" class="prec" aria-label="{t.zmazatNalepku}: {t.vlastna(i + 1)}" onclick={() => zmazNalepku(n)}><IkonaHry meno="kos" velkost={19} /></button>
           </div>
         {/each}
       {:else}
@@ -171,7 +171,7 @@
       {:else if kde.vazba === 'stuha' && vazba.d === 'k'}
         <div class="obsah volne">{@render kolieska(FARBY.map((_, i) => String(i)), FARBY, nazvyFarieb, String(vazba.stuha), (k) => (stav.zmenVybranu({ stuha: Number(k) }), zahraj('vyber')))}</div>
       {:else}
-        <div class="obsah mriezka">{#each [...MENA_KVETOV, ...MENA_VETVICIEK] as d (d)}<button type="button" class="nalepka druh" aria-pressed={vazba.druhy.includes(d)} aria-label={t.mena[d]} title={t.mena[d]} onclick={() => prepniDruh(d)}><canvas {@attach kedVidno((c, w, h) => { const o = drobny.rastlina(d, w / 108); poloz(c, o, w / 2, h / 2, w / 108, 0) })} aria-hidden="true"></canvas></button>{/each}</div>
+        <div class="obsah mriezka">{#each [...MENA_KVETOV, ...MENA_VETVICIEK] as d (d)}<button type="button" class="nalepka druh" aria-pressed={vazba.druhy.includes(d)} aria-label={t.mena[d]} title={t.mena[d]} onclick={() => prepniDruh(d)}><canvas {@attach kedVidno((c, w, h) => { const k = Math.min(w, h) / 112; poloz(c, drobny.rastlina(d, k), w / 2, h / 2, k, 0) })} aria-hidden="true"></canvas></button>{/each}</div>
       {/if}
     </div>
   {:else}
@@ -192,7 +192,6 @@
     <div class="obsah volne">{@render kolieska(MENA_ATRAMENTOV, MENA_ATRAMENTOV.map((a) => ATRAMENTY[a][0]), MENA_ATRAMENTOV.map((a) => t.atramenty[a]), text.a, (a) => (stav.zmenVybranu({ a: a as Atrament }), zahraj('vyber')))}</div>
   {:else}
     <div class="obsah volne">
-      <button type="button" class="slovo pisat" onclick={() => pis(false)}><IkonaHry meno="ceruzka" velkost={20} />{t.upravit}</button>
       {#each REZY as r (r)}<button type="button" class="slovo {r}" aria-pressed={text.rez === r} onclick={klik(() => stav.zmenVybranu({ rez: r }))}>{t.rezy[r]}</button>{/each}
       <button type="button" class="znak" aria-label={t.mensie} title={t.mensie} onclick={klik(() => pismoKrat(1 / 1.12))}><IkonaHry meno="minus" /></button>
       <button type="button" class="znak" aria-label={t.vacsie} title={t.vacsie} onclick={klik(() => pismoKrat(1.12))}><IkonaHry meno="plus" /></button>
@@ -261,15 +260,18 @@
   }
   .volne {
     flex-wrap: wrap;
-    align-content: center;
+    align-content: safe center;
     justify-content: center;
-    gap: 4px;
+    gap: 6px 4px;
   }
+  /* Na telefóne dva rady, ktoré sa posúvajú do strany; vedľa papiera obyčajná mriežka. */
   .mriezka {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
-    align-content: start;
-    gap: 2px;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: column;
+    grid-auto-columns: 56px;
+    gap: 2px 4px;
+    padding-block: 4px 6px;
   }
   .obsah > i {
     flex: none;
@@ -345,9 +347,10 @@
       0 0 0 5.5px var(--text);
   }
   .nalepka {
-    display: block;
+    position: relative;
     min-width: 0;
-    padding: 3px;
+    min-height: 44px;
+    padding: 0;
     border: 0;
     border-radius: 14px;
     background: none;
@@ -357,20 +360,14 @@
     transform: scale(0.9);
   }
   .nalepka canvas {
-    display: block;
-    width: 100%;
-    max-width: 84px;
-    aspect-ratio: 1;
-    margin: 0 auto;
+    position: absolute;
+    inset: 1px;
+    width: calc(100% - 2px);
+    height: calc(100% - 2px);
     filter: var(--cf);
   }
   .siroka {
     grid-column: span 2;
-  }
-  .siroka canvas {
-    max-width: none;
-    height: 54px;
-    aspect-ratio: auto;
   }
   .druh[aria-pressed='true'] {
     background: var(--pero-jemne);
@@ -380,12 +377,18 @@
     opacity: 0.62;
   }
   .vlastna {
-    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 44px;
+    grid-column: span 2;
+    align-items: center;
+    min-height: 0;
+    border-radius: 16px;
+    background: var(--papier-2);
+  }
+  .vlastna .nalepka {
+    height: 100%;
   }
   .prec {
-    position: absolute;
-    right: -6px;
-    bottom: -8px;
     display: grid;
     place-items: center;
     width: 44px;
@@ -395,17 +398,9 @@
     background: none;
     color: var(--text-2);
   }
-  .prec span {
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    background: var(--papier);
-    box-shadow: var(--tien-2);
-  }
   .nakresli {
     display: grid;
+    grid-row: span 2;
     grid-column: span 2;
     gap: 2px;
     place-content: center;
@@ -460,7 +455,7 @@
     display: grid;
     flex: none;
     place-items: center;
-    width: 46px;
+    width: 44px;
     height: 44px;
     padding: 0;
     border: 0;
@@ -549,5 +544,54 @@
   button:focus-visible {
     outline: 3px solid var(--pero);
     outline-offset: -2px;
+  }
+  @media (orientation: landscape) and (min-width: 600px) {
+    .mriezka {
+      grid-template-rows: none;
+      grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+      grid-auto-flow: row;
+      grid-auto-columns: auto;
+      align-content: start;
+    }
+    .nalepka {
+      height: 68px;
+    }
+    .nakresli {
+      grid-row: auto;
+    }
+    .vazba {
+      flex-direction: column;
+    }
+    .zamiesat {
+      display: flex;
+      gap: 10px;
+      align-self: stretch;
+      justify-content: center;
+      width: auto;
+      margin: 10px 12px 2px;
+      font-size: 1rem;
+    }
+    .nove {
+      grid-template-columns: 1fr 1fr;
+      align-content: start;
+      height: auto;
+    }
+    .nove canvas {
+      width: min(100%, 140px);
+    }
+    .nove p {
+      grid-column: span 2;
+    }
+    .obsah:not(.mriezka) {
+      flex-wrap: wrap;
+      align-content: flex-start;
+    }
+    .obsah > i {
+      width: 100%;
+      height: 1px;
+    }
+    .priania {
+      flex: 1;
+    }
   }
 </style>

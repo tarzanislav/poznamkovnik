@@ -36,11 +36,11 @@ export async function pripravPismo(karty: readonly Karta[]): Promise<boolean> {
   return chyba.length > 0
 }
 
-function napis(c: CanvasRenderingContext2D, r: Rozlozenie, rez: Rez, farba: string, kam: VecText['kam'], posunY = 0): void {
+function napis(c: CanvasRenderingContext2D, r: Rozlozenie, rez: Rez, farba: string, kam: VecText['kam'], posunY = 0, posunX = 0): void {
   c.fillStyle = farba
   c.textBaseline = 'alphabetic'
   c.textAlign = 'left'
-  for (const q of r.riadky) riadok(c, q, rez, kam === 'vlavo' ? -r.w / 2 : kam === 'vpravo' ? r.w / 2 - q.w : -q.w / 2, q.y + posunY)
+  for (const q of r.riadky) riadok(c, q, rez, (kam === 'vlavo' ? -r.w / 2 : kam === 'vpravo' ? r.w / 2 - q.w : -q.w / 2) + posunX, q.y + posunY)
 }
 function riadok(c: CanvasRenderingContext2D, q: Riadok, rez: Rez, x: number, y: number): void {
   c.save()
@@ -67,6 +67,7 @@ interface Podklad {
   readonly h: number
   readonly kresli: (s: Pero) => void
   /** O koľko je text posunutý od stredu. */
+  readonly x?: number
   readonly y: number
 }
 const VNUTRO_STITKA = 0.5
@@ -108,16 +109,17 @@ function podklad(v: VecText, r: Rozlozenie): Podklad {
   if (v.p === 'visacka') {
     const [a, b, z] = [w + q * 0.62, d + q * 0.48, Math.min(q * 0.9, d + q * 0.3)]
     const lavy = a + q * 0.95
+    const posun = (lavy - a - 8) / 2
     return {
-      w: lavy, h: b + q * 0.1, y: 0,
-      kresli: (s) => {
+      w: (lavy + a + 8) / 2, h: b + q * 0.1, x: posun, y: 0,
+      kresli: (s) => void s.u(posun, 0, 0, 1, () => {
         // Otvor so šnúrkou je vľavo, text preto ostáva v strede zvyšku.
         const d2 = `M${-lavy + z} ${-b}L${a} ${-b}C${a + 6} ${-b} ${a + 8} ${-b + 4} ${a + 8} ${-b + 10}L${a + 8} ${b - 10}C${a + 8} ${b - 4} ${a + 6} ${b} ${a} ${b}L${-lavy + z} ${b}L${-lavy} ${b - z * 0.8}L${-lavy} ${-b + z * 0.8}Z`
         s.t(d2, papier, 0.5, 0)
         const o = -lavy + q * 0.52
         s.s(el(o, 0, q * 0.19), linka, q * 0.09).f(el(o, 0, q * 0.16), '#5a4338')
         s.st(ci(o, 0, o - q * 0.35, -q * 0.5, o - q * 0.1, -b - q * 0.05), '#c79a68', q * 0.07).st(ci(o, 0, o + q * 0.1, -q * 0.5, o + q * 0.42, -b - q * 0.02), '#c79a68', q * 0.07)
-      },
+      }),
     }
   }
   if (v.p === 'utrzok') {
@@ -156,7 +158,8 @@ export function rozmer(k: Karta, v: Vec): readonly [number, number] {
 export const farbaStuhy = (v: Pick<VecVazba, 'stuha' | 'ladenie'>): string => FARBY[v.stuha] ?? STUHA_LADENIA[v.ladenie]
 
 export function kresliVlastnu(s: Pero, n: VlastnaNalepka): void {
-  s.u(0, 0, 0, 0.05, () => {
+  const [x, y, z] = n.o
+  s.u(-x * z * 0.05, -y * z * 0.05, 0, 0.05 * z, () => {
     for (const t of n.t) {
       const c = s.c
       c.save()
@@ -181,9 +184,12 @@ interface Zaznam {
 }
 export class Kreslic {
   private readonly zasoba = new Map<string, Zaznam>()
+  /** Koľko vecí sa už nakreslilo v plnej ostrosti. */
+  private ostrych = 0
   private papier: { readonly kluc: string; readonly p: HTMLCanvasElement } | undefined
   vlastne: readonly VlastnaNalepka[] = []
-  constructor(private readonly najviac = 90) {}
+  /** `strop` je najväčší rozmer jednej veci v bodoch; väčšia sa už len natiahne, aby telefón nečakal. */
+  constructor(private readonly najviac = 90, private readonly strop = 860) {}
 
   /** Nové písmo alebo zmenená vlastná nálepka. */
   zabudni(): void {
@@ -197,7 +203,10 @@ export class Kreslic {
       this.zasoba.set(kluc, z)
       return z
     }
-    const nove = { k: k * 1.08, v, o: sprav(k * 1.08) }
+    // Kým sa nezaostrí, stačí rýchla hrubá podoba.
+    const q = k * (presne ? 1.08 : 0.42)
+    const nove = { k: q, v, o: sprav(q) }
+    if (presne) this.ostrych++
     this.zasoba.delete(kluc)
     this.zasoba.set(kluc, nove)
     if (this.zasoba.size > this.najviac) this.zasoba.delete(this.zasoba.keys().next().value!)
@@ -209,7 +218,10 @@ export class Kreslic {
 
   nalepka(i: IdNalepky, f: number, k: number, presne = true): Odtlacok {
     const d = druh(i)
-    return this.vezmi(`n${i}${f}`, k, presne, (q) => odtlac((s) => d.kresli(s, (d.farba && FARBY[f]) ?? d.farba ?? ''), q, 50, d.vyska ?? 50, d.bezOkraja ? 0 : OKRAJ_NALEPKY))
+    return this.vezmi(`n${i}${f}`, this.naStrop(k, 112), presne, (q) => odtlac((s) => d.kresli(s, (d.farba && FARBY[f]) ?? d.farba ?? ''), q, 50, d.vyska ?? 50, d.bezOkraja ? 0 : OKRAJ_NALEPKY))
+  }
+  private naStrop(k: number, strana: number): number {
+    return Math.min(k, this.strop / strana)
   }
   /** Samotný kvet alebo vetvička bez okraja, do výberu kytice. */
   rastlina(i: Rastlina, k: number): Odtlacok {
@@ -217,11 +229,11 @@ export class Kreslic {
   }
   vlastna(i: string, k: number, presne = true): Odtlacok | undefined {
     const n = this.vlastne.find((x) => x.id === i)
-    return n && this.vezmi(`v${i}`, k, presne, (q) => odtlac((s) => kresliVlastnu(s, n), q, 50, 50, OKRAJ_NALEPKY))
+    return n && this.vezmi(`v${i}`, this.naStrop(k, 112), presne, (q) => odtlac((s) => kresliVlastnu(s, n), q, 50, 50, OKRAJ_NALEPKY, 2.6, true))
   }
   vazba(v: VecVazba, k: number, presne = true): Odtlacok {
     const kluc = JSON.stringify([v.d, v.druhy, v.hustota, v.ladenie, v.zarodok, v.stuha, v.d === 'e' ? [v.t, v.a, v.rez, v.nadpis, v.kam] : 0])
-    return this.vezmi(kluc, k, presne, (q) =>
+    return this.vezmi(kluc, this.naStrop(k, 160), presne, (q) =>
       odtlac((s) => {
         const x = { druhy: v.druhy, hustota: v.hustota, ladenie: v.ladenie, zarodok: v.zarodok, stuha: farbaStuhy(v) }
         if (v.d === 'k') return kresliKyticu(s.c, q, x)
@@ -234,7 +246,7 @@ export class Kreslic {
     return this.zaznam(JSON.stringify([v.t, v.a, v.rez, v.nadpis, v.kam, v.p, v.pf, karta.naSirku]), k, presne, v.v, (q) => {
       const r = rozloz(v.t, v.v, najviacText(karta, v), v.nadpis, meraj(v.rez))
       const p = podklad(v, r)
-      return odtlac((s) => (p.kresli(s), napis(s.c, r, v.rez, farbaPisma(v.a, PAPIERE[v.pf]), v.kam, p.y)), q, p.w, p.h)
+      return odtlac((s) => (p.kresli(s), napis(s.c, r, v.rez, farbaPisma(v.a, PAPIERE[v.pf]), v.kam, p.y, p.x)), q, p.w, p.h, 0, 9)
     })
   }
 
@@ -251,8 +263,54 @@ export class Kreslic {
     } else poloz(c, this.vazba(v, (k * v.v) / 200, presne), v.x, v.y, v.v / 200, v.u, v.zr && v.d === 'k', 0.26, 1.6)
   }
 
-  /** Celá pohľadnica do plátna, ktoré má `k` bodov na jednotku. `skok` práve pridanú vec na chvíľu zmenší. */
-  karta(c: CanvasRenderingContext2D, karta: Karta, k: number, presne = true, skok?: { readonly i: number; readonly z: number }): void {
+  private vrstvy: { readonly pod: readonly Vec[]; readonly nad: readonly Vec[]; readonly k: number; readonly dole: HTMLCanvasElement; readonly hore: HTMLCanvasElement | undefined } | undefined
+  /** Pohľadnica, na ktorej sa hýbe len vec `i`: čo je pod ňou a nad ňou, sa nakreslí raz a potom sa len kladie. */
+  hybe(c: CanvasRenderingContext2D, karta: Karta, k: number, i: number, z = 1): void {
+    const v = karta.veci[i]
+    if (!v) return this.karta(c, karta, k)
+    const [pod, nad] = [karta.veci.slice(0, i), karta.veci.slice(i + 1)]
+    const rovnake = (a: readonly Vec[], b: readonly Vec[]) => a.length === b.length && a.every((x, j) => x === b[j])
+    let w = this.vrstvy
+    if (!w || w.k !== k || !rovnake(w.pod, pod) || !rovnake(w.nad, nad)) {
+      const [dole, cd] = platno(sirka(karta) * k, vyska(karta) * k)
+      this.karta(cd, { ...karta, veci: pod }, k, false)
+      let hore: HTMLCanvasElement | undefined
+      if (nad.length > 0) {
+        const [p, ch] = platno(dole.width, dole.height)
+        ch.setTransform(k, 0, 0, k, 0, 0)
+        for (const x of nad) this.vec(ch, karta, x, k, false)
+        hore = p
+      }
+      w = this.vrstvy = { pod, nad, k, dole, hore }
+    }
+    c.setTransform(1, 0, 0, 1, 0, 0)
+    c.drawImage(w.dole, 0, 0)
+    c.setTransform(k, 0, 0, k, 0, 0)
+    c.save()
+    c.translate(v.x, v.y)
+    c.scale(z, z)
+    c.translate(-v.x, -v.y)
+    this.vec(c, karta, v, k, false)
+    c.restore()
+    c.setTransform(1, 0, 0, 1, 0, 0)
+    if (w.hore) c.drawImage(w.hore, 0, 0)
+  }
+
+  /** Pripraví v plnej ostrosti jednu vec, ktorá ju ešte nemá. Vráti `false`, keď je všetko ostré. */
+  zaostri(karta: Karta, k: number): boolean {
+    const pred = this.ostrych
+    for (const v of karta.veci) {
+      if (v.d === 'n') this.nalepka(v.i, v.f, (k * v.v) / 100)
+      else if (v.d === 'v') this.vlastna(v.i, (k * v.v) / 100)
+      else if (v.d === 't') this.text(karta, v, k, true)
+      else this.vazba(v, (k * v.v) / 200)
+      if (this.ostrych !== pred) return true
+    }
+    return false
+  }
+  /** Celá pohľadnica do plátna, ktoré má `k` bodov na jednotku. */
+  karta(c: CanvasRenderingContext2D, karta: Karta, k: number, presne = true): void {
+    this.vrstvy = undefined
     const [w, v] = [sirka(karta), vyska(karta)]
     const kluc = JSON.stringify([karta.p, karta.naSirku, k])
     if (this.papier?.kluc !== kluc) {
@@ -264,15 +322,7 @@ export class Kreslic {
     c.setTransform(1, 0, 0, 1, 0, 0)
     c.drawImage(this.papier.p, 0, 0)
     c.setTransform(k, 0, 0, k, 0, 0)
-    karta.veci.forEach((x, i) => {
-      if (skok?.i !== i) return this.vec(c, karta, x, k, presne)
-      c.save()
-      c.translate(x.x, x.y)
-      c.scale(skok.z, skok.z)
-      c.translate(-x.x, -x.y)
-      this.vec(c, karta, x, k, presne)
-      c.restore()
-    })
+    for (const x of karta.veci) this.vec(c, karta, x, k, presne)
   }
 }
 
@@ -280,7 +330,7 @@ export class Kreslic {
 export async function obrazKarty(karta: Karta, vlastne: readonly VlastnaNalepka[]): Promise<HTMLCanvasElement> {
   await pripravPismo([karta])
   const K = 1.5
-  const k = new Kreslic()
+  const k = new Kreslic(90, 2000)
   k.vlastne = vlastne
   const [p, c] = platno(sirka(karta) * K, vyska(karta) * K)
   k.karta(c, karta, K)
@@ -291,5 +341,5 @@ export function vzorkaStitka(c: CanvasRenderingContext2D, w: number, v: number, 
   const r: Rozlozenie = { riadky: [{ t: '', v: 30, y: 0, w: p === 'odznak' ? 44 : 84 }], w: p === 'odznak' ? 44 : 84, h: 32 }
   const t = podklad({ p, pf } as VecText, r)
   const k = Math.min(w / (t.w * 2 + 16), v / (t.h * 2 + 16))
-  poloz(c, odtlac((s) => (t.kresli(s), void s.s(ci(-r.w * 0.36, t.y - 6, r.w * 0.36, t.y - 6), farbaPisma('tmava', PAPIERE[pf]), 6, 0.85).s(ci(-r.w * 0.22, t.y + 8, r.w * 0.22, t.y + 8), farbaPisma('tmava', PAPIERE[pf]), 4, 0.6)), k, t.w, t.h), w / 2, v / 2, k, 0)
+  poloz(c, odtlac((s) => (t.kresli(s), void s.s(ci(-r.w * 0.36, t.y - 6, r.w * 0.36, t.y - 6), farbaPisma('tmava', PAPIERE[pf]), 6, 0.85).s(ci(-r.w * 0.22, t.y + 8, r.w * 0.22, t.y + 8), farbaPisma('tmava', PAPIERE[pf]), 4, 0.6)), k, t.w, t.h, 0, 7), w / 2, v / 2, k, 0)
 }

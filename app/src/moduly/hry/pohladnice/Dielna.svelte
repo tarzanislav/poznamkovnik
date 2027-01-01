@@ -22,7 +22,8 @@
   const t = $derived(htxt().pohladnice)
   const karta = $derived(stav.karta)
   const vec = $derived(stav.vec)
-  let cast = $state<Cast>()
+  // Vedľa papiera je miesta dosť, pod ním najprv patrí celé pohľadnici.
+  let cast = $state<Cast | undefined>(matchMedia('(orientation: landscape) and (min-width: 600px)').matches ? 'nalepky' : undefined)
   let hotovo = $state(false)
   /** Otvorené okno na písanie; `novy` pridá nový text, inak sa prepisuje vybraný. */
   let pise = $state<{ novy: boolean; t: string }>()
@@ -72,8 +73,16 @@
     const cas = p && !malyPohyb() ? (performance.now() - p.od) / 260 : 1
     // Vec dosadne s malým prekmitom.
     const z = cas < 1 ? 1 + 1.9 * (Math.max(0, cas) - 1) ** 3 + 0.9 * (Math.max(0, cas) - 1) ** 2 : 1
-    kreslic.karta(platno.getContext('2d')!, karta, k, !taha, p && cas < 1 ? { i: p.i, z } : undefined)
-    if (cas < 1) ramec = requestAnimationFrame(nakresli)
+    const c = platno.getContext('2d')!
+    if (p && cas < 1) {
+      kreslic.hybe(c, karta, k, p.i, z)
+      ramec = requestAnimationFrame(nakresli)
+    } else if (taha) kreslic.hybe(c, karta, k, stav.vybrana)
+    else {
+      // Najprv hneď celá pohľadnica, potom sa po jednej veci zaostrí; medzitým sa dá ťahať.
+      kreslic.karta(c, karta, k, false)
+      if (kreslic.zaostri(karta, k)) ramec = requestAnimationFrame(nakresli)
+    }
   }
   $effect(() => {
     void [karta, miera, taha, verzia]
@@ -323,7 +332,7 @@
       {/each}
     </div>
     {#if ram}
-      <span class="ram" style:left="{ram.x - ram.w}px" style:top="{ram.y - ram.h}px" style:width="{ram.w * 2}px" style:height="{ram.h * 2}px" style:rotate="{ram.u}deg"></span>
+      <div class="orez"><span class="ram" style:left="{ram.x - ram.w}px" style:top="{ram.y - ram.h}px" style:width="{ram.w * 2}px" style:height="{ram.h * 2}px" style:rotate="{ram.u}deg"></span></div>
       <button type="button" class="uchyt zmaz" style:left="{ram.horny.x}px" style:top="{ram.horny.y}px" aria-label="{t.zmazat}: {meno}" onpointerdown={(e) => e.stopPropagation()} onclick={zmazVybranu}><span><IkonaHry meno="kos" velkost={18} /></span></button>
       <button type="button" class="uchyt otoc" style:left="{ram.dolny.x}px" style:top="{ram.dolny.y}px" aria-label={t.otocit} onpointerdown={chyt} onpointermove={otacaj} onpointerup={pustUchyt} onpointercancel={pustUchyt} onkeydown={(e) => kluc(e, stav.vybrana)}><span><IkonaHry meno="otacanie" velkost={19} /></span></button>
     {/if}
@@ -388,6 +397,13 @@
     outline: none;
     touch-action: none;
     container-type: size;
+  }
+  /* Rám veľkej veci nesmie vojsť do ponúk. */
+  .orez {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
   }
   .list {
     position: relative;
@@ -517,7 +533,7 @@
     font-weight: 590;
   }
   .panel {
-    height: clamp(138px, 25cqh, 186px);
+    height: clamp(158px, 27cqh, 192px);
     overflow: hidden;
     border-radius: 18px;
     box-shadow: var(--hrana), var(--tien-1);
@@ -604,6 +620,7 @@
     .dielna {
       flex-direction: row;
       gap: 14px;
+      padding-bottom: 6px;
     }
     .bok {
       width: clamp(300px, 38cqw, 380px);

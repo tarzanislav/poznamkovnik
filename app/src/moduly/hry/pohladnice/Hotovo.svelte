@@ -14,6 +14,7 @@
   import { ulozObrazok } from '../tvorive/ulozenie'
   import { zahrajSilno } from '../zvuky.svelte'
   import { obrazKarty } from './kresli'
+  import { nahladKarty } from './nahlady'
   import { type Karta, sirka, type VlastnaNalepka, vyska } from './logika'
 
   let { karta, vlastne, zavri }: { karta: Karta; vlastne: readonly VlastnaNalepka[]; zavri: () => void } = $props()
@@ -53,7 +54,7 @@
 
 <Okno nadpis={t.hotova} {zavri}>
   <div class="hotovo">
-    <div class="obraz" bind:this={plocha} style:--p={sirka(karta) / vyska(karta)} aria-hidden="true"></div>
+    <div class="obraz" bind:this={plocha} style:--p={sirka(karta) / vyska(karta)} aria-hidden="true"><canvas {@attach nahladKarty(karta, vlastne)}></canvas></div>
     <div class="dole">
       {#if daSaPoslat}<button type="button" class="tl hlavne siroke" onclick={posli}><IkonaHry meno="poslat" velkost={21} />{t.poslat}</button>{/if}
       <button type="button" class="tl siroke" class:hlavne={!daSaPoslat} disabled={!png} onclick={() => void ulozObrazok('pohladnica', () => document.createElement('canvas'), png)}><IkonaHry meno="stiahnut" velkost={21} />{t.ulozitObrazok}</button>
@@ -78,6 +79,7 @@
       0 1px 2px oklch(20% 0.03 300 / 0.24),
       0 12px 28px -8px oklch(20% 0.03 300 / 0.45);
   }
+  /* Najprv malý náhľad, potom ho vymení hotový obrázok. */
   .obraz :global(canvas) {
     display: block;
     width: 100%;

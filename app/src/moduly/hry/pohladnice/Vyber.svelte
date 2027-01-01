@@ -2,7 +2,9 @@
 <!-- Úvod pohľadníc: navrchu moje rozrobené, pod nimi predlohy podľa príležitosti; tá, ktorá je v kalendári najbližšie, je prvá. -->
 <script lang="ts">
   import Ikona from '../../../prvky/Ikona.svelte'
+  import { malyPohyb } from '../pohyb'
   import { htxt } from '../texty.svelte'
+  import { zahraj } from '../zvuky.svelte'
   import { type Karta, type Prilezitost, sirka, type VlastnaNalepka, vyska } from './logika'
   import { nahladKarty } from './nahlady'
   import { poradiePrilezitosti, PREDLOHY } from './predlohy'
@@ -18,13 +20,22 @@
 
   const t = $derived(htxt().pohladnice)
   const poradie = poradiePrilezitosti(new Date())
+  let vyber = $state<HTMLElement>()
+  function skoc(p: Prilezitost) {
+    zahraj('vyber')
+    const s = vyber?.querySelector(`[data-pre="${p}"]`)
+    s?.scrollIntoView({ behavior: malyPohyb() ? 'auto' : 'smooth', block: 'start' })
+    s?.querySelector('button')?.focus({ preventScroll: true })
+  }
 </script>
 
 {#snippet pohladnica(k: Karta, popis: string, klik: () => void)}
   <button type="button" class="karta" style:--p={sirka(k) / vyska(k)} aria-label={popis} onclick={klik}>{#key k}<canvas {@attach nahladKarty(k, vlastne)} aria-hidden="true"></canvas>{/key}</button>
 {/snippet}
 
-<div class="vyber">
+<div class="vyber" bind:this={vyber}>
+  <!-- Skok k príležitosti; prázdna je tak po ruke bez dlhého posúvania. -->
+  <div class="skoky">{#each poradie as p (p)}<button type="button" onclick={() => skoc(p)}>{t.prilezitosti[p]}</button>{/each}</div>
   {#if karty.length > 0}
     <section>
       <h2>{t.moje}</h2>
@@ -40,7 +51,7 @@
     </section>
   {/if}
   {#each poradie as p (p)}
-    <section>
+    <section data-pre={p}>
       <h2>{t.prilezitosti[p]}</h2>
       <div class="rad">{#each PREDLOHY[p] as _, i (i)}{@render pohladnica(predloha(p, i, `${p}${i}`), t.predloha(t.prilezitosti[p], i + 1), () => zacni(p, i))}{/each}</div>
     </section>
@@ -53,8 +64,32 @@
     gap: 18px;
     padding: 6px 0 20px;
   }
+  .skoky {
+    display: flex;
+    gap: 8px;
+    margin-bottom: -6px;
+    padding: 4px 8px 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .skoky::-webkit-scrollbar {
+    display: none;
+  }
+  .skoky button {
+    flex: none;
+    min-height: 44px;
+    padding: 0 15px;
+    border: 0;
+    border-radius: 22px;
+    background: var(--lesk), var(--papier);
+    box-shadow: var(--hrana), var(--tien-1);
+    color: var(--text);
+    font-size: 0.9375rem;
+    font-weight: 560;
+  }
   section {
     min-width: 0;
+    scroll-margin-top: 8px;
   }
   h2 {
     padding: 0 8px 6px;
@@ -140,6 +175,9 @@
     .rad {
       flex-wrap: wrap;
       overflow: visible;
+    }
+    .skoky {
+      flex-wrap: wrap;
     }
   }
 </style>

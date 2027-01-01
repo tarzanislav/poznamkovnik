@@ -157,7 +157,8 @@ export class Pero {
     }
     c.fillStyle = this.vypln(typeof f === 'string' ? [ton(f, 0.07 * sila), f, ton(f, -0.07 * sila)] : f, o)
     c.fill(p)
-    if (sila <= 0) return this
+    // Na pár bodoch by vnútorné svetlo nebolo vidno, len by zdržovalo.
+    if (sila <= 0 || mensi * k < 5) return this
     c.save()
     c.clip(p)
     const von = new Path2D()
@@ -278,31 +279,61 @@ export function platno(w: number, v: number): readonly [HTMLCanvasElement, Canva
   const p = document.createElement('canvas')
   p.width = Math.max(1, Math.ceil(w))
   p.height = Math.max(1, Math.ceil(v))
-  return [p, p.getContext('2d')!]
+  const c = p.getContext('2d')!
+  c.imageSmoothingQuality = 'high'
+  return [p, c]
+}
+/** Nájde miesta, kam sa od okraja obrázka nedá dostať, a vyplní ich bielou. */
+function diery(c: CanvasRenderingContext2D, o: HTMLCanvasElement): void {
+  const N = 180
+  const [p, m2] = platno(N, N)
+  m2.drawImage(o, 0, 0, N, N)
+  const d = m2.getImageData(0, 0, N, N)
+  const von = new Uint8Array(N * N)
+  const rad = [0]
+  von[0] = 1
+  while (rad.length > 0) {
+    const i = rad.pop()!
+    for (const j of [i % N > 0 ? i - 1 : i, i % N < N - 1 ? i + 1 : i, i - N, i + N]) if (j >= 0 && j < N * N && !von[j] && d.data[j * 4 + 3]! < 110) ((von[j] = 1), rad.push(j))
+  }
+  for (let i = 0; i < N * N; i++) d.data.set([255, 255, 255, von[i] || d.data[i * 4 + 3]! >= 110 ? 0 : 255], i * 4)
+  m2.putImageData(d, 0, 0)
+  c.globalCompositeOperation = 'destination-over'
+  // O kúsok väčšie, aby medzi výplňou a okrajom neostala medzierka.
+  const k = o.width / N
+  for (const [x, y] of [[0, 0], [k, 0], [-k, 0], [0, k], [0, -k]] as const) c.drawImage(p, x, y, o.width, o.height)
 }
 const TIEN = 3
-/** Nakreslí vec; `okraj` je hrúbka bieleho okraja nálepky v jednotkách (0 = bez neho). */
-export function odtlac(kresli: (s: Pero) => void, k: number, w = 50, v = 50, okraj = 0): Odtlacok {
-  const [W, H] = [w + okraj + 4, v + okraj + 4]
+/** Nakreslí vec; `okraj` je hrúbka bieleho okraja nálepky a `mat` rozmazanie tieňa, oboje v jednotkách.
+ *  `plna` vyplní bielou aj miesta uzavreté kresbou, ako pri vystrihnutej nálepke. */
+export function odtlac(kresli: (s: Pero) => void, k: number, w = 50, v = 50, okraj = 0, mat = 2.6, plna = false): Odtlacok {
+  const [W, H] = [w + okraj + mat * 1.5, v + okraj + mat * 1.5]
   const [a, c] = platno(W * 2 * k, H * 2 * k)
   c.setTransform(k, 0, 0, k, W * k, H * k)
   kresli(new Pero(c, k))
   let obraz = a
   if (okraj > 0) {
-    const [b, cb] = platno(a.width, a.height)
+    // Biela silueta nemá detaily, pri veľkej nálepke stačí menšia a natiahne sa.
+    const z = Math.min(1, 620 / Math.max(a.width, a.height))
+    const [b, cb] = platno(a.width * z, a.height * z)
     const [o, co] = platno(a.width, a.height)
-    cb.drawImage(a, 0, 0)
+    const [b3, cb3] = platno(b.width, b.height)
+    cb.drawImage(a, 0, 0, b.width, b.height)
     cb.globalCompositeOperation = 'source-in'
     cb.fillStyle = '#fff'
     cb.fillRect(0, 0, b.width, b.height)
-    // Silueta sa rozšíri v dvoch kolách po šestnástich smeroch, spolu je to hladký okraj aj okolo ostrých špičiek.
-    const [b2, cb2] = platno(a.width, a.height)
-    const kolom = (kam: CanvasRenderingContext2D, co2: HTMLCanvasElement, r: number, posun: number) => {
+    // Silueta sa rozšíri v dvoch kolách, spolu je to hladký okraj aj okolo ostrých špičiek; veľkej treba viac smerov.
+    const r = okraj * k * z
+    const smerov = Math.min(30, Math.max(12, Math.ceil(r * 1.4)))
+    const [b2, cb2] = platno(b.width, b.height)
+    const kolom = (kam: CanvasRenderingContext2D, co2: HTMLCanvasElement, d: number, posun: number) => {
       kam.drawImage(co2, 0, 0)
-      for (let i = 0; i < 16; i++) kam.drawImage(co2, Math.cos(((i + posun) / 8) * Math.PI) * r, Math.sin(((i + posun) / 8) * Math.PI) * r)
+      for (let i = 0; i < smerov; i++) kam.drawImage(co2, Math.cos(((i + posun) / smerov) * Math.PI * 2) * d, Math.sin(((i + posun) / smerov) * Math.PI * 2) * d)
     }
-    kolom(cb2, b, okraj * k * 0.64, 0)
-    kolom(co, b2, okraj * k * 0.36, 0.5)
+    kolom(cb2, b, r * 0.64, 0)
+    kolom(cb3, b2, r * 0.36, 0.5)
+    if (plna) diery(cb3, b3)
+    co.drawImage(b3, 0, 0, o.width, o.height)
     co.globalCompositeOperation = 'source-atop'
     const g = co.createLinearGradient(0, 0, o.width, o.height)
     g.addColorStop(0, '#ffffff')
@@ -317,7 +348,7 @@ export function odtlac(kresli: (s: Pero) => void, k: number, w = 50, v = 50, okr
   // Tieň: silueta posunutá ďaleko, na plátne ostane len jej rozmazaný odtlačok.
   const [t, ct] = platno(obraz.width / TIEN, obraz.height / TIEN)
   ct.shadowColor = 'rgba(46,28,60,1)'
-  ct.shadowBlur = Math.max(1.5, (k * 2.6) / TIEN)
+  ct.shadowBlur = Math.max(2.5, (k * mat * 1.6) / TIEN)
   ct.shadowOffsetX = t.width * 2
   ct.drawImage(obraz, -t.width * 2, 0, t.width, t.height)
   return { obraz, tien: t, w: W, h: H }

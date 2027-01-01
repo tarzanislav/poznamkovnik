@@ -251,7 +251,7 @@ export function rozloz(text: string, v: number, najviac: number, nadpis: boolean
 export function doKruhu(text: string, r: number, nadpis: boolean, meraj: Meraj): Rozlozenie {
   let naj: Rozlozenie | undefined
   for (const podiel of [1.86, 1.72, 1.55, 1.36, 1.15]) {
-    for (let v = r * 0.46; v > r * 0.07; v *= 0.95) {
+    for (let v = r * 0.58; v > r * 0.07; v *= 0.95) {
       if (naj && v <= naj.riadky[0]!.v) break
       const o = rozloz(text, v, r * podiel, nadpis, meraj)
       const sadne = o.riadky.every((x) => Math.hypot(x.w / 2, Math.max(Math.abs(x.y - x.v * 0.78), Math.abs(x.y + x.v * 0.2))) <= r)
@@ -275,11 +275,26 @@ export interface TahNalepky {
 export interface VlastnaNalepka {
   readonly id: string
   readonly t: readonly TahNalepky[]
+  /** Stred kresby a zväčšenie, pri ktorom vyplní celú nálepku. */
+  readonly o: readonly [x: number, y: number, z: number]
   /** Zmazaná z ponuky, ale ešte je na niektorej pohľadnici. */
   readonly skryta?: true
 }
 export const NAJVIAC_BODOV = 2400
 export const HRUBKY = [26, 52, 96, 170] as const
+
+/** Kresba sa vystredí a zväčší, aby nálepka nebola v prázdnom štvorci. Guma sa neráta. */
+export function vyrez(t: readonly TahNalepky[]): VlastnaNalepka['o'] {
+  let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity]
+  for (const q of t)
+    if (q.f > 0)
+      for (let i = 0; i < q.b.length; i += 2) {
+        const [x, y, r] = [q.b[i]!, q.b[i + 1]!, HRUBKY[q.h]! / 2]
+        ;[x0, y0, x1, y1] = [Math.min(x0, x - r), Math.min(y0, y - r), Math.max(x1, x + r), Math.max(y1, y + r)]
+      }
+  if (x1 < x0) return [0, 0, 1]
+  return [Math.round((x0 + x1) / 2), Math.round((y0 + y1) / 2), Math.round(Math.min(6, 1980 / Math.max(x1 - x0, y1 - y0, 60)) * 1000) / 1000]
+}
 
 // ── Uloženie ──
 const cislo = (x: unknown, od: number, po: number, inak: number): number => (typeof x === 'number' && Number.isFinite(x) ? Math.min(po, Math.max(od, x)) : inak)
@@ -296,7 +311,8 @@ function rozbalVec(x: unknown, k: Karta): Vec | undefined {
   if (d === 'v') return typeof x['i'] === 'string' ? { d, ...zaklad, i: x['i'] } : undefined
   const pismo: Pismo = { t: typeof x['t'] === 'string' ? x['t'].slice(0, NAJVIAC_ZNAKOV) : '', a: zo(x['a'], MENA_ATRAMENTOV, 'tmava'), rez: zo(x['rez'], REZY, 'silny'), nadpis: x['nadpis'] !== false, kam: zo(x['kam'], ZAROVNANIA, 'stred') }
   if (d === 't') return pismo.t.trim() === '' ? undefined : { d, ...zaklad, ...pismo, p: zo(x['p'], STITKY, 'listok'), pf: zo(x['pf'], FARBY_PAPIERA, 'biela') }
-  const druhy = Array.isArray(x['druhy']) ? RASTLINY.filter((r) => (x['druhy'] as unknown[]).includes(r)) : []
+  // Poradie rastlín rozhoduje o skladbe, preto ostáva, aké bolo.
+  const druhy = Array.isArray(x['druhy']) ? [...new Set(x['druhy'] as unknown[])].filter((r): r is Rastlina => RASTLINY.includes(r as Rastlina)) : []
   return { d, ...zaklad, ...pismo, druhy: druhy.length > 0 ? druhy : ['ruza', 'eukalypt'], hustota: zo(x['hustota'], HUSTOTY, 1), ladenie: zo(x['ladenie'], LADENIA, 'prirodne'), zarodok: Math.round(cislo(x['zarodok'], 0, 4294967295, 1)), stuha: Math.round(cislo(x['stuha'], -1, FARBY.length - 1, -1)) }
 }
 function rozbalKartu(x: unknown): Karta | undefined {
@@ -333,7 +349,7 @@ export function rozbalNalepky(x: unknown): readonly VlastnaNalepka[] {
       if (b.length < 2 || b.length % 2 || (bodov += b.length / 2) > NAJVIAC_BODOV) return []
       return [{ f: Math.round(cislo(q['f'], 0, 60, 1)), h: Math.round(cislo(q['h'], 0, HRUBKY.length - 1, 1)), p: q['p'] === true, b }]
     })
-    return t.length > 0 ? [{ id: n['id'], t, ...(n['skryta'] === true ? { skryta: true as const } : {}) }] : []
+    return t.length > 0 ? [{ id: n['id'], t, o: vyrez(t), ...(n['skryta'] === true ? { skryta: true as const } : {}) }] : []
   })
 }
 /** Zmazané nálepky, ktoré už nie sú na žiadnej pohľadnici, môžu preč. */

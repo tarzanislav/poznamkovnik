@@ -22,7 +22,7 @@ export const PREDLOHY: Readonly<Record<Prilezitost, readonly Predloha[]>> = {
   narodeniny: [
     {
       p: { f: 'belasa', v: 'luce', t: 'dole', tf: 'ruzova', tv: 'bodky' },
-      veci: [n('vlajocky', 500, 128, 1000), n('balony', 190, 560, 440, -8), n('balony', 818, 560, 420, 9, 8), n('torta', 500, 850, 640), n('darcek', 200, 1180, 280, -8), n('mafin', 815, 1190, 250, 8), t(0, 500, 355, 74, 'stuha', 'koralova', 'tmava'), n('hviezdicky', 385, 1262, 130, 8), n('srdce', 628, 1275, 96, 12)],
+      veci: [n('vlajocky', 500, 100, 960), n('balony', 178, 640, 420, -8), n('balony', 826, 640, 410, 9, 8), n('torta', 500, 860, 620), n('darcek', 200, 1190, 280, -8), n('mafin', 815, 1195, 250, 8), t(0, 500, 385, 76, 'stuha', 'koralova', 'tmava'), n('hviezdicky', 395, 1275, 120, 8), n('srdce', 620, 1285, 92, 12)],
     },
     {
       p: { f: 'ruzova', v: 'ziadny', r: 'linka' },
@@ -70,7 +70,7 @@ export const PREDLOHY: Readonly<Record<Prilezitost, readonly Predloha[]>> = {
   uzdravenie: [
     {
       p: { f: 'matova', v: 'bodky', r: 'vlnky' },
-      veci: [n('medved', 500, 545, 560, -3), n('naplast', 715, 745, 260, 14), t(0, 500, 1010, 92, 'stuha', 'maslova', 'zelena'), n('caj', 285, 825, 270, -4), n('citron', 745, 1185, 190, 8), n('margareta', 280, 1190, 160), n('hviezda', 250, 300, 130, -14), n('oblacik', 745, 255, 190, 4)],
+      veci: [t(0, 500, 965, 84, 'stuha', 'maslova', 'zelena'), n('medved', 500, 540, 560, -3), n('naplast', 720, 735, 250, 14), n('caj', 300, 1180, 260, -4), n('citron', 720, 1185, 210, 8), n('margareta', 510, 1215, 140), n('hviezda', 250, 290, 140, -14), n('oblacik', 750, 260, 190, 4)],
     },
     {
       s: true,
@@ -86,7 +86,7 @@ export const PREDLOHY: Readonly<Record<Prilezitost, readonly Predloha[]>> = {
     {
       s: true,
       p: { f: 'kremova', v: 'ziadny', r: 'linka' },
-      veci: [k(1010, 500, 820, ['tulipan', 'ruza', 'ceresna', 'jarny', 'zavoj'], 'broskynove', 260, 1), t(0, 420, 430, 110, 'utrzok', 'ruzova', 'vinova', -2, { rez: 'kurziva' }), n('motyl', 300, 700, 190, -12), n('srdcia', 560, 735, 150, 8)],
+      veci: [k(1010, 500, 820, ['tulipan', 'ruza', 'ceresna', 'jarny', 'zavoj'], 'broskynove', 260, 1), t(0, 430, 400, 84, 'utrzok', 'ruzova', 'vinova', -2, { rez: 'kurziva' }), n('motyl', 300, 700, 190, -12), n('srdcia', 560, 735, 150, 8)],
     },
   ],
   otec: [

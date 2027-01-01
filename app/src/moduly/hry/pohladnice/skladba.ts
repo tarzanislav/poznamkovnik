@@ -232,7 +232,7 @@ export function farbaKusa(druh: Rastlina, f: number, ladenie: Ladenie): string {
   const l = FARBY[ladenie]
   if (!jeKvet(druh)) return druh === 'levandula' ? (ladenie === 'fialove' || ladenie === 'modre' ? vlastna : l[1]) : druh === 'bobule' ? l[3] : ladenie === 'vianocne' || druh === 'cecina' || druh === 'cezmina' ? vlastna : l[4]
   const stala = STALE[druh]
-  return stala !== undefined ? l[stala] : l[([0, 1, 0, 3] as const)[f % 4]!]!
+  return stala !== undefined ? l[stala]! : l[([0, 1, 0, 3] as const)[f % 4]!]!
 }
 /** Farba stuhy, ktorá k ladeniu pristane. */
 export const STUHA_LADENIA: Readonly<Record<Ladenie, string>> = { prirodne: '#e8637c', ruzove: '#e0607f', broskynove: '#ee8d72', biele: '#e8d3b8', fialove: '#8f6fd0', modre: '#5b7fd0', slnecne: '#f0a93a', vianocne: '#c62f3c' }

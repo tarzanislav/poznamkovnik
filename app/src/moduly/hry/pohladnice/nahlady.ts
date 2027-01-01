@@ -30,7 +30,8 @@ export function kedVidno(kresli: (c: CanvasRenderingContext2D, w: number, h: num
     let zije = true
     const sprav = () => {
       if (!zije) return
-      const o = Math.min(3, devicePixelRatio || 1)
+      // Na malom obrázku dva body na bod stránky stačia a kreslí sa o polovicu kratšie.
+      const o = Math.min(2, devicePixelRatio || 1)
       const [w, h] = [Math.round(p.clientWidth * o), Math.round(p.clientHeight * o)]
       if (w === 0 || h === 0) return
       p.width = w
@@ -43,7 +44,7 @@ export function kedVidno(kresli: (c: CanvasRenderingContext2D, w: number, h: num
         s.disconnect()
         doRadu(sprav)
       },
-      { rootMargin: '200px' },
+      { rootMargin: '200px 0px' },
     )
     s.observe(p)
     return () => {
