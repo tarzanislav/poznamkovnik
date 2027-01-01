@@ -14,11 +14,11 @@
   import Znak from '../../../prvky/Znak.svelte'
   import IkonaHry from '../IkonaHry.svelte'
   import { konfety, pripojIskry, vybuchZ } from '../iskry'
-  import { obrazokHry } from '../obrazky'
-  import { animuj, malyPohyb, pockaj } from '../pohyb'
+  import { obrazokHry, pripravObrazky } from '../obrazky'
+  import { animuj, malyPohyb, pockaj, uspavaj } from '../pohyb'
   import { htxt } from '../texty.svelte'
   import { otvorZvuky, pripravZvuky, zahraj, zahrajSilno, zvuk } from '../zvuky.svelte'
-  import { castDna, DORASTENA, type IdOzdoby, jeRastlina, kvapiek, mojeKvapky, naZahone, odomknute, rozmiestni, spolocneKvapky, stadium, type Udalost, volneMiesto } from './logika'
+  import { castDna, DORASTENA, type IdOzdoby, jeRastlina, kvapiek, mojeKvapky, naZahone, odomknute, RASTLINY, rozmiestni, spolocneKvapky, stadium, type Udalost, volneMiesto } from './logika'
   import { rozmery } from './kresli'
   import Okna, { type Otvorene } from './Okna.svelte'
   import Rastlinka from './Rastlinka.svelte'
@@ -70,6 +70,8 @@
     if (r && moj && stav.nacitane && !untrack(() => s.rastliny.some((x) => x.clen === r.zahrada.ja))) untrack(() => void r.zahrada.prenesZo(moj.zahrada).catch(() => {}))
   })
   onDestroy(otvorZvuky())
+  // Vrecká so semienkami majú obrázok aj vtedy, keď ich človek prvý raz otvorí bez internetu.
+  void pripravObrazky(RASTLINY.map((id) => obrazokHry(`${id}-4`) ?? ''))
 
   const mojaR = $derived(ja === undefined ? undefined : naZahone(s, ja))
   const kvapky = $derived(ja === undefined ? [] : mojeKvapky(veci, s, ja, dnes))
@@ -304,7 +306,7 @@
 
 <svelte:document onvisibilitychange={() => document.visibilityState === 'visible' && void obnovVeci()} />
 
-<div class="zahradka">
+<div class="zahradka" {@attach (p: HTMLElement) => uspavaj(p)}>
   <header>
     <button class="tl-ikona" aria-label={txt().spolocne.spat} onclick={() => spat('hry')}><Ikona meno="dozadu" /></button>
     <h1>{htxt().hry['zahradka']!.nazov}</h1>

@@ -36,5 +36,26 @@ export function zivaSlucka(krok: (teraz: number) => void, bdi?: () => boolean, p
   }
 }
 
+/** Stále animácie zo štýlov (kývanie, obláčiky) po minúte bez dotyku zastanú a prvým dotykom idú ďalej. */
+export function uspavaj(prvok: HTMLElement, pokoj = 60_000): () => void {
+  let zastavene: Animation[] = []
+  const uspi = (): void => {
+    zastavene = prvok.getAnimations({ subtree: true }).filter((a) => a.playState === 'running' && a.effect?.getTiming().iterations === Infinity)
+    for (const a of zastavene) a.pause()
+  }
+  let casovac = setTimeout(uspi, pokoj)
+  const zobud = (): void => {
+    clearTimeout(casovac)
+    casovac = setTimeout(uspi, pokoj)
+    for (const a of zastavene) if (a.playState === 'paused') a.play()
+    zastavene = []
+  }
+  for (const d of DOTYKY) addEventListener(d, zobud, { passive: true, capture: true })
+  return () => {
+    clearTimeout(casovac)
+    for (const d of DOTYKY) removeEventListener(d, zobud, { capture: true })
+  }
+}
+
 /** Krátke zavibrovanie telefónu pri dôležitom okamihu. */
 export const zavibruj = (vzor: number | number[]): void => void navigator.vibrate?.(vzor)

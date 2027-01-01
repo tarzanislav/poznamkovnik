@@ -8,6 +8,7 @@
   import Okno from '../../../prvky/Okno.svelte'
   import IkonaHry from '../IkonaHry.svelte'
   import { pripojIskry } from '../iskry'
+  import { uspavaj } from '../pohyb'
   import { htxt } from '../texty.svelte'
   import { otvorZvuky, zvuk } from '../zvuky.svelte'
   import { nacitajZdroje, type Zdroj } from './obsah.svelte'
@@ -64,7 +65,7 @@
   }
 </script>
 
-<div class="objavy">
+<div class="objavy" {@attach (p: HTMLElement) => uspavaj(p)}>
   <header>
     <button class="tl-ikona" aria-label={txt().spolocne.spat} onclick={spat ?? (() => krokSpat('hry'))}><Ikona meno="dozadu" /></button>
     <div class="nazov"><h1>{nazov ?? htxt().hry[id]!.nazov}</h1>{#if podnadpis}<span class="male tlmene">{podnadpis}</span>{/if}</div>
