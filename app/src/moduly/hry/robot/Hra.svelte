@@ -1,8 +1,6 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Robot: kocky, kód a hľadanie chýb. Tu je rozcestník, kvíz a okno o jazykoch; úlohu kreslí Uloha.svelte. -->
 <script lang="ts">
-  import { untrack } from 'svelte'
-  import { otvorVrstvu } from '../../../lib/cesta.svelte'
   import Okno from '../../../prvky/Okno.svelte'
   import IkonaHry from '../IkonaHry.svelte'
   import { Obsah, nacitajZdroje, type Zdroj } from '../objavy/obsah.svelte'
@@ -48,9 +46,6 @@
     uklad.hned()
     kde = 'mapa'
   }
-  // Tlačidlo späť v telefóne ide z úlohy alebo kvízu na prehľad, nie preč z aktivity.
-  const hlbsie = $derived(kde !== 'mapa')
-  $effect(() => (hlbsie ? untrack(() => otvorVrstvu(naMapu)) : undefined))
   /** Číslo úlohy v jej časti: kocky, písanie a chyby sa číslujú zvlášť. */
   const cislo = (i: number) => ULOHY.slice(0, i + 1).filter((u) => u.cast === ULOHY[i]!.cast).length
   const CASTI: readonly Cast[] = ['kocky', 'pisem', 'chyby']

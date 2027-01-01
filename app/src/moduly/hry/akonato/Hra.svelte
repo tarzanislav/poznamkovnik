@@ -1,8 +1,6 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Praktické rady: kartičky podľa skupín, hľadanie a každá rada po krokoch s kresbou. „Viem to“ sa pamätá v zbierke objavov. -->
 <script lang="ts">
-  import { untrack } from 'svelte'
-  import { otvorVrstvu } from '../../../lib/cesta.svelte'
   import { txt } from '../../../lib/vzhlad.svelte'
   import Ikona from '../../../prvky/Ikona.svelte'
   import { konfety } from '../iskry'
@@ -32,8 +30,6 @@
   let hladane = $state('')
   /** Ako ťa vidí iný; predvolene je kresba ako v zrkadle. */
   let inak = $state(false)
-  const jeOtvorena = $derived(otvorena !== undefined)
-  $effect(() => (jeOtvorena ? untrack(() => otvorVrstvu(domov)) : undefined))
 
   const domov = () => void (otvorena = undefined)
   function otvor(id: string) {

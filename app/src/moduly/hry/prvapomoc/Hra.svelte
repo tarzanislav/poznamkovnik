@@ -2,7 +2,6 @@
 <!-- Prvá pomoc: volanie, situácie po krokoch a kvíz. Texty sú len z overených odporúčaní (docs/rozhodnutia/0031). -->
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { otvorVrstvu } from '../../../lib/cesta.svelte'
   import { txt, vzhlad } from '../../../lib/vzhlad.svelte'
   import IkonaHry from '../IkonaHry.svelte'
   import type { Otazka } from '../objavy/kviz'
@@ -39,8 +38,6 @@
   let kde = $state<string>()
   let krok = $state(0)
   const rytmus = new Rytmus()
-  const jeHlbsie = $derived(kde !== undefined)
-  $effect(() => (jeHlbsie ? untrack(() => otvorVrstvu(domov)) : undefined))
   $effect(() => () => rytmus.zastav())
 
   function domov() {

@@ -2,7 +2,7 @@
 <!-- Obrazovka náučnej aktivity a rád: hlavička, obsah, ktorý sa posúva alebo vypĺňa celú plochu, a okno „Ako na to“ so zdrojmi. -->
 <script lang="ts">
   import { type Snippet, untrack } from 'svelte'
-  import { spat as krokSpat } from '../../../lib/cesta.svelte'
+  import { otvorVrstvu, spat as krokSpat } from '../../../lib/cesta.svelte'
   import { txt } from '../../../lib/vzhlad.svelte'
   import Ikona from '../../../prvky/Ikona.svelte'
   import Okno from '../../../prvky/Okno.svelte'
@@ -31,6 +31,15 @@
   void pripravZbierku()
   void nacitajZvuk()
   $effect(() => () => uspiZvuky())
+
+  // Tlačidlo späť v telefóne a v prehliadači ide o úroveň vyššie ako šípka v hlavičke, nie preč z aktivity. Vrstva vzniká pred
+  // obsahom, aby okno otvorené hneď s novou obrazovkou ležalo nad ňou.
+  const hlbsie = $derived(spat !== undefined)
+  let krokov = $state(0)
+  $effect.pre(() => {
+    void krokov
+    return hlbsie ? untrack(() => otvorVrstvu(() => (spat?.(), krokov++))) : undefined
+  })
 
   // Nová obrazovka sa začína hore; návrat na úvod aktivity tam, kde ho človek opustil.
   let obsah = $state<HTMLElement>()
@@ -87,6 +96,8 @@
     min-width: 0;
     min-height: 0;
     padding: calc(var(--hore) + 8px) calc(8px + var(--vpravo)) calc(var(--dole) + 8px) calc(8px + var(--vlavo));
+    /* Kde sa slová delia, delia sa len naozaj dlhé. */
+    hyphenate-limit-chars: 12 4 4;
   }
   header {
     position: relative;
@@ -156,6 +167,11 @@
   }
   ul li {
     display: grid;
+  }
+  ul a {
+    display: grid;
+    align-items: center;
+    min-height: 44px;
   }
   h3 {
     margin: var(--m-4) 0 var(--m-2);

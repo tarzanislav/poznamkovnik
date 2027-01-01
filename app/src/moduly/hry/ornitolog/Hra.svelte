@@ -1,8 +1,6 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Ornitológ: päť prostredí na pozorovanie ďalekohľadom, denník, hlasy, vták na mieru, kvíz a rady. -->
 <script lang="ts">
-  import { untrack } from 'svelte'
-  import { otvorVrstvu } from '../../../lib/cesta.svelte'
   import { zavibruj } from '../pohyb'
   import Kviz from '../objavy/Kviz.svelte'
   import { Obsah } from '../objavy/obsah.svelte'
@@ -33,10 +31,6 @@
     kde = k
   }
   const spat = () => (kde = kde.druh === 'dennik' && kde.z ? { druh: 'pozorovanie', p: kde.z } : { druh: 'mapa' })
-  // Tlačidlo späť v telefóne ide o úroveň vyššie, nie preč z aktivity.
-  const hlbka = $derived(kde.druh === 'mapa' ? 0 : kde.druh === 'dennik' && kde.z ? 2 : 1)
-  $effect(() => (hlbka >= 1 ? untrack(() => otvorVrstvu(spat)) : undefined))
-  $effect(() => (hlbka >= 2 ? untrack(() => otvorVrstvu(spat)) : undefined))
   $effect(() => zahodListy)
   // Každá časť sa začína hore, aj keď bol človek na rozcestníku posunutý nižšie.
   $effect(() => {

@@ -11,7 +11,7 @@ Dve skupiny časti Oddych: **Ako na to** (`akonato`, rady krok za krokom) a **Ml
 
 | Súbor | Na čo je |
 |---|---|
-| `Obrazovka.svelte` | hlavička, posúvaný alebo pevný obsah, okno s návodom a zdrojmi, iskry |
+| `Obrazovka.svelte` | hlavička, posúvaný alebo pevný obsah, okno s návodom a zdrojmi, iskry; kým má aktivita `spat`, ide o úroveň vyššie aj tlačidlo späť v telefóne |
 | `obsah.svelte.ts` | `new Obsah<T>('<id>')`: `priprav()` pred zobrazením, `teraz` je obsah v zvolenom jazyku |
 | `zbierka.svelte.ts` | `zbierka.objav(id, vec)`, `zbierka.objavene(id)`; len v zariadení |
 | `Kviz.svelte`, `kviz.ts` | kvíz; správna odpoveď je v obsahu prvá, zlá sa netrestá a vysvetlí |
