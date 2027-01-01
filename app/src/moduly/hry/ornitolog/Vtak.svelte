@@ -5,7 +5,7 @@
   import { obrazokHry } from '../obrazky'
   import { type IdVtaka, VTAKY } from './vtaky'
 
-  const VSETCI = VTAKY.every((v) => obrazokHry(`vtak-${v.id}`))
+  export const VSETCI = VTAKY.every((v) => obrazokHry(`vtak-${v.id}`))
 </script>
 
 <script lang="ts">
