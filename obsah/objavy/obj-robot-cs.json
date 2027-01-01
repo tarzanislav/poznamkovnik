@@ -1,0 +1,471 @@
+{
+ "pojmy": {
+  "postupnost": {
+   "nazov": "Posloupnost",
+   "veta": "Příkazy jdou pěkně po jednom, shora dolů."
+  },
+  "cyklus": {
+   "nazov": "Cyklus",
+   "veta": "Co se opakuje, napiš jen jednou."
+  },
+  "podmienka": {
+   "nazov": "Podmínka",
+   "veta": "Robot se podívá a rozhodne se sám."
+  },
+  "funkcia": {
+   "nazov": "Vlastní příkaz",
+   "veta": "Nauč robota nové slovo."
+  },
+  "premenna": {
+   "nazov": "Proměnná",
+   "veta": "Robot si zapamatuje číslo."
+  },
+  "spolu": {
+   "nazov": "Všechno dohromady",
+   "veta": "Velké ostrovy, na které potřebuješ všechno."
+  },
+  "ladenie": {
+   "nazov": "Ladění",
+   "veta": "Program už je napsaný, ale dělá něco jiného. Změň co nejméně."
+  },
+  "text": {
+   "nazov": "Python",
+   "veta": "Programy, které se píšou doopravdy. Stačí i tlačítka."
+  }
+ },
+ "karty": {
+  "postupnost": "Program je posloupnost příkazů. Počítač je dělá přesně v pořadí, v jakém jsou napsané.",
+  "cyklus": "Cyklus opakuje příkazy, které jsou v něm. Program je kratší a číslo stačí změnit na jednom místě.",
+  "podmienka": "Podmínka je otázka s odpovědí ano, nebo ne. Díky ní jeden program zvládne různé situace.",
+  "funkcia": "Funkce je vlastní příkaz. Jednou ji napíšeš, dáš jí jméno a potom ji voláš, kdy chceš.",
+  "premenna": "Proměnná je pojmenované místo na hodnotu. Program ji může měnit a později použít.",
+  "ladenie": "Chyby dělá každý. Ladit znamená jít krok za krokem, najít místo, kde se to pokazí, a opravit jen to."
+ },
+ "ulohy": {
+  "krok": {
+   "nazov": "První kroky",
+   "co": "Doveď robota k vlajce.",
+   "tip": "Spočítej políčka od robota k vlajce. Tolikrát půjde dopředu."
+  },
+  "zakruta": {
+   "nazov": "Zatáčka",
+   "co": "Vlajka je za rohem. Jdi, otoč se a pokračuj.",
+   "tip": "Otočení robota nikam neposune, jen změní směr, kterým se dívá."
+  },
+  "most": {
+   "nazov": "Přes most",
+   "co": "Přejdi přes most na druhý ostrov.",
+   "tip": "Představ si, že jdeš za robotem. Jeho „vlevo“ a „vpravo“ se mění podle toho, kam se dívá."
+  },
+  "suciastka": {
+   "nazov": "Součástka",
+   "co": "Vezmi součástku a dojdi k vlajce.",
+   "tip": "Vezmi funguje jen tehdy, když robot stojí přímo na součástce."
+  },
+  "brana": {
+   "nazov": "Zamčená brána",
+   "co": "Vezmi klíč, otevři bránu a projdi k vlajce.",
+   "tip": "Brána se otevírá, když je přímo před robotem a on má klíč."
+  },
+  "dlhy-most": {
+   "nazov": "Dlouhý most",
+   "co": "Přejdi celý most, ale místo je jen na 3 kostky.",
+   "tip": "Dopředu vlož do kostky Opakuj a nastav, kolikrát se má zopakovat."
+  },
+  "zber": {
+   "nazov": "Sběr",
+   "co": "Posbírej všechny součástky a dojdi k vlajce.",
+   "tip": "V jednom opakování jsou dvě věci: krok a sebrání. Poslední krok k vlajce je už mimo cyklus."
+  },
+  "schody": {
+   "nazov": "Schody",
+   "co": "Vydej se po schodech až k vlajce.",
+   "tip": "Jeden schod jsou čtyři příkazy. Najdi je a zopakuj je tolikrát, kolik je schodů."
+  },
+  "rohy": {
+   "nazov": "Čtyři rohy",
+   "co": "Obejdi strom a vezmi součástky v rozích.",
+   "tip": "Každá strana je stejná: dva kroky, vzít, otočit. Strany jsou čtyři."
+  },
+  "okolo-jazera": {
+   "nazov": "Kolem jezera",
+   "co": "Součástka je na každém políčku kolem jezera.",
+   "tip": "Cyklus může být i v cyklu. Vnitřní projde jednu stranu, vnější ji zopakuje čtyřikrát."
+  },
+  "kym-volno": {
+   "nazov": "Dokud se dá jít",
+   "co": "Ostrovy jsou různě dlouhé. Dojdi vždy až na konec.",
+   "tip": "Počet kroků předem neznáš. Použij Opakuj, dokud je přede mnou volno."
+  },
+  "kym-ciel": {
+   "nazov": "Neznámé schody",
+   "co": "Kolik schodů tu je? Pokaždé jiný počet.",
+   "tip": "Opakuj jeden schod, dokud nejsi v cíli. Počítat je nemusíš."
+  },
+  "mozno": {
+   "nazov": "Možná tu něco je",
+   "co": "Součástky leží pokaždé jinde. Vezmi všechny.",
+   "tip": "Po každém kroku se zeptej: leží tu něco? Ber jen tehdy, když ano."
+  },
+  "kopy": {
+   "nazov": "Celé hromady",
+   "co": "Posbírej hromady a všechno vlož do bedny.",
+   "tip": "Kolik je v hromadě, nevíš. Ber, dokud tu něco leží, a na konci vkládej, dokud máš co."
+  },
+  "do-stredu": {
+   "nazov": "Do středu",
+   "co": "Cesta se stáčí pořád doprava až k vlajce.",
+   "tip": "Když je volno, jdi. Jinak se otoč. Na to je kostka Když, jinak."
+  },
+  "kam": {
+   "nazov": "Vlevo, nebo vpravo",
+   "co": "Zatáčky jsou jednou doleva, jednou doprava.",
+   "tip": "Ve větvi Jinak se zeptej ještě jednou: je volno vlevo? Když ne, otoč se vpravo."
+  },
+  "bludisko": {
+   "nazov": "Bludiště",
+   "co": "Najdi cíl ve dvou různých bludištích.",
+   "tip": "Drž se pravé ruky: když je vpravo volno, jdi tam. Jinak zkus rovně a teprve potom se otoč vlevo."
+  },
+  "vrecka": {
+   "nazov": "Tři odbočky",
+   "co": "Vezmi součástky ze tří stejných odboček.",
+   "tip": "Odbočku nauč robota jednou jako Můj příkaz: dovnitř, vzít, otočit se, ven. Potom ho jen třikrát zavolej."
+  },
+  "kaluze": {
+   "nazov": "Kolem kaluží",
+   "co": "Obejdi tři kaluže a nenamoč se.",
+   "tip": "Obejití kaluže je vždy stejné. Udělej z něj Můj příkaz, na konci se robot dívá tam, kam předtím."
+  },
+  "hlbky": {
+   "nazov": "Různě hluboké",
+   "co": "Odbočky jsou různě dlouhé, ale dělá se v nich totéž.",
+   "tip": "Ve vlastním příkazu použij Opakuj, dokud je volno. Jednou cestou tam a jednou cestou zpátky."
+  },
+  "tam-a-spat": {
+   "nazov": "Tam a zpátky",
+   "co": "Vezmi součástku a vrať se přesně na vlajku.",
+   "tip": "Cestou tam při každém kroku přidej k počítadlu 1. Zpátky jdi n-krát."
+  },
+  "spirala": {
+   "nazov": "Spirála",
+   "co": "Každá strana je o jeden krok delší.",
+   "tip": "Na začátku každé strany přidej k počítadlu 1 a potom jdi dopředu n-krát."
+  },
+  "debna": {
+   "nazov": "Spočítej a vlož",
+   "co": "Vezmi součástky a do bedny vlož přesně tolik, kolik jich bylo.",
+   "tip": "Pokaždé, když součástku vezmeš, přidej k počítadlu 1. Na konci vkládej n-krát."
+  },
+  "strazena-cesta": {
+   "nazov": "Klíč a brána",
+   "co": "Klíč i brána jsou pokaždé jinde.",
+   "tip": "Před každým krokem dvě otázky: leží tu něco? Je přede mnou brána?"
+  },
+  "uroda": {
+   "nazov": "Sběr úrody",
+   "co": "Projdi všechny řady a vezmi, co v nich leží.",
+   "tip": "Jedna řada: otoč se do ní, projdi ji až na konec, vrať se a sejdi o políčko níž."
+  },
+  "velka-vyprava": {
+   "nazov": "Velká výprava",
+   "co": "Bludiště, klíč, brána i součástky. Použij všechno, co umíš.",
+   "tip": "Vezmi pravidlo pravé ruky z bludiště a před každý krok přidej dvě otázky: na věc a na bránu."
+  },
+  "dopis": {
+   "nazov": "Dopiš konec",
+   "co": "Program končí příliš brzy. Dopiš, co chybí.",
+   "tip": "Chybí otočení doprava a dva kroky. Každý příkaz má vlastní řádek a na konci závorky."
+  },
+  "oprav-cislo": {
+   "nazov": "Správné číslo",
+   "co": "Most je delší. Změň jediné číslo.",
+   "tip": "V závorce za range je, kolikrát se cyklus zopakuje. Spočítej políčka k vlajce."
+  },
+  "vlastny-cyklus": {
+   "nazov": "První vlastní cyklus",
+   "co": "Vezmi všech pět součástek. Píšeš od začátku.",
+   "tip": "Začni řádkem for i in range(5): a pod ním odsaď dva příkazy."
+  },
+  "dva-cykly": {
+   "nazov": "Kolik je zatáček",
+   "co": "Délka stran i počet zatáček se mění.",
+   "tip": "Celý začátek vlož do dalšího cyklu while not at_goal():"
+  },
+  "dopln-inak": {
+   "nazov": "Chybí druhá větev",
+   "co": "V zatáčce robot neví, co dál. Doplň to.",
+   "tip": "Pod if přidej elif path_left(): a else: a do každé větve správné otočení."
+  },
+  "vlastna-funkcia": {
+   "nazov": "Dokonči funkci",
+   "co": "Robot vezme součástku, ale z odbočky se nevrátí.",
+   "tip": "Ve funkci chybí cesta zpátky: dvakrát se otočit, krok a ještě jednou vlevo."
+  },
+  "pocitaj": {
+   "nazov": "Počítadlo",
+   "co": "Bedna je prázdná, protože n se nikdy nezmění.",
+   "tip": "Hned pod take() patří řádek n = n + 1 se stejným odsazením."
+  },
+  "parameter": {
+   "nazov": "Funkce s číslem",
+   "co": "go(3) projde tři políčka. Dokonči cestu k vlajce.",
+   "tip": "Mezi voláními funkce se musíš otočit. Jedné straně stačí jediné číslo v závorce."
+  },
+  "porovnaj": {
+   "nazov": "Víc, nebo míň",
+   "co": "Když má robot víc než 2 součástky, cíl je vlevo. Jinak je vpravo.",
+   "tip": "Podmínka n > 0 platí vždy, když robot něco vzal. Porovnávej s jiným číslem."
+  },
+  "od-nuly": {
+   "nazov": "Od nuly",
+   "co": "Dvě bludiště a prázdný papír.",
+   "tip": "Pravidlo pravé ruky: if path_right(): …, elif path_ahead(): …, else: … a to všechno v cyklu while."
+  },
+  "o-krok": {
+   "nazov": "O krok víc",
+   "co": "Robot měl zastavit u vlajky, ale spadl do vody.",
+   "tip": "Spočítej políčka k vlajce a porovnej je s číslem v cyklu."
+  },
+  "zla-strana": {
+   "nazov": "Špatná strana",
+   "co": "Jedno otočení je naopak.",
+   "tip": "Krokuj program a sleduj, u které kostky se robot otočí špatně."
+  },
+  "poradie": {
+   "nazov": "Přehozené pořadí",
+   "co": "Příkazy jsou správné, jen ne ve správném pořadí.",
+   "tip": "Na startu nic neleží. Co musí robot udělat dřív: vzít, nebo jít?"
+  },
+  "mimo-cyklu": {
+   "nazov": "Otočka navíc",
+   "co": "Robot se otáčí moc brzy. Jedna kostka je ve špatném cyklu.",
+   "tip": "Otočit se má až na rohu, tedy po celém vnitřním cyklu. Vytáhni otočení o stupeň ven."
+  },
+  "otocena": {
+   "nazov": "Otočená podmínka",
+   "co": "Robot se ani nehne. Proč?",
+   "tip": "Cyklus se dělá, jen dokud podmínka platí. Co platí na startu?"
+  },
+  "odsadenie": {
+   "nazov": "Špatné odsazení",
+   "co": "Robot stojí a pořád dokola o něčem přemýšlí.",
+   "tip": "Krok dopředu se dělá jen tehdy, když tu něco leží. Posuň ho o stupeň doleva, aby se dělal vždy."
+  },
+  "hranica": {
+   "nazov": "Na hraně",
+   "co": "Vypadá to dobře, a přesto je to o krok víc.",
+   "tip": "Napiš si, jaké hodnoty n má v každém kole. Při <= 4 jich je pět."
+  },
+  "nula-v-cykle": {
+   "nazov": "Zapomenuté počítadlo",
+   "co": "Robot vzal tři součástky, ale vložil jen jednu.",
+   "tip": "Řádek n = 0 se provede v každém kole znovu. Kam patří, aby se provedl jen jednou?"
+  },
+  "opacne-vetvy": {
+   "nazov": "Sem a tam",
+   "co": "V první zatáčce se robot jen otáčí sem a tam.",
+   "tip": "Když je volno vpravo, robot se otáčí vlevo. Podmínka a příkaz si musí rozumět."
+  },
+  "dve-chyby": {
+   "nazov": "Dvě chyby najednou",
+   "co": "Python program ani nespustí. Najdi obě chyby.",
+   "tip": "Přečti si hlášení a číslo řádku. Po opravě první chyby se ukáže druhá."
+  }
+ },
+ "kod": {
+  "znak": "Znak „{znak}“ sem nepatří.",
+  "dvojbodka": "Na konci chybí dvojtečka.",
+  "zatvorka": "Závorky nesedí. Každá otevřená musí mít i zavřenou.",
+  "nerozumiem": "U „{slovo}“ robot nerozumí. Zkontroluj, jestli tam něco nechybí nebo nepřebývá.",
+  "podpora": "Slovo {meno} v Pythonu je, ale tenhle robot ho nezná.",
+  "rovnaSa": "Jedno = ukládá hodnotu. Porovnává se dvěma: ==",
+  "chybaOdsadenie": "Řádek pod dvojtečkou musíš odsadit doprava.",
+  "odsadenieNavyse": "Tenhle řádek je odsazený navíc.",
+  "odsadenieNesedi": "Odsazení nesedí s žádným řádkem nad ním.",
+  "inakSamo": "{slovo} potřebuje nad sebou if se stejným odsazením.",
+  "meno": "{meno} neznám. Nemělo to být {podobne}?",
+  "prazdnaPremenna": "{meno} ještě nemá hodnotu. Nejdřív mu nějakou dej.",
+  "bezZatvoriek": "Za {meno} patří závorky: {meno}()",
+  "argumenty": "{meno}: počet hodnot v závorkách má být {kolko}.",
+  "cislo": "Tady má být číslo.",
+  "nula": "Nulou se dělit nedá a krok cyklu nesmí být nula.",
+  "rekurzia": "{meno} volá samu sebe pořád dokola.",
+  "velke": "To číslo je moc velké.",
+  "mimoCyklu": "{slovo} má smysl jen uvnitř cyklu nebo funkce."
+ },
+ "jazyky": {
+  "uvod": "Posloupnost, cyklus, podmínka a funkce fungují ve většině jazyků podobně. Liší se zápis a to, na co se jazyk hodí.",
+  "zoznam": [
+   {
+    "id": "python",
+    "naco": "Univerzální jazyk s krátkým zápisem. Používá se na práci s daty, na automatizaci i na weby."
+   },
+   {
+    "id": "javascript",
+    "naco": "Oživuje webové stránky: reaguje na kliknutí a mění, co vidíš. TypeScript je JavaScript doplněný o typy, které odhalí část chyb ještě před spuštěním."
+   },
+   {
+    "id": "sql",
+    "naco": "Jazyk na otázky do databází. Řekneš, jaká data chceš, a databáze je v tabulkách najde."
+   },
+   {
+    "id": "cpp",
+    "naco": "Tam, kde záleží na rychlosti a na každém kousku paměti: herní enginy, operační systémy a řízení přístrojů."
+   }
+  ],
+  "zaver": "Začni kterýmkoli. Kdo rozumí principům, snáz se naučí i další jazyk."
+ },
+ "kviz": [
+  {
+   "id": "program",
+   "otazka": "Co je program?",
+   "moznosti": [
+    "Přesné příkazy v pořadí, v jakém se mají provést",
+    "Kabel, kterým se robot nabíjí",
+    "Heslo do počítače"
+   ],
+   "preco": "Počítač dělá jen to, co mu program řekne, a přesně v tom pořadí."
+  },
+  {
+   "id": "otocenie",
+   "otazka": "Robot se dívá doprava. Udělá turn_left() a potom forward(). Kam půjde?",
+   "moznosti": [
+    "Nahoru, od tebe",
+    "Doleva",
+    "Doprava"
+   ],
+   "preco": "Vlevo je z pohledu robota. Kdo se dívá doprava, má vlevo nahoře."
+  },
+  {
+   "id": "kolko",
+   "otazka": "V cyklu for i in range(4): jsou dva příkazy forward(). Kolik kroků robot udělá?",
+   "moznosti": [
+    "8",
+    "4",
+    "6"
+   ],
+   "preco": "Čtyři opakování po dvou krocích je osm."
+  },
+  {
+   "id": "vnoreny",
+   "otazka": "Cyklus se opakuje třikrát a v něm je další, který dvakrát udělá take(). Kolikrát robot bere?",
+   "moznosti": [
+    "6krát",
+    "5krát",
+    "2krát"
+   ],
+   "preco": "Vnitřní cyklus se celý zopakuje při každém opakování vnějšího: 3 × 2."
+  },
+  {
+   "id": "dokedy",
+   "otazka": "Do kdy běží cyklus while?",
+   "moznosti": [
+    "Dokud jeho podmínka platí",
+    "Přesně desetkrát",
+    "Dokud nerozsvítíš"
+   ],
+   "preco": "Podmínka se ověří před každým opakováním. Když přestane platit, pokračuje se za cyklem."
+  },
+  {
+   "id": "dookola",
+   "otazka": "Co udělá while True: s jediným příkazem turn_left()?",
+   "moznosti": [
+    "Robot se bude otáčet pořád dokola",
+    "Robot se otočí jednou",
+    "Nic, něco takového se napsat nedá"
+   ],
+   "preco": "True platí vždycky, proto se cyklus sám neskončí. Říká se tomu nekonečný cyklus."
+  },
+  {
+   "id": "inak",
+   "otazka": "Podmínka za if neplatí a program má i else. Co se provede?",
+   "moznosti": [
+    "Příkazy pod else",
+    "Příkazy pod if",
+    "Obojí najednou"
+   ],
+   "preco": "Provede se vždy právě jedna z obou větví."
+  },
+  {
+   "id": "funkcia",
+   "otazka": "Proč se vyplatí udělat si vlastní funkci?",
+   "moznosti": [
+    "Napíšeš ji jednou a použiješ víckrát",
+    "Počítač pak vydrží déle na baterii",
+    "Bez ní program nejde spustit"
+   ],
+   "preco": "A když v ní najdeš chybu, opravíš ji na jediném místě."
+  },
+  {
+   "id": "volanie",
+   "otazka": "V programu je def wave(): se třemi příkazy. Kdy se provedou?",
+   "moznosti": [
+    "Až když někde napíšeš wave()",
+    "Hned, jak program přijde k def",
+    "Nikdy, def je jen poznámka"
+   ],
+   "preco": "Def funkci jen naučí. Provede se, až když ji zavoláš jménem se závorkami."
+  },
+  {
+   "id": "premenna",
+   "otazka": "n = 2 a potom n = n + 3. Kolik je n?",
+   "moznosti": [
+    "5",
+    "23",
+    "3"
+   ],
+   "preco": "Nejdřív se spočítá pravá strana, 2 + 3, a výsledek se uloží do n."
+  },
+  {
+   "id": "range",
+   "otazka": "Jaké hodnoty má postupně i v cyklu for i in range(3)?",
+   "moznosti": [
+    "0, 1, 2",
+    "1, 2, 3",
+    "3, 3, 3"
+   ],
+   "preco": "Počítá se od nuly, proto je poslední hodnota o jednu menší."
+  },
+  {
+   "id": "rovnasa",
+   "otazka": "Co dělá == v podmínce n == 3?",
+   "moznosti": [
+    "Ptá se, jestli se n rovná třem",
+    "Uloží do n trojku",
+    "Přidá k n trojku"
+   ],
+   "preco": "Jedno = ukládá, dvě == porovnávají."
+  },
+  {
+   "id": "odsadenie",
+   "otazka": "Co v Pythonu říká odsazení řádku?",
+   "moznosti": [
+    "Do kterého cyklu nebo podmínky patří",
+    "Který řádek je důležitější",
+    "Nic, je jen na ozdobu"
+   ],
+   "preco": "Odsazené řádky patří k řádku s dvojtečkou nad nimi."
+  },
+  {
+   "id": "ladenie",
+   "otazka": "Program dělá něco jiného, než má. Co pomůže nejvíc?",
+   "moznosti": [
+    "Projít ho krok za krokem",
+    "Spustit ho desetkrát po sobě",
+    "Napsat ho větším písmem"
+   ],
+   "preco": "Při krokování uvidíš přesný řádek, u kterého se to začne lišit."
+  },
+  {
+   "id": "sql",
+   "otazka": "Který jazyk slouží k otázkám do databází?",
+   "moznosti": [
+    "SQL",
+    "JavaScript",
+    "C++"
+   ],
+   "preco": "V SQL popíšeš, jaká data chceš, a databáze je najde."
+  }
+ ]
+}

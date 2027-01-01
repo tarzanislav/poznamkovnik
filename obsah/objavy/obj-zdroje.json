@@ -1,1 +1,34 @@
-{}
+{
+ "robot": [
+  {
+   "nazov": "Python (Glossary)",
+   "kto": "MDN Web Docs, Mozilla",
+   "odkaz": "https://developer.mozilla.org/en-US/docs/Glossary/Python",
+   "overene": "2027-01-01"
+  },
+  {
+   "nazov": "What is JavaScript?",
+   "kto": "MDN Web Docs, Mozilla",
+   "odkaz": "https://developer.mozilla.org/en/docs/Learn_web_development/Core/Scripting/What_is_JavaScript",
+   "overene": "2027-01-01"
+  },
+  {
+   "nazov": "TypeScript for the New Programmer",
+   "kto": "TypeScript, Microsoft",
+   "odkaz": "https://www.typescriptlang.org/docs/handbook/typescript-from-scratch",
+   "overene": "2027-01-01"
+  },
+  {
+   "nazov": "What is Structured Query Language (SQL)?",
+   "kto": "IBM",
+   "odkaz": "https://www.ibm.com/think/topics/structured-query-language",
+   "overene": "2027-01-01"
+  },
+  {
+   "nazov": "What is C++?",
+   "kto": "TechTarget",
+   "odkaz": "https://www.techtarget.com/news/C/843233/",
+   "overene": "2027-01-01"
+  }
+ ]
+}
