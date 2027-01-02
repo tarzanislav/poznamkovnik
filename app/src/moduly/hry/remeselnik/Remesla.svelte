@@ -6,7 +6,7 @@
   import { obrazokHry } from '../obrazky'
   import { htxt } from '../texty.svelte'
   import { zahraj } from '../zvuky.svelte'
-  import { REMESLA, type Remeslo } from './KresbaNastroja.svelte'
+  import { REMESLA, type Remeslo } from './typy'
   import type { ObsahRemesiel } from './typy'
 
   let { obsah, hadat }: { obsah: ObsahRemesiel; hadat: () => void } = $props()

@@ -10,14 +10,15 @@
   import type { Tvar } from './tvary'
   import Tvary from './Tvary.svelte'
 
-  let { spolu, krok = $bindable(0), text, pozor, pozn, tvary, zrkadlovo = false, odtien = 210, koniec, naspat, inam, otazka = false, scena, pod, odpovede, lista }: {
+  let { spolu, krok = $bindable(0), text, pozor, pozn, tvary = [], zrkadlovo = false, odtien = 210, koniec, naspat, inam, otazka = false, scena, pod, odpovede, lista }: {
     spolu: number
     krok: number
     text: string
     /** Podmienka alebo výnimka, ktorú treba prečítať skôr než pokyn. */
     pozor?: string | undefined
     pozn?: string | undefined
-    tvary: readonly Tvar[]
+    /** Kresba z kódu; kto má vlastnú `scena`, ju nedáva. */
+    tvary?: readonly Tvar[]
     zrkadlovo?: boolean
     odtien?: number
     /** Za posledným krokom. */

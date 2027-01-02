@@ -13,7 +13,7 @@
   import Hrnciar from './Hrnciar.svelte'
   import { MENA_VYROBKOV } from './kovanie'
   import Kovac from './Kovac.svelte'
-  import { REMESLA } from './KresbaNastroja.svelte'
+  import { REMESLA } from './typy'
   import Nadoba from './Nadoba.svelte'
   import Nastroje from './Nastroje.svelte'
   import Remesla from './Remesla.svelte'

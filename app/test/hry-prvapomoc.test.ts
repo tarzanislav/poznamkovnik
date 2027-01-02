@@ -3,8 +3,8 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { KRESBY, ZNAKY } from '../src/moduly/hry/prvapomoc/kresby'
 import { akNereaguje, cislaVolania, DALEJ, DIELIK, MINUTY, NA_VDYCHY, ODBOCKY, OZIVUJE, rezimPre, type Situacia, SKRYTE, TEMPO, uder, VOLBY } from '../src/moduly/hry/prvapomoc/logika'
+import { MALBY, ZNAKY } from '../src/moduly/hry/prvapomoc/obrazky'
 import { JAZYKY } from '../src/texty/jazyky'
 
 interface Subor { situacie: Situacia[]; kviz: { id: string; moznosti: string[] }[]; upozornenie: string; zahranicie: string; podla: string; kedy: string[] }
@@ -133,10 +133,9 @@ describe('vetvenie postupov', () => {
 })
 
 describe('obsah prvej pomoci', () => {
-  it('každý krok aj kartička má kresbu a žiadna kresba nechýba ani nezvyšuje', () => {
+  it('každý krok aj kartička má obrázok a značky na ňom majú platné miesto', () => {
     const id = kroky('sk').map((k) => k.id)
-    expect([...id].sort()).toEqual(Object.keys(KRESBY).sort())
-    for (const k of id) for (const t of KRESBY[k]!('112')) expect(`${t.d ?? ''}${t.m ?? ''}${t.x ?? ''}`, k).not.toMatch(/NaN|undefined/)
+    for (const k of id) for (const t of MALBY[k]!.z?.('112') ?? []) expect(`${t.d ?? ''}${t.m ?? ''}${t.x ?? ''}`, k).not.toMatch(/NaN|undefined/)
     expect(Object.keys(ZNAKY).sort()).toEqual(sk.situacie.map((s) => s.id).filter((s) => !SKRYTE.includes(s)).sort())
     for (const k of [...Object.keys(MINUTY), ...Object.values(ZNAKY)]) expect(id).toContain(k)
   })

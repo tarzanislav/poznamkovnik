@@ -17,7 +17,7 @@
   import { pripravZvuky, zahraj, zahrajSilno } from '../zvuky.svelte'
   import { SIROKY, UZKY } from './kravata'
   import { KRESBY, najde, RADY } from './kresby'
-  import { malba, malbyRady } from './obrazky'
+  import { malba, malbyRady, podViazanim } from './obrazky'
 
   interface Texty {
     readonly skupiny: readonly { readonly id: string; readonly nazov: string }[]
@@ -53,6 +53,7 @@
 </script>
 
 {#snippet obrazokKroku()}{@const m = malba(otvorena!, krok)}{#if m}{#key krok}<Malba {...m} />{/key}{/if}{/snippet}
+{#snippet viazanie()}{@const r = obsah.teraz.rady.find((x) => x.id === otvorena)!}<div class="viazanie"><Tvary tvary={KRESBY[r.id]![krok]!(r.vzor)} {...podViazanim(r.id, krok, r.kroky.length)} zrkadlovo={inak} /></div>{/snippet}
 
 {#await slub}
   <Obrazovka id="akonato"><span></span></Obrazovka>
@@ -63,7 +64,7 @@
   {#if text && rada}
     <Obrazovka id="akonato" nazov={text.nazov} spat={domov} pevna>
       {#key rada.id}
-        <Krokovanie spolu={text.kroky.length} bind:krok text={text.kroky[krok]!.text} pozn={text.kroky[krok]!.pozn} tvary={KRESBY[rada.id]![krok]!(text.vzor)} odtien={rada.odtien} scena={malba(rada.id, krok) ? obrazokKroku : undefined} zrkadlovo={rada.naSebe === true && inak} koniec={domov}>
+        <Krokovanie spolu={text.kroky.length} bind:krok text={text.kroky[krok]!.text} pozn={text.kroky[krok]!.pozn} tvary={KRESBY[rada.id]![krok]!(text.vzor)} odtien={rada.odtien} scena={malba(rada.id, krok) ? obrazokKroku : rada.naSebe ? viazanie : undefined} zrkadlovo={rada.naSebe === true && inak} koniec={domov}>
           {#snippet pod()}
             {#if rada.caka?.[0] === krok}<Minutka minut={rada.caka[1]} id={rada.id} />{/if}
             {#if krok === text.kroky.length - 1}
@@ -119,6 +120,13 @@
 {/await}
 
 <style>
+  .viazanie {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 4px;
+    filter: var(--cf);
+  }
   .hladaj {
     display: flex;
     gap: 8px;

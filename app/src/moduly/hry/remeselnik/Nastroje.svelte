@@ -9,8 +9,7 @@
   import { zbierka } from '../objavy/zbierka.svelte'
   import { htxt } from '../texty.svelte'
   import { zahraj, zahrajSilno } from '../zvuky.svelte'
-  import KresbaNastroja, { REMESLA, type Remeslo } from './KresbaNastroja.svelte'
-  import type { ObsahRemesiel } from './typy'
+  import { type ObsahRemesiel, REMESLA, type Remeslo } from './typy'
 
   let { obsah, hotovo }: { obsah: ObsahRemesiel; hotovo: () => void } = $props()
   const t = $derived(htxt().remeselnik)
@@ -41,7 +40,7 @@
 
 {#if s}
   <!-- Háda sa podľa nástroja; po odpovedi sa ukáže maľovaná dielňa toho remesla. -->
-  <div class="obraz">{#key `${s.c}${!!vybrane}`}{#if maluj(s.c, !!vybrane)}<img src={maluj(s.c, !!vybrane)} alt="" draggable="false" />{:else}<KresbaNastroja co={s.c} />{/if}{/key}</div>
+  <div class="obraz">{#key `${s.c}${!!vybrane}`}<img src={maluj(s.c, !!vybrane)} alt="" draggable="false" />{/key}</div>
   <section class="harok otazka">
     <p class="hlavicka"><span>{t.komuPatri}</span><span class="cisla">{kolo + 1}/{hra.length}</span></p>
     <div class="moznosti">{#each s.moznosti as c (c)}<button type="button" disabled={!!vybrane} class:dobre={vybrane && c === s.c} class:zle={vybrane === c && c !== s.c} onclick={() => hadaj(c)}>{obsah.remesla[c].nazov}</button>{/each}</div>

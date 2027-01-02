@@ -155,7 +155,7 @@ const ziadost: Kroky = [
   () => [...ziadostHarok(3), ...tabula(3, [...osoba(8, 26, 1.05, '#e0743a'), ...bublina(6, -28, '!', '#dff3fd', 1, 24)])],
   () => [...ziadostHarok(4), ...tabula(4, [...pocet(-24, -28, '1', F.modra, 13), { d: 'M16-44 21-33 33-32 24-24 27-12 16-18 5-12 8-24-1-32 11-33Z', f: '#ffc93d', s: '#c98a0b', w: 1.8 }, ...pocet(-24, 28, '2', F.zelena, 13), ...posun('translate(17 27) scale(.72)', kluc)])],
   () => [...ziadostHarok(5), ...pero(HX + 142, HY + 193, 1.2, 6)],
-  () => [...ziadostHarok(6), ...trup([[258, 148], [258, 260]], '#35a29a', 62), ...hlava({ x: 250, y: 92, r: 31, pohlad: 'vlavo', usta: 'usmev', vlasy: F.vlasyB }), ...ruka([[246, 156], [222, 196], [172, 172]], '#35a29a', F.kozaA, 20), ...fajka(212, 34, 20)],
+  () => [...ziadostHarok(6), ...plocha(kruh(250, 112, 50), F.biela), { d: 'M212 112C228 86 272 86 288 112 272 138 228 138 212 112Z', f: '#eef7ff', s: F.tmava, w: 5 }, { d: kruh(250, 112, 15), f: F.modra }, { d: kruh(250, 112, 7), f: F.tmava }, ...fajka(290, 70, 19)],
 ]
 
 export const KRESBY_LISTY: Readonly<Record<string, Kroky>> = { balik, adresa, pohovor, ziadost }

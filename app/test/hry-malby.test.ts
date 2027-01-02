@@ -19,9 +19,9 @@ describe('maľované kroky', () => {
     expect(Object.keys(RADY).filter((x) => !kroky.has(x))).toEqual([])
   })
   // Dva štýly vedľa seba pôsobia ako chyba, preto hárky prichádzajú do aplikácie vcelku.
-  it('obrázky prvej pomoci sú všetky, alebo žiadne', () => {
-    const mena = [...new Set(Object.entries(POMOC).flatMap(([id, m]) => (m.o ?? [id]).map((x) => (x.startsWith('symbol-') ? `${x}.webp` : `hra-pomoc-${x}.webp`))))]
-    const nie = chybaju(mena).filter((x) => x.startsWith('hra-'))
-    expect([0, mena.length - 1]).toContain(nie.length)
+  it('obrázky prvej pomoci sú všetky a žiadny nezvyšuje', () => {
+    const mena = [...new Set(Object.entries(POMOC).flatMap(([id, m]) => (m.o ?? [id]).map((x) => `hra-pomoc-${x}.webp`)))]
+    expect(chybaju(mena)).toEqual([])
+    expect([...subory].filter((x) => x.startsWith('hra-pomoc-') && !mena.includes(x))).toEqual([])
   })
 })
