@@ -6,11 +6,14 @@
 #
 #   powershell -ExecutionPolicy Bypass -File podpisovy-kluc.ps1                      vytvorí oba kľúče
 #   powershell -ExecutionPolicy Bypass -File podpisovy-kluc.ps1 -Over E:\             skúška zálohy (priečinok s oboma súbormi)
+#   K obom sa dá pridať  -Papier : heslo bude len na papieri, bez správcu hesiel.
 #
-# Nič neposiela cez internet. Heslo ani kľúč nikdy nevypíše, len ich dá do schránky, keď je to potrebné,
-# a potom schránku vymaže. Windows ich nesmie uložiť do histórie schránky ani poslať do iného počítača.
+# Nič neposiela cez internet. Heslo ani kľúč nevypíše, len ich dá do schránky, keď je to potrebné, a potom schránku
+# vymaže. Windows ich nesmie uložiť do histórie schránky ani poslať do iného počítača. Jediná výnimka je -Papier:
+# heslo sa ukáže v okne na prepísanie a okno sa hneď potom vyčistí.
 param(
   [string]$Over,
+  [switch]$Papier,
   [string]$Priecinok = (Get-Location).Path
 )
 Set-StrictMode -Version 2
@@ -20,12 +23,14 @@ $MENO_KLUCA = 'poznamkovnik-podpis.p12'
 $MENO_DRUHEHO = 'poznamkovnik-podpis2.enc'
 $MENO_VEREJNYCH = 'poznamkovnik-verejne.txt'
 # Súbor druhého kľúča je v tvare „openssl enc -aes-256-cbc -pbkdf2 -iter 100000 -md sha256“; otvára ho
-# scripts/vydanie-android.mjs. Heslo má 186 bitov, na počte opakovaní preto nezáleží. Nemenná hodnota.
+# scripts/vydanie-android.mjs. Heslo má aspoň 160 bitov, na počte opakovaní preto nezáleží. Nemenná hodnota.
 $OPAKOVANI = 100000
 
 function Vytvor-Heslo {
   # 32 znakov z 57 je asi 186 bitov. Bez znakov, ktoré sa pletú (0 O 1 l I).
   $znaky = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'
+  # Na papier len veľké písmená a číslice, písané malé od veľkých nevidno. 32 znakov z 32 je 160 bitov.
+  if ($Papier) { $znaky = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789' }
   $najviac = 256 - (256 % $znaky.Length)
   $nahoda = [System.Security.Cryptography.RandomNumberGenerator]::Create()
   $bajt = New-Object byte[] 1
@@ -189,6 +194,39 @@ function Z-Tajneho($tajne) {
 
 function Pockaj-Na-Enter([string]$text) { [void](Read-Host $text) }
 
+# Zmaže aj to, čo je v okne vyššie. Kde sa to nedá (beh bez okna), aspoň odsunie text.
+function Vycisti-Okno {
+  try { Write-Host "$([char]27)[3J" -NoNewline; Clear-Host } catch { Write-Host ("`n" * 60) }
+}
+
+function Ukaz-Na-Papier([string]$heslo) {
+  Write-Host ''
+  Write-Host 'HESLO. Prepíšte ho na papier veľkými tlačenými písmenami, po štvoriciach:'
+  Write-Host ''
+  for ($i = 0; $i -lt 8; $i++) { Write-Host "     $($i + 1).   $($heslo.Substring(4 * $i, 4))" }
+  Write-Host ''
+  Write-Host 'Nula, jednotka, I ani O v ňom nie sú. Okno nefoťte a nikomu neposielajte.'
+  Pockaj-Na-Enter 'Keď je na papieri celé, stlačte Enter. Heslo z okna zmizne'
+  Vycisti-Okno
+}
+
+# Na papieri sú medzery a v okne môže byť vypnutý Caps Lock; na ničom z toho nezáleží.
+function Z-Papiera([string]$otazka) { ((Read-Host $otazka) -replace '[\s-]', '').ToUpperInvariant() }
+
+# Skončí, až keď človek z papiera opíše presne to isté heslo. Povie, ktorá štvorica nesedí, nie čo v nej má byť.
+function Over-Papier([string]$heslo) {
+  while ($true) {
+    $opisane = Z-Papiera 'Skúška: opíšte heslo z papiera a stlačte Enter (medzery a malé písmená nevadia)'
+    Vycisti-Okno
+    if ($opisane -ceq $heslo) { Write-Host 'Heslo na papieri je správne.'; return }
+    if ($opisane -ceq 'UKAZ') { Ukaz-Na-Papier $heslo; continue }
+    $zle = @(0..7 | Where-Object { $opisane.PadRight(32).Substring(4 * $_, 4) -cne $heslo.Substring(4 * $_, 4) } | ForEach-Object { "$($_ + 1)." })
+    if ($opisane.Length -ne 32) { Write-Host "Heslo má 32 znakov, napísali ste ich $($opisane.Length)." }
+    if ($zle.Count) { Write-Host "Nesedí štvorica: $($zle -join ' ')" }
+    Write-Host 'Pozrite na papier a skúste to znova. Ak je chyba na papieri, napíšte slovo ukaz a heslo sa ukáže ešte raz.'
+  }
+}
+
 function Priprav-Pre-Github([byte[]]$bajty, [byte[]]$druhy, [string]$heslo) {
   Write-Host ''
   Write-Host 'GITHUB: repozitár poznamkovnik > Settings > Environments > release-android > Add environment secret'
@@ -223,7 +261,10 @@ function Over-Zalohu([string]$kde) {
   }
   $bajty = [IO.File]::ReadAllBytes((Join-Path $kde $MENO_KLUCA))
   $druhy = [IO.File]::ReadAllBytes((Join-Path $kde $MENO_DRUHEHO))
-  $heslo = Z-Tajneho (Read-Host 'Skopírujte heslo zo správcu hesiel a vložte ho sem (pravým tlačidlom myši), potom Enter. Nebude ho vidieť' -AsSecureString)
+  if ($Papier) {
+    $heslo = Z-Papiera 'Opíšte heslo z papiera a stlačte Enter (medzery a malé písmená nevadia)'
+    Vycisti-Okno
+  } else { $heslo = Z-Tajneho (Read-Host 'Skopírujte heslo zo správcu hesiel a vložte ho sem (pravým tlačidlom myši), potom Enter. Nebude ho vidieť' -AsSecureString) }
   $meno = $MENO_KLUCA
   try {
     $odtlacok = Precitaj-Odtlacok $bajty $heslo
@@ -237,18 +278,7 @@ function Over-Zalohu([string]$kde) {
   else { Vymaz-Schranku }
 }
 
-function Novy-Kluc([string]$kam) {
-  $subor = Join-Path $kam $MENO_KLUCA
-  $subor2 = Join-Path $kam $MENO_DRUHEHO
-  # Prepísaný kľúč sa nedá vrátiť, preto sa existujúceho súboru skript nikdy nedotkne.
-  foreach ($s in $subor, $subor2) {
-    if (Test-Path -LiteralPath $s) { throw "Súbor $s už existuje. Skript ho neprepíše. Ak ho chcete len overiť, použite voľbu -Over." }
-  }
-
-  Write-Host 'Vytváram kľúče, chvíľu počkajte...'
-  $heslo = Vytvor-Heslo
-  $bajty = Vytvor-Kluc $heslo
-  $druhy = Zasifruj-Druhy (Vytvor-Druhy) $heslo
+function Uloz-Do-Spravcu([string]$heslo) {
   Do-Schranky $heslo
   Write-Host ''
   Write-Host 'HESLO je v schránke. Otvorte správcu hesiel, založte záznam „Poznámkovník podpis“,'
@@ -263,6 +293,26 @@ function Novy-Kluc([string]$kam) {
     if (-not $uspech) { Write-Host 'Heslo sa nezhoduje, skúste to ešte raz.' }
   }
   if (-not $uspech) { Vymaz-Schranku; throw 'Heslo nie je uložené správne. Nič sa nevytvorilo, spustite skript znova.' }
+  $vlozene
+}
+
+function Novy-Kluc([string]$kam) {
+  $subor = Join-Path $kam $MENO_KLUCA
+  $subor2 = Join-Path $kam $MENO_DRUHEHO
+  # Prepísaný kľúč sa nedá vrátiť, preto sa existujúceho súboru skript nikdy nedotkne.
+  foreach ($s in $subor, $subor2) {
+    if (Test-Path -LiteralPath $s) { throw "Súbor $s už existuje. Skript ho neprepíše. Ak ho chcete len overiť, použite voľbu -Over." }
+  }
+
+  Write-Host 'Vytváram kľúče, chvíľu počkajte...'
+  $heslo = Vytvor-Heslo
+  $bajty = Vytvor-Kluc $heslo
+  $druhy = Zasifruj-Druhy (Vytvor-Druhy) $heslo
+  if ($Papier) {
+    Ukaz-Na-Papier $heslo
+    Over-Papier $heslo
+    $vlozene = $heslo
+  } else { $vlozene = Uloz-Do-Spravcu $heslo }
 
   foreach ($zapis in @(@{ kam = $subor; co = $bajty }, @{ kam = $subor2; co = $druhy })) {
     $von = [IO.File]::Open($zapis.kam, [IO.FileMode]::CreateNew)
