@@ -3,13 +3,13 @@
 // Odkazy autorovi (0005): skutočné jadro proti skutočnému Workeru. Kľúč autora je vlastný, odvodený
 // z účtu, ktorý vznikne na začiatku súboru.
 
-import { cestaOdkazov, dekodujOdkaz, LIMITY_ODKAZOV, naB64, naHex, spoj, textNaBajty, zHex } from '@poznamkovnik/protokol'
+import { cestaOdkazov, dekodujOdkaz, LIMITY_ODKAZOV, naB64, naHex, type PrijemcaOdkazov, prijemcaOdkazov, spoj, textNaBajty, zHex } from '@poznamkovnik/protokol'
 import { type SkusobnyServer, spustiSkusobnyServer } from '@poznamkovnik/server/skusobny'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { odkazyBezJadra } from '../src/odkazy'
-import { cistyText, kluceAutora, otvorOdkaz, otvorOdpoved, zapecatOdkaz, zapecatOdpoved } from '../src/odkazy/obsah'
+import { cistyText, jeUcetAutora, kluceAutora, otvorOdkaz, otvorOdpoved, zapecatOdkaz, zapecatOdpoved } from '../src/odkazy/obsah'
 import { NAJDLHSI_ODKAZ, NAJDLHSIE_UDAJE, type NovyOdkaz } from '../src/rozhranie'
-import { nahodne, parDohody } from '../src/sifrovanie/primitiva'
+import { nahodne } from '../src/sifrovanie/primitiva'
 import { novyUcet, ulozZariadenie } from '../src/ucet/zariadenie'
 import { kym, pockaj, skutocnyCas } from './pomocky/cas'
 import { SkutocnaSiet } from './pomocky/skutocny'
@@ -115,12 +115,12 @@ describe('odkazy autorovi', () => {
     }
     // Čo má server uložené, otvorí autorov kľúč; kľúč iného účtu ani presunutý balík nie.
     const { id, zapecatene } = dekodujOdkaz(telo[0]!)
-    expect(otvorOdkaz(kluceAutora(ucetAutora.ucet.koren).kx, id, zapecatene)).toMatchObject({ druh: 'chyba', text: KANARIK, udaje: 'KANARIK udaje' })
-    expect(otvorOdkaz(kluceAutora(ucet.koren).kx, id, zapecatene)).toBeUndefined()
-    expect(otvorOdkaz(kluceAutora(ucetAutora.ucet.koren).kx, '00'.repeat(16), zapecatene)).toBeUndefined()
+    expect(otvorOdkaz(kluceAutora(ucetAutora.ucet.koren).pecat, id, zapecatene)).toMatchObject({ druh: 'chyba', text: KANARIK, udaje: 'KANARIK udaje' })
+    expect(otvorOdkaz(kluceAutora(ucet.koren).pecat, id, zapecatene)).toBeUndefined()
+    expect(otvorOdkaz(kluceAutora(ucetAutora.ucet.koren).pecat, '00'.repeat(16), zapecatene)).toBeUndefined()
     // Verejný kľúč autora nič neprezrádza o jeho účte.
     const v = kluceAutora(ucetAutora.ucet.koren)
-    for (const k of [v.kx.verejny, v.podpis.verejny]) for (const co of [ucetAutora.ucet.identita.verejny, ucetAutora.ucet.kx.verejny]) expect(naHex(k)).not.toBe(naHex(co))
+    for (const k of [v.pecat.kx.verejny, v.podpis.krivka.verejny]) for (const co of [ucetAutora.ucet.identita.verejny, ucetAutora.ucet.kx.verejny]) expect(naHex(k)).not.toBe(naHex(co))
   })
 
   test('O3 odpoveď dostane len ten, kto odkaz poslal; server ju nepodvrhne a pýta sa najviac raz za deň', async () => {
@@ -163,7 +163,7 @@ describe('odkazy autorovi', () => {
 
     // Server skúsi podvrhnúť odpoveď: nepozná kľúč, ktorý je vnútri odkazu.
     const id = moje(iny)[0]!.id
-    const podvrh = zapecatOdpoved(parDohody(nahodne(32)).verejny, id, 'Pošli mi svoj záchranný kód.')
+    const podvrh = zapecatOdpoved(nahodne(32), id, 'Pošli mi svoj záchranný kód.')
     await server.sqlSchranky('odkazy', `UPDATE odkazy SET odpoved = x'${naHex(podvrh)}', odpovedane = 1 WHERE id = ?`, id)
     await posun(5 * DEN)
     iny.jadro.synchronizacia.teraz()
@@ -288,7 +288,7 @@ describe('odkazy autorovi', () => {
     // Server odkazy odmieta aj tomu, kto by ich poslal bez aplikácie.
     const bez = await spustiSkusobnyServer()
     try {
-      expect((await fetch(bez.url + cestaOdkazov('odkaz'), { method: 'POST', body: new Uint8Array(1_021).fill(1) })).status).toBe(404)
+      expect((await fetch(bez.url + cestaOdkazov('odkaz'), { method: 'POST', body: new Uint8Array(2_021).fill(1) })).status).toBe(404)
     } finally {
       await bez.zastav()
     }
@@ -316,7 +316,7 @@ describe('odkazy autorovi', () => {
   test('nečitateľný balík zoznam nezhodí a autor ho vie zmazať', async () => {
     const [z, autor] = [await clovek('Mama'), await vlastnik()]
     await pockaj(z.jadro.odkazy.posli(chyba('dobrý')))
-    await server.sqlSchranky('odkazy', `INSERT INTO odkazy VALUES('${'ab'.repeat(16)}', 5, randomblob(1000), NULL, 0, 9e15)`)
+    await server.sqlSchranky('odkazy', `INSERT INTO odkazy VALUES('${'ab'.repeat(16)}', 5, randomblob(2000), NULL, 0, 9e15)`)
     await obnov(autor)
     await obnov(autor)
     expect(odLudi(autor).map((x) => x.text)).toEqual(['dobrý', undefined])
@@ -351,38 +351,61 @@ describe('odkazy autorovi', () => {
 })
 
 describe('obsah odkazu', () => {
-  const kx = parDohody(nahodne(32))
+  const koren = nahodne(32)
+  const { pecat, verejny } = kluceAutora(koren)
+  const autor = prijemcaOdkazov(verejny)!
   const id = '11'.repeat(16)
-  const odpovedPk = nahodne(32)
+  const klucOdpovede = nahodne(32)
+
+  test('aplikácii stačí prvá polovica kľúča a svoj účet podľa nej spozná len autor', async () => {
+    const polovica = verejny.split('.')[0]!
+    expect(polovica.length).toBeLessThan(verejny.length / 2)
+    expect(prijemcaOdkazov(polovica)).toEqual(autor)
+    expect(prijemcaOdkazov('')).toBeUndefined()
+    for (const zle of ['abc', polovica.slice(1), `.${polovica}`, naB64(nahodne(64))]) expect(() => prijemcaOdkazov(zle), zle.slice(0, 10)).toThrow()
+    expect(await jeUcetAutora(koren, autor)).toBe(true)
+    expect(await jeUcetAutora(nahodne(32), autor)).toBe(false)
+    expect(await jeUcetAutora(koren, undefined)).toBe(false)
+  })
+
+  test('odkaz otvorí len ten, kto má oba kľúče: na krivku aj na druhú ochranu', () => {
+    const iny = kluceAutora(nahodne(32)).pecat
+    const o = zapecatOdkaz(autor, id, { druh: 'ine', text: 'čokoľvek', klucOdpovede })
+    expect(otvorOdkaz(pecat, id, o)).toMatchObject({ druh: 'ine', text: 'čokoľvek' })
+    expect(otvorOdkaz({ kx: pecat.kx, kem: iny.kem }, id, o)).toBeUndefined()
+    expect(otvorOdkaz({ kx: iny.kx, kem: pecat.kem }, id, o)).toBeUndefined()
+    const cudzi: PrijemcaOdkazov = { kx: autor.kx, kem: prijemcaOdkazov(kluceAutora(nahodne(32)).verejny)!.kem }
+    expect(otvorOdkaz(pecat, id, zapecatOdkaz(cudzi, id, { druh: 'ine', text: 'x', klucOdpovede }))).toBeUndefined()
+  })
 
   test('najdlhší odkaz sa zmestí v každom písme a každý balík má pevnú veľkosť', () => {
     const velkosti = LIMITY_ODKAZOV.velkosti as readonly number[]
     for (const znak of ['a', 'ž', '漢', '"', '\\', '\n', '\ud800', '\u0001']) {
       for (const dlzka of [0, 1, 500, NAJDLHSI_ODKAZ]) {
         const [text, udaje] = [cistyText(znak.repeat(dlzka), NAJDLHSI_ODKAZ), cistyText(znak.repeat(NAJDLHSIE_UDAJE), NAJDLHSIE_UDAJE)]
-        const o = zapecatOdkaz(kx.verejny, id, { druh: 'napad', text, udaje, odpovedPk })
+        const o = zapecatOdkaz(autor, id, { druh: 'napad', text, udaje, klucOdpovede })
         expect(velkosti).toContain(o.length)
-        expect(otvorOdkaz(kx, id, o)).toEqual({ druh: 'napad', text, udaje, odpovedPk })
-        expect(velkosti).toContain(zapecatOdpoved(kx.verejny, id, text).length)
+        expect(otvorOdkaz(pecat, id, o)).toEqual({ druh: 'napad', text, udaje, klucOdpovede })
+        expect(velkosti).toContain(zapecatOdpoved(klucOdpovede, id, text).length)
       }
     }
   })
 
   test('skryté znaky a obrátený smer textu sa autorovi neukážu', () => {
     expect(cistyText('a\u202Eb\u0000c\u2066d\r\ne\tf', 100)).toBe('abcd\ne\tf')
-    const zly = zapecatOdkaz(kx.verejny, id, { druh: 'chyba', text: 'x\u202Ey', odpovedPk })
-    expect(otvorOdkaz(kx, id, zly)!.text).toBe('xy')
+    const zly = zapecatOdkaz(autor, id, { druh: 'chyba', text: 'x\u202Ey', klucOdpovede })
+    expect(otvorOdkaz(pecat, id, zly)!.text).toBe('xy')
   })
 
   test('odpoveď sa neotvorí iným kľúčom, pri inom odkaze ani zmenená', () => {
-    const o = zapecatOdpoved(kx.verejny, id, 'áno')
-    expect(otvorOdpoved(kx, id, o)).toBe('áno')
-    expect(otvorOdpoved(parDohody(nahodne(32)), id, o)).toBeUndefined()
-    expect(otvorOdpoved(kx, '22'.repeat(16), o)).toBeUndefined()
+    const o = zapecatOdpoved(klucOdpovede, id, 'áno')
+    expect(otvorOdpoved(klucOdpovede, id, o)).toBe('áno')
+    expect(otvorOdpoved(nahodne(32), id, o)).toBeUndefined()
+    expect(otvorOdpoved(klucOdpovede, '22'.repeat(16), o)).toBeUndefined()
     const zla = spoj(o)
     zla[60]! ^= 1
-    expect(otvorOdpoved(kx, id, zla)).toBeUndefined()
+    expect(otvorOdpoved(klucOdpovede, id, zla)).toBeUndefined()
     // Odkaz sa nedá vydávať za odpoveď.
-    expect(otvorOdpoved(kx, id, zapecatOdkaz(kx.verejny, id, { druh: 'napad', text: 'x', odpovedPk }))).toBeUndefined()
+    expect(otvorOdpoved(klucOdpovede, id, zapecatOdkaz(autor, id, { druh: 'napad', text: 'x', klucOdpovede }))).toBeUndefined()
   })
 })

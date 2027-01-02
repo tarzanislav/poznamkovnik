@@ -1,6 +1,6 @@
 # Poznámkovník do telefónu s Androidom
 
-- Stav: návrh návodu, 22. 12. 2026. **Aplikácia ešte nie je zverejnená.** Kroky sú napísané podľa dokumentácie Androidu, pred zverejnením ich treba prejsť na skutočnom telefóne. Názvy tlačidiel sa medzi značkami trochu líšia.
+- Stav: aplikácia je vydaná od 2. 1. 2027 (verzia 0.7.0). Kroky sú napísané podľa dokumentácie Androidu a na skutočnom telefóne ich ešte treba prejsť. Názvy tlačidiel sa medzi značkami trochu líšia.
 - Potrebuješ Android 8 alebo novší.
 
 Slovensky · [Česky](#česky)

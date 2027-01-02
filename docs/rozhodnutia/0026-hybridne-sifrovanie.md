@@ -144,7 +144,7 @@ Kľúč obsahu upozornenia sa podľa normy počíta z dohody na P-256 **aj zo 16
 
 ## 9. Odkazy autorovi
 
-Zapečatenie pre autora, jeho podpis (`pn1-autor`) aj odpoveď odosielateľovi prejdú na formát 2, keď vlastník v časti „Som autor aplikácie“ skopíruje nový verejný kľúč. Odkazy neobsahujú poznámky ani účet; ostatné časti na to nečakajú.
+Od verzie 0.7.1 majú len formát 2 (0005): zapečatenie X25519 s ML-KEM-768 a podpis autora Ed25519 s ML-DSA-65. Formát 1 sa nikdy nepoužil, lebo autor ešte nemal v `odkazy.json` kľúč, preto sa nič neprevádza a kód preň už nie je. Odpoveď chráni jednorazový 32-bajtový kľúč, ktorý je vnútri zapečateného odkazu.
 
 ## 10. Návrat a poruchy
 
@@ -167,4 +167,5 @@ Stav k 31. 12. 2026. Nič z toho nie je vydané a nič sa nezapína samo.
 - **Rýchlosť** (Node 22 na serveri s dvoma jadrami, stred z 20 meraní): ML-DSA-65 kľúče 0,6 ms, podpis 1,1 ms, overenie 0,5 ms; ML-KEM-768 každý úkon do 0,3 ms; prvé volanie do 15 ms. Aj na dvadsaťkrát pomalšom telefóne je prihlásenie dlhšie o zlomok sekundy; na skutočnom telefóne to ešte treba overiť.
 - **Pevná vzorka** formátu 2 je `packages/jadro/test/vektory/sifrovanie-v2.json` (1. 1. 2027), stráži ju `ochrana2-vzorka.test.ts`.
 - **Pred zapnutím u vlastníka:** celý prechod na skúšobnom účte na skutočnom telefóne a počítači, potom jeho vlastný účet. Ostáva slabý telefón, druhý podpis aktualizácie Windows na skutočnom Windows (§8).
-- **Neskôr, samostatne:** odkazy autorovi (§9), kroky 2 a 3 zapínania (§4.5).
+- **Odkazy autorovi (§9):** hotové 2. 1. 2027, skôr než sa začali používať.
+- **Neskôr, samostatne:** kroky 2 a 3 zapínania (§4.5).

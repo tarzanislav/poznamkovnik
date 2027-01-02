@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import { klucAutora } from '@poznamkovnik/protokol'
+import { prijemcaOdkazov } from '@poznamkovnik/protokol'
 import { type MoznostiJadra, type Odkazy, type OdkazyBezJadra } from '../rozhranie'
 import { type Napojenie, prostredie } from '../prostredie'
 import { Hodnota } from '../sledovane'
@@ -16,7 +16,7 @@ export interface OdkazyVJadre extends Odkazy {
 
 /** `ucet`: koreň a meno účtu a či patrí autorovi; autorom môže byť len vlastný účet, nie spoločné zariadenie. */
 export function odkazyJadra(p: SietOdkazov & { readonly autor: string }, pamat: PamatOdkazov, ucet: { readonly koren: Uint8Array; readonly id: string; readonly jeAutor: boolean } | undefined): OdkazyVJadre {
-  const moje = new MojeOdkazy(p, pamat, klucAutora(p.autor))
+  const moje = new MojeOdkazy(p, pamat, prijemcaOdkazov(p.autor))
   const autor = ucet?.jeAutor ? new AutorOdkazovJadra(p, pamat, kluceAutora(ucet.koren), `odkazy-autor:${ucet.id}`) : undefined
   let kluc: string | undefined
   const novinky = new Hodnota(false, true)
@@ -56,7 +56,7 @@ export function odkazyJadra(p: SietOdkazov & { readonly autor: string }, pamat: 
 export async function odkazyBezJadra(m: Pick<MoznostiJadra, 'server' | 'autor'>, napojenie: Napojenie = {}): Promise<OdkazyBezJadra> {
   const p = prostredie({ platforma: 'web', verziaAplikacie: '', nazovZariadenia: '', uschova: undefined as never, ...m }, napojenie)
   const db = await Databaza.otvor(p.idb).catch(() => undefined)
-  const moje = new MojeOdkazy(p, db === undefined ? pamatDocasna() : pamatVDatabaze(db), klucAutora(p.autor))
+  const moje = new MojeOdkazy(p, db === undefined ? pamatDocasna() : pamatVDatabaze(db), prijemcaOdkazov(p.autor))
   return {
     ulozi: db !== undefined,
     posli: (o) => moje.posli(o),

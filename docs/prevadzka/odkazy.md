@@ -6,11 +6,11 @@ Kým to nezapnete, časť „Napíš nám“ sa nikomu neukáže a server žiadn
 
 ## Zapnutie
 
-Potrebujete aplikáciu na skutočnej adrese a v nej účet, ktorý budete naozaj používať. **Najprv si odložte jeho záchranný kód.** Bez neho a bez zariadení by odkazy už nikto neprečítal.
+Potrebujete aplikáciu **aspoň vo verzii 0.7.1** a v nej účet, ktorý budete naozaj používať. **Najprv si odložte jeho záchranný kód.** Bez neho a bez zariadení by odkazy už nikto neprečítal.
 
 1. V aplikácii otvorte **Nastavenia** a zíďte celkom dole, na riadok **Verzia**.
 2. Ťuknite na číslo verzie sedemkrát za sebou.
-3. Otvorí sa okno **Som autor aplikácie** s dlhým textom. Ťuknite na **Skopírovať**.
+3. Otvorí sa okno **Som autor aplikácie** s veľmi dlhým textom (vyše 4 000 znakov). Ťuknite na **Skopírovať**, celý ho vidieť netreba.
 4. Text pošlite pomocníkovi do rozhovoru.
 
 **Tento text tajný nie je.** Je to verejný kľúč: dá sa ním odkaz len zamknúť, nie otvoriť. Bude aj vo verejnom repozitári. Pravidlo z návodu na Cloudflare platí ďalej pre všetko ostatné: heslo, kľúč Cloudflare ani záchranný kód nikomu neposielajte.
@@ -21,7 +21,7 @@ Skúška: pošlite si odkaz z iného telefónu. V Nastaveniach sa ukáže do hod
 
 ## Čítanie a odpovede
 
-- Odkazy sú rozdelené na nápady, chyby a pochvaly. Nové sú hore a pri Nastaveniach svieti bodka.
+- Odkazy sú rozdelené na nápady, chyby, pochvaly a ostatné. Nové sú hore a pri Nastaveniach svieti bodka.
 - **Odpovedať** sa dá na každý odkaz raz. Človek odpoveď uvidí pri najbližšom otvorení aplikácie, najviac o deň neskôr. Kým si ju jeho aplikácia neprevzala, môžete ju opraviť.
 - **Označiť ako vybavené** odkaz zmaže zo servera a nechá vám ho v zariadení. **Zmazať** ho zmaže všade.
 - Čo nevybavíte, zmizne zo servera samo po 90 dňoch.

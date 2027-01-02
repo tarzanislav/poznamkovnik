@@ -17,7 +17,7 @@ from zariadenie import (
 
 # Posledné vydanie, z ktorého ľudia prejdú: commit v `main`, nie značka, aby sa skúška nemenila sama. Po ďalšom vydaní sa prepíše
 # (docs/prevadzka/vydanie.md); ten istý commit má aj skúška v emulátore (.github/workflows/android.yml).
-STARA, COMMIT = "0.6.0", "dc4e673f674709070ce79945a511edececc24edf"
+STARA, COMMIT = "0.7.0", "778feec1d6d98736c52ed6bc8fa1eb70f33d0a4a"
 # Posledné vydanie, ktoré novú ochranu (0026) ešte nepozná. Zostáva: zariadenie s ním môže niekto zapnúť aj po mesiacoch.
 PRED_OCHRANOU = "0.5.0"
 VYDANIA = {STARA: COMMIT, PRED_OCHRANOU: "f09cb18d1513cd7d6d5fa0d0844a022040113743"}

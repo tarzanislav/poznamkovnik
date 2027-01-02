@@ -64,7 +64,7 @@ Každý podpísaný alebo odvodzovaný text **začína vlastným reťazcom úče
 | `pn1-zmaz-priestor` | priestor, čas | identita |
 | `pn1-priloha` | priestor, Id prílohy, dĺžka, čas | zariadenie |
 | `pn1-zachrana-prepis` | zachrana_id, SHA-256 novej zálohy, čas | identita |
-| `pn1-autor` | výzva servera, úkon a jeho telo (0005) | kľúč autora, nie identita |
+| `pn2-autor` | výzva servera, úkon a jeho telo (0005) | kľúč autora, nie identita |
 
 ## 3. Kľúče
 
@@ -77,7 +77,7 @@ zariadenie:  zar_podpis (Ed25519)   zar_kx (X25519)        vzniknú v zariadení
                ├─ kľúč súkromného priestoru = HKDF(koren, "pn1-sukromny-0")   (epocha 0, nemení sa)
                ├─ semienko súkromného priestoru = HKDF(koren, "pn1-semienko")
                ├─ kľúč pre Id budíkov = HKDF(koren, "pn1-budik")   (0009 B1; HMAC, nič sa ním nešifruje)
-               └─ kľúče autora odkazov = X25519 z HKDF(koren, "pn1-autor-kx"), Ed25519 z HKDF(koren, "pn1-autor-podpis")   (0005; používa ich len účet autora)
+               └─ kľúče autora odkazov = dvojice z HKDF(koren, "pn2-autor-…")   (0005, 0026 §9; používa ich len účet autora)
 
 rodina:      pre každý okruh: kluc[epocha] (32 náhodných bajtov) a semienko (32 náhodných bajtov, nemenné)
 príloha:     kluc prílohy (32 náhodných bajtov), uložený v dokumente vlastníka

@@ -640,12 +640,12 @@ export const de: Texty = {
 
   odkazy: {
     nadpis: 'Schreib uns',
-    riadok: 'Idee, Fehler oder Lob',
+    riadok: 'Idee, Fehler, Lob oder etwas anderes',
     novaOdpoved: 'Du hast eine neue Antwort',
     novinka: 'neue Nachricht',
     druh: 'Worum geht es?',
-    druhy: { napad: 'Ich habe eine Idee', chyba: 'Etwas geht nicht', pochvala: 'Mir gefällt etwas' },
-    otazky: { napad: 'Was würde dir helfen?', chyba: 'Was ist passiert, und was hätte passieren sollen?', pochvala: 'Was gefällt dir? Du musst nichts schreiben.' },
+    druhy: { napad: 'Ich habe eine Idee', chyba: 'Etwas geht nicht', pochvala: 'Mir gefällt etwas', ine: 'Etwas anderes' },
+    otazky: { napad: 'Was würde dir helfen?', chyba: 'Was ist passiert, und was hätte passieren sollen?', pochvala: 'Was gefällt dir? Du musst nichts schreiben.', ine: 'Was möchtest du uns schreiben?' },
     zostava: (n) => `Noch ${n} Zeichen`,
     udaje: 'Angaben zum Gerät mitschicken',
     udajePopis: 'Sie helfen, den Fehler zu finden. Gesendet wird genau das hier und nichts aus deinen Notizen:',
@@ -671,7 +671,7 @@ export const de: Texty = {
     autor: {
       nadpis: 'Nachrichten von Leuten',
       neprecitane: (n) => `${n} neu`,
-      skupiny: { napad: 'Ideen', chyba: 'Fehler', pochvala: 'Lob' },
+      skupiny: { napad: 'Ideen', chyba: 'Fehler', pochvala: 'Lob', ine: 'Sonstiges' },
       vybavene: 'Erledigt',
       prazdne: 'Noch hat niemand geschrieben',
       prazdneText: 'Wenn jemand eine Nachricht schickt, erscheint sie hier.',

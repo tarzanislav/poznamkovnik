@@ -145,11 +145,11 @@ export const WORKERY = {
 }
 
 /**
- * Verejný kľúč autora odkazov (0005): prázdny, alebo presne 64 bajtov v base64url. Kto ho vymení, číta
+ * Verejný kľúč autora odkazov (0005): prázdny, alebo dve polovice v base64url, 1 216 a 1 984 bajtov. Kto ho vymení, číta
  * odkazy od ľudí, preto tu nesmie byť nič navyše, v čom by sa zmena stratila.
  */
 const ODKAZY = 'odkazy.json'
-const ODKAZY_KLUC = /^([A-Za-z0-9_-]{85}[AQgw])?$/
+const ODKAZY_KLUC = /^([A-Za-z0-9_-]{1621}[AQgw]\.[A-Za-z0-9_-]{2645}[AQgw])?$/
 
 /** Binárne súbory: prípona a najväčšia veľkosť; spustiteľný kód len s presným odtlačkom. */
 const BINARNE = { png: 300_000, ico: 300_000, webp: 300_000, woff2: 300_000 }

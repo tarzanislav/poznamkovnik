@@ -120,8 +120,8 @@
   }
   .druhy {
     display: grid;
-    /* Pri veľkom písme prejdú možnosti pod seba, inak by sa slová lámali uprostred. */
-    grid-template-columns: repeat(auto-fit, minmax(min(5.2rem, 100%), 1fr));
+    /* V telefóne dve a dve, na širokej obrazovke vedľa seba. Pri veľkom písme pod sebou, inak by sa slová lámali uprostred. */
+    grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr));
     gap: 8px;
   }
   .druhy label {

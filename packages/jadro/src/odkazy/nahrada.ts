@@ -66,7 +66,7 @@ export function odkazyNahrady(p: Prostredie, s: { readonly ukazka: boolean; read
     zmaz: (id) => p.zapis(() => moje.nastav(moje.nahliadni().filter((x) => x.id !== id))),
     oznacVidene: async () => moje.nastav(moje.nahliadni().map((x) => (x.odpoved === undefined ? x : { ...x, odpoved: { ...x.odpoved, videna: true } }))),
     novinky,
-    klucAutora: 'ukazka'.repeat(15).slice(0, 86),
+    klucAutora: 'ukazka'.repeat(712).slice(0, 4_269),
     autor: s.autor
       ? {
           zoznam: odLudi,

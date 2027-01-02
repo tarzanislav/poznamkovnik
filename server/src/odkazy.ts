@@ -10,7 +10,7 @@ import {
 } from '@poznamkovnik/protokol'
 import { autor } from './autor'
 import { denUtc, najblizsiaPolnoc, teraz } from './hodiny'
-import { overPodpis, sha256 } from './overenie'
+import { overPodpis2, sha256 } from './overenie'
 import { objektOdkazov, type Prostredie } from './prostredie'
 
 /** Prijatý odkaz: riadok odkazu, denné počítadlo, počítadlo adresy a jeho zajtrajšie zmazanie. */
@@ -44,7 +44,7 @@ export async function vybavOdkazy(env: Prostredie, ukon: UkonOdkazov, telo: Bajt
         return { stav: 200, telo: await objektOdkazov(env).vyzvaAutora() }
       case 'autor': {
         const { nonce, p, text, podpis } = dekodujPoziadavku(telo)
-        if (!(await overPodpis(kluc.podpis, text, podpis))) return { stav: 403 }
+        if (!(await overPodpis2(kluc, text, podpis))) return { stav: 403 }
         return await objektOdkazov(env).poziadavkaAutora(nonce, p)
       }
     }

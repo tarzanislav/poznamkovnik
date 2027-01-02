@@ -1906,7 +1906,7 @@ export interface Zaloha {
 
 // ───────────────────────── Odkazy autorovi (0005) ─────────────────────────
 
-export type DruhOdkazu = 'napad' | 'chyba' | 'pochvala';
+export type DruhOdkazu = 'napad' | 'chyba' | 'pochvala' | 'ine';
 
 /** Najviac znakov odkazu aj odpovede. */
 export const NAJDLHSI_ODKAZ = 2_000;
@@ -2040,7 +2040,7 @@ export interface MoznostiJadra {
   readonly uschova: Uschova;
   /** Android a Windows. */
   readonly telefon?: BudikyTelefonu;
-  /** Verejný kľúč autora z odkazy.json; prázdny alebo chýbajúci = odkazy sa neposielajú. */
+  /** Verejný kľúč autora z odkazy.json, stačí prvá polovica zápisu; prázdny alebo chýbajúci = odkazy sa neposielajú. */
   readonly autor?: string;
   /** Len testy: náhrada hodín. */
   readonly teraz?: () => Cas;

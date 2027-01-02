@@ -255,11 +255,18 @@ function podlaNazvu(o: Objekt, nazov: string): Objekt & { readonly id: string } 
 const maVsetko = (je: readonly string[], ma: readonly string[], kde: string): void => expect(je, kde).toEqual(expect.arrayContaining([...ma]))
 
 /**
+ * Do verzie 0.7.0 mali odkazy autorovi (0005) iný tvar. Ľudia ho nikdy nepoužili, lebo v odkazy.json nebol kľúč, preto sa
+ * neprevádza. Takú vzorku otvárame tak, ako mali aplikáciu oni: bez kľúča a bez schránky autora.
+ */
+const klucVzorky = (v: Vzorka): string => (v.autor.includes('.') ? v.autor : '')
+
+/**
  * Dnešná verzia otvorí vzorku, ukáže všetko, čo bolo vidieť vtedy, dopíše, zosynchronizuje a nič nestratí.
  * Pri čomkoľvek inom vyhodí chybu.
  */
 export async function overVzorku(v: Vzorka, novyServer: NovyServer): Promise<void> {
-  const server = await novyServer({ ODKAZY_KLUC: v.autor })
+  const autorOdkazov = klucVzorky(v)
+  const server = await novyServer({ ODKAZY_KLUC: autorOdkazov })
   // Hodiny ako vtedy: kôš, náhrobky aj odložený účet majú lehoty a vzorka má platiť aj o roky.
   const posun = v.cas + 60_000 - Date.now()
   await server.posunHodiny(posun)
@@ -269,11 +276,11 @@ export async function overVzorku(v: Vzorka, novyServer: NovyServer): Promise<voi
   const z: Record<string, Zariadenie> = {}
   try {
     for (const [meno, x] of Object.entries(v.zariadenia)) {
-      const y = (z[meno] = await obnovZariadenie(meno, x, siet, v.autor))
+      const y = (z[meno] = await obnovZariadenie(meno, x, siet, autorOdkazov))
       siet.vypni(meno)
       await y.znova()
       // Bez siete, hneď po otvorení: presne to, čo človek videl pred aktualizáciou.
-      expect(rozdiely(bezZrusenychZositov(x.vidno), await pohlad(y.jadro)), `${meno}: čo bolo vidieť pred aktualizáciou`).toEqual([])
+      expect(rozdiely(bezZrusenychZositov(autorOdkazov === '' ? { ...x.vidno, odLudi: {} } : x.vidno), await pohlad(y.jadro)), `${meno}: čo bolo vidieť pred aktualizáciou`).toEqual([])
     }
     const { telefon, notebook, otec, dieta, kuchyna, autor } = z as Record<'telefon' | 'notebook' | 'otec' | 'dieta' | 'kuchyna' | 'autor', Zariadenie>
     const vRodine = { telefon, notebook, otec, dieta, kuchyna }
@@ -334,7 +341,7 @@ export async function overVzorku(v: Vzorka, novyServer: NovyServer): Promise<voi
     }
 
     await overNeznamePolia(telefon, notebook)
-    await overOdkazy(telefon, autor, async (ms) => (siet.posunHodiny(posun + ms), server.posunHodiny(posun + ms)))
+    if (autorOdkazov !== '') await overOdkazy(telefon, autor, async (ms) => (siet.posunHodiny(posun + ms), server.posunHodiny(posun + ms)))
     await overZachranu(v, siet)
     await overExport(v, siet)
     await overUschovuWeb(v)
@@ -430,7 +437,7 @@ async function overPoRokoch(v: Vzorka): Promise<void> {
   const siet = new SkutocnaSiet('http://127.0.0.1:9')
   siet.posunHodiny(v.cas + 900 * DEN - Date.now())
   siet.vypni('telefon')
-  const y = await obnovZariadenie('telefon', v.zariadenia['telefon']!, siet, v.autor)
+  const y = await obnovZariadenie('telefon', v.zariadenia['telefon']!, siet, klucVzorky(v))
   await y.znova()
   maVsetko(mena(cast(await pohlad(y.jadro), 'sukromny', 'poznamky')), ['Čo zbaliť', 'Archivovaná', 'Písaná', 'Neodoslaná'], 'po rokoch')
   await pockaj(y.jadro.zatvor())

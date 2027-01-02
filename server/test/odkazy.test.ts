@@ -4,14 +4,17 @@ import { randomBytes } from 'node:crypto'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import {
   type Bajty, cestaOdkazov, cestaZachrany, DEN, dekodujOdpovede, dekodujVyber, kodujOdkaz, kodujPoziadavku, kodujTajomstva, LIMITY_ODKAZOV,
-  naB64, naHex, type PoziadavkaAutora, spoj, textPoziadavky, type UkonOdkazov, vstupIdOdkazu,
+  naHex, type PoziadavkaAutora, spoj, textPoziadavky, type UkonOdkazov, vstupIdOdkazu, zapisKlucaAutora,
 } from '@poznamkovnik/protokol'
 import { b, Kluc, nahodneId, prihlas, sha, Ucet, zaloz } from './klient'
+import { Kluc2 } from './klient2'
 import { spustiSkusobnyServer } from './skusobny'
 import type { SkusobnyServer } from './skusobny-typy'
 
-const kluc = new Kluc()
-const kluceText = naB64(spoj(b(randomBytes(32)), kluc.pk))
+const novyKluc = (krivka = new Kluc()) => new Kluc2(krivka)
+const krivka = new Kluc()
+const kluc = novyKluc(krivka)
+const kluceText = zapisKlucaAutora({ kx: b(randomBytes(32)), kem: b(randomBytes(1_184)) }, { krivka: krivka.pk, pq: kluc.pqPk })
 const [MALY, STREDNY, VELKY] = LIMITY_ODKAZOV.velkosti
 
 let server: SkusobnyServer
@@ -73,10 +76,12 @@ describe('odkazy autorovi', () => {
     const poziadavky: PoziadavkaAutora[] = [{ ukon: 'vyber', mam: [] }, { ukon: 'odpovedz', id: o.id, zapecatene: odpoved }, { ukon: 'zmaz', ids: [o.id] }]
     const pred = await riadky('*')
     for (const p of poziadavky) {
-      expect((await autor(p, new Kluc())).status, p.ukon).toBe(403)
+      // Cudzí kľúč, aj keď jedna polovica podpisu je pravá: platiť musia obe.
+      expect((await autor(p, novyKluc())).status, p.ukon).toBe(403)
+      expect((await autor(p, novyKluc(krivka))).status, p.ukon).toBe(403)
       // Každý zmenený bajt vrátane výzvy a úkonu.
       const dobra = await podpisana(p)
-      for (const i of [0, 1, 33, dobra.length - 65, dobra.length - 1]) {
+      for (const i of [0, 1, 33, dobra.length - 3_374, dobra.length - 3_373, dobra.length - 3_310, dobra.length - 3_309, dobra.length - 1]) {
         const zla = b(dobra)
         zla[i]! ^= 1
         expect([400, 403], `${p.ukon} ${i}`).toContain((await posli('autor', zla)).status)
@@ -158,7 +163,7 @@ describe('odkazy autorovi', () => {
     expect((await posli('odkaz', dobry.subarray(0, 500))).status).toBe(400)
     expect((await posli('odkaz', spoj(dobry, new Uint8Array(1)))).status).toBe(400)
     // Balík inej než pevnej veľkosti by prezradil dĺžku textu.
-    const kratsi = spoj(dobry.subarray(0, 17), Uint8Array.of(0, 0, 3, 231), dobry.subarray(21, 21 + 999))
+    const kratsi = spoj(dobry.subarray(0, 17), Uint8Array.of(0, 0, 7, 207), dobry.subarray(21, 21 + MALY - 1))
     expect((await posli('odkaz', kratsi)).status).toBe(400)
     expect((await posli('odkaz', new Uint8Array(20_000))).status).toBe(413)
     expect((await posli('odpovede', new Uint8Array(1))).status).toBe(400)
@@ -173,7 +178,7 @@ describe('odkazy autorovi', () => {
 
   it('autor dostane veľa odkazov po dávkach a nič sa nestratí', async () => {
     await odpovede(novyOdkaz())
-    // 200 odkazov po 12 kB je 2,4 MB, teda tri dávky.
+    // 200 odkazov po 13 kB je 2,6 MB, teda tri dávky.
     await server.sqlSchranky(
       'odkazy',
       `WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM n WHERE x < 200)
@@ -266,7 +271,7 @@ describe('stropy odkazov', () => {
     await server.sqlSchranky(
       'odkazy',
       `WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM n WHERE x < ?)
-       INSERT INTO odkazy SELECT printf('%032x', x), 1, randomblob(1000), NULL, 0, ? FROM n`, LIMITY_ODKAZOV.pocet - 1, Date.now() + DEN,
+       INSERT INTO odkazy SELECT printf('%032x', x), 1, randomblob(${MALY}), NULL, 0, ? FROM n`, LIMITY_ODKAZOV.pocet - 1, Date.now() + DEN,
     )
     await server.prerusSchranku('odkazy')
     expect(await odosli(novyOdkaz())).toBe(507)

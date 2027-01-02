@@ -2,8 +2,8 @@
 import type { DruhOdkazu, OdkazOdCloveka } from '@poznamkovnik/jadro'
 import type { MenoIkony } from '../../prvky/ikony'
 
-export const DRUHY = ['napad', 'chyba', 'pochvala'] as const satisfies readonly DruhOdkazu[]
-export const IKONY_DRUHOV: Readonly<Record<DruhOdkazu, MenoIkony>> = { napad: 'ziarovka', chyba: 'pozor', pochvala: 'srdce' }
+export const DRUHY = ['napad', 'chyba', 'pochvala', 'ine'] as const satisfies readonly DruhOdkazu[]
+export const IKONY_DRUHOV: Readonly<Record<DruhOdkazu, MenoIkony>> = { napad: 'ziarovka', chyba: 'pozor', pochvala: 'srdce', ine: 'pero' }
 
 export interface Skupiny {
   readonly podlaDruhu: readonly { readonly druh: DruhOdkazu; readonly odkazy: readonly OdkazOdCloveka[] }[]
@@ -11,7 +11,7 @@ export interface Skupiny {
   readonly necitatelne: readonly OdkazOdCloveka[]
 }
 
-/** Nápady, chyby a pochvaly, v každej neprečítané hore a potom najnovšie. Vybavené sú zvlášť. */
+/** Nápady, chyby, pochvaly a ostatné, v každej neprečítané hore a potom najnovšie. Vybavené sú zvlášť. */
 export function rozdel(odkazy: readonly OdkazOdCloveka[]): Skupiny {
   const zoradene = [...odkazy].sort((a, b) => Number(a.precitane) - Number(b.precitane) || b.prislo - a.prislo)
   const otvorene = zoradene.filter((x) => !x.vybavene)

@@ -203,7 +203,7 @@ jobs:
       OBRAZ: system-images;android-35;google_apis;x86_64
       ANDROID_AVD_HOME: /home/runner/avd
       # Vydanie, ktoré majú ľudia; z neho sa skúša skutočný prechod na túto verziu. Ten istý commit má skusky/prechod.py.
-      VYDANA: dc4e673f674709070ce79945a511edececc24edf # 0.6.0
+      VYDANA: 778feec1d6d98736c52ed6bc8fa1eb70f33d0a4a # 0.7.0
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

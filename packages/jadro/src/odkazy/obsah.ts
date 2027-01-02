@@ -11,37 +11,51 @@ import {
   type IdHex,
   LIMITY_ODKAZOV,
   naB64,
+  type PrijemcaOdkazov,
   spoj,
   textNaBajty,
   vstupIdOdkazu,
+  zapisKlucaAutora,
   zB64,
   Zapisovac,
 } from '@poznamkovnik/protokol'
 import { objekt, textAleboNic } from '../dokumenty/hodnoty'
 import { type DruhOdkazu, NAJDLHSI_ODKAZ, NAJDLHSIE_UDAJE } from '../rozhranie'
 import { prvych16 } from '../sifrovanie/kluce'
-import { ChybaSifry, hkdf, type ParKlucov, parDohody, parPodpisu, parZPrehliadaca, sha256 } from '../sifrovanie/primitiva'
-import { odpecat, REZIA_PECATE, zapecat } from '../sifrovanie/zapecat'
+import {
+  ChybaSifry, desifruj, DLZKA_NONCE, DLZKA_ZNACKY, hkdf, nahodne, parDohody, type ParPodpisu2, parPodpisu, parPodpisuPq, parZapuzdrenia, parZPrehliadaca, rovnakeTajne, sha256, sifruj,
+} from '../sifrovanie/primitiva'
+import { odpecat2, type Prijemca, REZIA_PECATE2, zapecat2 } from '../sifrovanie/zapecat'
 
 export interface KluceAutora {
-  readonly kx: ParKlucov
-  readonly podpis: ParKlucov
+  /** Otvára odkazy. */
+  readonly pecat: Prijemca
+  /** Podpisuje požiadavky na server. */
+  readonly podpis: ParPodpisu2
   /** Verejná časť tak, ako sa píše do odkazy.json. */
   readonly verejny: string
 }
 
+const UCEL_KX = 'pn2-autor-kx'
 /** Má ich každé zariadenie účtu a vráti ich aj záchranný kód. Serveru ani ľuďom neprezradia, o ktorý účet ide. */
 export function kluceAutora(koren: Uint8Array): KluceAutora {
-  const kx = parDohody(hkdf(koren, 'pn1-autor-kx'))
-  const podpis = parPodpisu(hkdf(koren, 'pn1-autor-podpis'))
-  return { kx, podpis, verejny: naB64(spoj(kx.verejny, podpis.verejny)) }
+  const pecat = { kx: parDohody(hkdf(koren, UCEL_KX)), kem: parZapuzdrenia(hkdf(koren, 'pn2-autor-kem', undefined, 64)) }
+  const podpis = { krivka: parPodpisu(hkdf(koren, 'pn2-autor-podpis')), pq: parPodpisuPq(hkdf(koren, 'pn2-autor-podpis-pq')) }
+  return {
+    pecat,
+    podpis,
+    verejny: zapisKlucaAutora({ kx: pecat.kx.verejny, kem: pecat.kem.verejny }, { krivka: podpis.krivka.verejny, pq: podpis.pq.verejny }),
+  }
 }
 
-/** Patrí účet autorovi? Pýta sa pri každom otvorení, preto to spočíta prehliadač, ak vie (0003 §2). */
-export async function jeUcetAutora(koren: Uint8Array, autor: string): Promise<boolean> {
-  if (autor === '') return false
-  const [kx, podpis] = await Promise.all([parZPrehliadaca('X25519', hkdf(koren, 'pn1-autor-kx')), parZPrehliadaca('Ed25519', hkdf(koren, 'pn1-autor-podpis'))])
-  return (kx === undefined || podpis === undefined ? kluceAutora(koren).verejny : naB64(spoj(kx.verejny, podpis.verejny))) === autor
+/**
+ * Patrí účet autorovi? Pýta sa pri každom otvorení, preto stačí krivka, ktorú spočíta prehliadač, ak vie (0003 §2).
+ * Ostatné kľúče sú z toho istého koreňa; kto má tento, má aj tie.
+ */
+export async function jeUcetAutora(koren: Uint8Array, autor: PrijemcaOdkazov | undefined): Promise<boolean> {
+  if (autor === undefined) return false
+  const tajny = hkdf(koren, UCEL_KX)
+  return rovnakeTajne(((await parZPrehliadaca('X25519', tajny)) ?? parDohody(tajny)).verejny, autor.kx)
 }
 
 export const idOdkazu = (tajomstvo: Uint8Array): IdHex => prvych16(sha256(vstupIdOdkazu(tajomstvo)))
@@ -53,12 +67,12 @@ export const idOdkazu = (tajomstvo: Uint8Array): IdHex => prvych16(sha256(vstupI
 export const cistyText = (text: string, najviac: number): string =>
   bajtyNaText(textNaBajty(text.replace(/\r\n?/gu, '\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u200e\u200f\u2028-\u202e\u2066-\u2069]/gu, '').slice(0, najviac)))
 
-/** `dĺžka (4) | JSON | nuly`, aby zapečatený balík mal jednu z pevných veľkostí. */
-function dopln(obsah: unknown): Bajty {
+/** `dĺžka (4) | JSON | nuly`, aby zapečatený balík mal jednu z pevných veľkostí. `rezia`: čo k tomu pridá šifrovanie. */
+function dopln(obsah: unknown, rezia: number): Bajty {
   const json = new Zapisovac().premenne(textNaBajty(JSON.stringify(obsah))).hotovo()
-  const velkost = LIMITY_ODKAZOV.velkosti.find((v) => v >= json.length + REZIA_PECATE)
+  const velkost = LIMITY_ODKAZOV.velkosti.find((v) => v >= json.length + rezia)
   if (velkost === undefined) throw new RangeError('odkaz je priveľký')
-  return spoj(json, new Uint8Array(velkost - REZIA_PECATE - json.length))
+  return spoj(json, new Uint8Array(velkost - rezia - json.length))
 }
 function bezDoplnku(b: Uint8Array): Record<string, unknown> {
   const dlzka = new DataView(b.buffer, b.byteOffset, b.byteLength).getUint32(0)
@@ -70,20 +84,20 @@ export interface ObsahOdkazu {
   readonly druh: DruhOdkazu
   readonly text: string
   readonly udaje?: string
-  /** Jednorazový kľúč, pre ktorý sa zapečatí odpoveď. */
-  readonly odpovedPk: Uint8Array
+  /** Jednorazový kľúč, ktorým autor zašifruje odpoveď. Pozná ho len ten, kto odkaz napísal, a ten, kto ho vie otvoriť. */
+  readonly klucOdpovede: Uint8Array
 }
 
-const DRUHY: Readonly<Record<string, DruhOdkazu>> = { n: 'napad', c: 'chyba', p: 'pochvala' }
-const ZNAK = { napad: 'n', chyba: 'c', pochvala: 'p' } as const satisfies Record<DruhOdkazu, string>
+const DRUHY: Readonly<Record<string, DruhOdkazu>> = { n: 'napad', c: 'chyba', p: 'pochvala', i: 'ine' }
+const ZNAK = { napad: 'n', chyba: 'c', pochvala: 'p', ine: 'i' } as const satisfies Record<DruhOdkazu, string>
 
-export const zapecatOdkaz = (kxAutora: Uint8Array, id: IdHex, o: ObsahOdkazu): Bajty =>
-  zapecat(kxAutora, dopln({ v: 1, d: ZNAK[o.druh], t: o.text, ...(o.udaje === undefined ? {} : { u: o.udaje }), k: naB64(o.odpovedPk) }), aadOdkazu(id))
+export const zapecatOdkaz = (autor: PrijemcaOdkazov, id: IdHex, o: ObsahOdkazu): Bajty =>
+  zapecat2(autor, dopln({ v: 1, d: ZNAK[o.druh], t: o.text, ...(o.udaje === undefined ? {} : { u: o.udaje }), k: naB64(o.klucOdpovede) }, REZIA_PECATE2), aadOdkazu(id))
 
 /** `undefined`, ak sa nedá otvoriť, má iný tvar alebo je z novšej verzie. Nikdy nevyhodí chybu. */
-export function otvorOdkaz(kx: ParKlucov, id: IdHex, zapecatene: Uint8Array): ObsahOdkazu | undefined {
+export function otvorOdkaz(pecat: Prijemca, id: IdHex, zapecatene: Uint8Array): ObsahOdkazu | undefined {
   try {
-    const o = bezDoplnku(odpecat(kx, zapecatene, aadOdkazu(id)))
+    const o = bezDoplnku(odpecat2(pecat, zapecatene, aadOdkazu(id)))
     const druh = DRUHY[String(o['d'])]
     const text = textAleboNic(o['t'])
     const udaje = textAleboNic(o['u'])
@@ -92,22 +106,26 @@ export function otvorOdkaz(kx: ParKlucov, id: IdHex, zapecatene: Uint8Array): Ob
       druh,
       text: cistyText(text, NAJDLHSI_ODKAZ),
       ...(udaje === undefined ? {} : { udaje: cistyText(udaje, NAJDLHSIE_UDAJE) }),
-      odpovedPk: zB64(textAleboNic(o['k']) ?? '', 32),
+      klucOdpovede: zB64(textAleboNic(o['k']) ?? '', 32),
     }
   } catch {
     return undefined
   }
 }
 
-export const zapecatOdpoved = (odpovedPk: Uint8Array, id: IdHex, text: string): Bajty => zapecat(odpovedPk, dopln({ v: 1, t: text }), aadOdpovede(id))
+const REZIA_ODPOVEDE = DLZKA_NONCE + DLZKA_ZNACKY
+export function zapecatOdpoved(kluc: Uint8Array, id: IdHex, text: string): Bajty {
+  const nonce = nahodne(DLZKA_NONCE)
+  return spoj(nonce, sifruj(kluc, nonce, dopln({ v: 1, t: text }, REZIA_ODPOVEDE), aadOdpovede(id)))
+}
 
 /**
- * Odpoveď vie zapečatiť len ten, kto odkaz prečítal: verejný kľúč, na ktorý sa pečatí, je vnútri odkazu.
- * Server ju preto nevie podvrhnúť.
+ * Odpoveď vie zašifrovať len ten, kto odkaz prečítal: jej kľúč vznikol pri písaní odkazu a je vnútri neho.
+ * Server ju preto nevie prečítať ani podvrhnúť.
  */
-export function otvorOdpoved(kx: ParKlucov, id: IdHex, zapecatene: Uint8Array): string | undefined {
+export function otvorOdpoved(kluc: Uint8Array, id: IdHex, zapecatene: Uint8Array): string | undefined {
   try {
-    const o = bezDoplnku(odpecat(kx, zapecatene, aadOdpovede(id)))
+    const o = bezDoplnku(desifruj(kluc, zapecatene.subarray(0, DLZKA_NONCE), zapecatene.subarray(DLZKA_NONCE), aadOdpovede(id)))
     const text = textAleboNic(o['t'])
     return o['v'] !== 1 || text === undefined ? undefined : cistyText(text, NAJDLHSI_ODKAZ)
   } catch {

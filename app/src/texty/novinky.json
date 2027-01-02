@@ -1,4 +1,26 @@
 {
+  "0.7.1": {
+    "sk": [
+      "Drobné opravy po veľkej novej verzii.",
+      "Pripravujeme miesto, kde nám napíšeš nápad, chybu alebo čokoľvek iné."
+    ],
+    "cs": [
+      "Drobné opravy po velké nové verzi.",
+      "Připravujeme místo, kde nám napíšeš nápad, chybu nebo cokoli jiného."
+    ],
+    "en": [
+      "Small fixes after the big new version.",
+      "Coming soon: a place to send us an idea, a problem or anything else."
+    ],
+    "de": [
+      "Kleine Korrekturen nach der großen neuen Version.",
+      "Bald kannst du uns in der App Ideen, Fehler oder etwas anderes schreiben."
+    ],
+    "ru": [
+      "Небольшие исправления после большой новой версии.",
+      "Скоро здесь можно будет написать нам об идее, ошибке или о чём угодно."
+    ]
+  },
   "0.7.0": {
     "sk": [
       "Nový farebný vzhľad, maľované obrázky v ponuke a zvieratko k menu každého člena rodiny.",

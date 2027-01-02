@@ -18,15 +18,18 @@
 
 <Okno nadpis={txt().odkazy.autor.som} {zavri}>
   <p>{txt().odkazy.autor.somText}</p>
-  <p class="kluc" translate="no">{kluc}</p>
   <button class="tl hlavne siroke" onclick={skopiruj}>{txt().rodina.kodSkopirovat}</button>
+  <p class="kluc" translate="no">{kluc}</p>
   {#if jadro().odkazy.autor}<p class="male tlmene">{txt().odkazy.autor.somPlati}</p>{/if}
 </Okno>
 
 <style>
   .kluc {
+    /* Má vyše štyritisíc znakov; číta ho len stroj. */
+    max-height: 8rem;
     margin: var(--m-4) 0;
     padding: 14px;
+    overflow-y: auto;
     border-radius: var(--r-ovladac);
     background: var(--papier-2);
     font-size: var(--p-2);

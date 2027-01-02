@@ -6,7 +6,7 @@
 import { DEN, dekodujVyber, type IdHex, kodujPoziadavku, type PoziadavkaAutora, textPoziadavky, type UlozenyOdkaz } from '@poznamkovnik/protokol'
 import { Chyba } from '../chyby'
 import { type AutorOdkazov, type Cas, type DruhOdkazu, NAJDLHSI_ODKAZ, type OdkazOdCloveka } from '../rozhranie'
-import { podpis } from '../sifrovanie/primitiva'
+import { podpis2 } from '../sifrovanie/primitiva'
 import { Hodnota } from '../sledovane'
 import { Rad } from '../zamok'
 import type { PamatOdkazov, SietOdkazov } from './moje'
@@ -17,7 +17,7 @@ interface Riadok {
   readonly id: IdHex
   readonly prislo: Cas
   /** Chýba, ak sa odkaz nedal otvoriť. */
-  readonly obsah?: { readonly druh: DruhOdkazu; readonly text: string; readonly udaje?: string; readonly odpovedPk: Uint8Array }
+  readonly obsah?: { readonly druh: DruhOdkazu; readonly text: string; readonly udaje?: string; readonly klucOdpovede: Uint8Array }
   precitane?: boolean
   odpovedane?: boolean
   odpoved?: string
@@ -95,12 +95,12 @@ export class AutorOdkazovJadra implements AutorOdkazov {
       const s = naServeri.get(r.id)
       if (s === undefined) return r.zmazany || r.obsah === undefined || r.prislo < starsie ? [] : [{ ...r, naServeri: false }]
       naServeri.delete(r.id)
-      const obsah = r.obsah ?? (s.zapecatene === undefined ? undefined : otvorOdkaz(this.kluce.kx, r.id, s.zapecatene))
+      const obsah = r.obsah ?? (s.zapecatene === undefined ? undefined : otvorOdkaz(this.kluce.pecat, r.id, s.zapecatene))
       return [{ ...r, ...(obsah === undefined ? {} : { obsah }), naServeri: true, odpovedane: s.odpovedane || r.odpovedane === true }]
     })
     for (const s of naServeri.values()) {
       if (s.zapecatene === undefined) continue
-      const obsah = otvorOdkaz(this.kluce.kx, s.id, s.zapecatene)
+      const obsah = otvorOdkaz(this.kluce.pecat, s.id, s.zapecatene)
       von.push({ id: s.id, prislo: s.prislo, ...(obsah === undefined ? {} : { obsah }), naServeri: true, odpovedane: s.odpovedane })
     }
     return von
@@ -114,7 +114,7 @@ export class AutorOdkazovJadra implements AutorOdkazov {
     const r = this.#riadok(id)
     const cisty = cistyText(text, NAJDLHSI_ODKAZ).trim()
     if (cisty === '' || text.length > NAJDLHSI_ODKAZ || r.obsah === undefined) throw new Chyba('neplatne')
-    const o = await this.#poziadaj({ ukon: 'odpovedz', id, zapecatene: zapecatOdpoved(r.obsah.odpovedPk, id, cisty) })
+    const o = await this.#poziadaj({ ukon: 'odpovedz', id, zapecatene: zapecatOdpoved(r.obsah.klucOdpovede, id, cisty) })
     if (o.status === 404) {
       await this.#uprav([id], { naServeri: false })
       throw new Chyba('nenajdene', 'odkaz už na serveri nie je')
@@ -150,7 +150,7 @@ export class AutorOdkazovJadra implements AutorOdkazov {
         const v = await posliNaServer(this.p, 'vyzva')
         if (!v.ok) return v
         const nonce = new Uint8Array(await v.arrayBuffer())
-        const o = await posliNaServer(this.p, 'autor', kodujPoziadavku(nonce, p, podpis(this.kluce.podpis.tajny, textPoziadavky(nonce, p))))
+        const o = await posliNaServer(this.p, 'autor', kodujPoziadavku(nonce, p, podpis2(this.kluce.podpis, textPoziadavky(nonce, p))))
         // Server sa medzitým uspal a výzvu zabudol.
         if (o.status !== 401 || pokus > 0) return o
       }

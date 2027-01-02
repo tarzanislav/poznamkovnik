@@ -55,8 +55,8 @@ const KLUC = 32
 const ODTLACOK = 32
 const PODPIS = 64
 export const DLZKA_PODPISU = PODPIS
-const PQ_PODPIS_PK = 1952
-const PQ_KX_PK = 1184
+export const PQ_PODPIS_PK = 1952
+export const PQ_KX_PK = 1184
 /** Ed25519 a za ním ML-DSA-65; celé je to jeden podpis. */
 export const DLZKA_PODPISU2 = PODPIS + 3309
 export const dlzkaPodpisu = (o: Ochrana): number => (o === 1 ? PODPIS : DLZKA_PODPISU2)

@@ -24,7 +24,9 @@ export const zostava = ({ stranka, sync, autor }: Adresy, verzia: string, window
   define: {
     __VERZIA__: JSON.stringify(verzia),
     __SYNC__: JSON.stringify(sync),
-    __AUTOR__: JSON.stringify(autor),
+    // Aplikácii stačí prvá polovica zápisu: komu sa odkazy pečatia. Druhou sa autor preukazuje serveru.
+    __AUTOR__: JSON.stringify(autor.split('.')[0]),
+    __ODKAZY__: JSON.stringify(autor !== ''),
     __STRANKA__: JSON.stringify(stranka),
     __WINDOWS__: JSON.stringify(windows),
   },

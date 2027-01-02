@@ -6,13 +6,14 @@
 // Id odkazu je odtlačok tajomstva na vyzdvihnutie, ktoré vzniká v zariadení. Server si pamätá len Id;
 // odpoveď vydá tomu, kto ukáže tajomstvo. Z uložených dát sa odpoveď vyzdvihnúť nedá.
 
-import { type Bajty, Citac, spoj, textNaBajty, zB64, Zapisovac } from './bajty'
+import { type Bajty, Citac, naB64, spoj, textNaBajty, zB64, Zapisovac } from './bajty'
 import { poskodene } from './chyba'
 import { DEN } from './konstanty'
-import { DLZKA_NONCE_VYZVY, DLZKA_PODPISU, UCEL } from './podpisy'
+import { DLZKA_NONCE_VYZVY, DLZKA_PODPISU2, type IdentitaPk2, PQ_KX_PK, PQ_PODPIS_PK, ucelPodpisu } from './podpisy'
 import type { IdHex } from './typy'
 
-const VERZIA = 1
+/** Tvar 1 (len krivky) sa nikdy nepoužil: kým platil, autor nemal v odkazy.json kľúč. */
+const VERZIA = 2
 
 export const UKONY_ODKAZOV = {
   /** Odoslanie odkazu; telo `kodujOdkaz`. */
@@ -30,7 +31,7 @@ export type UkonOdkazov = keyof typeof UKONY_ODKAZOV
 
 export const LIMITY_ODKAZOV = {
   /** Zapečatený balík má vždy presne jednu z týchto veľkostí, aby dĺžka textu nič neprezradila. */
-  velkosti: [1_000, 4_000, 12_000],
+  velkosti: [2_000, 5_000, 13_200],
   /** Uložené odkazy a odpovede spolu. */
   pocet: 500,
   bajtov: 5_000_000,
@@ -56,18 +57,31 @@ const DLZKA_KLUCA = 32
 
 // ── Verejný kľúč autora (odkazy.json) ──
 
-export interface KlucAutora {
-  /** X25519: pre tento kľúč sa odkazy zapečatia. */
+/** X25519 a ML-KEM-768: pre túto dvojicu sa odkazy zapečatia (0026 §2). */
+export interface PrijemcaOdkazov {
   readonly kx: Bajty
-  /** Ed25519: týmto kľúčom server overí autora. */
-  readonly podpis: Bajty
+  readonly kem: Bajty
 }
 
-/** Prázdny text znamená, že autor kľúč ešte nemá. Zlý zápis je chyba, nie prázdna hodnota. */
-export function klucAutora(text: string): KlucAutora | undefined {
+/**
+ * Zápis má dve polovice oddelené bodkou: komu sa pečatí a čím sa autor preukazuje serveru. Aplikácia potrebuje len prvú,
+ * preto druhú vôbec nedostane (app/vite.config.ts).
+ */
+export const zapisKlucaAutora = (komu: PrijemcaOdkazov, podpis: IdentitaPk2): string =>
+  `${naB64(new Zapisovac().pevne(komu.kx, DLZKA_KLUCA).pevne(komu.kem, PQ_KX_PK).hotovo())}.${naB64(new Zapisovac().pevne(podpis.krivka, DLZKA_KLUCA).pevne(podpis.pq, PQ_PODPIS_PK).hotovo())}`
+
+/** Prvá polovica zápisu; stačí aj samotná. Prázdny text znamená, že autor kľúč ešte nemá. Zlý zápis je chyba, nie prázdna hodnota. */
+export function prijemcaOdkazov(text: string): PrijemcaOdkazov | undefined {
   if (text === '') return undefined
-  const b = zB64(text, 2 * DLZKA_KLUCA)
-  return { kx: b.slice(0, DLZKA_KLUCA), podpis: b.slice(DLZKA_KLUCA) }
+  const b = zB64(text.split('.')[0]!, DLZKA_KLUCA + PQ_KX_PK)
+  return { kx: b.slice(0, DLZKA_KLUCA), kem: b.slice(DLZKA_KLUCA) }
+}
+
+/** Druhá polovica zápisu: kľúče, ktorými server overí autora. */
+export function podpisAutora(text: string): IdentitaPk2 | undefined {
+  if (text === '') return undefined
+  const b = zB64(text.split('.')[1] ?? '', DLZKA_KLUCA + PQ_PODPIS_PK)
+  return { krivka: b.slice(0, DLZKA_KLUCA), pq: b.slice(DLZKA_KLUCA) }
 }
 
 // ── Kanonické bajty ──
@@ -75,8 +89,8 @@ export function klucAutora(text: string): KlucAutora | undefined {
 /** Id odkazu = prvých 16 bajtov SHA-256 z týchto bajtov. */
 export const vstupIdOdkazu = (tajomstvo: Uint8Array): Bajty => new Zapisovac().ucel('pn1-odkaz-id').pevne(tajomstvo, DLZKA_TAJOMSTVA).hotovo()
 /** Dáta overené spolu so zapečateným odkazom a s odpoveďou: balík sa nedá presunúť k inému odkazu. */
-export const aadOdkazu = (id: IdHex): Bajty => new Zapisovac().ucel('pn1-odkaz').id(id).hotovo()
-export const aadOdpovede = (id: IdHex): Bajty => new Zapisovac().ucel('pn1-odpoved').id(id).hotovo()
+export const aadOdkazu = (id: IdHex): Bajty => new Zapisovac().ucel('pn2-odkaz').id(id).hotovo()
+export const aadOdpovede = (id: IdHex): Bajty => new Zapisovac().ucel('pn2-odpoved').id(id).hotovo()
 
 // ── Odoslanie ──
 
@@ -148,7 +162,7 @@ export type PoziadavkaAutora =
 
 const UKON = { vyber: 1, odpovedz: 2, zmaz: 3 } as const
 const ID_NAJVIAC = LIMITY_ODKAZOV.pocet
-export const NAJVACSIA_POZIADAVKA = 1 + DLZKA_NONCE_VYZVY + 1 + Math.max(16 + 4 + LIMITY_ODKAZOV.velkosti[2], ID_NAJVIAC * 16) + DLZKA_PODPISU
+export const NAJVACSIA_POZIADAVKA = 1 + DLZKA_NONCE_VYZVY + 1 + Math.max(16 + 4 + LIMITY_ODKAZOV.velkosti[2], ID_NAJVIAC * 16) + DLZKA_PODPISU2
 
 function teloPoziadavky(nonce: Uint8Array, p: PoziadavkaAutora): Bajty {
   const z = new Zapisovac().u8(VERZIA).pevne(nonce, DLZKA_NONCE_VYZVY).u8(UKON[p.ukon])
@@ -162,16 +176,17 @@ function teloPoziadavky(nonce: Uint8Array, p: PoziadavkaAutora): Bajty {
   return z.hotovo()
 }
 
+const UCEL_AUTORA = ucelPodpisu('autor', 2)
 /** Autor podpisuje celú požiadavku aj s výzvou, takže sa nedá zmeniť ani poslať druhý raz. */
-export const textPoziadavky = (nonce: Uint8Array, p: PoziadavkaAutora): Bajty => spoj(textNaBajty(UCEL.autor), teloPoziadavky(nonce, p))
+export const textPoziadavky = (nonce: Uint8Array, p: PoziadavkaAutora): Bajty => spoj(textNaBajty(UCEL_AUTORA), teloPoziadavky(nonce, p))
 
 export const kodujPoziadavku = (nonce: Uint8Array, p: PoziadavkaAutora, podpis: Uint8Array): Bajty =>
-  spoj(teloPoziadavky(nonce, p), new Zapisovac().pevne(podpis, DLZKA_PODPISU).hotovo())
+  spoj(teloPoziadavky(nonce, p), new Zapisovac().pevne(podpis, DLZKA_PODPISU2).hotovo())
 
 /** Overiť treba podpis autora nad `text` a že `nonce` server naozaj vydal. */
 export function dekodujPoziadavku(bajty: Uint8Array): { readonly nonce: Bajty; readonly p: PoziadavkaAutora; readonly text: Bajty; readonly podpis: Bajty } {
-  if (bajty.length < DLZKA_PODPISU) throw poskodene('požiadavka je krátka')
-  const telo = bajty.subarray(0, bajty.length - DLZKA_PODPISU)
+  if (bajty.length < DLZKA_PODPISU2) throw poskodene('požiadavka je krátka')
+  const telo = bajty.subarray(0, bajty.length - DLZKA_PODPISU2)
   const c = zacni(telo)
   const nonce = c.pevne(DLZKA_NONCE_VYZVY)
   const ukon = c.u8()
@@ -186,7 +201,7 @@ export function dekodujPoziadavku(bajty: Uint8Array): { readonly nonce: Bajty; r
     else throw poskodene('úkon')
   }
   c.koniec()
-  return { nonce, p, text: spoj(textNaBajty(UCEL.autor), telo), podpis: Uint8Array.from(bajty.subarray(telo.length)) }
+  return { nonce, p, text: spoj(textNaBajty(UCEL_AUTORA), telo), podpis: Uint8Array.from(bajty.subarray(telo.length)) }
 }
 
 export interface UlozenyOdkaz {

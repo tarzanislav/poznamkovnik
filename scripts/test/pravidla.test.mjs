@@ -20,6 +20,8 @@ function chybyPo(zmeny, rezim = '100644') {
   })
 }
 const WF = '.github/workflows/kontroly.yml'
+/** Platný tvar: 1 216 a 1 984 bajtov, každá polovica sa končí znakom s nulovým zvyškom. */
+const KLUC_AUTORA = `${'Ab-_'.repeat(405)}xQ.${'Ab-_'.repeat(661)}xQ`
 const GRADLE = 'src-tauri/gen/android/gradle/verification-metadata.xml'
 
 describe('kontrola pravidiel repozitára', () => {
@@ -77,8 +79,11 @@ describe('kontrola pravidiel repozitára', () => {
     ['app/src/main.ts', (t) => `${t}\n// \u202e skryté`],
     ['app/src/main.ts', (t) => `${t}\nconst k = 'gh${'p_'}${'a'.repeat(36)}'`],
     ['odkazy.json', (t) => t.replace(/"kluc": "[^"]*"/, '"kluc": "abc"')],
-    ['odkazy.json', (t) => t.replace(/"kluc": "[^"]*"/, `"kluc": "${'A'.repeat(85)}B"`)],
-    ['odkazy.json', (t) => t.replace(/"kluc": "[^"]*"/, `"kluc": "", "kluc": "${'A'.repeat(86)}"`)],
+    ['odkazy.json', (t) => t.replace(/"kluc": "[^"]*"/, `"kluc": "${KLUC_AUTORA.slice(0, -1)}B"`)],
+    // Starší tvar z dvoch kriviek a samotná polovica: server by s nimi nefungoval.
+    ['odkazy.json', (t) => t.replace(/"kluc": "[^"]*"/, `"kluc": "${'A'.repeat(86)}"`)],
+    ['odkazy.json', (t) => t.replace(/"kluc": "[^"]*"/, `"kluc": "${KLUC_AUTORA.split('.')[0]}"`)],
+    ['odkazy.json', (t) => t.replace(/"kluc": "[^"]*"/, `"kluc": "", "kluc": "${KLUC_AUTORA}"`)],
     ['odkazy.json', (t) => t.replace(/"kluc": "[^"]*"/, '"kluc": "", "adresa": "https://zly.example"')],
     ['odkazy.json', () => ''],
     [GRADLE, (t) => t.replace('<verify-metadata>true<', '<verify-metadata>false<')],
@@ -92,7 +97,7 @@ describe('kontrola pravidiel repozitára', () => {
   })
 
   it('odkazy.json: skutočný kľúč autora prejde a súbor so SECURITY.md nesmie zmiznúť', () => {
-    expect(chybyPo({ 'odkazy.json': (t) => t.replace(/"kluc": "[^"]*"/, `"kluc": "${'Ab-_'.repeat(21)}xQ"`) })).toEqual([])
+    expect(chybyPo({ 'odkazy.json': (t) => t.replace(/"kluc": "[^"]*"/, `"kluc": "${KLUC_AUTORA}"`) })).toEqual([])
     for (const subor of ['odkazy.json', 'SECURITY.md', GRADLE]) expect(skontroluj(subory.filter((s) => s.cesta !== subor), citaj), subor).toEqual([`${subor}: súbor chýba`])
   })
 

@@ -1,6 +1,6 @@
 # Poznámkovník do počítača s Windows
 
-- Stav: návrh návodu, 29. 12. 2026. **Aplikácia ešte nie je zverejnená.** Inštalácia, aktualizácia, pripomienky, ponuka pri hodinách aj odinštalovanie sú vyskúšané na skutočnom Windows na GitHube (Windows Server 2025, rovnaký základ ako Windows 11). Okná s varovaním tam nevzniknú, ich texty sú zo všeobecných znalostí a na slovenskom Windows ich treba pozrieť. Čo sa overiť nedalo, je na konci.
+- Stav: aplikácia je vydaná od 2. 1. 2027 (verzia 0.7.0). Inštalácia, aktualizácia, pripomienky, ponuka pri hodinách aj odinštalovanie sú vyskúšané na skutočnom Windows na GitHube (Windows Server 2025, rovnaký základ ako Windows 11). Okná s varovaním tam nevzniknú, ich texty sú zo všeobecných znalostí a na slovenskom Windows ich treba pozrieť. Čo sa overiť nedalo, je na konci.
 - Potrebuješ Windows 10 alebo 11 a pri prvej inštalácii internet. Heslo správcu netreba.
 
 ## Najjednoduchšie: bez inštalácie

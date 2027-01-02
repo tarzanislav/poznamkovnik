@@ -2,7 +2,7 @@
 //
 // Zloženie jadra: úložisko, dokumenty, priestory, synchronizácia a účet za rozhraním `Jadro`.
 
-import { type Bajty, type CisloOkruhu, type IdHex, maPravoNaOkruh, naB64, type Ochrana, rovnakeBajty, type UkonClenstva } from '@poznamkovnik/protokol'
+import { type Bajty, type CisloOkruhu, type IdHex, maPravoNaOkruh, naB64, type Ochrana, prijemcaOdkazov, rovnakeBajty, type UkonClenstva } from '@poznamkovnik/protokol'
 import { LoroDoc } from 'loro-crdt'
 import { Chyba } from './chyby'
 import { objekt, overVelkost, zoznamTextov } from './dokumenty/polia'
@@ -270,7 +270,7 @@ export class JadroImpl implements Jadro {
   }
 
   static async otvor(v: VstupJadra): Promise<JadroImpl> {
-    const j = new JadroImpl(v, !v.z.spolocne && (await jeUcetAutora(v.z.ucet.koren, v.p.autor)))
+    const j = new JadroImpl(v, !v.z.spolocne && (await jeUcetAutora(v.z.ucet.koren, prijemcaOdkazov(v.p.autor))))
     await j.#nacitaj()
     return j
   }

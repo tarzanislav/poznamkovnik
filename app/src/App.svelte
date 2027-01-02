@@ -84,6 +84,9 @@
   let zrusPripravu: (() => void) | undefined
   let zrusDorucovanie: (() => void) | undefined
 
+  /** Načítava sa hneď, aby naň otvorenie nečakalo. Bez neho sa aplikácia otvorí, len sa do ďalšieho otvorenia neponúkne „Napíš nám“. */
+  const klucAutora = __ODKAZY__ ? import('./moduly/odkazy/kluc').then((m) => m.KLUC_AUTORA).catch(() => '') : ''
+
   async function otvor() {
     zrusUdalosti?.()
     zrusPripravu?.()
@@ -99,7 +102,7 @@
         verziaAplikacie: platforma.verzia,
         nazovZariadenia: await platforma.nazovZariadenia(),
         uschova: platforma.uschova,
-        autor: __AUTOR__,
+        autor: await klucAutora,
         ...(platforma.telefon ? { telefon: platforma.telefon.budiky } : {}),
       }
       let novy = await otvorJadro(moznosti)
@@ -536,7 +539,7 @@
 {/if}
 
 {#snippet oTom()}
-  {#if UKAZKA || __AUTOR__}<button class="tl tiche" onclick={() => (pise = true)}>{txt().odkazy.napisatOTom}</button>{/if}
+  {#if UKAZKA || __ODKAZY__}<button class="tl tiche" onclick={() => (pise = true)}>{txt().odkazy.napisatOTom}</button>{/if}
 {/snippet}
 {#if pise}
   {#await import('./moduly/odkazy/OChybe.svelte') then { default: OChybe }}

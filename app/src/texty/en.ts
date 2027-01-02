@@ -640,12 +640,12 @@ export const en: Texty = {
 
   odkazy: {
     nadpis: 'Write to us',
-    riadok: 'An idea, a problem or a kind word',
+    riadok: 'An idea, a problem, a kind word or anything else',
     novaOdpoved: 'You have a new reply',
     novinka: 'new message',
     druh: 'What is it about?',
-    druhy: { napad: 'I have an idea', chyba: 'Something’s not working', pochvala: 'I like it' },
-    otazky: { napad: 'What would help you?', chyba: 'What happened, and what did you expect?', pochvala: 'What do you like? You don’t have to write anything.' },
+    druhy: { napad: 'I have an idea', chyba: 'Something’s not working', pochvala: 'I like it', ine: 'Something else' },
+    otazky: { napad: 'What would help you?', chyba: 'What happened, and what did you expect?', pochvala: 'What do you like? You don’t have to write anything.', ine: 'What would you like to tell us?' },
     zostava: (n) => `${poc(n, 'character', 'characters')} left`,
     udaje: 'Add details about this device',
     udajePopis: 'They help us find the problem. Exactly this will be sent, and nothing from your notes:',
@@ -671,7 +671,7 @@ export const en: Texty = {
     autor: {
       nadpis: 'Messages from people',
       neprecitane: (n) => `${n} new`,
-      skupiny: { napad: 'Ideas', chyba: 'Problems', pochvala: 'Kind words' },
+      skupiny: { napad: 'Ideas', chyba: 'Problems', pochvala: 'Kind words', ine: 'Other' },
       vybavene: 'Done',
       prazdne: 'Nobody has written yet',
       prazdneText: 'When someone sends a message, it will show up here.',

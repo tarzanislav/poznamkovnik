@@ -2664,7 +2664,7 @@ def skuska_n(s: Skuska) -> None:
     autor.fot(str(s.priecinok / "n-som-autor.png"))
     okno(autor).get_by_role("button", name="Skopírovať").click()
     kluc = cakaj(lambda: autor.s.evaluate("navigator.clipboard.readText()"), "kľúč v schránke")
-    s.over(re.fullmatch(r"[\w-]{86}", kluc) is not None, "siedme ťuknutie ukáže verejný kľúč a dá sa skopírovať")
+    s.over(re.fullmatch(r"[\w-]{1622}\.[\w-]{2646}", kluc) is not None, "siedme ťuknutie ukáže verejný kľúč a dá sa skopírovať")
     autor.zavri_okno()
     autor.s.evaluate("navigator.serviceWorker.ready.then(() => 1)")
     autor.vsetko_odoslane()
@@ -2722,6 +2722,14 @@ def skuska_n(s: Skuska) -> None:
     cakaj(lambda: mama.s.get_by_text("Čaká na odoslanie").count() == 0 and mama.s.get_by_text(re.compile("^Odoslané ")).count() == 2, "odoslanie po návrate internetu")
     s.over(len(server("sqlSchranky", "odkazy", "SELECT id FROM odkazy")) == 2, "po zatvorení a návrate internetu odíde sama, na serveri sú práve dva odkazy")
 
+    # Čokoľvek iné.
+    mama.s.get_by_role("radio", name="Niečo iné").check(force=True)
+    mama.s.get_by_label("Čo nám chceš napísať?").fill("KANARIK Dá sa to používať aj v práci?")
+    s.over(mama.s.locator("pre.udaje").count() == 0, "pri „Niečo iné“ sa údaje o zariadení neposielajú")
+    mama.fot(str(s.priecinok / "n-ine.png"))
+    mama.tl("Odoslať").click()
+    cakaj(lambda: mama.s.get_by_text(re.compile("^Odoslané ")).count() >= 3 and len(server("sqlSchranky", "odkazy", "SELECT id FROM odkazy")) == 3, "tretí odkaz")
+
     # Čo videla sieť.
     von = [(u, b) for smer, u, b in mama.ramce if smer == "von" and "/o/" in u]
     ids = [mama.priestory()["sukromny"]] + [r["kluc"] for r in mama.databaza("dokumenty")][:1]
@@ -2731,9 +2739,10 @@ def skuska_n(s: Skuska) -> None:
 
     # Autor odkaz uvidí a odpíše.
     autor.tl(re.compile("^Odkazy od ľudí"), presne=False).click()
-    riadok = autor.tl(re.compile("KANARIK"), presne=False)
+    riadok = autor.tl(re.compile("KANARIK Keď otočím"), presne=False)
     riadok.wait_for()
     s.over(autor.s.get_by_role("heading", name="Pochvaly").count() == 1 and autor.s.get_by_text("Pochvala bez textu").count() == 1, "autor má chybu aj pochvalu, každú vo svojej skupine")
+    s.over(autor.s.get_by_role("heading", name="Ostatné").count() == 1 and autor.s.get_by_text("Dá sa to používať aj v práci?").count() == 1, "ostatné správy má tiež zvlášť")
     autor.fot(str(s.priecinok / "n-od-ludi.png"))
     riadok.click()
     s.over(okno(autor).locator("p.cudzi").first.inner_text() == text, "text je presne taký, aký človek napísal")
@@ -2746,7 +2755,7 @@ def skuska_n(s: Skuska) -> None:
     autor.tl(re.compile("Pochvala bez textu"), presne=False).click()
     okno(autor).get_by_role("button", name="Označiť ako vybavené").click()
     autor.s.get_by_role("heading", name="Vybavené").wait_for()
-    s.over(len(server("sqlSchranky", "odkazy", "SELECT id FROM odkazy")) == 1, "autor odpísal; vybavený odkaz zmizol zo servera a ostal v zariadení")
+    s.over(len(server("sqlSchranky", "odkazy", "SELECT id FROM odkazy")) == 2, "autor odpísal; vybavený odkaz zmizol zo servera a ostal v zariadení")
 
     # Človek odpoveď uvidí na druhý deň sám od seba.
     mama.chod("poznamky")
@@ -2789,7 +2798,7 @@ def skuska_n(s: Skuska) -> None:
     autor.fot(str(s.priecinok / "n-zmazat-vsetky.png"))
     okno(autor).get_by_role("button", name="Zmazať všetky").click()
     autor.s.get_by_role("heading", name="Chyby").wait_for(state="detached")
-    s.over(autor.s.get_by_role("heading", name="Vybavené").count() == 1 and server("sqlSchranky", "odkazy", "SELECT id FROM odkazy") == [], "autor zmazal všetky chyby naraz aj zo servera, vybavená pochvala ostala")
+    s.over(autor.s.get_by_role("heading", name="Vybavené").count() == 1 and autor.s.get_by_role("heading", name="Ostatné").count() == 1 and len(server("sqlSchranky", "odkazy", "SELECT id FROM odkazy")) == 1, "autor zmazal všetky chyby naraz aj zo servera, vybavená pochvala a ostatné správy ostali")
     mama.tl("Skúsiť znova").click()
     mama.s.get_by_role("heading", name="Poznámky", exact=True).wait_for()
     mama.chod("nastavenia")

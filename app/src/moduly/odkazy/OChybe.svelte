@@ -6,6 +6,7 @@
   import { oznam } from '../../lib/toasty.svelte'
   import Okno from '../../prvky/Okno.svelte'
   import Formular from './Formular.svelte'
+  import { KLUC_AUTORA } from './kluc'
   import { mojeUdaje } from './moje-udaje'
 
   let { jadro, zavri }: { jadro?: Jadro | undefined; zavri: () => void } = $props()
@@ -15,7 +16,7 @@
 
   async function posli(odkaz: NovyOdkaz): Promise<boolean> {
     zle = false
-    const bez = jadro ? undefined : await odkazyBezJadra({ server: __SYNC__, autor: __AUTOR__ }).catch(() => undefined)
+    const bez = jadro ? undefined : await odkazyBezJadra({ server: __SYNC__, autor: KLUC_AUTORA }).catch(() => undefined)
     try {
       const v = await (jadro?.odkazy ?? bez)?.posli(odkaz)
       if (v === undefined || (v === 'caka' && bez?.ulozi === false)) throw new Error('neodoslané')

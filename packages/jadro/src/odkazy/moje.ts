@@ -7,17 +7,17 @@ import {
   cestaOdkazov,
   DEN,
   dekodujOdpovede,
-  type KlucAutora,
   kodujOdkaz,
   kodujTajomstva,
   LIMITY_ODKAZOV,
+  type PrijemcaOdkazov,
   type StavOdpovede,
   type UkonOdkazov,
 } from '@poznamkovnik/protokol'
 import { Chyba } from '../chyby'
 import type { Prostredie } from '../prostredie'
 import { type Cas, type DruhOdkazu, type MojOdkaz, NAJDLHSI_ODKAZ, NAJDLHSIE_UDAJE, type NovyOdkaz } from '../rozhranie'
-import { nahodne, parDohody } from '../sifrovanie/primitiva'
+import { nahodne } from '../sifrovanie/primitiva'
 import { Hodnota } from '../sledovane'
 import type { Databaza } from '../ulozisko/databaza'
 import { Rad } from '../zamok'
@@ -43,8 +43,8 @@ export const posliNaServer = (p: SietOdkazov, ukon: UkonOdkazov, body?: Uint8Arr
 
 interface Riadok {
   readonly tajomstvo: Uint8Array
-  /** Tajná časť jednorazového páru, pre ktorý sa zapečatí odpoveď. */
-  readonly kx: Uint8Array
+  /** Jednorazový kľúč, ktorým autor zašifruje odpoveď. */
+  readonly kluc: Uint8Array
   readonly druh: DruhOdkazu
   readonly text: string
   readonly udaje?: string
@@ -88,7 +88,7 @@ export class MojeOdkazy {
   constructor(
     private readonly p: SietOdkazov,
     private readonly pamat: PamatOdkazov,
-    private readonly autor: KlucAutora | undefined,
+    private readonly autor: PrijemcaOdkazov | undefined,
   ) {
     this.#nacitane = pamat.citaj(KLUC).then((h) => {
       if (h !== undefined) this.#u = h as Ulozene
@@ -105,15 +105,15 @@ export class MojeOdkazy {
     if (text === '' && novy.druh !== 'pochvala') throw new Chyba('neplatne', 'prázdny odkaz')
     if (novy.text.length > NAJDLHSI_ODKAZ || (novy.udaje?.length ?? 0) > NAJDLHSIE_UDAJE) throw new Chyba('neplatne', 'dlhý odkaz')
     const tajomstvo = nahodne(32)
-    const kx = parDohody(nahodne(32))
+    const kluc = nahodne(32)
     const r: Riadok = {
       tajomstvo,
-      kx: kx.tajny,
+      kluc,
       druh: novy.druh,
       text,
       ...(udaje === undefined ? {} : { udaje }),
       vytvorene: this.p.teraz(),
-      zapecatene: zapecatOdkaz(autor.kx, idOdkazu(tajomstvo), { druh: novy.druh, text, ...(udaje === undefined ? {} : { udaje }), odpovedPk: kx.verejny }),
+      zapecatene: zapecatOdkaz(autor, idOdkazu(tajomstvo), { druh: novy.druh, text, ...(udaje === undefined ? {} : { udaje }), klucOdpovede: kluc }),
     }
     // Až po uložení sa niečo posiela: pád ani výpadok odkaz nestratí. Nový odkaz sa skúsi, aj keď server predošlý odmietol.
     await this.#zmen((u) => ({ ...u, neskorOd: 0, odkazy: [r, ...u.odkazy].filter((x, i) => i < DRZ_NAJVIAC || x.odoslane === undefined) }))
@@ -222,7 +222,7 @@ export class MojeOdkazy {
         const s = stavy.get(r.tajomstvo)
         if (s === undefined || s === 'caka') return r
         if (s === 'niet') return { ...r, koniec: true }
-        const text = otvorOdpoved(parDohody(r.kx), idOdkazu(r.tajomstvo), s)
+        const text = otvorOdpoved(r.kluc, idOdkazu(r.tajomstvo), s)
         if (text === undefined) return r
         prevzate.push(r.tajomstvo)
         return { ...r, odpoved: { text, prislo: this.p.teraz() }, videna: false }

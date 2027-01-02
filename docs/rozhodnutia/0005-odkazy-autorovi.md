@@ -2,13 +2,14 @@
 
 - Stav: prijaté 23. 12. 2026, vlastník poveril koordinátora návrhom. Nahrádza spätnú väzbu e-mailom z plánu (M11, Z49).
 - Zostavené a doplnené 23. 12. 2026: čo sa oproti prvej verzii zmenilo, je na konci
+- 2. 1. 2027 (0.7.1): štvrtá voľba **Niečo iné** a hybridná ochrana podľa 0026 §9; predošlý tvar sa nikdy nepoužil
 - Súvisí: 0002 (server, limity), 0003 (kľúče, zapečatenie), 0004 (prevádzka)
 
 ## Čo človek zažije
 
 V Nastaveniach je riadok **Napíš nám**. Otvorí jednu obrazovku:
 
-1. Tri voľby: **Mám nápad**, **Niečo nefunguje**, **Chcem pochváliť**. Každá zmení len pomocnú vetu v poli.
+1. Štyri voľby: **Mám nápad**, **Niečo nefunguje**, **Chcem pochváliť**, **Niečo iné**. Každá zmení len pomocnú vetu v poli.
 2. Jedno textové pole, najviac 2 000 znakov. Rozpísaný text ostane v zariadení, kým sa neodošle alebo nezmaže. Pochvala sa dá odoslať aj bez textu.
 3. Pri voľbe „Niečo nefunguje“ prepínač **Pridať údaje o zariadení** (zapnutý, dá sa vypnúť). Pod ním je presný text, ktorý odíde: verzia, systém a prehliadač, jazyk, vzhľad, stav odosielania a posledné kódy chýb. Nikdy nie obsah, názvy, mená, čísla účtu, model telefónu ani text chyby (mohol by v ňom byť kus poznámky).
 4. Tlačidlo **Odoslať**. Bez internetu sa odkaz uloží a odíde neskôr; človek to vidí.
@@ -18,15 +19,15 @@ Na chybovej obrazovke je tlačidlo **Napísať o tom**, ktoré otvorí to isté 
 
 ## Čo zažije vlastník
 
-V jeho aplikácii je v Nastaveniach **Odkazy od ľudí**: zoznam rozdelený na nápady, chyby a pochvaly, neprečítané hore. Odkaz si otvorí, môže naň odpísať, označiť ho za vybavený alebo zmazať. Vybavené a zmazané zmiznú zo servera; prečítané ostávajú v jeho zariadeniach.
+V jeho aplikácii je v Nastaveniach **Odkazy od ľudí**: zoznam rozdelený na nápady, chyby, pochvaly a ostatné, neprečítané hore. Odkaz si otvorí, môže naň odpísať, označiť ho za vybavený alebo zmazať. Vybavené a zmazané zmiznú zo servera; prečítané ostávajú v jeho zariadeniach.
 
 ## Ako to funguje
 
-- **Kľúče vlastníka** sa odvodia z koreňa jeho účtu s vlastnými účelmi `pn1-autor-kx` a `pn1-autor-podpis`: X25519 na čítanie a Ed25519 na výber zo servera. Vie ich preto každé jeho zariadenie a vráti ich aj jeho záchranný kód.
-- **Verejná časť** je v `odkazy.json` v koreni repozitára. Nie je tajná. Kým je prázdna, časť „Napíš nám“ sa v aplikácii neukáže a server odkazy odmieta.
+- **Kľúče vlastníka** sa odvodia z koreňa jeho účtu s vlastnými účelmi: `pn2-autor-kx` (X25519) a `pn2-autor-kem` (ML-KEM-768) na čítanie, `pn2-autor-podpis` (Ed25519) a `pn2-autor-podpis-pq` (ML-DSA-65) na výber zo servera. Otvoriť odkaz aj podpísať požiadavku vie len ten, kto má obe z dvojice. Vie ich preto každé jeho zariadenie a vráti ich aj jeho záchranný kód.
+- **Verejná časť** je v `odkazy.json` v koreni repozitára: dve polovice oddelené bodkou, 1 216 bajtov na zapečatenie a 1 984 bajtov na overenie podpisu. Aplikácia dostane len prvú, vo vlastnom súbore mimo prvej obrazovky. Nie je tajná. Kým je prázdna, časť „Napíš nám“ sa v aplikácii neukáže a server odkazy odmieta.
 - **Ako ju vlastník získa:** v časti O aplikácii sedemkrát ťukne na číslo verzie, ukáže sa **Som autor aplikácie** a text na skopírovanie. Ten pošle pomocníkovi, pomocník ho dá do žiadosti. Obrazovka „Odkazy od ľudí“ sa ukáže len v účte, ktorého kľúč sedí s `odkazy.json`.
-- **Odkaz** sa zapečatí v zariadení verejným kľúčom vlastníka. Server vidí len zapečatený balík, jeho veľkosť a čas. Číslo účtu sa neposiela, takže server odkaz s účtom nespojí. Balíky sa dopĺňajú na pevné veľkosti (1 000, 4 000 a 12 000 bajtov), server preto pozná len to, do ktorej z troch veľkostí sa odkaz zmestil. Internetovú adresu server pri prijatí vidí ako pri každom spojení; ukladá len jej denný odtlačok na limit (0002 §9).
-- **Odpoveď:** ku každému odkazu vznikne v zariadení jednorazový pár kľúčov a náhodné tajomstvo na vyzdvihnutie. Id odkazu je odtlačok tajomstva, server si tajomstvo nepamätá. Odpoveď je zapečatená pre tento pár, a keďže jeho verejná časť je vnútri odkazu, server odpoveď nevie podvrhnúť. Aplikácia sa pýta najviac raz za deň a len kým na nejaký odkaz čaká; prestane, keď odpoveď príde alebo keď odkaz na serveri už nie je. Na všetky čakajúce odkazy sa pýta naraz, takže server vie, že sú z jedného zariadenia. Odpoveď zmaže zo servera až potvrdenie, že je v zariadení uložená.
+- **Odkaz** sa zapečatí v zariadení verejným kľúčom vlastníka. Server vidí len zapečatený balík, jeho veľkosť a čas. Číslo účtu sa neposiela, takže server odkaz s účtom nespojí. Balíky sa dopĺňajú na pevné veľkosti (2 000, 5 000 a 13 200 bajtov), server preto pozná len to, do ktorej z troch veľkostí sa odkaz zmestil. Internetovú adresu server pri prijatí vidí ako pri každom spojení; ukladá len jej denný odtlačok na limit (0002 §9).
+- **Odpoveď:** ku každému odkazu vznikne v zariadení jednorazový kľúč a náhodné tajomstvo na vyzdvihnutie. Id odkazu je odtlačok tajomstva, server si tajomstvo nepamätá. Odpoveď sa šifruje týmto kľúčom, a keďže je vnútri zapečateného odkazu, server ju nevie prečítať ani podvrhnúť. Aplikácia sa pýta najviac raz za deň a len kým na nejaký odkaz čaká; prestane, keď odpoveď príde alebo keď odkaz na serveri už nie je. Na všetky čakajúce odkazy sa pýta naraz, takže server vie, že sú z jedného zariadenia. Odpoveď zmaže zo servera až potvrdenie, že je v zariadení uložená.
 - **Server:** vlastný objekt `odkazy` triedy `Schranka`, bez novej triedy a migrácie. Cesty `POST /o/odkaz`, `/o/odpovede`, `/o/prevzate`, `/o/vyzva` a `/o/autor`. V poslednej sú tri úkony autora (vybrať, odpovedať, zmazať); celú požiadavku podpisuje nad výzvou servera, ktorá platí raz a dve minúty. Presné bajty sú v `packages/protokol/src/odkazy.ts`.
 
 ## Limity a zneužitie
