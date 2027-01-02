@@ -17,7 +17,7 @@
     display: grid;
     place-items: center;
     min-width: 0;
-    min-height: 2.7em;
+    min-height: var(--vyska-klavesu, 2.7em);
     padding: 0.2em 0.35em 0.38em;
     border: 0;
     border-radius: 0.5em;

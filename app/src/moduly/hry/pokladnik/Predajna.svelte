@@ -3,27 +3,55 @@
      farby má schválne: pokladnica má vyzerať ako pracovný stroj a na tabuli musí byť čitateľná vo dne aj v noci. -->
 <script lang="ts">
   import { flushSync, onDestroy, untrack } from 'svelte'
-  import type { Doklad } from '@poznamkovnik/predajna'
+  import { type Doklad, type NastavenieUlohy, zadanie } from '@poznamkovnik/predajna'
   import Ikona from '../../../prvky/Ikona.svelte'
   import Klaves from './Klaves.svelte'
-  import { otvorPredajnu } from './obsah'
+  import NovaUloha from './NovaUloha.svelte'
+  import { obchod, otvorPredajnu } from './obsah'
   import type { Okolie } from './pamat'
   import Pokladna from './Pokladna.svelte'
   import Prihlasenie from './Prihlasenie.svelte'
-  import { Stanica } from './stanica.svelte'
+  import PultView from './Pult.svelte'
+  import { KLUC_SMENY, Stanica } from './stanica.svelte'
   import { ptxt } from './texty.svelte'
   import Tlac from './Tlac.svelte'
+  import { Uloha } from './uloha.svelte'
   import Uzavierka from './Uzavierka.svelte'
+  import VysledokUlohy from './VysledokUlohy.svelte'
 
   let { okolie }: { okolie: Okolie } = $props()
 
   const t = $derived(ptxt())
-  const s = untrack(() => new Stanica(otvorPredajnu(), okolie.pamat))
+  const o = otvorPredajnu()
+  const d = obchod(o)
+  /** Voľná pokladnica; smena v nej prežije zatvorenie aplikácie. */
+  const volna = untrack(() => new Stanica(o, okolie.pamat, KLUC_SMENY))
+  let uloha = $state.raw<Uloha>()
+  const s = $derived(uloha?.s ?? volna)
   let pripravene = $state(false)
-  void s.nacitaj().finally(() => (pripravene = true))
+  void volna.nacitaj().finally(() => (pripravene = true))
 
-  let kde = $state<'uvod' | 'prihlasenie' | 'pokladna' | 'uzavierka'>('uvod')
-  const bezi = $derived(s.p.smena !== null)
+  let kde = $state<'uvod' | 'nova' | 'prihlasenie' | 'pokladna' | 'uzavierka' | 'vysledok'>('uvod')
+  const bezi = $derived(volna.p.smena !== null)
+
+  let posledna: readonly [number, NastavenieUlohy] | undefined
+  function zacni(cislo: number, n: NastavenieUlohy): void {
+    posledna = [cislo, n]
+    const z = zadanie(cislo, n, d)
+    if (z.stanica !== 'pokladna') return
+    const stanica = new Stanica(o, okolie.pamat)
+    stanica.zvuk = s.zvuk
+    uloha = new Uloha(z, stanica)
+    kde = 'pokladna'
+  }
+  function dalsi(): void {
+    uloha?.dalsi()
+    if (uloha?.hotovo) kde = 'vysledok'
+  }
+  function domov(): void {
+    uloha = undefined
+    kde = 'uvod'
+  }
 
   let hodiny = $state(new Date())
   const casovac = setInterval(() => (hodiny = new Date()), 10_000)
@@ -33,8 +61,8 @@
   // Pri práci obrazovka nemá zhasnúť, najmä na tabuli.
   $effect(() => {
     if (kde !== 'pokladna') return
-    void okolie.nechajSvietit(true)
-    return () => void okolie.nechajSvietit(false)
+    const zhasni = okolie.nechajSvietit()
+    return () => void zhasni.then((f) => f())
   })
 
   let koren: HTMLElement
@@ -55,18 +83,18 @@
 <div class="predajna" bind:this={koren}>
   <header>
     {#if kde === 'uvod' && okolie.spat}<button class="ik" aria-label={t.spat} onclick={okolie.spat}><Ikona meno="dozadu" /></button>
-    {:else if kde === 'pokladna' || kde === 'prihlasenie'}<button class="ik" aria-label={t.spat} onclick={() => (kde = 'uvod')}><Ikona meno="dozadu" /></button>{/if}
-    <b class="znacka">{s.o.nastavenie.nazov}</b>
+    {:else if kde !== 'uvod' && kde !== 'uzavierka'}<button class="ik" aria-label={t.spat} onclick={domov}><Ikona meno="dozadu" /></button>{/if}
+    <b class="znacka">{o.nastavenie.nazov}</b>
     {#if kde === 'pokladna' && s.p.smena}
       <span class="udaj">{t.hlavicka.pokladnica}</span>
-      <span class="udaj">{t.hlavicka.pokladnik(s.p.smena.pokladnik)}</span>
+      <span class="udaj">{uloha ? `${t.uloha.cislo} ${uloha.z.cislo}` : t.hlavicka.pokladnik(s.p.smena.pokladnik)}</span>
       <button class="papier" class:malo={s.p.papier <= 10} onclick={() => s.urob({ co: 'papier' })} title={t.hlavicka.papierNovy}>{t.hlavicka.papier(s.p.papier)}</button>
     {/if}
     <span class="medzera"></span>
     <time>{cas}</time>
     <button class="ik" aria-label={t.zvuk} aria-pressed={s.zvuk} class:vypnute={!s.zvuk} onclick={() => s.prepniZvuk()}><Ikona meno="hlas" /></button>
     {#if daSaCela}<button class="ik" aria-label={t.celaObrazovka} onclick={cela}><Ikona meno="premietat" /></button>{/if}
-    {#if kde === 'pokladna'}<div class="koniec"><Klaves farba="cervena" vypnuty={s.p.stav !== 'nakup'} stlac={() => (kde = 'uzavierka')}>{t.hlavicka.koniec}</Klaves></div>{/if}
+    {#if kde === 'pokladna' && !uloha}<div class="koniec"><Klaves farba="cervena" vypnuty={s.p.stav !== 'nakup'} stlac={() => (kde = 'uzavierka')}>{t.hlavicka.koniec}</Klaves></div>{/if}
   </header>
 
   {#if !pripravene}
@@ -75,7 +103,8 @@
     <main class="uvod">
       <h1>{t.nazov}</h1>
       <div class="volby">
-        <button class="volba hlavna" onclick={() => (kde = bezi ? 'pokladna' : 'prihlasenie')}>
+        <button class="volba hlavna" onclick={() => (kde = 'nova')}><b>{t.uvod.uloha}</b><span>{t.uvod.ulohaOpis}</span></button>
+        <button class="volba" onclick={() => (kde = bezi ? 'pokladna' : 'prihlasenie')}>
           <b>{bezi ? t.uvod.pokracovat : t.uvod.volna}</b><span>{t.uvod.volnaOpis}</span>
         </button>
         <button class="volba" onclick={() => vytlac('karticky')}><b>{t.uvod.karticky}</b><span>{t.uvod.kartickyOpis}</span></button>
@@ -83,16 +112,21 @@
       <p>{t.uvod.vymyslene}</p>
       {#if !okolie.pamat.trvala}<p class="pozor">{t.nezapamata}</p>{/if}
     </main>
+  {:else if kde === 'nova'}
+    <div class="posuvne"><NovaUloha {zacni} /></div>
+  {:else if kde === 'vysledok' && uloha}
+    <div class="posuvne"><VysledokUlohy {uloha} znova={() => posledna && zacni(...posledna)} {domov} nova={() => ((uloha = undefined), (kde = 'nova'))} /></div>
   {:else if kde === 'prihlasenie'}
     <div class="posuvne"><Prihlasenie {s} hotovo={() => (kde = 'pokladna')} /></div>
   {:else if kde === 'uzavierka'}
     <div class="posuvne"><Uzavierka {s} spat={() => (kde = 'pokladna')} nova={() => (kde = 'prihlasenie')} /></div>
   {:else}
-    <Pokladna {s} vytlac={(cislo) => vytlac(s.p.doklady.find((d) => d.cislo === cislo))} />
+    {#if uloha && s.pult}<PultView {s} pult={s.pult} poradie={uloha.kolky + 1} vsetkych={uloha.z.zakaznici.length} />{/if}
+    {#key s}<Pokladna {s} vytlac={(cislo) => vytlac(s.p.doklady.find((x) => x.cislo === cislo))} {...uloha ? { dalsi } : {}} />{/key}
   {/if}
 </div>
 
-{#if tlaci}<Tlac co={tlaci} o={s.o} />{/if}
+{#if tlaci}<Tlac co={tlaci} {o} />{/if}
 
 <style>
   .predajna {

@@ -16,7 +16,8 @@ export interface Okolie {
   readonly verzia: string
   ulozSubor(obsah: Blob, nazov: string): Promise<boolean>
   vytlac(): void
-  nechajSvietit(ano: boolean): Promise<void>
+  /** Obrazovka nezhasne, kým sa nezavolá vrátená funkcia. */
+  nechajSvietit(): Promise<() => void>
   /** V Poznámkovníku späť do Oddychu; samostatná aplikácia nemá kam. */
   readonly spat?: () => void
 }

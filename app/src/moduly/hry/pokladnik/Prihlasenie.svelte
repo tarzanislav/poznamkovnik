@@ -45,7 +45,7 @@
     </div>
     <output aria-label={t.kod}>{#each { length: 4 } as _, i (i)}<i class:plny={i < kod.length}></i>{/each}</output>
     <Ciselnik cislica={(c) => (kod = (kod + c).slice(0, 4))} uber={() => (kod = kod.slice(0, -1))} vymaz={() => (kod = '')} potvrd={dalej} dvojnula={false} />
-    <p class="napoveda" role="status">{s.chyba ? vetaPreco(s.chyba.dovod) : t.napoveda(kto, s.o.nastavenie.pokladnici[kto] ?? '')}</p>
+    <p class="napoveda" role="status">{s.chyba ? vetaPreco(s.chyba) : t.napoveda(kto, s.o.nastavenie.pokladnici[kto] ?? '')}</p>
   {:else}
     <h2>{t.vklad}</h2>
     <p>{t.vkladVeta}</p>

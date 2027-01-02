@@ -3,16 +3,19 @@
 // Kláves, dotyk aj čítačka kódov píšu do toho istého poľa, ako v predajni.
 import {
   type Dovod, type Hotovost, krok, najmenejKusov, novaPokladnica, type Obal, otvorSmenu, type Pokladnica, type Povel, type Predajna, scitaj,
-  type Uzavierka, uzavriSmenu, type Vysledok, type Zaznam, zalohaZa, zalohovane, zostava, zostavaHotovost,
+  type Uzavierka, uzavriSmenu, type Vysledok, zaciatok, type ZadaniePokladne, type Zaznam, zalohaZa, zalohovane, zostava, zostavaHotovost,
 } from '@poznamkovnik/predajna'
 import type { Pamat } from './pamat'
+import type { Pult } from './pult.svelte'
 import { zahraj, type ZvukPokladnice } from './zvuky'
 
-const KLUC = 'smena'
+export const KLUC_SMENY = 'smena'
 const KLUC_ZVUKU = 'zvuk'
 /** Kód z čítačky má 13 číslic, číslo tovaru najviac 5. */
 const DLZKA_KODU = 13
 const NAJDLHSIE_PLU = 5
+/** Čítačka pošle číslicu za pár milisekúnd, človek nie. */
+const NAJDLHSIE_MEDZI = 35
 
 /** Obvyklý počiatočný stav: dosť drobných na celú smenu, spolu 150 €. */
 export const VKLAD: Hotovost = { 2000: 1, 1000: 4, 500: 8, 200: 10, 100: 12, 50: 20, 20: 20, 10: 22, 5: 30, 2: 10, 1: 10 }
@@ -35,19 +38,30 @@ export class Stanica {
   /** Gramy na váhe. */
   vaha = $state(0)
   vybrany = $state<number>()
-  chyba = $state.raw<{ readonly dovod: Dovod; readonly id: number }>()
+  /** Prečo sa to nedalo: dôvod z logiky, alebo hotová veta o zákazníkovi. */
+  chyba = $state.raw<{ readonly dovod: Dovod } | { readonly veta: string }>()
   /** Povel, ktorý čaká na kartu vedúceho. */
   cakaVeduci = $state.raw<Povel>()
   zvuk = $state(true)
   uzavierka = $state.raw<Uzavierka>()
+  /** Zákazník pri pulte; vo voľnej pokladnici nie je, hrá ho človek. */
+  pult = $state.raw<Pult>()
   #zaznam: Zaznam[] = []
-  #chyb = 0
   #casovac: ReturnType<typeof setTimeout> | undefined
+  #odKedy = 0
 
+  /** Bankovky a mince, ktoré vie vedúci priniesť, keď nie je z čoho vydať. */
+  drobne = $state.raw<Hotovost | null>(null)
+
+  /** `kluc`: kde si smenu pamätá; úloha si ju nepamätá, začína sa vždy odznova. */
   constructor(
     readonly o: Predajna,
     private readonly pamat: Pamat,
+    private readonly kluc?: string,
   ) {}
+  get zaznam(): readonly Zaznam[] {
+    return this.#zaznam
+  }
 
   sucet = $derived(scitaj(this.p.nakup))
   ostava = $derived(zostava(this.p.nakup))
@@ -55,7 +69,7 @@ export class Stanica {
 
   /** Rozrobená smena prežije zatvorenie aplikácie. Uložené inou verziou sa radšej zahodí, než aby pokladnica zamrzla. */
   async nacitaj(): Promise<void> {
-    const [smena, zvuk] = await Promise.all([this.pamat.nacitaj(KLUC), this.pamat.nacitaj(KLUC_ZVUKU)]).catch(() => [undefined, undefined])
+    const [smena, zvuk] = await Promise.all([this.kluc && this.pamat.nacitaj(this.kluc), this.pamat.nacitaj(KLUC_ZVUKU)]).catch(() => [undefined, undefined])
     this.zvuk = zvuk !== false
     const u = smena as { readonly tvar?: number; readonly p?: Pokladnica } | undefined
     if (u?.tvar !== 1 || !u.p) return
@@ -63,12 +77,14 @@ export class Stanica {
       scitaj(u.p.nakup)
       if (u.p.nakup.polozky.every((x) => x.druh === 'obal' || this.o.tovar.has(x.tovar))) this.p = u.p
     } catch {
-      await this.pamat.zmaz(KLUC).catch(() => {})
+      await this.pamat.zmaz(KLUC_SMENY).catch(() => {})
     }
   }
   #uloz(): void {
+    const { kluc } = this
+    if (!kluc) return
     clearTimeout(this.#casovac)
-    this.#casovac = setTimeout(() => void this.pamat.uloz(KLUC, { tvar: 1, p: this.p }).catch(() => {}), 300)
+    this.#casovac = setTimeout(() => void this.pamat.uloz(kluc, { tvar: 1, p: this.p }).catch(() => {}), 300)
   }
 
   prepniZvuk(): void {
@@ -80,7 +96,11 @@ export class Stanica {
     if (co && this.zvuk) zahraj(co)
   }
   ohlas(dovod: Dovod): void {
-    this.chyba = { dovod, id: ++this.#chyb }
+    this.chyba = { dovod }
+    this.#zahraj('chyba')
+  }
+  ohlasVetu(veta: string): void {
+    this.chyba = { veta }
     this.#zahraj('chyba')
   }
 
@@ -97,6 +117,14 @@ export class Stanica {
     return true
   }
 
+  /** Úloha z čísla začína otvorenou smenou. */
+  zacniUlohu(z: ZadaniePokladne): void {
+    this.p = zaciatok(z, this.o)
+    this.drobne = z.drobne
+  }
+  pytajDrobne(): void {
+    if (this.drobne && this.urob({ co: 'vklad', hotovost: this.drobne })) this.drobne = null
+  }
   prihlas(pokladnik: string, kod: string, pociatok: Hotovost): boolean {
     this.#zaznam = []
     this.uzavierka = undefined
@@ -122,6 +150,7 @@ export class Stanica {
     this.cakaVeduci = undefined
     if (!this.#prijmi(v)) return false
     if ('mnozstvo' in povel && this.vaha > 0) this.vaha = 0
+    this.pult?.prijate(povel)
     this.#zahraj(ZVUK_POVELU[povel.co] ?? 'klaves')
     if (this.vybrany !== undefined && (this.p.nakup.polozky[this.vybrany - 1]?.storno ?? true)) this.vybrany = undefined
     return true
@@ -138,6 +167,7 @@ export class Stanica {
   }
   cislica(c: string): void {
     this.chyba = undefined
+    if (this.vstup === '') this.#odKedy = performance.now()
     this.vstup = (this.vstup + c).slice(0, this.piseSumu ? 7 : DLZKA_KODU)
     this.#zahraj('klaves')
   }
@@ -170,11 +200,12 @@ export class Stanica {
     if (stav === 'hotovo') return void this.urob({ co: 'dokonci' })
     if (stav !== 'nakup' || this.vstup === '') return
     if (this.vstup.length <= NAJDLHSIE_PLU) this.tovar(this.o.podlaPlu.get(Number(this.vstup))?.id)
-    else this.kod(this.vstup)
+    else this.kod(this.vstup, performance.now() - this.#odKedy > this.vstup.length * NAJDLHSIE_MEDZI)
   }
-  kod(kod: string): void {
+  /** `rucne`: číslice opísal pokladník, lebo sa kód nedal prečítať. */
+  kod(kod: string, rucne = false): void {
     const ks = this.nasobok
-    this.urob({ co: 'kod', kod, ...(ks === undefined ? {} : { ks }) })
+    this.urob({ co: 'kod', kod, ...(ks === undefined ? {} : { ks }), ...(rucne ? { rucne } : {}) })
     this.vstup = ''
   }
   tovar(id: string | undefined): void {
@@ -189,7 +220,12 @@ export class Stanica {
   /** Prijatá hotovosť podľa sumy na displeji. */
   hotovostZDispleja(): boolean {
     const n = this.vezmi()
-    return n !== undefined && n > 0 && this.urob({ co: 'hotovost', prijate: najmenejKusov(n) })
+    if (n === undefined || n === 0) return false
+    if (!this.pult) return this.urob({ co: 'hotovost', prijate: najmenejKusov(n) })
+    // Čo leží na pulte, treba spočítať; zle napísaná suma by dala zlý výdavok.
+    if (this.pult.sediPodane(n)) return this.urob({ co: 'hotovost', prijate: this.pult.podaneBankovky! })
+    this.ohlas('zla_suma')
+    return false
   }
   /** Zákazník dal presne; najmenej kusov, aké sa dajú. */
   presne = (): Hotovost => najmenejKusov(Math.abs(this.ostavaHotovost))

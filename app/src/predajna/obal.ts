@@ -52,10 +52,21 @@ export async function ulozSubor(obsah: Blob, nazov: string): Promise<boolean> {
 /** Vytlačí, čo je na stránke určené na tlač (`@media print`). */
 export const vytlac = (): void => void (vObale() ? povedz({ co: 'tlac' }) : print())
 
-let zamok: WakeLockSentinel | undefined
-/** Na tabuli a pri dlhej úlohe obrazovka nemá zhasnúť. */
-export async function nechajSvietit(ano: boolean): Promise<void> {
-  if (vObale()) return void (await povedz({ co: 'svietit', ano }))
-  await zamok?.release().catch(() => {})
-  zamok = ano ? await navigator.wakeLock?.request('screen').catch(() => undefined) : undefined
+/** Na tabuli a pri dlhej úlohe obrazovka nemá zhasnúť. Vráti, ako to skončiť. */
+export async function nechajSvietit(): Promise<() => void> {
+  if (vObale()) {
+    await povedz({ co: 'svietit', ano: true })
+    return () => void povedz({ co: 'svietit', ano: false })
+  }
+  let zamok: WakeLockSentinel | undefined
+  // Systém zámok pri odchode do pozadia zruší, po návrate ho treba pýtať znova.
+  const zamkni = async (): Promise<void> => {
+    if (document.visibilityState === 'visible') zamok = await navigator.wakeLock?.request('screen').catch(() => undefined)
+  }
+  document.addEventListener('visibilitychange', zamkni)
+  await zamkni()
+  return () => {
+    document.removeEventListener('visibilitychange', zamkni)
+    void zamok?.release().catch(() => {})
+  }
 }

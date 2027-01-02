@@ -37,7 +37,7 @@
     <p>{t.spocitaj}</p>
     <p class="tichy">{t.vKuse}</p>
     <Prepocet zasuvka={s.p.zasuvka} bind:napocitane />
-    {#if s.chyba}<p class="chyba" role="alert">{vetaPreco(s.chyba.dovod)}</p>{/if}
+    {#if s.chyba}<p class="chyba" role="alert">{vetaPreco(s.chyba)}</p>{/if}
     <div class="tlacidla">
       <Klaves velky stlac={spat}>{ptxt().spat}</Klaves>
       <Klaves farba="zelena" velky stlac={() => s.uzavri(napocitane)}>{t.uzavriet}</Klaves>

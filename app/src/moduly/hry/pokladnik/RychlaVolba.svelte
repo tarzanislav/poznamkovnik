@@ -35,7 +35,7 @@
   <div class="vaha">
     <span>{ptxt().vaha.nadpis}</span>
     <output>{kg(s.vaha)}</output>
-    <Klaves farba={s.vaha > 0 ? 'siva' : 'jantar'} stlac={poloz}>{s.vaha > 0 ? ptxt().vaha.zober : ptxt().vaha.poloz}</Klaves>
+    {#if !s.pult}<Klaves farba={s.vaha > 0 ? 'siva' : 'jantar'} stlac={poloz}>{s.vaha > 0 ? ptxt().vaha.zober : ptxt().vaha.poloz}</Klaves>{/if}
   </div>
   {#if hlada}
     <!-- svelte-ignore a11y_autofocus -->
@@ -74,12 +74,14 @@
     display: flex;
     align-items: center;
     gap: 0.7em;
+    min-height: 2.9em;
     padding: 0.3em 0.3em 0.3em 0.8em;
     border-radius: 0.5em;
     background: #0e1412;
   }
   output {
     flex: 1;
+    padding-right: 0.3em;
     color: #8ff0bd;
     font-size: 1.35em;
     font-weight: 650;

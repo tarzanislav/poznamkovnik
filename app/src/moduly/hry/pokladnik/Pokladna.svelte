@@ -2,11 +2,12 @@
 <!-- Obrazovka pokladnice: vľavo položky so súčtom, v strede to, čo sa práve robí (tovar, platba, výdavok, doklad), vpravo
      displej a klávesy. Postupy sú ako v predajni, rozloženie je naše (docs/rozhodnutia/0032). -->
 <script lang="ts">
-  import { daSa, type Hotovost, hodnotaHotovosti, type Povel } from '@poznamkovnik/predajna'
+  import { daSa, type Hotovost, hodnotaHotovosti, kusov, type Nominal as Nominalna, NOMINALY, type Povel } from '@poznamkovnik/predajna'
   import { mriezkaQr } from '../../rodina/qr'
   import Okno from '../../../prvky/Okno.svelte'
   import Ciselnik from './Ciselnik.svelte'
   import Klaves from './Klaves.svelte'
+  import Nominal from './Nominal.svelte'
   import { nazovTovaru, vetaPreco } from './obsah'
   import Paragon from './Paragon.svelte'
   import Peniaze from './Peniaze.svelte'
@@ -16,7 +17,7 @@
   import { eur, ptxt, suma } from './texty.svelte'
   import Vratenie from './Vratenie.svelte'
 
-  let { s, vytlac }: { s: Stanica; vytlac: (cislo: string) => void } = $props()
+  let { s, vytlac, dalsi }: { s: Stanica; vytlac: (cislo: string) => void; /** V úlohe príde ďalší zákazník, alebo sa úloha skončí. */ dalsi?: () => void } = $props()
 
   const t = $derived(ptxt())
   const k = $derived(t.klavesy)
@@ -82,6 +83,24 @@
     terminal = undefined
     urob({ co: sposob, schvalena, ...(ciastka === undefined ? {} : { suma: ciastka }) })
   }
+  /** Na cvičnom termináli rozhoduje úloha, či banka platbu schváli. */
+  function priloz(): void {
+    const x = s.pult?.podava
+    if (!x || x.sposob !== terminal) {
+      terminal = undefined
+      return s.ohlasVetu(t.platba.inak)
+    }
+    if (x.suma !== null) s.vstup = String(x.suma)
+    plat(x.schvalena)
+    if (!x.schvalena) s.ohlasVetu(t.platba.zamietnuta)
+  }
+  const kusyPo = (h: Hotovost): readonly (readonly [Nominalna, number])[] => NOMINALY.flatMap((n) => Array.from({ length: kusov(h, n) }, (_, i) => [n, i] as const))
+  /** Narodeniny mal pred pár mesiacmi; vek z dátumu si pokladník spočíta sám. */
+  function narodeny(roky: number): string {
+    const d = new Date()
+    d.setFullYear(d.getFullYear() - roky, d.getMonth(), d.getDate() - 100)
+    return `${d.getDate()}. ${d.getMonth() + 1}. ${d.getFullYear()}`
+  }
   function vydajDoklad(): void {
     if (urob({ co: 'dokonci' })) ukazDoklad = true
   }
@@ -110,7 +129,7 @@
     kod = ''
   }
 
-  const veta = $derived(s.chyba ? vetaPreco(s.chyba.dovod) : undefined)
+  const veta = $derived(s.chyba ? vetaPreco(s.chyba) : undefined)
   const displej = $derived(s.vstup === '' ? '' : s.piseSumu ? suma(Number(s.vstup)) : s.vstup)
   const RYCHLE = [500, 1000, 2000, 5000, 10_000] as const
   const qr = $derived(terminal === 'qr' ? mriezkaQr(`CVICNA PLATBA;${s.ostava};EUR`) : undefined)
@@ -120,7 +139,7 @@
 
 <svelte:window onkeydown={klaves} />
 
-<div class="pokladna" class:tovar={strana === 'tovar'}>
+<div class="pokladna" class:tovar={strana === 'tovar'} class:s-pultom={s.pult !== undefined}>
   <div class="lavy"><Polozky {s} /></div>
 
   <div class="stred">
@@ -128,7 +147,7 @@
       <div class="papier"><Paragon d={posledny} o={s.o} /></div>
       <div class="dvojica">
         <Klaves stlac={() => vytlac(posledny.cislo)}>{t.kopia.tlacit}</Klaves>
-        <Klaves farba="zelena" velky stlac={() => (ukazDoklad = false)}>{t.paragon.dalsi}</Klaves>
+        <Klaves farba="zelena" velky stlac={() => ((ukazDoklad = false), dalsi?.())}>{t.paragon.dalsi}</Klaves>
       </div>
     {:else if stav === 'nakup'}
       <RychlaVolba {s} bind:hlada />
@@ -136,7 +155,12 @@
       <div class="otazka">
         <h2>{t.vek.nadpis(roky)}</h2>
         {#if cakaVek}<p class="co">{nazovTovaru(s.o, cakaVek.tovar)}</p>{/if}
-        <p>{t.vek.veta}</p>
+        {#if s.pult?.preukaz && s.pult.z.vek !== null}
+          <div class="preukaz"><small>{t.pult.cvicnyPreukaz}</small><span>{t.pult.narodeny}</span><b>{narodeny(s.pult.z.vek)}</b></div>
+        {:else}
+          <p>{t.vek.veta}</p>
+          {#if s.pult}<Klaves farba="jantar" velky stlac={() => (s.pult!.preukaz = true)}>{t.pult.preukaz}</Klaves>{/if}
+        {/if}
         <Klaves farba="zelena" velky stlac={() => urob({ co: 'vek', ano: true })}>{t.vek.ano(roky)}</Klaves>
         <Klaves farba="cervena" velky stlac={() => urob({ co: 'vek', ano: false })}>{t.vek.nie}</Klaves>
       </div>
@@ -148,11 +172,30 @@
         {/if}
         <p class="suma">{eur(s.vstup === '' ? s.ostava : Number(s.vstup))}</p>
         <p>{terminal === 'karta' ? t.platba.kartaVeta : t.platba.qrVeta}</p>
-        <Klaves farba="zelena" velky stlac={() => plat(true)}>{t.platba.schvalena}</Klaves>
-        <div class="dvojica">
-          <Klaves farba="cervena" stlac={() => plat(false)}>{t.platba.zamietnuta}</Klaves>
+        {#if s.pult}
+          <Klaves farba="zelena" velky stlac={priloz}>{terminal === 'karta' ? t.platba.prilozil : t.platba.odfotil}</Klaves>
           <Klaves stlac={() => (terminal = undefined)}>{t.zrusit}</Klaves>
-        </div>
+        {:else}
+          <Klaves farba="zelena" velky stlac={() => plat(true)}>{t.platba.schvalena}</Klaves>
+          <div class="dvojica">
+            <Klaves farba="cervena" stlac={() => plat(false)}>{t.platba.zamietnuta}</Klaves>
+            <Klaves stlac={() => (terminal = undefined)}>{t.zrusit}</Klaves>
+          </div>
+        {/if}
+      </div>
+    {:else if stav === 'medzisucet' && s.pult && s.ostava > 0}
+      {@const podava = s.pult.podava}
+      <div class="platba">
+        {#if podava?.sposob === 'hotovost'}
+          <h2>{t.pult.naPulte}</h2>
+          <div class="napulte">{#each kusyPo(podava.podane) as [n, i] (`${n}-${i}`)}<Nominal {n} />{/each}</div>
+          <p>{t.pult.spocitaj}</p>
+        {:else if podava}
+          <h2>{'hodnota' in podava ? t.pult.poukaz(eur(podava.hodnota)) : podava.sposob === 'karta' ? t.pult.kartou : t.pult.qr}</h2>
+        {:else}
+          <h2>{t.pult.viacNeda}</h2>
+          <p>{t.pult.viacNedaVeta}</p>
+        {/if}
       </div>
     {:else if stav === 'medzisucet'}
       <div class="platba">
@@ -174,10 +217,12 @@
         <h2>{t.platba.vydavok} <b>{eur(s.p.nakup.vydavok)}</b></h2>
         <Peniaze bind:vRuke={vydane} zasuvka={s.p.zasuvka} popisRuky={t.platba.vRuke} />
         <Klaves farba="zelena" velky vypnuty={hodnotaHotovosti(vydane) === 0} stlac={() => urob({ co: 'vydavok', vydane })}>{t.platba.daj}</Klaves>
+        {#if s.drobne}<Klaves stlac={() => s.pytajDrobne()}>{t.platba.drobne}</Klaves>{/if}
       </div>
     {:else if stav === 'hotovo'}
       <div class="otazka">
         <p class="suma">{eur(s.sucet.spolu + s.p.nakup.platby.reduce((n, x) => n + x.zaokruhlenie, 0))}</p>
+        {#if s.p.papier < 1}<Klaves farba="jantar" velky stlac={() => urob({ co: 'papier' })}>{t.hlavicka.papierNovy}</Klaves>{/if}
         <Klaves farba="zelena" velky stlac={vydajDoklad}>{k.vydat}</Klaves>
       </div>
     {:else if stav === 'zamknuta'}
@@ -195,7 +240,7 @@
         <span class="krat">{s.nasobok === undefined ? '' : `${s.nasobok} ×`}</span><span class="cislo">{displej}</span>
       {/if}
     </div>
-    <div class="funkcie">
+    <div class="funkcie" class:kratke={stav !== 'nakup'}>
       <Klaves farba="cervena" vypnuty={!da('storno_poslednej')} stlac={() => urob({ co: 'storno_poslednej' })}>{k.stornoPoslednej}</Klaves>
       <Klaves farba="cervena" vypnuty={!da('storno_polozky')} stlac={stornoRiadka}>{k.stornoRiadka}</Klaves>
       <Klaves farba="cervena" vypnuty={!da('storno_nakupu')} stlac={() => urob({ co: 'storno_nakupu' })}>{k.stornoNakupu}</Klaves>
@@ -383,6 +428,28 @@
     font-weight: 720;
     font-variant-numeric: tabular-nums;
   }
+  .napulte {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5em;
+    padding: 1em;
+    border-radius: 0.6em;
+    background: #3a2f22;
+    font-size: 1.25em;
+  }
+  .preukaz {
+    display: grid;
+    gap: 0.2em;
+    padding: 1em;
+    border-radius: 0.8em;
+    background: linear-gradient(120deg, #cfe3ef, #e9dfd0);
+    color: #17201c;
+  }
+  .preukaz b {
+    font-size: 1.7em;
+    font-variant-numeric: tabular-nums;
+  }
   .qr {
     width: min(60%, 14em);
     margin: 0 auto;
@@ -435,10 +502,28 @@
       animation: none;
     }
   }
+  /* Pult nad pokladnicou zoberie výšku, preto sú klávesy nižšie a funkčné sú v troch radoch. */
+  @media (min-width: 760px) {
+    .s-pultom .funkcie {
+      flex: none;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-auto-rows: 2.9em;
+      font-size: 0.76em;
+    }
+    .s-pultom .kratke {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .s-pultom .pravy > :global(.blok) {
+      flex: 1;
+      grid-auto-rows: minmax(0, 1fr);
+      min-height: 0;
+      --vyska-klavesu: 0;
+    }
+  }
   /* Telefón na výšku: hore položky, dole buď klávesy, alebo tovar. */
   @media (max-width: 759px) {
     .pokladna {
-      grid-template-rows: minmax(8.5em, 1fr) auto auto;
+      grid-template-rows: minmax(7em, 1fr) auto auto;
       grid-template-columns: minmax(0, 1fr);
     }
     .stred {
@@ -460,11 +545,27 @@
     .platba p {
       display: none;
     }
+    /* V úlohe treba prijatú sumu napísať, preto klávesy ostanú. */
+    .s-pultom:has(.napulte) .pravy :global(.blok) {
+      display: grid;
+    }
     .funkcie {
       flex: none;
-      grid-auto-rows: minmax(2.9em, auto);
-      max-height: 9.5em;
-      overflow-y: auto;
+      grid-template-rows: repeat(3, 2.9em);
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: 31%;
+      overflow-x: auto;
+      overscroll-behavior: contain;
+    }
+    .s-pultom .funkcie {
+      grid-template-rows: repeat(2, 2.7em);
+    }
+    .s-pultom .pravy > :global(.blok) {
+      --vyska-klavesu: 1.85em;
+    }
+    .s-pultom .lavy {
+      min-height: 7em;
     }
     .prepinac {
       display: grid;
