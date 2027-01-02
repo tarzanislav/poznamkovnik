@@ -8,8 +8,6 @@ import pathlib
 import sys
 import zipfile
 
-from playwright.sync_api import sync_playwright
-
 MUZ = "the same man of about 35, light skin, short brown hair, friendly calm face, seen STRICTLY from the front and perfectly symmetrical, from the top of the head to the waist, arms hanging down at his sides, plain"
 HARKY = {
     121: ("osoby-a-kosela", 3, [
@@ -156,6 +154,8 @@ LIST OF IMAGES
 
 
 def main() -> None:
+    from playwright.sync_api import sync_playwright
+
     ukazky, kam = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
     with sync_playwright() as p, zipfile.ZipFile(kam, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("START.txt", START)

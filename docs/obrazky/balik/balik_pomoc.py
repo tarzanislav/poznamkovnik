@@ -9,8 +9,6 @@ import pathlib
 import sys
 import zipfile
 
-from playwright.sync_api import sync_playwright
-
 LUDIA = """THE PEOPLE (always the same four, in every picture of the whole set)
 - THE HELPER: a woman of about 35, medium brown skin, black hair tied in a short ponytail, plain ORANGE long-sleeved sweater with the sleeves pushed a little up, dark green trousers, dark shoes. Calm and concentrated.
 - THE PATIENT: a man of about 45, light skin, short brown hair, no beard, no glasses, plain BLUE long-sleeved sweater, navy trousers, dark shoes.
@@ -195,6 +193,8 @@ LIST OF IMAGES
 
 
 def main() -> None:
+    from playwright.sync_api import sync_playwright
+
     ukazky, nacrty, kam = pathlib.Path(sys.argv[1]), json.loads(pathlib.Path(sys.argv[2]).read_text()), pathlib.Path(sys.argv[3])
     with sync_playwright() as p, zipfile.ZipFile(kam, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("START.txt", START)

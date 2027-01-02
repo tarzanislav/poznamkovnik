@@ -3,7 +3,7 @@
  "kedyNadpis": "Kdy volat hned",
  "upozornenie": "Toto nenahrazuje kurz první pomoci ani pokyny operátora.",
  "zahranicie": "155 platí v Česku a na Slovensku. Jinde v Evropské unii volej 112.",
- "podla": "Postupy se řídí doporučeními Evropské resuscitační rady (European Resuscitation Council, ERC) z roku 2025. Co v nich není, doplňují Slovenský Červený kříž, záchranná služba, Světová zdravotnická organizace a britská NHS. Aplikaci nevydala ani neschválila žádná z těchto organizací.",
+ "podla": "Postupy se řídí doporučeními Evropské resuscitační rady (European Resuscitation Council, ERC) z roku 2025. Co v nich není, doplňují Slovenský Červený kříž, záchranná služba, Světová zdravotnická organizace, britská NHS a lékařská příručka Merck Manual. Aplikaci nevydala ani neschválila žádná z těchto organizací.",
  "povedz": [
   {
    "id": "kde",
@@ -57,13 +57,13 @@
     {
      "id": "volaj",
      "text": "Nereaguje? Hned zavolej 155 nebo 112 a dej hovor nahlas.",
-     "pozn": "Nejsi sám? Jeden ať volá a druhý ať přinese defibrilátor (AED)."
+     "pozn": "Nejsi sám? Jeden ať volá a druhý ať přinese defibrilátor (AED). Má křeče? Jakmile přestanou, hned zkontroluj dech."
     },
     {
      "id": "dych",
      "text": "Zakloň mu hlavu, nadzvedni bradu a nejvýš 10 sekund sleduj, jestli normálně dýchá.",
-     "pozor": "Lapání po dechu ani chrčení s přestávkami není normální dýchání.",
-     "pozn": "Dívej se na hrudník, poslouchej a vnímej dech na tváři. Kojenci hlavu nezakláněj, jen mu nadzvedni bradu.",
+     "pozor": "Lapání po dechu, chrčení s přestávkami ani pomalé namáhavé dýchání není normální.",
+     "pozn": "Dívej se na hrudník, poslouchej a vnímej dech na tváři. Kojenci hlavu narovnej, nezakláněj ji a nadzvedni bradu.",
      "volby": [
       "Nedýchá normálně nebo nevím",
       "Dýchá normálně"
@@ -79,6 +79,7 @@
     {
      "id": "kto",
      "text": "Komu pomáháš?",
+     "pozor": "Nikdo ještě nevolal? Zavolej 155 nebo 112, dej hovor nahlas a pokračuj.",
      "volby": [
       "Dospělému",
       "Dítěti od 1 roku",
@@ -122,7 +123,7 @@
     {
      "id": "stlac",
      "text": "Stlačuj silně, do hloubky 5 až 6 centimetrů.",
-     "pozn": "Po každém stlačení nech hrudník vrátit se a neopírej se o něj."
+     "pozn": "Po každém stlačení hrudník úplně uvolni a neopírej se o něj."
     },
     {
      "id": "rytmus",
@@ -139,7 +140,7 @@
     {
      "id": "vdychy",
      "text": "Zakloň mu hlavu, stiskni nos, ústy mu zakryj ústa a dej mu 5 vdechů.",
-     "pozn": "Každý trvá asi sekundu, jen než se hrudník zvedne. Neumíš to? Začni rovnou stlačovat."
+     "pozn": "Každý trvá asi sekundu, jen než se hrudník zvedne. Nezvedá se? Uprav mu hlavu. Neumíš to? Začni rovnou stlačovat."
     },
     {
      "id": "ruky",
@@ -149,7 +150,7 @@
     {
      "id": "stlac",
      "text": "Stlačuj alespoň do třetiny hloubky hrudníku, nejvýš 6 centimetrů.",
-     "pozn": "Po každém stlačení nech hrudník vrátit se."
+     "pozn": "Po každém stlačení hrudník úplně uvolni."
     },
     {
      "id": "rytmus",
@@ -166,12 +167,13 @@
     {
      "id": "vdychy",
      "text": "Ústy mu zakryj ústa i nos a dej mu 5 jemných vdechů.",
-     "pozn": "Hlavičku nezakláněj, jen nadzvedni bradu. Každý trvá asi sekundu, než se hrudník zvedne. Neumíš to? Začni rovnou stlačovat."
+     "pozor": "Nikdo ještě nevolal? Zavolej 155 nebo 112, dej hovor nahlas a pokračuj.",
+     "pozn": "Hlavičku narovnej, nezakláněj ji a nadzvedni bradu. Každý trvá asi sekundu, než se hrudník zvedne. Neumíš to? Začni rovnou stlačovat."
     },
     {
      "id": "palce",
      "text": "Obejmi mu hrudník rukama a oběma palci stlačuj dolní polovinu hrudní kosti.",
-     "pozn": "Alespoň do třetiny hloubky hrudníku. Po každém stlačení ho nech vrátit se."
+     "pozn": "Alespoň do třetiny hloubky hrudníku. Po každém stlačení ho úplně uvolni."
     },
     {
      "id": "rytmus",
@@ -198,7 +200,8 @@
     {
      "id": "dokedy",
      "text": "Nepřestávej, dokud tě nevystřídají záchranáři nebo dokud nezačne normálně dýchat.",
-     "pozn": "Jestli je vás víc, střídejte se. Přestat můžeš, i když už nemůžeš nebo ti hrozí nebezpečí."
+     "pozn": "Jestli je vás víc, střídejte se. Přestat můžeš i tehdy, když ti dojdou síly nebo ti hrozí nebezpečí.",
+     "odbocka": "Dýchá normálně"
     }
    ]
   },
@@ -228,7 +231,7 @@
     {
      "id": "brucho",
      "text": "Nepomohlo? Obejmi ho zezadu, pěst dej mezi pupek a hrudní kost a nejvýš 5krát prudce stlač dovnitř a nahoru.",
-     "pozor": "Je těhotná nebo se nedá obejmout? Nestlačuj břicho, ale střed hrudní kosti.",
+     "pozor": "Je těhotná nebo se nedá obejmout? Nestlačuj břicho, ale dolní polovinu hrudní kosti.",
      "pozn": "Druhou rukou si pěst chyť. U dítěte použij menší sílu."
     },
     {
@@ -332,17 +335,18 @@
     },
     {
      "id": "skrtidlo",
-     "text": "Máš škrtidlo a umíš ho použít? Dej ho 5 až 7 cm nad ránu, ne na kloub, a utahuj, dokud krev nepřestane téct.",
+     "text": "Máš škrtidlo a umíš ho použít? Dej ho 5 až 7 cm nad ránu směrem k trupu, ne na kloub, a utahuj, dokud krev nepřestane téct.",
      "pozn": "Zapiš čas a už ho nepovoluj. Nemáš ho nebo si nejsi jistý? Tlač dál a hned to řekni operátorovi."
     },
     {
      "id": "obvaz",
      "text": "Ránu pevně obvaž tlakovým obvazem.",
-     "pozn": "Začala znovu silně krvácet? Hned na ni zase tlač rukou."
+     "pozn": "Znovu silně krvácí? Hned tlač rukou a na ruce nebo noze dej škrtidlo nad ránu."
     },
     {
      "id": "teplo",
      "text": "Přikryj ho, uklidňuj a sleduj, jestli reaguje a dýchá. Nedávej mu jíst ani pít.",
+     "pozor": "Tlačíš ještě na ránu? Nepřestávej. Přikrýt ho může někdo jiný.",
      "pozn": "Když se zhorší, řekni to operátorovi nebo zavolej znovu."
     }
    ]
@@ -366,7 +370,7 @@
    "kroky": [
     {
      "id": "nechaj",
-     "text": "Jde přes ránu vzduch? Volej 155 nebo 112 a ránu nezakrývej ani neobvazuj.",
+     "text": "Volej 155 nebo 112. Jde přes ránu vzduch? Nech ji odkrytou a neobvazuj ji.",
      "pozn": "Když krvácí, tlač jen na krvácející okraj. Když přes ni vzduch nejde, tlač na ni jako na každou jinou."
     }
    ]
@@ -384,7 +388,8 @@
     {
      "id": "dych",
      "text": "Je venku z vody? Oslov ho a nejvýš 10 sekund sleduj, jestli normálně dýchá.",
-     "pozor": "Lapání po dechu není normální dýchání. Když nevíš, začni oživovat.",
+     "pozor": "Lapání po dechu ani pomalé namáhavé dýchání není normální. Když nevíš, začni oživovat.",
+     "pozn": "Nereaguje? Zakloň mu hlavu a nadzvedni bradu. Kojenci hlavu nezakláněj, jen nadzvedni bradu.",
      "volby": [
       "Nedýchá normálně nebo nevím",
       "Dýchá normálně"
@@ -416,7 +421,7 @@
     {
      "id": "chlad",
      "text": "Popálené místo hned dej pod tekoucí studenou vodu alespoň na 20 minut.",
-     "pozn": "Chlaď jen popálené místo. Zbytek těla drž v teple, hlavně u dětí."
+     "pozn": "Prsteny, hodinky a volné oblečení sundej hned. Chlaď jen popálené místo, zbytek těla drž v teple, hlavně u dětí."
     },
     {
      "id": "prstene",
@@ -554,7 +559,8 @@
     {
      "id": "voda",
      "text": "Ať pije po malých doušcích, jestli bez potíží polyká.",
-     "pozn": "Není mu lépe ani po 30 minutách nebo začne být zmatený? Volej 155 nebo 112."
+     "pozn": "Není mu lépe ani po 30 minutách nebo začne být zmatený? Volej 155 nebo 112.",
+     "odbocka": "Je zmatený"
     }
    ]
   },
@@ -587,7 +593,7 @@
     },
     {
      "id": "stlac",
-     "text": "Stiskni mu obě měkká křídla nosu těsně pod kostí a drž je 10 minut bez povolení.",
+     "text": "Stiskni mu obě měkká křídla nosu těsně pod kostí, drž 10 minut a nepovoluj.",
      "pozn": "Nedívej se mezitím, jestli to už přestalo."
     },
     {
@@ -618,7 +624,7 @@
     },
     {
      "id": "uraz",
-     "text": "Mohl se zranit, například při pádu nebo nehodě?",
+     "text": "Mohl se vážně zranit, například při nehodě nebo pádu z výšky?",
      "volby": [
       "Ano",
       "Ne"
@@ -665,7 +671,7 @@
    "kroky": [
     {
      "id": "nehyb",
-     "text": "Neotáčej ho. Hýbej s ním, jen když mu tu hrozí nebezpečí nebo nemůže dýchat.",
+     "text": "Neotáčej ho. Hýbej s ním, jen když mu tu hrozí nebezpečí, zvrací nebo nemůže dýchat.",
      "pozn": "Jemně mu nadzvedni bradu, aby měl volné dýchací cesty, a řiď se operátorem."
     },
     {
@@ -685,7 +691,7 @@
     "40 až 60krát za minutu",
     "200krát za minutu"
    ],
-   "preco": "Jsou to skoro dvě stlačení za sekundu. Po každém nech hrudník vrátit se."
+   "preco": "Jsou to skoro dvě stlačení za sekundu. Po každém hrudník úplně uvolni."
   },
   {
    "id": "pomer",

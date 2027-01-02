@@ -3,7 +3,7 @@
  "kedyNadpis": "Wann sofort anrufen",
  "upozornenie": "Das ersetzt keinen Erste-Hilfe-Kurs und keine Anweisungen der Leitstelle.",
  "zahranicie": "112 gilt überall in der Europäischen Union. Außerhalb ruf die örtliche Notrufnummer an.",
- "podla": "Die Schritte folgen den Leitlinien des European Resuscitation Council (ERC) von 2025. Was dort fehlt, ergänzen das Slowakische Rote Kreuz, der slowakische Rettungsdienst, die Weltgesundheitsorganisation und der britische NHS. Keine dieser Organisationen hat die App herausgegeben oder genehmigt.",
+ "podla": "Die Schritte folgen den Leitlinien des European Resuscitation Council (ERC) von 2025. Was dort fehlt, ergänzen das Slowakische Rote Kreuz, der slowakische Rettungsdienst, die Weltgesundheitsorganisation, der britische NHS und das medizinische Handbuch Merck Manual. Keine dieser Organisationen hat die App herausgegeben oder genehmigt.",
  "povedz": [
   {
    "id": "kde",
@@ -57,13 +57,13 @@
     {
      "id": "volaj",
      "text": "Keine Reaktion? Ruf sofort 112 an und stell das Telefon laut.",
-     "pozn": "Nicht allein? Einer ruft an, ein anderer holt einen Defibrillator (AED)."
+     "pozn": "Nicht allein? Einer ruft an, ein anderer holt einen Defibrillator (AED). Ein Krampfanfall? Prüf die Atmung, sobald er aufhört."
     },
     {
      "id": "dych",
      "text": "Neige den Kopf nach hinten, heb das Kinn an und prüfe höchstens 10 Sekunden, ob er normal atmet.",
-     "pozor": "Schnappatmung oder Röcheln mit langen Pausen ist keine normale Atmung.",
-     "pozn": "Schau auf den Brustkorb, hör hin und fühl den Atem an der Wange. Beim Baby den Kopf nicht nach hinten neigen, nur das Kinn anheben.",
+     "pozor": "Schnappatmung, Röcheln mit langen Pausen oder langsames, mühsames Atmen ist nicht normal.",
+     "pozn": "Schau auf den Brustkorb, hör hin und fühl den Atem an der Wange. Beim Baby den Kopf gerade halten, nicht nach hinten neigen, und das Kinn anheben.",
      "volby": [
       "Atmet nicht normal oder ich bin unsicher",
       "Atmet normal"
@@ -79,11 +79,12 @@
     {
      "id": "kto",
      "text": "Wem hilfst du?",
+     "pozor": "Hat noch niemand angerufen? Ruf 112 an, stell laut und mach weiter.",
      "volby": [
       "Einem Erwachsenen",
       "Einem Kind ab 1 Jahr",
       "Einem Baby unter 1 Jahr",
-      "Einem Erwachsenen nach dem Ertrinken"
+      "Einem Erwachsenen nach einem Ertrinkungsunfall"
      ]
     }
    ]
@@ -139,7 +140,7 @@
     {
      "id": "vdychy",
      "text": "Kopf nach hinten, Nase zuhalten, deinen Mund auf seinen und 5 Mal beatmen.",
-     "pozn": "Jedes Mal etwa eine Sekunde, nur bis sich die Brust hebt. Kannst du es nicht? Fang gleich an zu drücken."
+     "pozn": "Jedes Mal etwa eine Sekunde, nur bis sich die Brust hebt. Sie hebt sich nicht? Kopf neu ausrichten. Kannst du es nicht? Fang gleich an zu drücken."
     },
     {
      "id": "ruky",
@@ -166,12 +167,13 @@
     {
      "id": "vdychy",
      "text": "Leg deinen Mund über Mund und Nase des Babys und gib 5 sanfte Beatmungen.",
-     "pozn": "Den Kopf nicht nach hinten neigen, nur das Kinn anheben. Jedes Mal etwa eine Sekunde, bis sich die Brust hebt. Kannst du es nicht? Fang gleich an zu drücken."
+     "pozor": "Hat noch niemand angerufen? Ruf 112 an, stell laut und mach weiter.",
+     "pozn": "Kopf gerade halten, nicht nach hinten neigen, Kinn anheben. Jedes Mal etwa eine Sekunde, bis sich die Brust hebt. Kannst du es nicht? Fang gleich an zu drücken."
     },
     {
      "id": "palce",
      "text": "Umfass den Brustkorb mit beiden Händen und drück mit beiden Daumen auf die untere Hälfte des Brustbeins.",
-     "pozn": "Mindestens ein Drittel der Tiefe des Brustkorbs. Lass ihn nach jedem Drücken zurückkommen."
+     "pozn": "Mindestens ein Drittel der Tiefe des Brustkorbs. Lass ihn nach jedem Drücken ganz zurückkommen."
     },
     {
      "id": "rytmus",
@@ -198,7 +200,8 @@
     {
      "id": "dokedy",
      "text": "Hör nicht auf, bis der Rettungsdienst übernimmt oder er normal zu atmen beginnt.",
-     "pozn": "Seid ihr mehrere, wechselt euch ab. Aufhören darfst du auch, wenn du nicht mehr kannst oder in Gefahr bist."
+     "pozn": "Seid ihr mehrere, wechselt euch ab. Aufhören darfst du auch, wenn du nicht mehr kannst oder in Gefahr bist.",
+     "odbocka": "Atmet normal"
     }
    ]
   },
@@ -228,12 +231,12 @@
     {
      "id": "brucho",
      "text": "Nicht geholfen? Umfass ihn von hinten, leg die Faust zwischen Nabel und Brustbein und zieh höchstens 5 Mal ruckartig nach innen und oben.",
-     "pozor": "Schwanger oder nicht zu umfassen? Drück nicht auf den Bauch, sondern auf die Mitte des Brustbeins.",
+     "pozor": "Schwanger oder nicht zu umfassen? Drück nicht auf den Bauch, sondern auf die untere Hälfte des Brustbeins.",
      "pozn": "Umfass die Faust mit der anderen Hand. Beim Kind mit weniger Kraft."
     },
     {
      "id": "striedaj",
-     "text": "Wechsle höchstens 5 Schläge und höchstens 5 Druckstöße ab, bis er hustet oder atmet.",
+     "text": "Gib abwechselnd höchstens 5 Schläge und höchstens 5 Druckstöße, bis er hustet oder atmet.",
      "pozn": "Greif nie blind mit dem Finger in den Mund. Reagiert er nicht mehr? Fang sofort mit der Wiederbelebung an."
     },
     {
@@ -332,17 +335,18 @@
     },
     {
      "id": "skrtidlo",
-     "text": "Hast du ein Tourniquet und kannst es anlegen? Leg es 5 bis 7 cm über der Wunde an, nicht auf ein Gelenk, und zieh es fest, bis die Blutung aufhört.",
+     "text": "Hast du ein Tourniquet und kannst es anlegen? Leg es 5 bis 7 cm über der Wunde an, zum Rumpf hin, nicht auf ein Gelenk, und zieh es fest, bis die Blutung aufhört.",
      "pozn": "Notier die Zeit und lockere es nicht mehr. Keins da oder unsicher? Drück weiter und sag es sofort der Leitstelle."
     },
     {
      "id": "obvaz",
      "text": "Umwickle die Wunde fest mit einem Druckverband.",
-     "pozn": "Blutet es wieder stark? Drück sofort wieder mit der Hand darauf."
+     "pozn": "Blutet es wieder stark? Drück sofort mit der Hand und leg an Arm oder Bein ein Tourniquet über der Wunde an."
     },
     {
      "id": "teplo",
      "text": "Deck ihn zu, beruhige ihn und achte darauf, ob er reagiert und atmet. Nichts zu essen oder zu trinken geben.",
+     "pozor": "Drückst du noch auf die Wunde? Hör nicht auf. Zudecken kann ihn jemand anderes.",
      "pozn": "Wird es schlimmer, sag es der Leitstelle oder ruf noch einmal an."
     }
    ]
@@ -366,7 +370,7 @@
    "kroky": [
     {
      "id": "nechaj",
-     "text": "Geht Luft durch die Wunde? Ruf 112 an und deck sie nicht ab, auch nicht mit einem Verband.",
+     "text": "Ruf 112 an. Geht Luft durch die Wunde? Lass sie offen und verbinde sie nicht.",
      "pozn": "Blutet sie, drück nur auf den blutenden Rand. Geht keine Luft hindurch, drück darauf wie auf jede andere Wunde."
     }
    ]
@@ -384,7 +388,8 @@
     {
      "id": "dych",
      "text": "Ist er aus dem Wasser? Sprich ihn an und prüfe höchstens 10 Sekunden, ob er normal atmet.",
-     "pozor": "Schnappatmung ist keine normale Atmung. Bist du unsicher, fang mit der Wiederbelebung an.",
+     "pozor": "Schnappatmung oder langsames, mühsames Atmen ist nicht normal. Bist du unsicher, fang mit der Wiederbelebung an.",
+     "pozn": "Keine Reaktion? Neige den Kopf nach hinten und heb das Kinn an. Beim Baby nur das Kinn anheben.",
      "volby": [
       "Atmet nicht normal oder ich bin unsicher",
       "Atmet normal"
@@ -416,7 +421,7 @@
     {
      "id": "chlad",
      "text": "Halte die Stelle sofort mindestens 20 Minuten unter fließendes kaltes Wasser.",
-     "pozn": "Kühl nur die verbrannte Stelle. Halte den übrigen Körper warm, vor allem bei Kindern."
+     "pozn": "Nimm Ringe, Uhr und lose Kleidung gleich ab. Kühl nur die verbrannte Stelle und halte den übrigen Körper warm, vor allem bei Kindern."
     },
     {
      "id": "prstene",
@@ -554,7 +559,8 @@
     {
      "id": "voda",
      "text": "Er soll in kleinen Schlucken trinken, wenn er ohne Mühe schlucken kann.",
-     "pozn": "Nach 30 Minuten nicht besser oder wird er verwirrt? Ruf 112 an."
+     "pozn": "Nach 30 Minuten nicht besser oder wird er verwirrt? Ruf 112 an.",
+     "odbocka": "Er ist verwirrt"
     }
    ]
   },
@@ -618,7 +624,7 @@
     },
     {
      "id": "uraz",
-     "text": "Kann er verletzt sein, zum Beispiel nach einem Sturz oder Unfall?",
+     "text": "Kann er schwer verletzt sein, zum Beispiel nach einem Unfall oder Sturz aus der Höhe?",
      "volby": [
       "Ja",
       "Nein"
@@ -639,7 +645,7 @@
     },
     {
      "id": "koleno",
-     "text": "Winkle das hintere Bein am Knie an. Der Fuß bleibt am Boden."
+     "text": "Winkle das von dir entfernte Bein am Knie an. Der Fuß bleibt am Boden."
     },
     {
      "id": "otoc",
@@ -665,7 +671,7 @@
    "kroky": [
     {
      "id": "nehyb",
-     "text": "Dreh ihn nicht. Beweg ihn nur, wenn er hier in Gefahr ist oder nicht atmen kann.",
+     "text": "Dreh ihn nicht. Beweg ihn nur, wenn er hier in Gefahr ist, sich erbricht oder nicht atmen kann.",
      "pozn": "Heb das Kinn sanft an, damit die Atemwege frei bleiben, und folge der Leitstelle."
     },
     {

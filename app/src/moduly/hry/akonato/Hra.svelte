@@ -6,6 +6,7 @@
   import { konfety } from '../iskry'
   import IkonaHry from '../IkonaHry.svelte'
   import Krokovanie from '../kroky/Krokovanie.svelte'
+  import Malba from '../kroky/Malba.svelte'
   import Minutka from '../kroky/Minutka.svelte'
   import Tvary from '../kroky/Tvary.svelte'
   import { Obsah } from '../objavy/obsah.svelte'
@@ -16,6 +17,7 @@
   import { pripravZvuky, zahraj, zahrajSilno } from '../zvuky.svelte'
   import { SIROKY, UZKY } from './kravata'
   import { KRESBY, najde, RADY } from './kresby'
+  import { malba, malbyRady } from './obrazky'
 
   interface Texty {
     readonly skupiny: readonly { readonly id: string; readonly nazov: string }[]
@@ -37,6 +39,7 @@
     zahraj('vyber')
     krok = 0
     otvorena = id
+    void pripravObrazky(malbyRady(id))
   }
   function viem(id: string) {
     if (!zbierka.objav('akonato', id)) return
@@ -49,6 +52,8 @@
   const vies = $derived(RADY.filter((r) => zbierka.ma('akonato', r.id)).length)
 </script>
 
+{#snippet obrazokKroku()}{@const m = malba(otvorena!, krok)}{#if m}{#key krok}<Malba {...m} />{/key}{/if}{/snippet}
+
 {#await slub}
   <Obrazovka id="akonato"><span></span></Obrazovka>
 {:then}
@@ -58,7 +63,7 @@
   {#if text && rada}
     <Obrazovka id="akonato" nazov={text.nazov} spat={domov} pevna>
       {#key rada.id}
-        <Krokovanie spolu={text.kroky.length} bind:krok text={text.kroky[krok]!.text} pozn={text.kroky[krok]!.pozn} tvary={KRESBY[rada.id]![krok]!(text.vzor)} odtien={rada.odtien} zrkadlovo={rada.naSebe === true && inak} koniec={domov}>
+        <Krokovanie spolu={text.kroky.length} bind:krok text={text.kroky[krok]!.text} pozn={text.kroky[krok]!.pozn} tvary={KRESBY[rada.id]![krok]!(text.vzor)} odtien={rada.odtien} scena={malba(rada.id, krok) ? obrazokKroku : undefined} zrkadlovo={rada.naSebe === true && inak} koniec={domov}>
           {#snippet pod()}
             {#if rada.caka?.[0] === krok}<Minutka minut={rada.caka[1]} id={rada.id} />{/if}
             {#if krok === text.kroky.length - 1}

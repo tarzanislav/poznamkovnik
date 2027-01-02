@@ -11,6 +11,7 @@ interface Subor { situacie: Situacia[]; kviz: { id: string; moznosti: string[] }
 const citaj = (s: string) => JSON.parse(readFileSync(join(import.meta.dirname, `../../obsah/objavy/obj-${s}.json`), 'utf8')) as unknown
 const obsah = (j: string) => citaj(`prvapomoc-${j}`) as Subor
 const kroky = (j: string) => obsah(j).situacie.flatMap((s) => s.kroky.map((k) => ({ ...k, id: `${s.id}-${k.id}`, vsetko: `${k.pozor ?? ''} ${k.text} ${k.pozn ?? ''}` })))
+const najdiKrok = (j: string, id: string) => kroky(j).find((k) => k.id === id)!
 const sk = obsah('sk')
 const podla = new Map(sk.situacie.map((s) => [s.id, s]))
 
@@ -94,8 +95,11 @@ describe('vetvenie postupov', () => {
     expect(VOLBY['nereaguje-dych']![0]).toBe('vek')
     for (const c of [...VOLBY['vek-kto']!, ...VOLBY['vekvoda-kto']!]) expect(c).toMatch(/^kpr/)
     for (const zaciatok of ['vek-kto', 'kpr-ruky', 'kprdieta-vdychy', 'kprdojca-vdychy']) {
-      for (const k of dosah(zaciatok)) expect(k, zaciatok).toMatch(/^(vek|kpr|kprdieta|kprdojca|aed)-/)
+      for (const k of dosah(zaciatok, (x) => x === 'stabilizovana-uraz')) expect(k, zaciatok).toMatch(/^(vek|kpr|kprdieta|kprdojca|aed)-/)
     }
+    // Jediná cesta von je, keď po oživovaní začne normálne dýchať, a aj tá ide cez otázku na úraz.
+    expect(kroky('sk').map((k) => k.id).filter((k) => OZIVUJE.slice(1).includes(k.split('-')[0]!) && kam(k, 'dusenie').some((x) => x.startsWith('stabilizovana')))).toEqual(['aed-dokedy'])
+    for (const j of JAZYKY) expect(najdiKrok(j, 'aed-dokedy').odbocka).toBe(najdiKrok(j, 'nereaguje-dych').volby![1])
   })
   it('na oživovanie sa dá prejsť z každého kroku každého postupu jedným ťuknutím', () => {
     for (const s of sk.situacie) if (!OZIVUJE.includes(s.id)) expect(['vek', 'kprdojca', 'nereaguje:volaj'], s.id).toContain(akNereaguje(s.id))
@@ -105,7 +109,7 @@ describe('vetvenie postupov', () => {
   })
   it('po možnom úraze sa človek neotáča', () => {
     expect(VOLBY['stabilizovana-uraz']).toEqual(['uraz', 'stabilizovana:nohy'])
-    for (const k of dosah('uraz-nehyb')) expect(k).not.toMatch(/^stabilizovana-/)
+    for (const k of dosah('uraz-nehyb', (x) => x === 'stabilizovana-uraz')) expect(k).not.toMatch(/^stabilizovana-/)
     // Z každého iného postupu sa k otáčaniu ide len cez otázku na úraz.
     for (const ciel of [...Object.values(VOLBY).flat(), ...Object.values(ODBOCKY), ...Object.values(DALEJ)]) if (ciel.startsWith('stabilizovana') && ciel !== 'stabilizovana:nohy') expect(ciel).toBe('stabilizovana:uraz')
   })
@@ -115,6 +119,12 @@ describe('vetvenie postupov', () => {
     expect(VOLBY['topenie-dych']![0]).toBe('vekvoda')
     expect(VOLBY['vekvoda-kto']).toEqual(['kpr:topenie', 'kprdieta', 'kprdojca'])
     for (const k of dosah('dojca-kasli', (x) => x.startsWith('vek-') || x.startsWith('nereaguje-') || x.startsWith('kasle-'))) expect(k).not.toBe('dusenie-brucho')
+  })
+  it('kto neprišiel cez „Nereaguje“, dostane pokyn zavolať; kto tlačí na ranu, neprestáva', () => {
+    for (const j of JAZYKY) {
+      for (const k of ['vek-kto', 'kprdojca-vdychy', 'hrudrana-nechaj']) expect(`${najdiKrok(j, k).pozor ?? ''}${najdiKrok(j, k).text}`, `${j} ${k}`).toMatch(/112/)
+      expect(najdiKrok(j, 'krvacanie-teplo').pozor, j).toBeDefined()
+    }
   })
   it('škrtidlo je hneď po neúspešnom tlaku, bez obväzu a bez minútky', () => {
     expect(VOLBY['krvacanie-drz']![1]).toBe('krvacanie:skrtidlo')

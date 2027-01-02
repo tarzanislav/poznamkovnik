@@ -88,7 +88,8 @@ export const CASTI: readonly Cast[] = [
   { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 1140 },
   // 36 obrázkov rastlín a 12 ozdôb Záhradky po 256 bodov má 485 kB; na telefóne sú až 200 bodov široké. Človek stiahne len tie,
   // ktoré v jeho záhrade práve sú.
-  { nazov: 'obrázky hier', patri: (s) => OBRAZOK_HRY.test(s), strop: 4250 },
+  // Maľované kroky prvej pomoci (64 obrázkov) a praktických rád (60) pridali asi 4 MB; kto ich neotvorí, nič z nich nestiahne.
+  { nazov: 'obrázky hier', patri: (s) => OBRAZOK_HRY.test(s), strop: 8600 },
   { nazov: 'jadro dokumentov (WebAssembly)', patri: (s) => s.endsWith('.wasm'), strop: 1050 },
   { nazov: 'písmo', patri: (s) => s.endsWith('.woff2'), strop: 140 },
   // Z obrázkov počasia (250 kB) sa sťahujú len tie, ktoré sú práve v predpovedi, a len tomu, kto si počasie zapol.

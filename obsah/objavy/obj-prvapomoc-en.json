@@ -3,7 +3,7 @@
  "kedyNadpis": "When to call at once",
  "upozornenie": "This does not replace a first aid course or the operator’s instructions.",
  "zahranicie": "112 works everywhere in the European Union. Outside it, call the local emergency number.",
- "podla": "The steps follow the 2025 guidelines of the European Resuscitation Council (ERC). What they do not cover comes from the Slovak Red Cross, the Slovak ambulance service, the World Health Organization and the British NHS. None of these organisations published or approved this app.",
+ "podla": "The steps follow the 2025 guidelines of the European Resuscitation Council (ERC). What they do not cover comes from the Slovak Red Cross, the Slovak ambulance service, the World Health Organization, the British NHS and the Merck Manual. None of these organisations published or approved this app.",
  "povedz": [
   {
    "id": "kde",
@@ -57,13 +57,13 @@
     {
      "id": "volaj",
      "text": "No response? Call 112 at once and put the phone on speaker.",
-     "pozn": "Not alone? One person calls, another fetches a defibrillator (AED)."
+     "pozn": "Not alone? One person calls, another fetches a defibrillator (AED). A seizure? Check breathing as soon as it stops."
     },
     {
      "id": "dych",
      "text": "Tilt the head back, lift the chin and check for normal breathing for no more than 10 seconds.",
-     "pozor": "Gasping, or snoring with long gaps, is not normal breathing.",
-     "pozn": "Watch the chest, listen and feel for breath on your cheek. Do not tilt a baby’s head back, only lift the chin.",
+     "pozor": "Gasping, snoring with long gaps or slow, laboured breathing is not normal.",
+     "pozn": "Watch the chest, listen and feel for breath on your cheek. Keep a baby’s head straight, not tilted back, and lift the chin.",
      "volby": [
       "Not breathing normally, or I’m not sure",
       "Breathing normally"
@@ -79,6 +79,7 @@
     {
      "id": "kto",
      "text": "Who are you helping?",
+     "pozor": "Nobody has called yet? Call 112, put it on speaker and carry on.",
      "volby": [
       "An adult",
       "A child aged 1 or over",
@@ -139,7 +140,7 @@
     {
      "id": "vdychy",
      "text": "Tilt the head back, pinch the nose, cover their mouth with yours and give 5 breaths.",
-     "pozn": "Each takes about a second, just until the chest rises. Don’t know how? Go straight to compressions."
+     "pozn": "Each takes about a second, just until the chest rises. It doesn’t? Adjust the head. Don’t know how? Go straight to compressions."
     },
     {
      "id": "ruky",
@@ -166,12 +167,13 @@
     {
      "id": "vdychy",
      "text": "Cover the baby’s mouth and nose with your mouth and give 5 gentle breaths.",
-     "pozn": "Do not tilt the head back, only lift the chin. Each takes about a second, until the chest rises. Don’t know how? Go straight to compressions."
+     "pozor": "Nobody has called yet? Call 112, put it on speaker and carry on.",
+     "pozn": "Keep the head straight, not tilted back, and lift the chin. Each takes about a second, until the chest rises. Don’t know how? Go straight to compressions."
     },
     {
      "id": "palce",
      "text": "Put both hands around the chest and press the lower half of the breastbone with your two thumbs.",
-     "pozn": "At least a third of the depth of the chest. Let it come back up after each push."
+     "pozn": "At least a third of the depth of the chest. After each push, let it come all the way back up."
     },
     {
      "id": "rytmus",
@@ -198,7 +200,8 @@
     {
      "id": "dokedy",
      "text": "Don’t stop until the ambulance crew takes over or they start breathing normally.",
-     "pozn": "If there are more of you, take turns. You may also stop if you can’t go on or you are in danger."
+     "pozn": "If there are more of you, take turns. You may also stop if you can’t go on or you are in danger.",
+     "odbocka": "Breathing normally"
     }
    ]
   },
@@ -227,8 +230,8 @@
     },
     {
      "id": "brucho",
-     "text": "Still choking? Put your arms around them from behind, place your fist between the navel and the breastbone and pull sharply in and up, up to 5 times.",
-     "pozor": "Pregnant, or too big to reach around? Press the middle of the breastbone, not the belly.",
+     "text": "Still choking? Put your arms around them from behind, place your fist between the navel and the breastbone and pull sharply inwards and upwards, no more than 5 times.",
+     "pozor": "Pregnant, or too big to reach around? Press the lower half of the breastbone, not the belly.",
      "pozn": "Hold your fist with your other hand. Use less force on a child."
     },
     {
@@ -332,17 +335,18 @@
     },
     {
      "id": "skrtidlo",
-     "text": "Do you have a tourniquet and know how to use it? Put it 5 to 7 cm above the wound, not on a joint, and tighten it until the bleeding stops.",
+     "text": "Do you have a tourniquet and know how to use it? Put it 5 to 7 cm above the wound, on the side nearer the body, not on a joint, and tighten it until the bleeding stops.",
      "pozn": "Write down the time and don’t loosen it. No tourniquet, or not sure? Keep pressing and tell the operator at once."
     },
     {
      "id": "obvaz",
      "text": "Wrap the wound tightly with a pressure bandage.",
-     "pozn": "Bleeding heavily again? Press on it with your hand at once."
+     "pozn": "Bleeding heavily again? Press with your hand at once and, on an arm or leg, put a tourniquet above the wound."
     },
     {
      "id": "teplo",
      "text": "Cover them, keep them calm and watch that they respond and breathe. Nothing to eat or drink.",
+     "pozor": "Still pressing on the wound? Don’t stop. Someone else can cover them.",
      "pozn": "If they get worse, tell the operator or call again."
     }
    ]
@@ -366,7 +370,7 @@
    "kroky": [
     {
      "id": "nechaj",
-     "text": "Is air going through the wound? Call 112 and do not cover or bandage it.",
+     "text": "Call 112. Is air going through the wound? Leave it uncovered and don’t bandage it.",
      "pozn": "If it bleeds, press only on the bleeding edge. If no air passes through, press on it like any other wound."
     }
    ]
@@ -384,7 +388,8 @@
     {
      "id": "dych",
      "text": "Are they out of the water? Talk to them and check for normal breathing for no more than 10 seconds.",
-     "pozor": "Gasping is not normal breathing. If you’re not sure, start CPR.",
+     "pozor": "Gasping or slow, laboured breathing is not normal. If you’re not sure, start CPR.",
+     "pozn": "No response? Tilt the head back and lift the chin. Don’t tilt a baby’s head back, only lift the chin.",
      "volby": [
       "Not breathing normally, or I’m not sure",
       "Breathing normally"
@@ -416,7 +421,7 @@
     {
      "id": "chlad",
      "text": "Put the burn under cold running water at once, for at least 20 minutes.",
-     "pozn": "Cool only the burn. Keep the rest of the body warm, especially with children."
+     "pozn": "Take off rings, watches and loose clothing right away. Cool only the burn and keep the rest of the body warm, especially with children."
     },
     {
      "id": "prstene",
@@ -529,7 +534,7 @@
     {
      "id": "volaj",
      "text": "Call 112 if they fainted during exercise or while lying down, hurt themselves, faint again or haven’t fully recovered.",
-     "pozn": "Call also for chest pain, a pounding heart, trouble breathing, odd speech or a weak arm or leg. Otherwise, a doctor should see them."
+     "pozn": "Also call for chest pain, a pounding heart, trouble breathing, odd speech or a weak arm or leg. Otherwise, a doctor should see them."
     }
    ]
   },
@@ -554,7 +559,8 @@
     {
      "id": "voda",
      "text": "Let them drink in small sips, if they can swallow without trouble.",
-     "pozn": "Still no better after 30 minutes, or getting confused? Call 112."
+     "pozn": "Still no better after 30 minutes, or getting confused? Call 112.",
+     "odbocka": "Getting confused"
     }
    ]
   },
@@ -618,7 +624,7 @@
     },
     {
      "id": "uraz",
-     "text": "Could they be injured, for example after a fall or an accident?",
+     "text": "Could they be badly injured, for example in an accident or a fall from a height?",
      "volby": [
       "Yes",
       "No"
@@ -665,7 +671,7 @@
    "kroky": [
     {
      "id": "nehyb",
-     "text": "Don’t turn them. Move them only if they are in danger here or can’t breathe.",
+     "text": "Don’t turn them. Move them only if they are in danger here, are being sick or can’t breathe.",
      "pozn": "Gently lift the chin to keep the airway open and follow the operator."
     },
     {

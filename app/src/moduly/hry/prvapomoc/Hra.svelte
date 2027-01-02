@@ -10,13 +10,16 @@
   import Obrazovka from '../objavy/Obrazovka.svelte'
   import { zbierka } from '../objavy/zbierka.svelte'
   import Krokovanie from '../kroky/Krokovanie.svelte'
+  import Malba from '../kroky/Malba.svelte'
   import Minutka from '../kroky/Minutka.svelte'
   import Tvary from '../kroky/Tvary.svelte'
+  import { pripravObrazky } from '../obrazky'
   import { htxt } from '../texty.svelte'
   import { pripravZvuky, zahraj } from '../zvuky.svelte'
   import { KRESBY, ZNAKY } from './kresby'
   import { akNereaguje, cislaVolania, DALEJ, MINUTY, ODBOCKY, OZIVUJE, rezimPre, type Situacia, SKRYTE, VOLBY } from './logika'
   import Metronom from './Metronom.svelte'
+  import { malba, vsetkyMalby } from './obrazky'
   import { Rytmus } from './rytmus.svelte'
   import Volanie from './Volanie.svelte'
 
@@ -34,6 +37,7 @@
     readonly kviz: readonly Otazka[]
   }
   const obsah = new Obsah<Texty>('prvapomoc')
+  void pripravObrazky(vsetkyMalby())
   let slub = $state(obsah.priprav())
   let zdroje = $state.raw<readonly Zdroj[]>([])
   void nacitajZdroje('prvapomoc').then((z) => (zdroje = z.filter((x) => x.hlavny)), () => {})
@@ -95,6 +99,7 @@
 </script>
 
 {#snippet metronom()}<Metronom {rytmus} />{/snippet}
+{#snippet obrazokKroku()}{@const m = malba(`${kde}-${obsah.teraz.situacie.find((x) => x.id === kde)?.kroky[od + krok]?.id}`, cislo)}{#if m}{#key m.obrazky[0]}<Malba {...m} />{/key}{/if}{/snippet}
 
 {#await slub}
   <Obrazovka id="prvapomoc"><Volanie velke /></Obrazovka>
@@ -107,7 +112,7 @@
     {@const inam = DALEJ[id]}
     <Obrazovka id="prvapomoc" nazov={s.kratko} {spat} pevna>
       {#key `${s.id} ${od} ${cesta.length}`}
-        <Krokovanie spolu={s.kroky.length - od} bind:krok text={k.text} pozor={k.pozor} pozn={k.pozn} tvary={KRESBY[id]?.(cislo) ?? []} odtien={ODTIENE[s.id] ?? 210} scena={k.id === 'rytmus' ? metronom : undefined} koniec={hotovo} naspat={cesta.length ? spat : undefined} inam={inam ? () => prejdi(inam) : undefined} otazka={k.volby !== undefined}>
+        <Krokovanie spolu={s.kroky.length - od} bind:krok text={k.text} pozor={k.pozor} pozn={k.pozn} tvary={KRESBY[id]?.(cislo) ?? []} odtien={ODTIENE[s.id] ?? 210} scena={k.id === 'rytmus' ? metronom : malba(id, cislo) ? obrazokKroku : undefined} koniec={hotovo} naspat={cesta.length ? spat : undefined} inam={inam ? () => prejdi(inam) : undefined} otazka={k.volby !== undefined}>
           {#snippet pod()}
             {#if k.odbocka}<button type="button" class="tl siroke" onclick={() => prejdi(ODBOCKY[id]!)}>{k.odbocka}<IkonaHry meno="vpravo" /></button>{/if}
             {#if MINUTY[id]}{#key id}<Minutka minut={MINUTY[id]} {id} />{/key}{/if}
@@ -139,7 +144,7 @@
       <div class="situacie">
         {#each o.situacie.filter((x) => !SKRYTE.includes(x.id)) as x (x.id)}
           <button type="button" class="harok" onclick={() => otvor(x.id)}>
-            <span class="obr" style:--o={ODTIENE[x.id]}><Tvary tvary={KRESBY[ZNAKY[x.id]!]!(cislo)} zive={false} /></span>
+            <span class="obr" style:--o={ODTIENE[x.id]}>{#if malba(ZNAKY[x.id]!, cislo)}<Malba obrazky={malba(ZNAKY[x.id]!, cislo)!.obrazky} />{:else}<Tvary tvary={KRESBY[ZNAKY[x.id]!]!(cislo)} zive={false} />{/if}</span>
             <span class="popis"><b>{x.kratko}</b><span class="male">{x.nazov}</span></span>
             {#if zbierka.ma('prvapomoc', x.id)}<span class="ma" role="img" aria-label={t.prejdene}><IkonaHry meno="kontrola" velkost={18} /></span>{/if}
           </button>

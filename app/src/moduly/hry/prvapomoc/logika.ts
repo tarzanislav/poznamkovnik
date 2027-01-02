@@ -71,7 +71,7 @@ export const VOLBY: Readonly<Record<string, readonly string[]>> = {
   'teplo-ako': ['teplo:tien', 'upal', 'nereaguje:volaj'],
   'stabilizovana-uraz': ['uraz', 'stabilizovana:nohy'],
 }
-export const ODBOCKY: Readonly<Record<string, string>> = { 'krvacanie-tlac': 'hrudrana', 'topenie-teplo': 'stabilizovana:uraz' }
+export const ODBOCKY: Readonly<Record<string, string>> = { 'krvacanie-tlac': 'hrudrana', 'topenie-teplo': 'stabilizovana:uraz', 'aed-dokedy': 'stabilizovana:uraz', 'teplo-voda': 'upal' }
 /** Kam ide Ďalej, keď to nie je nasledujúci krok. */
 export const DALEJ: Readonly<Record<string, string>> = {
   'kpr-rytmus': 'aed', 'kprdieta-rytmus': 'aed', 'kprdojca-rytmus': 'aed',
