@@ -314,9 +314,8 @@ over((await s.vyhodnot(`new Promise((h) => { const o = indexedDB.open('skuska-ob
 const PO_ZAVRETI = 'Kúpiť-chlieb-po-zavretí'
 s.zavri()
 shell('input keyevent 3')
-await pockaj(3000)
-shell(`am kill ${ID}`)
-over(await skusaj(async () => { if (shell(`pidof ${ID} || true`).trim()) throw new Error('ešte beží') }, 15).then(() => true, () => false), 'systém zavrel aplikáciu na pozadí')
+// Kým systém aplikáciu neodloží na pozadie, `am kill` neurobí nič; na pomalom emulátore to trvá aj dlhšie než tri sekundy.
+over(await skusaj(async () => { await pockaj(2000); shell(`am kill ${ID}`); await pockaj(500); if (shell(`pidof ${ID} || true`).trim()) throw new Error('ešte beží') }, 15).then(() => true, () => false), 'systém zavrel aplikáciu na pozadí')
 spusti('-a', 'android.intent.action.SEND', '-t', 'text/plain', '--es', 'android.intent.extra.TEXT', PO_ZAVRETI)
 s = await pripoj()
 over(await skusaj(async () => { if (!(await vOkne()).includes(PO_ZAVRETI)) throw new Error('nie je') }, 30).then(() => true, () => false), 'zdieľaný text prišiel aj do nej')
