@@ -29,11 +29,11 @@ export function zaokruhliHotovost(suma: number, krok: number): number {
   return z === 0 && suma !== 0 ? Math.sign(suma) * krok : z || 0
 }
 
-/** Najmenej kusov z neobmedzenej zásuvky: pri eurách stačí brať vždy najväčší nominál. */
-export const najmenejKusov = (suma: number): Hotovost => {
+/** Najmenej kusov z neobmedzenej zásuvky: pri eurách stačí brať vždy najväčší nominál, tu najviac `najvacsi`. */
+export const najmenejKusov = (suma: number, najvacsi: Nominal = NOMINALY[0]): Hotovost => {
   let zostava = suma
   return Object.fromEntries(NOMINALY.flatMap((n) => {
-    const k = nadol(zostava, n)
+    const k = n > najvacsi ? 0 : nadol(zostava, n)
     zostava -= k * n
     return k === 0 ? [] : [[n, k]]
   }))

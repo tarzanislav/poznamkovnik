@@ -1,0 +1,41 @@
+{
+  "tvar": 1,
+  "zakaznici": [
+    { "id": "zak-seniorka", "od": 70, "do": 80 },
+    { "id": "zak-mlady", "od": 17, "do": 20 },
+    { "id": "zak-mlada", "od": 17, "do": 20 },
+    { "id": "zak-robotnik", "od": 42, "do": 48 },
+    { "id": "zak-mama", "od": 30, "do": 34, "bez_veku": true },
+    { "id": "zak-biela-palica", "od": 48, "do": 54 },
+    { "id": "zk-senior", "od": 74, "do": 80 },
+    { "id": "zk-vozik", "od": 33, "do": 38 },
+    { "id": "zk-tehotna", "od": 28, "do": 33, "bez_veku": true },
+    { "id": "zk-student", "od": 13, "do": 15 },
+    { "id": "zk-turista", "od": 48, "do": 55 },
+    { "id": "zk-podnikatel", "od": 38, "do": 44 }
+  ],
+  "situacie": [
+    { "id": "reklamacia", "obraz": "sit-reklamacia", "postup": ["pozdrav", "vypocuj", "pozri_doklad", "prijmi_reklamaciu", "daj_potvrdenie", "povedz_lehotu"], "zle": ["odmietni_hned", "posli_k_vyrobcovi", "slub_bez_zapisu"] },
+    { "id": "vratenie", "obraz": "zs-zla-cena", "postup": ["pozdrav", "vypocuj", "pozri_doklad", "zavolaj_veduceho", "vrat_peniaze"], "zle": ["vrat_z_vrecka", "odmietni_hned", "hadaj_sa"] },
+    { "id": "nahnevany", "obraz": "sit-nahnevany", "postup": ["pozdrav", "vypocuj", "ospravedln_sa", "over_na_doklade", "naprav_chybu"], "zle": ["hadaj_sa", "zvys_hlas", "ignoruj"] },
+    { "id": "hlada", "obraz": "sit-hlada", "postup": ["pozdrav", "opytaj_sa", "zaved_k_regalu", "ponukni_nahradu"], "zle": ["ukaz_rukou", "povedz_neviem", "ignoruj"] },
+    { "id": "biela-palica", "obraz": "zak-biela-palica", "postup": ["pozdrav", "predstav_sa", "opytaj_ci_pomoct", "ponukni_rameno", "opis_tovar", "prepocitaj_nahlas"], "zle": ["chyt_bez_opytania", "hovor_so_sprievodom", "zvys_hlas"] },
+    { "id": "bez-penazi", "obraz": "sit-bez-penazi", "postup": ["zachovaj_pokoj", "ponukni_inu_platbu", "odober_cast_nakupu", "odloz_nakup"], "zle": ["povedz_nahlas_rade", "nechaj_odist_s_tovarom", "pozicaj_zo_zasuvky"] },
+    { "id": "rozbil", "obraz": "sit-rozbil", "postup": ["opytaj_ci_nezraneny", "upokoj", "ohrad_miesto", "uprac_sklo"], "zle": ["zvys_hlas", "zbieraj_rukou", "nechaj_tak"] },
+    { "id": "pad", "obraz": "zs-pada", "postup": ["opytaj_ci_nezraneny", "zostan_pri_nom", "zavolaj_pomoc", "zavolaj_veduceho", "zapis_uraz"], "zle": ["zdvihni_nasilu", "ignoruj", "posli_domov"] },
+    { "id": "predbieha", "obraz": "zs-predbieha", "postup": ["zachovaj_pokoj", "popros_do_radu", "podakuj_cakajucim"], "zle": ["zvys_hlas", "obsluz_ho_prveho", "ignoruj"] },
+    { "id": "nepocujuca", "obraz": "zs-nepocuje", "postup": ["pozdrav", "pozeraj_na_nu", "ukaz_sumu", "napis_na_papier"], "zle": ["zvys_hlas", "hovor_odvrateny", "ignoruj"] },
+    { "id": "najdena-penazenka", "obraz": "zs-zabudol", "postup": ["podakuj", "prevezmi_pred_svedkom", "zapis_nalez", "zavolaj_veduceho"], "zle": ["nechaj_si", "daj_prvemu", "odloz_bez_slova"] }
+  ],
+  "nebezpecenstva": {
+    "predajna": ["kaluz", "kabel", "zablokovany_vychod", "krabica_na_okraji", "otvoreny_noz", "rozbity_pohar", "zakryty_hasiaci", "vozik_v_ulicke"],
+    "sklad": ["cistiace_pri_muke", "tazke_hore", "maso_na_zemi", "otvorena_chladiaren", "paleta_na_ceste", "nakloneny_stoh", "rozsypany_cukor", "rebrik_bez_poistky"]
+  },
+  "zariadenia": [
+    { "id": "mliecne", "od": 2, "do": 8 },
+    { "id": "maso", "od": 0, "do": 4 },
+    { "id": "udeniny", "od": 2, "do": 6 },
+    { "id": "mraznicka", "od": -30, "do": -18 },
+    { "id": "mraziaca_vana", "od": -30, "do": -18 }
+  ]
+}

@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: MPL-2.0
 import { expect } from 'vitest'
+import dodavateliaJson from '../../../obsah/predajna/dodavatelia.json'
 import pravidlaJson from '../../../obsah/predajna/pravidla.json'
 import tovarJson from '../../../obsah/predajna/tovar.json'
+import ulohyJson from '../../../obsah/predajna/ulohy.json'
 import {
-  citajPravidla, citajTovar, type Dovod, type Hotovost, krok, type Nastavenie, novaPokladnica, otvorSmenu, type Pokladnica, type Povel, type Pravidla, type Predajna,
-  pripravPredajnu, type Tovar, type Vysledok,
+  citajDodavatelov, citajPravidla, citajTovar, citajUlohy, type Dovod, type Hotovost, krok, type Nastavenie, novaPokladnica, type Obchod, otvorSmenu, type Pokladnica, type Povel,
+  type Pravidla, type Predajna, pripravPredajnu, type Tovar, type Vysledok,
 } from '../src/index'
 
 export const CAS = '2027-03-08T09:15:00'
@@ -25,6 +27,9 @@ export const VSETKY_PRAVIDLA: Pravidla = mam(citajPravidla({
 }))
 export const predajna = (pravidla: Pravidla = VSETKY_PRAVIDLA, nastavenie: Partial<Nastavenie> = {}): Predajna => mam(pripravPredajnu(TOVAR, pravidla, nastavenie))
 export const O = predajna()
+/** Predajňa tak, ako ju dnes dostane žiak: čo nie je overené v zákone, sa nepredáva. */
+export const DNESNA: Obchod = { predajna: predajna(PRAVIDLA), dodavatelia: mam(citajDodavatelov(dodavateliaJson)), ulohy: mam(citajUlohy(ulohyJson)) }
+export const OBCHOD: Obchod = { ...DNESNA, predajna: O }
 
 export const ZASUVKA: Hotovost = { 2000: 2, 1000: 5, 500: 6, 200: 10, 100: 15, 50: 20, 20: 20, 10: 20, 5: 20, 2: 10, 1: 10 }
 export const otvorena = (zasuvka: Hotovost = ZASUVKA, o: Predajna = O): Pokladnica => mam(otvorSmenu(novaPokladnica(), { pokladnik: '1', kod: '1111', pociatok: zasuvka }, o, CAS))

@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: MPL-2.0
 import { describe, expect, it } from 'vitest'
 import texty from '../../../obsah/predajna/texty-sk.json'
-import { DOVODY, OBALY, ODDELENIA, pravidlo, rozborKodu, SPOSOBY } from '../src/index'
-import { mam, PRAVIDLA, TOVAR } from './pomocky'
+import {
+  CHYBY_CENOVKY, CHYBY_PRIJMU, CHYBY_SKLADU, CINNOSTI, citajUlohy, DOVODY, DOVODY_OBJEDNAVKY, DRUHY_POHYBU, KONTROLY, OBALY, ODDELENIA, overDodavatelov, PRICINY, pravidlo, RECI,
+  ROZHODNUTIA, rozborKodu, SKLADOVANIA, SPOSOBY, STANICE, VSETKY_PORUCHY, VYSLEDKY_OBJEDNAVKY,
+} from '../src/index'
+import { DNESNA, mam, odmietne, PRAVIDLA, TOVAR } from './pomocky'
 
 const kluce = (x: object): string[] => Object.keys(x).sort()
 
@@ -30,11 +33,35 @@ describe('obsah', () => {
     expect(kluce(texty.tovar)).toEqual(TOVAR.map((t) => t.id).sort())
   })
 
-  it('každé oddelenie, dôvod, obal a spôsob platby má text a nič navyše tam nie je', () => {
-    expect(kluce(texty.oddelenia)).toEqual([...ODDELENIA].sort())
-    expect(kluce(texty.dovody)).toEqual([...DOVODY].sort())
-    expect(kluce(texty.obaly)).toEqual([...OBALY].sort())
-    expect(kluce(texty.sposoby)).toEqual([...SPOSOBY].sort())
+  it('všetko, čo logika vie povedať, má text a nič navyše tam nie je', () => {
+    const { situacie, nebezpecenstva, zariadenia } = DNESNA.ulohy
+    const ma: Readonly<Record<string, readonly string[]>> = {
+      oddelenia: ODDELENIA, dovody: DOVODY, obaly: OBALY, sposoby: SPOSOBY, skladovanie: SKLADOVANIA, datumy: ['spotrebujte', 'trvanlivost', 'bez'], pohyby: DRUHY_POHYBU, priciny: PRICINY,
+      rozhodnutia: ROZHODNUTIA, chyby_prijmu: CHYBY_PRIJMU, chyby_skladu: CHYBY_SKLADU, chyby_cenovky: CHYBY_CENOVKY, dovody_objednavky: DOVODY_OBJEDNAVKY, vysledky_objednavky: VYSLEDKY_OBJEDNAVKY,
+      priklady: ['predajna_cena', 'dan', 'prirazka', 'marza', 'jednotkova', 'zlava'], stanice: STANICE, poruchy: VSETKY_PORUCHY, cinnosti: CINNOSTI, kontroly: Object.keys(KONTROLY), reci: RECI,
+      situacie: situacie.map((x) => x.id), kroky: [...new Set(situacie.flatMap((x) => [...x.postup, ...x.zle]))], nebezpecenstva: [...nebezpecenstva.predajna, ...nebezpecenstva.sklad],
+      zariadenia: zariadenia.map((x) => x.id),
+    }
+    for (const [cast, kluce_] of Object.entries(ma)) expect(kluce((texty as unknown as Record<string, object>)[cast]!), cast).toEqual([...kluce_].sort())
+    expect(kluce(texty)).toEqual(['doklad', 'jazyk', 'tovar', 'tvar', ...Object.keys(ma)].sort())
+    for (const k of Object.values(texty.kontroly)) expect(kluce(k)).toEqual(['dobre', 'zle'])
+  })
+
+  it('žiakovi sa tyká, pokladníkovi zákazník vyká a nikde nie je rod v zátvorke', () => {
+    const pre = { ...texty.dovody, ...texty.kroky, ...Object.fromEntries(Object.entries(texty.kontroly).map(([k, v]) => [k, `${v.dobre} ${v.zle}`])), ...texty.priklady }
+    const slova = (v: string): readonly string[] => v.toLowerCase().split(/[^\p{L}]+/u)
+    const vykanie = /^(vy|vás|vám|váš|ste|.+(ajte|ujte|ite|jte|ňte|ďte))$/
+    for (const [k, v] of Object.entries(pre)) {
+      expect(slova(v).filter((x) => vykanie.test(x)), k).toEqual([])
+      expect(v, k).not.toMatch(/\((a|la|á)\)/)
+    }
+    for (const [k, v] of Object.entries(texty.reci)) expect(slova(v).filter((x) => /^(ty|ťa|ti|tebe|tvoj|máš|môžeš)$/.test(x)), k).toEqual([])
+  })
+
+  it('dodávatelia a úlohy prejdú tým istým prísnym čítaním a tovar má od koho prísť', () => {
+    mam(overDodavatelov(DNESNA.predajna, DNESNA.dodavatelia))
+    odmietne(citajUlohy({ tvar: 1, zakaznici: [], situacie: [], nebezpecenstva: {}, zariadenia: [] }), 'mimo_rozsahu')
+    for (const s of DNESNA.ulohy.situacie) expect(s.zle.filter((k) => s.postup.includes(k)), s.id).toEqual([])
   })
 
   it('sladké a slané má sadzbu sladkostí, predajná cena je nad nákupnou', () => {

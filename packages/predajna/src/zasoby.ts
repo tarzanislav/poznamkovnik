@@ -30,6 +30,8 @@ export interface Pohyb {
   readonly druh: DruhPohybu
   readonly plati: Kde | 'oboje'
   readonly doklad: string | null
+  /** Pri vrátení doklad, podľa ktorého sa tovar predal. */
+  readonly povodny?: string
   /** Len pri rozdiele: čo sa naozaj stalo. Žiakovi sa neukazuje. */
   readonly pricina: Pricina | null
 }
@@ -145,13 +147,14 @@ function zapisVratenie(z: Zasoby, d: Doklad): Vysledok<Zasoby> {
   const pohyby: Pohyb[] = []
   for (const [tovar, mnozstvo] of spocitaj(d.riadky)) {
     const predane = new Map<string, number>()
-    // Doklad o vrátení má pôvodné číslo v sebe; čo sa už skôr vrátilo, sa odpočíta.
-    const tie = new Set([d.povodny, ...z.dennik.filter((p) => p.druh === 'vratenie').map((p) => p.doklad)])
-    for (const p of z.dennik) if (p.tovar === tovar && p.plati !== 'skutocnost' && tie.has(p.doklad)) predane.set(p.sarza, (predane.get(p.sarza) ?? 0) - p.mnozstvo)
+    // Čo sa podľa toho istého dokladu vrátilo už skôr, sa odpočíta.
+    for (const p of z.dennik) {
+      if (p.tovar === tovar && p.plati !== 'skutocnost' && (p.doklad === d.povodny || p.povodny === d.povodny)) predane.set(p.sarza, (predane.get(p.sarza) ?? 0) - p.mnozstvo)
+    }
     let vracia = -mnozstvo
     for (const [sarza, m] of predane) {
       const kolko = Math.max(0, Math.min(vracia, m))
-      if (kolko > 0) pohyby.push({ cas: d.cas, tovar, sarza, mnozstvo: kolko, druh: 'vratenie', plati: 'oboje', doklad: d.cislo, pricina: null })
+      if (kolko > 0) pohyby.push({ cas: d.cas, tovar, sarza, mnozstvo: kolko, druh: 'vratenie', plati: 'oboje', doklad: d.cislo, povodny: d.povodny!, pricina: null })
       vracia -= kolko
     }
     if (vracia > 0) return nie('neznama_sarza', tovar)

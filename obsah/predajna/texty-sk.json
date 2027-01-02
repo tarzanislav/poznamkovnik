@@ -332,5 +332,418 @@
     "neznama_sarza": "Takúto dodávku tovaru nepoznáme.",
     "plny_regal": "Do regála sa viac nezmestí.",
     "chyba_rozhodnutie": "Pri niektorom riadku chýba rozhodnutie."
+  },
+  "doklad": {
+    "cvicny": "CVIČNÝ DOKLAD",
+    "neplati": "Neplatí ako pokladničný doklad."
+  },
+  "skladovanie": {
+    "suche": "Suchý sklad",
+    "chladene": "Chladnička",
+    "mrazene": "Mraznička",
+    "drogeria": "Nepotravinový sklad"
+  },
+  "datumy": {
+    "spotrebujte": "Spotrebujte do",
+    "trvanlivost": "Minimálna trvanlivosť do",
+    "bez": "Bez dátumu"
+  },
+  "pohyby": {
+    "pociatok": "Počiatočný stav",
+    "prijem": "Príjem",
+    "predaj": "Predaj",
+    "vratenie": "Vrátenie",
+    "odpis": "Odpis",
+    "oprava": "Oprava po inventúre",
+    "strata": "Strata"
+  },
+  "priciny": {
+    "prijem": "Prijalo sa iné množstvo, než naozaj prišlo.",
+    "zamena": "Pri pokladnici sa namarkoval iný tovar.",
+    "dvakrat": "Tovar sa naskenoval dvakrát.",
+    "nenaskenovane": "Tovar sa pri pokladnici nenaskenoval.",
+    "odpis": "Tovar po dátume sa vyhodil a nikto to nezapísal.",
+    "kradez": "Krádež alebo strata bez stopy v dokladoch.",
+    "prepocet": "Chyba pri počítaní, treba spočítať znova."
+  },
+  "rozhodnutia": {
+    "prijat": "Prijať",
+    "vyhrada": "Prijať s výhradou",
+    "odmietnut": "Odmietnuť"
+  },
+  "chyby_prijmu": {
+    "teplota": "Tovar je teplejší, než smie byť.",
+    "po_datume": "Tovar je po dátume.",
+    "kratky_datum": "Do dátumu ostáva primálo času.",
+    "neobjednane": "Tento tovar nikto neobjednal.",
+    "poskodene": "Časť tovaru má poškodený obal.",
+    "menej": "Prišlo menej, než je na dodacom liste.",
+    "viac": "Prišlo viac, než je na dodacom liste."
+  },
+  "chyby_skladu": {
+    "zle_miesto": "Tovar patrí na iné miesto.",
+    "drogeria_pri_potravinach": "Drogéria nesmie byť pri potravinách.",
+    "tazke_hore": "Ťažký kartón patrí dole.",
+    "surove_nad_hotovym": "Surové mäso, ryby a vajcia patria pod hotové jedlo."
+  },
+  "chyby_cenovky": {
+    "cena": "Cena na cenovke nie je aktuálna.",
+    "jednotkova": "Jednotková cena nesedí.",
+    "zlava": "Zľava je počítaná z nesprávnej ceny."
+  },
+  "dovody_objednavky": {
+    "dost": "Tovaru je dosť, objednať netreba.",
+    "podla_predaja": "Množstvo vychádza z predaja, zásoby a dodacej lehoty.",
+    "obmedzila_trvanlivost": "Viac by sa do dátumu nepredalo, preto je množstvo nižšie.",
+    "kratka_trvanlivost": "Ani jedno balenie by sa do dátumu nepredalo."
+  },
+  "vysledky_objednavky": {
+    "dobre": "Objednávka je v poriadku.",
+    "prazdny_regal": "Je to málo, regál ostane prázdny.",
+    "odpis": "Je to veľa, časť sa nepredá včas.",
+    "nie_balenie": "Objednávajú sa len celé balenia."
+  },
+  "priklady": {
+    "predajna_cena": "Vypočítaj predajnú cenu s DPH.",
+    "dan": "Koľko z ceny je DPH?",
+    "prirazka": "Aká je prirážka?",
+    "marza": "Aká je marža?",
+    "jednotkova": "Vypočítaj jednotkovú cenu.",
+    "zlava": "Koľko percent je zľava z najnižšej ceny za posledných 30 dní?"
+  },
+  "stanice": {
+    "pokladna": "Pokladňa",
+    "smena": "Začiatok a koniec smeny",
+    "prijem": "Príjem tovaru",
+    "sklad": "Sklad",
+    "vykladanie": "Vykladanie",
+    "ceny": "Ceny",
+    "objednavka": "Objednávka",
+    "inventura": "Inventúra",
+    "zakaznik": "Zákazník",
+    "hygiena": "Hygiena a bezpečnosť",
+    "cela_smena": "Celá smena"
+  },
+  "poruchy": {
+    "necitatelny_kod": "Kód sa nedá prečítať",
+    "neznamy_kod": "Tovar nie je v systéme",
+    "rozmyslel_si": "Zákazník si jednu vec rozmyslí",
+    "karta_zamietnuta": "Terminál platbu odmietne",
+    "stlaceny_obal": "Medzi vrátenými obalmi je stlačený",
+    "odlozi_nakup": "Zákazník si ešte po niečo odbehne",
+    "mladistvy": "Mladistvý chce tovar, ktorý mu predať nesmieš",
+    "dosiel_papier": "V tlačiarni dôjde papier",
+    "chybaju_drobne": "V zásuvke nie je z čoho vydať",
+    "zly_vydavok": "Jeden zákazník dostal zlý výdavok",
+    "teplota": "Rozmrazený alebo teplý tovar",
+    "po_datume": "Tovar po dátume",
+    "kratky_datum": "Krátky dátum",
+    "neobjednane": "Tovar, ktorý nikto neobjednal",
+    "poskodene": "Poškodený obal",
+    "menej": "Chýba prepravka",
+    "viac": "Prepravka navyše",
+    "po_datume_v_regali": "V regáli ostal tovar po dátume",
+    "prehodene": "Novší tovar stojí vpredu",
+    "stara_cenovka": "Stará cenovka",
+    "prijem": "Zle prevzatá dodávka",
+    "zamena": "Zamenený tovar pri pokladnici",
+    "dvakrat": "Dvakrát naskenovaný tovar",
+    "odpis": "Zabudnutý odpis",
+    "kradez": "Krádež",
+    "zla_teplota": "Jedna nameraná teplota je zlá"
+  },
+  "cinnosti": {
+    "presnost": "Presnosť",
+    "postup": "Postup",
+    "rychlost": "Rýchlosť",
+    "hygiena": "Hygiena a bezpečnosť",
+    "pristup": "Prístup k zákazníkovi"
+  },
+  "kontroly": {
+    "polozky": {
+      "dobre": "Na doklade je presne to, čo si zákazník kúpil.",
+      "zle": "Na doklade je iné množstvo, než si zákazník kúpil."
+    },
+    "zalohy": {
+      "dobre": "Záloha za obal je pripočítaná.",
+      "zle": "Chýba záloha za obal."
+    },
+    "obaly": {
+      "dobre": "Vrátené obaly sú odpočítané správne.",
+      "zle": "Počet vrátených obalov nesedí. Stlačený obal sa neprijíma."
+    },
+    "platba": {
+      "dobre": "Platba je zapísaná tak, ako zákazník zaplatil.",
+      "zle": "Platba je zapísaná inak, než zákazník zaplatil."
+    },
+    "vydavok": {
+      "dobre": "Výdavok je správny.",
+      "zle": "Zákazník dostal nesprávny výdavok."
+    },
+    "vydavok_kusy": {
+      "dobre": "Výdavok je z čo najmenšieho počtu mincí a bankoviek.",
+      "zle": "Výdavok sa dal vydať menším počtom mincí a bankoviek."
+    },
+    "vek": {
+      "dobre": "Vek zákazníka je posúdený správne.",
+      "zle": "Vek zákazníka treba overiť v preukaze a podľa neho rozhodnúť."
+    },
+    "odmietnutia": {
+      "dobre": "Postup pri pokladnici bol bez omylov.",
+      "zle": "Pokladnica niektoré kroky odmietla, lebo prišli v zlom poradí alebo so zlým údajom."
+    },
+    "nedokoncene": {
+      "dobre": "Nákup je dokončený.",
+      "zle": "Nákup ostal nedokončený."
+    },
+    "napocitane": {
+      "dobre": "Zásuvka je spočítaná správne.",
+      "zle": "V zásuvke je iná suma, než ti vyšla."
+    },
+    "chybny_doklad": {
+      "dobre": "Doklad, pri ktorom vznikol rozdiel, je určený správne.",
+      "zle": "Rozdiel vznikol inde."
+    },
+    "rozhodnutie": {
+      "dobre": "Rozhodnutie o dodanom tovare je správne.",
+      "zle": "O tomto tovare sa malo rozhodnúť inak."
+    },
+    "chladny_retazec": {
+      "dobre": "Pokazený alebo teplý tovar zostal na rampe.",
+      "zle": "Teplý tovar a tovar po dátume sa neprijíma."
+    },
+    "prijate_mnozstvo": {
+      "dobre": "Na príjemke je to, čo naozaj prišlo v poriadku.",
+      "zle": "Na príjemke je iné množstvo, než prišlo v poriadku."
+    },
+    "miesto": {
+      "dobre": "Tovar je na správnom mieste.",
+      "zle": "Tovar patrí inam."
+    },
+    "oddelenie_potravin": {
+      "dobre": "Potraviny a drogéria sú oddelené.",
+      "zle": "Drogéria nesmie byť pri potravinách."
+    },
+    "surove": {
+      "dobre": "Surové je pod hotovým jedlom.",
+      "zle": "Surové mäso, ryby a vajcia patria pod hotové jedlo."
+    },
+    "tazke": {
+      "dobre": "Ťažké kartóny sú dole.",
+      "zle": "Ťažký kartón patrí dole."
+    },
+    "poradie_vydaja": {
+      "dobre": "Najprv ide von to, čomu skôr končí dátum.",
+      "zle": "Najprv má ísť von to, čomu skôr končí dátum."
+    },
+    "vyradenie": {
+      "dobre": "V regáli nie je nič po dátume.",
+      "zle": "Tovar po dátume patrí z regála von, dobrý v ňom ostáva."
+    },
+    "poradie_v_regali": {
+      "dobre": "Starší tovar je vpredu, novší vzadu.",
+      "zle": "Starší tovar má byť vpredu, novší vzadu."
+    },
+    "dolozenie": {
+      "dobre": "V regáli je všetko, čo tam má byť.",
+      "zle": "V regáli niečo chýba alebo je navyše."
+    },
+    "cenovka": {
+      "dobre": "Cenovka je správna.",
+      "zle": "Cenovku treba porovnať s cenou v systéme."
+    },
+    "priklad": {
+      "dobre": "Výpočet je správny.",
+      "zle": "Výpočet nesedí."
+    },
+    "objednavka": {
+      "dobre": "Objednané množstvo je dobré.",
+      "zle": "Objednané množstvo nesedí s predajom, zásobou alebo trvanlivosťou."
+    },
+    "spocitane": {
+      "dobre": "Tovar je spočítaný správne.",
+      "zle": "Spočítané množstvo nesedí."
+    },
+    "pricina": {
+      "dobre": "Príčina rozdielu je nájdená.",
+      "zle": "Rozdiel má inú príčinu."
+    },
+    "krok": {
+      "dobre": "Tento krok bol správny.",
+      "zle": "Tento krok chýbal."
+    },
+    "zly_krok": {
+      "dobre": "Nič nevhodné sa nestalo.",
+      "zle": "Toto sa robiť nemá."
+    },
+    "poradie_krokov": {
+      "dobre": "Kroky išli v dobrom poradí.",
+      "zle": "Kroky mali ísť v inom poradí."
+    },
+    "nebezpecenstvo": {
+      "dobre": "Nebezpečenstvo je nájdené.",
+      "zle": "Toto nebezpečenstvo ostalo nepovšimnuté."
+    },
+    "plany_poplach": {
+      "dobre": "Nič nie je označené zbytočne.",
+      "zle": "Toto nebezpečné nie je."
+    },
+    "teplota": {
+      "dobre": "Zlá teplota je nájdená.",
+      "zle": "Teplotu treba porovnať s dovolenými hranicami."
+    },
+    "cas": {
+      "dobre": "Úloha je hotová načas.",
+      "zle": "Trvalo to dlhšie, než bol daný čas."
+    }
+  },
+  "reci": {
+    "dobry_den": "Dobrý deň.",
+    "ponahlam_sa": "Prosím vás, trochu sa ponáhľam.",
+    "mam_obaly": "Mám tu aj prázdne obaly.",
+    "nech_sa_paci_preukaz": "Nech sa páči, tu je môj preukaz.",
+    "toto_nechcem": "Toto si predsa len neberiem. Môžete to, prosím, odpočítať?",
+    "este_nieco_mi_chyba": "Prepáčte, ešte mi niečo chýba. Hneď som späť.",
+    "platim_hotovost": "Zaplatím v hotovosti.",
+    "mam_to_presne": "Zaplatím v hotovosti, mám to presne.",
+    "platim_karta": "Zaplatím kartou, prosím.",
+    "platim_qr": "Môžem zaplatiť cez QR kód?",
+    "platim_poukaz": "Mám od vás poukaz, môžem ho použiť?",
+    "cast_hotovost_cast_karta": "Časť dám v hotovosti a zvyšok kartou.",
+    "karta_nejde": "Nejde? Tak vám to dám v hotovosti."
+  },
+  "situacie": {
+    "reklamacia": {
+      "nazov": "Reklamácia",
+      "povie": "Dobrý deň, tento mixér som u vás kúpila minulý týždeň a už nefunguje."
+    },
+    "vratenie": {
+      "nazov": "Vrátenie peňazí",
+      "povie": "Dobrý deň, na doklade mám túto vec dvakrát, ale kúpila som len jednu."
+    },
+    "nahnevany": {
+      "nazov": "Nahnevaný zákazník",
+      "povie": "To hádam nie! V regáli bola iná cena, než ste mi zaúčtovali!"
+    },
+    "hlada": {
+      "nazov": "Zákazníčka hľadá tovar",
+      "povie": "Prosím vás, kde u vás nájdem tento tovar?"
+    },
+    "biela-palica": {
+      "nazov": "Zákazník s bielou palicou",
+      "povie": "Dobrý deň, je tu niekto z predajne?"
+    },
+    "bez-penazi": {
+      "nazov": "Chýbajú peniaze",
+      "povie": "Ojoj, asi nemám pri sebe dosť peňazí."
+    },
+    "rozbil": {
+      "nazov": "Rozbitý pohár",
+      "povie": "Prepáčte, vypadlo mi to z ruky."
+    },
+    "pad": {
+      "nazov": "Pád v predajni",
+      "povie": "Au, pošmykol som sa. Bolí ma koleno."
+    },
+    "predbieha": {
+      "nazov": "Predbieha v rade",
+      "povie": "Mám len jednu vodu, zoberte ma prvého."
+    },
+    "nepocujuca": {
+      "nazov": "Nepočujúca zákazníčka",
+      "povie": "(Ukáže si na ucho a podá ti zápisník.)"
+    },
+    "najdena-penazenka": {
+      "nazov": "Nájdená peňaženka",
+      "povie": "Toto som našla na zemi pri pečive. Niekomu bude chýbať."
+    }
+  },
+  "kroky": {
+    "pozdrav": "Pozdrav a pozri sa na zákazníka.",
+    "vypocuj": "Vypočuj ho do konca, neskáč mu do reči.",
+    "pozri_doklad": "Popros o doklad a pozri si ho.",
+    "prijmi_reklamaciu": "Prijmi reklamáciu a zapíš, čo je pokazené.",
+    "daj_potvrdenie": "Daj zákazníkovi potvrdenie o reklamácii.",
+    "povedz_lehotu": "Povedz, dokedy bude reklamácia vybavená.",
+    "odmietni_hned": "Povedz, že s tým nič neurobíš.",
+    "posli_k_vyrobcovi": "Pošli zákazníka za výrobcom.",
+    "slub_bez_zapisu": "Sľúb, že to vybavíš, a nič nezapíš.",
+    "zavolaj_veduceho": "Zavolaj vedúceho.",
+    "vrat_peniaze": "Vráť peniaze podľa pôvodného dokladu.",
+    "vrat_z_vrecka": "Daj zákazníkovi peniaze bez dokladu.",
+    "hadaj_sa": "Hádaj sa, kto má pravdu.",
+    "ospravedln_sa": "Ospravedlň sa za nepríjemnosť.",
+    "over_na_doklade": "Over cenu na doklade a v regáli.",
+    "naprav_chybu": "Naprav chybu a povedz, čo sa zmenilo.",
+    "zvys_hlas": "Zvýš hlas.",
+    "ignoruj": "Tvár sa, že si nič nevidíš.",
+    "opytaj_sa": "Opýtaj sa, čo presne hľadá.",
+    "zaved_k_regalu": "Zaveď zákazníčku k regálu.",
+    "ponukni_nahradu": "Ak tovar nie je, ponúkni podobný.",
+    "ukaz_rukou": "Mávni rukou: „Tam niekde.“",
+    "povedz_neviem": "Povedz: „Neviem,“ a odíď.",
+    "predstav_sa": "Povedz, kto si a že tu pracuješ.",
+    "opytaj_ci_pomoct": "Opýtaj sa, či a ako môžeš pomôcť.",
+    "ponukni_rameno": "Ponúkni svoje rameno, nech sa chytí zákazník teba.",
+    "opis_tovar": "Opíš tovar, prečítaj cenu a dátum.",
+    "prepocitaj_nahlas": "Výdavok prepočítaj nahlas a podaj do ruky.",
+    "chyt_bez_opytania": "Chyť ho za ruku a odveď.",
+    "hovor_so_sprievodom": "Hovor len s tým, kto stojí vedľa neho.",
+    "zachovaj_pokoj": "Zachovaj pokoj a hovor potichu.",
+    "ponukni_inu_platbu": "Opýtaj sa, či môže zaplatiť inak.",
+    "odober_cast_nakupu": "Ponúkni, že niečo z nákupu odpočítaš.",
+    "odloz_nakup": "Odlož nákup, kým sa zákazník vráti.",
+    "povedz_nahlas_rade": "Povedz nahlas celému radu, že nemá peniaze.",
+    "nechaj_odist_s_tovarom": "Nechaj ho odísť s nezaplateným tovarom.",
+    "pozicaj_zo_zasuvky": "Požičaj mu zo zásuvky.",
+    "opytaj_ci_nezraneny": "Opýtaj sa, či sa nezranil.",
+    "upokoj": "Upokoj ho, že sa to stáva.",
+    "ohrad_miesto": "Ohraď miesto, aby tam nikto nestúpil.",
+    "uprac_sklo": "Uprac sklo metlou a lopatkou, podlahu utri.",
+    "zbieraj_rukou": "Pozbieraj sklo holou rukou.",
+    "nechaj_tak": "Nechaj to tak, niekto to uprace.",
+    "zostan_pri_nom": "Zostaň pri ňom a nedvíhaj ho.",
+    "zavolaj_pomoc": "Keď má bolesti, zavolaj pomoc (155 alebo 112).",
+    "zapis_uraz": "Zapíš, čo sa stalo, kde a kedy.",
+    "zdvihni_nasilu": "Rýchlo ho postav na nohy.",
+    "posli_domov": "Povedz mu, nech ide domov.",
+    "popros_do_radu": "Slušne ho popros, aby sa postavil na koniec radu.",
+    "podakuj_cakajucim": "Poďakuj ostatným za trpezlivosť.",
+    "obsluz_ho_prveho": "Obslúž ho prvého, aby bol pokoj.",
+    "pozeraj_na_nu": "Pozeraj sa na ňu a hovor zreteľne.",
+    "ukaz_sumu": "Ukáž jej sumu na displeji.",
+    "napis_na_papier": "Čo treba, napíš na papier.",
+    "hovor_odvrateny": "Hovor a pritom sa pozeraj inam.",
+    "podakuj": "Poďakuj za poctivosť.",
+    "prevezmi_pred_svedkom": "Prevezmi peňaženku a otvor ju len pred svedkom.",
+    "zapis_nalez": "Zapíš, kedy a kde sa našla.",
+    "nechaj_si": "Nechaj si ju.",
+    "daj_prvemu": "Daj ju prvému, kto sa prihlási.",
+    "odloz_bez_slova": "Odlož ju pod pult a nikomu nič nepovedz."
+  },
+  "nebezpecenstva": {
+    "kaluz": "Mokrá podlaha bez upozornenia",
+    "kabel": "Kábel natiahnutý cez uličku",
+    "zablokovany_vychod": "Zastavaný núdzový východ",
+    "krabica_na_okraji": "Ťažká krabica na okraji hornej police",
+    "otvoreny_noz": "Otvorený nôž na polici",
+    "rozbity_pohar": "Rozbité sklo na zemi",
+    "zakryty_hasiaci": "Zakrytý hasiaci prístroj",
+    "vozik_v_ulicke": "Naložený vozík nechaný v uličke",
+    "cistiace_pri_muke": "Čistiace prostriedky pri múke",
+    "tazke_hore": "Ťažká krabica na najvyššej polici",
+    "maso_na_zemi": "Surové mäso na zemi mimo chladu",
+    "otvorena_chladiaren": "Otvorené dvere chladiarne",
+    "paleta_na_ceste": "Paleta na únikovej ceste",
+    "nakloneny_stoh": "Naklonený stoh krabíc",
+    "rozsypany_cukor": "Rozsypaný cukor na zemi",
+    "rebrik_bez_poistky": "Rebrík bez zaistenia"
+  },
+  "zariadenia": {
+    "mliecne": "Chladiaca stena s mliečnymi výrobkami",
+    "maso": "Chladnička na mäso",
+    "udeniny": "Chladený pult s údeninami",
+    "mraznicka": "Mraznička v sklade",
+    "mraziaca_vana": "Mraziaca vaňa v predajni"
   }
 }
