@@ -23,12 +23,14 @@ const SKRYTE = [
   '.github/workflows/android.yml',
   '.github/workflows/kontroly.yml',
   '.github/workflows/nasadenie.yml',
+  '.github/workflows/predajna.yml',
   '.github/workflows/skusobna.yml',
   '.github/workflows/windows.yml',
   'src-tauri/.gitignore',
   'src-tauri/gen/android/.editorconfig',
   'src-tauri/gen/android/.gitignore',
   'src-tauri/gen/android/app/.gitignore',
+  'predajna-android/.gitignore',
 ]
 
 /** Súbory, ktoré menia správanie nástrojov: konfigurácia sa pri spustení nástroja vykoná ako kód. */
@@ -37,6 +39,7 @@ const KONFIGURACIE = [
   'app/vite.config.ts',
   'app/vitest.config.ts',
   'packages/jadro/vitest.config.ts',
+  'packages/predajna/vitest.config.ts',
   'packages/protokol/vitest.config.ts',
   'scripts/vitest.config.ts',
   'server/vitest.config.ts',
@@ -65,6 +68,7 @@ const PRIKAZY = {
   'packages/jadro/package.json': { typy: 'tsc -p tsconfig.json' },
   'packages/protokol/package.json': { typy: 'tsc -p tsconfig.json' },
   'packages/nasadenie/package.json': {},
+  'packages/predajna/package.json': { typy: 'tsc -p tsconfig.json' },
   'server/package.json': { typy: 'tsc -p tsconfig.json && tsc -p test/tsconfig.json' },
 }
 const KLUCE_BALIKA = new Set([

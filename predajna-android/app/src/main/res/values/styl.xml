@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="pozadie">#FFF1F4F1</color>
+    <color name="ikona_pozadie">#FF1F4D3A</color>
+    <style name="Theme.Predajna" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/pozadie</item>
+    </style>
+</resources>

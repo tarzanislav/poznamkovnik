@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dočasný košík; po výbere loga (docs/obrazky/balik/balik_obchod_dalsie.py, hárok 156) ho nahradí logo predajne. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M39,50C39,38 46,33 54,33C62,33 69,38 69,50"
+        android:strokeWidth="5"
+        android:strokeColor="#F2A65A"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M32,50H76A3,3 0,0 1 79,53.6L75.4,72.5A5,5 0,0 1 70.5,76.5H37.5A5,5 0,0 1 32.6,72.5L29,53.6A3,3 0,0 1 32,50Z" />
+    <path
+        android:pathData="M44,57V69M54,57V69M64,57V69"
+        android:strokeWidth="4"
+        android:strokeColor="#1F4D3A"
+        android:strokeLineCap="round" />
+</vector>

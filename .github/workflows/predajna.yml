@@ -1,0 +1,77 @@
+name: Cvičná predajňa (skúšobná APK)
+
+# Skúšobná APK samostatnej cvičnej predajne (docs/rozhodnutia/0034) bez tajomstiev. Podpisuje ju kľúč, ktorý vznikne
+# pri behu a s behom zanikne, preto sa dve skúšobné APK nedajú nainštalovať cez seba.
+# Výsledok je príloha behu „Predajna-skuska“.
+on:
+  workflow_dispatch:
+  push:
+    branches: [praca/predajna]
+    paths:
+      - 'predajna-android/**'
+      - 'packages/predajna/**'
+      - 'obsah/predajna/**'
+      - 'app/predajna.html'
+      - 'app/src/predajna/**'
+      - 'app/src/moduly/hry/pokladnik/**'
+      - '.github/workflows/predajna.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: predajna-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Skúšobná APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Webová časť
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+          node predajna-android/nastroje/web.mjs
+
+      - name: Nástroje Androidu
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;37.0.0' > /dev/null
+          {
+            echo "JAVA_HOME=$JAVA_HOME_21_X64"
+            echo "NASTROJE=$ANDROID_HOME/build-tools/37.0.0"
+          } >> "$GITHUB_ENV"
+          # Gradle je ten istý ako pri Poznámkovníku, aj so svojím odtlačkom (android.yml).
+          echo '497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7  src-tauri/gen/android/gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
+
+      - name: Zostavenie
+        run: bash src-tauri/gen/android/gradlew --no-daemon -p predajna-android assembleRelease
+
+      - name: Podpis kľúčom z tohto behu
+        run: |
+          export HESLO="$(openssl rand -hex 24)"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/skuska.p12" -storetype PKCS12 -alias skuska -storepass:env HESLO \
+            -keyalg RSA -keysize 3072 -validity 365 -dname 'CN=Cvicna predajna skuska'
+          mkdir vysledok
+          "$NASTROJE/zipalign" -P 16 4 predajna-android/app/build/outputs/apk/release/app-release-unsigned.apk vysledok/Cvicna-predajna-skuska.apk
+          "$NASTROJE/apksigner" sign --v4-signing-enabled false --ks "$RUNNER_TEMP/skuska.p12" --ks-pass env:HESLO vysledok/Cvicna-predajna-skuska.apk
+          rm "$RUNNER_TEMP/skuska.p12"
+          (cd vysledok && sha256sum Cvicna-predajna-skuska.apk | tee Cvicna-predajna-skuska.apk.sha256 && ls -la)
+
+      - name: Kontrola hotovej APK
+        run: python3 predajna-android/nastroje/skontroluj_apk.py "$NASTROJE" vysledok/Cvicna-predajna-skuska.apk app.poznamkovnik.predajna.skuska
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Predajna-skuska
+          path: vysledok/
+          if-no-files-found: error
+          retention-days: 14

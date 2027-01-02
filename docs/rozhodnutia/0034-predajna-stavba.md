@@ -25,6 +25,9 @@ Jeden kód, tri miesta: Poznámkovník, samostatná stránka (interaktívna tabu
 - Ostrú verziu podpíše ten istý podpisový kľúč v tom istom prostredí `release-android` so schválením vlastníka. Nový kľúč sa nerobí.
 - Aktualizuje sa ručne novou APK; sama sa pýtať nemôže, lebo nemá internet. Aplikácia ukáže svoju verziu a adresu, kde je novšia.
 
+- Zostavuje ju `.github/workflows/predajna.yml`; Gradle aj odtlačky knižníc sú spoločné s Poznámkovníkom, aby sa neudržiavali dvakrát.
+- **Odkaz v Poznámkovníku** (vlastník 2. 1. 2027: „mohol by byť odkaz na apku v tej aplikácii na Poznámkovníku?“): pri cvičnej predajni v Oddychu je „Stiahnuť ako samostatnú aplikáciu“ a QR kód na premietnutie, aby si ju žiaci stiahli do telefónu bez účtu. Adresa vedie na jedno konkrétne schválené vydanie, nie na „posledné“, a je v `adresy.json` (`predajna`). Kým je prázdna, tlačidlo sa neukáže.
+
 ## Dopĺňanie
 
 1. **Nami:** nový tovar, úloha či pravidlo je nový riadok v JSON a obrázok v priečinku, kód sa nemení. Stráži to skúška, ktorá obsah overí tým istým overovačom, aký má aplikácia.
