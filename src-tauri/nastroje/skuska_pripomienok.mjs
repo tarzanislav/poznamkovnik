@@ -185,7 +185,7 @@ export async function skuskaPripomienok({ adb, shell, over, skusaj, pockaj, prip
   const jeho = suhrn.find((o) => o.nadpis === 'Missed reminders')
   over(suhrn.filter((o) => o.nadpis !== kostym).length === 1 && jeho?.text === [zubar, rura, vlak].join(', '), `zmeškané prišli v jednom súhrne ${JSON.stringify(suhrn)}`)
   await otvor()
-  over(oznamenia().every((o) => o.nadpis !== 'Missed reminders'), 'po otvorení aplikácie súhrn zmizne')
+  over(await skusaj(async () => { if (oznamenia().some((o) => o.nadpis === 'Missed reminders')) throw new Error('súhrn ešte svieti') }, 15).then(() => true, () => false), 'po otvorení aplikácie súhrn zmizne')
 
   // ── odmietnuté povolenie ──
   shell(`pm revoke ${ID} ${POVOLENIE}`)
