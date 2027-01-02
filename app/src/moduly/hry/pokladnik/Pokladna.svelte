@@ -475,7 +475,7 @@
     overflow-y: auto;
   }
   .papier > :global(article) {
-    animation: vysun 0.7s linear;
+    animation: vysun calc(var(--pohyb) * 4) linear;
   }
   @keyframes vysun {
     from {
@@ -496,11 +496,6 @@
   }
   .prepinac {
     display: none;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .papier > :global(article) {
-      animation: none;
-    }
   }
   /* Pult nad pokladnicou zoberie výšku, preto sú klávesy nižšie a funkčné sú v troch radoch. */
   @media (min-width: 760px) {

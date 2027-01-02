@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 // Webová časť cvičnej predajne do predajna-android (docs/rozhodnutia/0034): jedna stránka bez účtu, jadra a servera.
 //   node predajna-android/nastroje/web.mjs              do app/src/main/assets a k nej odtlačky knižníc Androidu
-//   node predajna-android/nastroje/web.mjs <výstup>     len stránka inam, napríklad na skúšku v prehliadači
+//   node predajna-android/nastroje/web.mjs <výstup>     len stránka inam, napríklad na skúšku v prehliadači; adresy súborov sú
+//                                                     relatívne, takže funguje z ktoréhokoľvek priečinka
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
@@ -19,6 +20,7 @@ const nastavenie = zostava(adresy, version)
 await build({
   configFile: false,
   root: app,
+  base: './',
   publicDir: false,
   plugins: [nastavenie.plugins[0]],
   define: nastavenie.define,

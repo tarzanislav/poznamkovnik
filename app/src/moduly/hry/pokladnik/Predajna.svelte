@@ -140,7 +140,7 @@
     padding: calc(var(--hore) + 0.5em) calc(0.6em + var(--vpravo)) calc(var(--dole) + 0.6em) calc(0.6em + var(--vlavo));
     background: #18211d;
     color: #f1f7f3;
-    font-size: clamp(13px, min(1.32vw, 2.15vh), 34px);
+    font-size: clamp(0.82rem, min(1.32vw, 2.15vh), 2.1rem);
     user-select: none;
     -webkit-user-select: none;
   }
@@ -257,7 +257,7 @@
   }
   @media (max-width: 759px) {
     .predajna {
-      font-size: 15px;
+      font-size: 0.94rem;
     }
     header {
       gap: 0.5em;
