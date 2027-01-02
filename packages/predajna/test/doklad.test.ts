@@ -4,7 +4,7 @@ import {
   bezZalohy, type Doklad, daSa, eanKusu, eanVahy, type Hotovost, hodnotaHotovosti, jePrazdny, medzi, nahodaZo, najlepsiVydavok, novaPokladnica, odohraj, type Pokladnica, type Povel,
   pravidlo, scitaj, sumaZa, UDAJE_DOKLADU, uzVratene, vypisDokladu, zostava, zostavaHotovost,
 } from '../src/index'
-import { CAS, mam, nedaSa, O, odmietne, NEOVERENE_PRAVIDLA, otvorena, predajna, t, TOVAR, urob } from './pomocky'
+import { CAS, mam, nedaSa, O, odmietne, NEOVERENE_PRAVIDLA, otvorena, PRAVIDLA, predajna, t, TOVAR, urob } from './pomocky'
 
 const cena = (id: string): number => O.tovar.get(id)!.cena
 const posledny = (p: Pokladnica): Doklad => p.doklady.at(-1)!
