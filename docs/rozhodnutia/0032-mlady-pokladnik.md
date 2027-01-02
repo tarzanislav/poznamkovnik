@@ -73,9 +73,9 @@ Každé číslo je v jednej tabuľke (`pravidla.ts`) s dňom overenia a zdrojom,
 | Chladené potraviny | rozhoduje teplota napísaná na obale, preto ju má každý cvičný výrobok | pravidlo návrhu |
 | Zľava | pri zlacnení sa uvádza najnižšia cena za 30 dní pred ním | 2. 1. 2027 |
 | Vybavenie reklamácie | bezodkladné potvrdenie o vytknutej chybe, oprava najneskôr do 30 dní, ak dlhšiu lehotu neodôvodní vec mimo predajcu | 2. 1. 2027 |
-| Alkohol a tabak | do 18 rokov sa nepredáva | **znenie zákona treba ešte prečítať** |
-| Energetické nápoje | do 16 rokov; zdroje sa líšia v tom, od kedy platí | **treba overiť v Zbierke zákonov** |
-| Záloha za sklenenú fľašu | | **treba overiť** |
+| Alkohol a tabak | do 18 rokov sa nepredáva (219/1996 § 2 ods. 1, 377/2004 § 6 ods. 3); predajca musí predaj odoprieť | 2. 1. 2027 |
+| Energetické nápoje | do 16 rokov | **neoverené:** 2. 1. 2027 sme našli len návrh zákona s účinnosťou od 1. 5. 2026, schválené znenie v Zbierke zákonov nie |
+| Záloha za sklenenú fľašu | | **neoverené:** staré vyhlášky mali 0,13 € za fľašu s korunkou, dnešnú sumu sme nenašli |
 
 Čo je „treba overiť“, do aplikácie nejde, kým nie je overené.
 

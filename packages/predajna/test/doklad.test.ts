@@ -4,7 +4,7 @@ import {
   bezZalohy, type Doklad, daSa, eanKusu, eanVahy, type Hotovost, hodnotaHotovosti, jePrazdny, medzi, nahodaZo, najlepsiVydavok, novaPokladnica, odohraj, type Pokladnica, type Povel,
   pravidlo, scitaj, sumaZa, UDAJE_DOKLADU, uzVratene, vypisDokladu, zostava, zostavaHotovost,
 } from '../src/index'
-import { CAS, mam, nedaSa, O, odmietne, otvorena, PRAVIDLA, predajna, t, TOVAR, urob } from './pomocky'
+import { CAS, mam, nedaSa, O, odmietne, NEOVERENE_PRAVIDLA, otvorena, predajna, t, TOVAR, urob } from './pomocky'
 
 const cena = (id: string): number => O.tovar.get(id)!.cena
 const posledny = (p: Pokladnica): Doklad => p.doklady.at(-1)!
@@ -115,11 +115,11 @@ describe('vek a neoverené pravidlá', () => {
   })
 
   it('čo potrebuje neoverené pravidlo, sa nepredá a povie to', () => {
-    const o = predajna(PRAVIDLA)
+    const o = predajna(NEOVERENE_PRAVIDLA)
     const p = otvorena(undefined, o)
     for (const id of ['energeticky', 'pivo-sklo', 'pivo-plech', 'cigarety']) nedaSa(p, t(id), 'pravidlo_neoverene', o)
     nedaSa(p, { co: 'obal', druh: 'sklo', ks: 1 }, 'pravidlo_neoverene', o)
-    odmietne(pravidlo(PRAVIDLA, 'vek_alkohol_tabak'), 'pravidlo_neoverene')
+    odmietne(pravidlo(NEOVERENE_PRAVIDLA, 'vek_alkohol_tabak'), 'pravidlo_neoverene')
     odmietne(pravidlo({}, 'hotovost_krok'), 'pravidlo_chyba')
     urob(p, [t('mineralka'), { co: 'obal', druh: 'plech', ks: 1 }], o)
   })

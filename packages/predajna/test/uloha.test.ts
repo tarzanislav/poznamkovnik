@@ -5,7 +5,7 @@ import {
   posudDodavku, posudUlozenie, pravdepodobnePriciny, skutocnePriciny, skutocnyStav, type Stanica, STANICE, uzavriSmenu, vPredaji, vzorovaOdpoved, zaciatok, zadanie, type Zadanie, zleVydane,
   denZ, rozborKodu,
 } from '../src/index'
-import { DNESNA, mam, OBCHOD } from './pomocky'
+import { DNESNA, NEOVERENA, mam, OBCHOD } from './pomocky'
 
 type Z<S extends Stanica> = Extract<Zadanie, { stanica: S }>
 type O<S extends Stanica> = Extract<Odpoved, { stanica: S }>
@@ -105,7 +105,7 @@ describe('zákazník', () => {
   })
 
   it('kým vek nie je overený v zákone, nikto taký tovar nekúpi; potom mladistvý nedostane nič', () => {
-    for (const c of CISLA.slice(0, 100)) expect(uloha(c, 'pokladna', {}, DNESNA).zakaznici.every((k) => k.vek === null)).toBe(true)
+    for (const c of CISLA.slice(0, 100)) expect(uloha(c, 'pokladna', {}, NEOVERENA).zakaznici.every((k) => k.vek === null)).toBe(true)
     let mladistvych = 0
     for (const c of CISLA.slice(0, 100)) {
       for (const k of uloha(c, 'pokladna').zakaznici) {

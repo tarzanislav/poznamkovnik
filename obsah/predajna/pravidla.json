@@ -14,7 +14,7 @@
     { "id": "chladene_podla_obalu", "hodnota": true, "overene": "2027-01-02", "zdroj": "0032" },
     { "id": "zlava_dni", "hodnota": 30, "overene": "2027-01-02", "zdroj": "0032" },
     { "id": "reklamacia_dni", "hodnota": 30, "overene": "2027-01-02", "zdroj": "0032" },
-    { "id": "vek_alkohol_tabak", "hodnota": 18, "overene": null, "zdroj": "0032" },
+    { "id": "vek_alkohol_tabak", "hodnota": 18, "overene": "2027-01-02", "zdroj": "zákon 219/1996 § 2 ods. 1 písm. a) v znení od 1. 1. 2025; zákon 377/2004 § 6 ods. 3 a 4" },
     { "id": "vek_energeticke", "hodnota": 16, "overene": null, "zdroj": "0032" }
   ]
 }

@@ -25,11 +25,15 @@ export const PRAVIDLA: Pravidla = mam(citajPravidla(pravidlaJson))
 export const VSETKY_PRAVIDLA: Pravidla = mam(citajPravidla({
   ...pravidlaJson, pravidla: pravidlaJson.pravidla.map((p) => ({ ...p, overene: '2027-01-02', hodnota: p.id === 'zaloha_sklo' ? 13 : p.hodnota })),
 }))
+const S_VEKOM = ['vek_alkohol_tabak', 'vek_energeticke', 'zaloha_sklo']
+/** Pravidlá, akoby vek a sklo ešte overené neboli; skúšky tak nezávisia od toho, čo je overené dnes. */
+export const NEOVERENE_PRAVIDLA: Pravidla = mam(citajPravidla({ ...pravidlaJson, pravidla: pravidlaJson.pravidla.map((p) => (S_VEKOM.includes(p.id) ? { ...p, overene: null } : p)) }))
 export const predajna = (pravidla: Pravidla = VSETKY_PRAVIDLA, nastavenie: Partial<Nastavenie> = {}): Predajna => mam(pripravPredajnu(TOVAR, pravidla, nastavenie))
 export const O = predajna()
 /** Predajňa tak, ako ju dnes dostane žiak: čo nie je overené v zákone, sa nepredáva. */
 export const DNESNA: Obchod = { predajna: predajna(PRAVIDLA), dodavatelia: mam(citajDodavatelov(dodavateliaJson)), ulohy: mam(citajUlohy(ulohyJson)) }
 export const OBCHOD: Obchod = { ...DNESNA, predajna: O }
+export const NEOVERENA: Obchod = { ...DNESNA, predajna: predajna(NEOVERENE_PRAVIDLA) }
 
 export const ZASUVKA: Hotovost = { 2000: 2, 1000: 5, 500: 6, 200: 10, 100: 15, 50: 20, 20: 20, 10: 20, 5: 20, 2: 10, 1: 10 }
 export const otvorena = (zasuvka: Hotovost = ZASUVKA, o: Predajna = O): Pokladnica => mam(otvorSmenu(novaPokladnica(), { pokladnik: '1', kod: '1111', pociatok: zasuvka }, o, CAS))
