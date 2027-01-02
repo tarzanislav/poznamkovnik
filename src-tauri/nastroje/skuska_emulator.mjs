@@ -248,11 +248,11 @@ over(ulozeny && shell(`cat '${ulozeny}'`) === EXPORT, `súbor má správny obsah
 
 // ── zdieľanie do bežiacej aplikácie ──
 const ZDIELANE = 'Kúpiť-mlieko-zo-zdieľania'
-const prislo = async () => {
-  await pockaj(1500)
-  const { ok } = await s.volaj('plugin:obal|vezmi_zdielane')
-  return ok?.zdielane?.text === ZDIELANE || (await s.vyhodnot(`document.body.innerText.includes(${JSON.stringify(ZDIELANE)}) || [...document.querySelectorAll('input,textarea')].some((p) => p.value.includes(${JSON.stringify(ZDIELANE)}))`))
-}
+/** Na pomalom emulátore to po otvorení iných obrazoviek trvá dlhšie, preto sa čaká na obrazovku, nie pevný čas. */
+const prislo = () =>
+  skusaj(async () => {
+    if (!(await s.vyhodnot(`document.body.innerText.includes(${JSON.stringify(ZDIELANE)}) || [...document.querySelectorAll('input,textarea')].some((p) => p.value.includes(${JSON.stringify(ZDIELANE)}))`))) throw new Error('ešte nie')
+  }, 30).then(() => true, () => false)
 spusti('-a', 'android.intent.action.SEND', '-t', 'text/plain', '--es', 'android.intent.extra.TEXT', ZDIELANE)
 over(await prislo(), 'zdieľaný text prišiel do bežiacej aplikácie')
 snimka('2-zdielanie')
