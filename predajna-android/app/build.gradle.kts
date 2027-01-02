@@ -54,4 +54,5 @@ dependencies {
     // Len aby knižnice, ktoré si prinesú vyššie dve, mali verzie ako v Poznámkovníku; odtlačky máme práve tie.
     implementation("androidx.lifecycle:lifecycle-process:2.10.0")
     implementation("androidx.versionedparcelable:versionedparcelable:1.1.1")
+    implementation("androidx.collection:collection:1.1.0")
 }
