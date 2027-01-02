@@ -448,6 +448,7 @@ fn doplnok() -> TauriPlugin<Wry> {
             subor_otvor,
             subory_ponechaj,
             odkaz_otvor,
+            televizor,
             aktualizacia_zisti,
             aktualizacia_stiahni,
             aktualizacia_zrus,
@@ -764,6 +765,14 @@ fn subor_otvor(obal: State<Obal>, id: String) -> Vysledok<()> {
 #[tauri::command(async)]
 fn subory_ponechaj(obal: State<Obal>, ids: Vec<String>) -> Vysledok<()> {
     obal.subory.ponechaj(&ids)
+}
+
+/// Zoznam bezdrôtových obrazoviek vo Windows (to isté ako Windows + K); obraz posiela systém (0033).
+#[tauri::command(async)]
+fn televizor() -> Vysledok<()> {
+    system::otvor_vyber_televizora()
+        .then_some(())
+        .ok_or(chyba("nejde"))
 }
 
 #[tauri::command(async)]

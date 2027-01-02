@@ -35,11 +35,21 @@ type Prijate = { readonly subory: readonly SuborZPocitaca[]; readonly odmietnute
 
 let dni: typeof import('./obsah-dni.svelte') | undefined
 let nastenka: typeof import('./obsah-nastenky.svelte') | undefined
+let citanie: typeof import('./obsah-citania.svelte') | undefined
+let casti: typeof import('./obsah-casti.svelte') | undefined
 /** Pred lístkom s pripomienkami alebo dňami: ich slová ani rozpoznávanie viet nie sú v základe aplikácie. */
 export async function pripravObsah(druh: DruhListka): Promise<void> {
   if (druh === 'nastenka') {
     nastenka ??= await import('./obsah-nastenky.svelte')
     return nastenka.priprav()
+  }
+  if (druh === 'recept' || druh === 'jedalnicek') {
+    citanie ??= await import('./obsah-citania.svelte')
+    return citanie.priprav()
+  }
+  if (druh === 'casti') {
+    casti ??= await import('./obsah-casti.svelte')
+    return casti.priprav()
   }
   if (dni || (druh !== 'pripomienky' && druh !== 'dni')) return
   const { pripravTexty } = await import('../pripomienky/texty.svelte')
@@ -48,7 +58,7 @@ export async function pripravObsah(druh: DruhListka): Promise<void> {
 }
 
 /** Volá sa mimo komponentu; účinky ukončí `koniec`. */
-export function obsahListka(jadro: Jadro, l: Listok, teraz: () => Pick<Listok, 'farba' | 'kresba'>, zvuk: () => boolean, posli: (s: DoListka) => void): Obsah {
+export function obsahListka(jadro: Jadro, l: Listok, teraz: () => Pick<Listok, 'farba' | 'kresba'>, zvuk: () => boolean, posli: (s: DoListka) => void, otvorCast: (kam: string) => void): Obsah {
   let zacate = $state(false)
   let spracuj: (s: OdListka) => void = () => {}
   let subory: (prijate: Prijate) => void = () => {}
@@ -62,7 +72,7 @@ export function obsahListka(jadro: Jadro, l: Listok, teraz: () => Pick<Listok, '
       const p = poznamka(jadro, l, ide, posli)
       subory = p.subory
       return p.prijmi
-    }, zoznam: () => nakup(jadro, l.id, ide, posli), pripomienky: () => dni!.pripomienky(jadro, ide, posli), dni: () => dni!.dolezite(ide, posli), nastenka: () => nastenka!.nastenka(l.id, ide, posli) }[l.druh]()
+    }, zoznam: () => nakup(jadro, l.id, ide, posli), pripomienky: () => dni!.pripomienky(jadro, ide, posli), dni: () => dni!.dolezite(ide, posli), nastenka: () => nastenka!.nastenka(l.id, ide, posli, otvorCast), recept: () => citanie!.recept(jadro, l.id, ide, posli), jedalnicek: () => citanie!.jedalnicek(jadro, l.id, ide, posli), casti: () => casti!.casti(jadro, ide, posli, otvorCast) }[l.druh]()
   })
   return {
     zacni: () => (zacate = true),

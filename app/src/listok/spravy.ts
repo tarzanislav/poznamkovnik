@@ -8,7 +8,8 @@ import type { Vzhlad } from '../lib/vzhlad.svelte'
 import { jeSymbol } from '../lib/symboly'
 import { jeKresba } from './kresby'
 
-export const DRUHY_LISTKOV = ['poznamka', 'zoznam', 'pripomienky', 'dni', 'nastenka'] as const
+/** `recept` a `jedalnicek` sú len na čítanie, `casti` sú dlaždice, ktoré otvoria vybrané obrazovky aplikácie (0033). */
+export const DRUHY_LISTKOV = ['poznamka', 'zoznam', 'pripomienky', 'dni', 'nastenka', 'recept', 'jedalnicek', 'casti'] as const
 export type DruhListka = (typeof DRUHY_LISTKOV)[number]
 
 export interface VecNaListku {
@@ -35,16 +36,23 @@ export interface DenNaListku {
   readonly ostava: string
 }
 
-/** Odkaz, súbor z tohto počítača alebo fotka poznámky; `karticka` je ostatné z nástenky (kód, oznam, pripnutá vec). */
+/** Kus receptu alebo jeden deň jedálnička: nadpis a pod ním riadky. */
+export interface CastNaListku {
+  readonly nadpis: string
+  readonly cislovane?: true
+  readonly riadky: readonly string[]
+}
+
+/** Odkaz, súbor z tohto počítača alebo fotka poznámky; `cast` je obrazovka aplikácie, `karticka` ostatné z nástenky (kód, oznam, pripnutá vec). */
 export interface DlazdicaNaListku {
   readonly id: string
-  readonly druh: 'odkaz' | 'subor' | 'fotka' | 'karticka'
+  readonly druh: 'odkaz' | 'subor' | 'fotka' | 'cast' | 'karticka'
   readonly nazov: string
   /** Kam odkaz naozaj vedie alebo prípona súboru. */
   readonly popis: string
   readonly symbol?: string
   readonly farba?: number
-  /** Zmenšená fotka ako adresa `data:`. */
+  /** Zmenšená fotka ako adresa `data:`, pri `cast` obrázok aplikácie. */
   readonly obrazok?: string
 }
 
@@ -62,6 +70,8 @@ export type DoListka =
   /** Slová sú už v jazyku aplikácie; lístok k nim texty nemá. */
   | { readonly co: 'ulohy'; readonly skupiny: readonly SkupinaUloh[] }
   | { readonly co: 'dni'; readonly dni: readonly DenNaListku[] }
+  /** `prazdne` povie, prečo tu nič nie je. */
+  | { readonly co: 'citanie'; readonly casti: readonly CastNaListku[]; readonly prazdne: string }
   | { readonly co: 'dlazdice'; readonly dlazdice: readonly DlazdicaNaListku[] }
   /** Prečo sa odkaz alebo súbor nepridal alebo neotvoril. */
   | { readonly co: 'dlazdicaNejde'; readonly preco: PrecoNie }
@@ -92,6 +102,8 @@ export type OdListka =
   /** Hlavné okno na tom, z čoho lístok je; `karticka` je kód alebo oznam z nástenky, ktorý sa má ukázať veľký. */
   | { readonly co: 'otvor'; readonly karticka?: string }
   | { readonly co: 'zloz' }
+  /** Hlavné okno s výberom, čo ešte dať na plochu. */
+  | { readonly co: 'pridajDalsi' }
   | { readonly co: 'zlozVsetky' }
   /** Človek do lístka vošiel alebo z neho odišiel. */
   | { readonly co: 'praca'; readonly zacal: boolean }
@@ -118,6 +130,7 @@ export function precitaj(text: string): OdListka | undefined {
     case 'dopisane':
     case 'zloz':
     case 'zlozVsetky':
+    case 'pridajDalsi':
     case 'pridajSubor':
       return { co: s.co }
     case 'otvor':

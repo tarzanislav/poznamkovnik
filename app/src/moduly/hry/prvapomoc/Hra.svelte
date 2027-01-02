@@ -2,6 +2,7 @@
 <!-- Prvá pomoc: volanie, postupy po krokoch, ktoré sa vetvia podľa odpovede, a kvíz. Texty sú len z overených odporúčaní (docs/rozhodnutia/0031). -->
 <script lang="ts">
   import { untrack } from 'svelte'
+  import { cesta as adresa } from '../../../lib/cesta.svelte'
   import { ulozNaNeskor } from '../../../lib/pismo'
   import { txt, vzhlad } from '../../../lib/vzhlad.svelte'
   import IkonaHry from '../IkonaHry.svelte'
@@ -47,7 +48,8 @@
 
   const t = $derived(htxt().prvapomoc)
   const cislo = $derived(cislaVolania(vzhlad.teraz.jazyk).at(-1)!)
-  let kde = $state<string>()
+  /** Z kartičky na nástenke sa otvorí rovno jedna situácia (#/hry/prvapomoc/krvacanie). */
+  let kde = $state(untrack(() => [adresa.teraz.casti[1]].find((id) => id !== undefined && id in ZNAKY && !SKRYTE.includes(id))))
   /** Krok v rámci toho, čo človek vidí; postup sa môže začať aj uprostred (`od`), predtým bolo niečo pre iný prípad. */
   let krok = $state(0)
   let od = $state(0)
@@ -88,7 +90,8 @@
   }
   // Rytmus sa pustí sám, keď človek príde na jeho krok; ďalej beží, kým ho nezastaví.
   $effect(() => {
-    const naRytme = kde !== undefined && obsah.teraz.situacie.find((x) => x.id === kde)?.kroky[od + krok]?.id === 'rytmus'
+    // Kto prišiel z kartičky, má situáciu vybranú skôr, než sa stiahne jej text.
+    const naRytme = kde !== undefined && (obsah.teraz as Texty | undefined)?.situacie.find((x) => x.id === kde)?.kroky[od + krok]?.id === 'rytmus'
     const dalej = kde === 'aed'
     untrack(() => {
       if (naRytme && !rytmus.bezi) rytmus.spusti()

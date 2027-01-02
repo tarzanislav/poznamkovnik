@@ -4,7 +4,7 @@
 import { Channel, invoke } from '@tauri-apps/api/core'
 import { kniznica } from '../lib/loro'
 import { nastavVzhlad } from '../lib/vzhlad.svelte'
-import { type DlazdicaNaListku, type DoListka, type DruhListka, type DenNaListku, type OdListka, poRade, type PrecoNie, type SkupinaUloh, type VecNaListku } from './spravy'
+import { type CastNaListku, type DlazdicaNaListku, type DoListka, type DruhListka, type DenNaListku, type OdListka, poRade, type PrecoNie, type SkupinaUloh, type VecNaListku } from './spravy'
 import type { TextNaListku } from './text-na-listku'
 
 let farba = $state(0)
@@ -16,6 +16,7 @@ let nejde = $state<'obsah' | 'ina'>()
 let veci = $state.raw<readonly VecNaListku[]>()
 let ulohy = $state.raw<readonly SkupinaUloh[]>()
 let dni = $state.raw<readonly DenNaListku[]>()
+let citanie = $state.raw<{ readonly casti: readonly CastNaListku[]; readonly prazdne: string }>()
 let dlazdice = $state.raw<readonly DlazdicaNaListku[]>([])
 /** Prečo sa odkaz alebo súbor nepridal či neotvoril. */
 let dlazdicaNejde = $state<PrecoNie>()
@@ -53,6 +54,9 @@ export const stav = {
   },
   get dni() {
     return dni
+  },
+  get citanie() {
+    return citanie
   },
   get dlazdice() {
     return dlazdice
@@ -126,6 +130,9 @@ async function prijmi(s: DoListka): Promise<void> {
       return
     case 'dni':
       dni = s.dni
+      return
+    case 'citanie':
+      citanie = s
       return
     case 'dlazdice':
       dlazdice = s.dlazdice

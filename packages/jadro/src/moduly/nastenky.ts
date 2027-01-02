@@ -7,7 +7,7 @@ import { Chyba } from '../chyby'
 import { bezPrazdnych, nastavPole, objekt, text, textAleboNic } from '../dokumenty/polia'
 import type { Dok } from '../dokumenty/spravca'
 import { adresaOdkazu } from '../nastenka/adresa'
-import { jeFarba, jeMenoSymbolu, NAJDLHSI_TEXT_KARTICKY, overKarticku, overNastenku, overPriebeh, priebeh } from '../nastenka/zaznamy'
+import { jeAdresaCasti, jeFarba, jeMenoSymbolu, NAJDLHSI_TEXT_KARTICKY, overKarticku, overNastenku, overPriebeh, priebeh } from '../nastenka/zaznamy'
 import { DRUHY_KARTICIEK, DRUHY_PRIPNUTYCH, HLAVNA_NASTENKA, type Id, type IdClena, type Karticka, type Nastenka, type Nastenky, type PriebehVyzvy, TYPY_KODOV } from '../rozhranie'
 import { KolekciaLoro, type PopisKolekcie } from './kolekcia'
 import { jedinyDokument, type KontextPriestoru } from './kontext'
@@ -33,7 +33,7 @@ const PRIEBEH = ['nalepky', 'vymenene'] as const
 const POPIS_KARTICIEK: PopisKolekcie<Karticka> = {
   dokument: DOKUMENT_NASTENKY,
   koren: 'karticky',
-  polia: ['nastenka', 'druh', 'nazov', 'text', 'adresa', 'typ_kodu', 'vec_druh', 'vec_id', 'vec_kde', 'fotka', 'komu', 'pochvala', 'vyzva', 'symbol', 'farba', 'poradie', 'do'],
+  polia: ['nastenka', 'druh', 'nazov', 'text', 'adresa', 'typ_kodu', 'vec_druh', 'vec_id', 'vec_kde', 'fotka', 'komu', 'pochvala', 'vyzva', 'cast', 'symbol', 'farba', 'poradie', 'do'],
   lenMetodou: PRIEBEH,
   zoSurovych: (s) => {
     const adresa = adresaOdkazu(s['adresa'])
@@ -42,7 +42,7 @@ const POPIS_KARTICIEK: PopisKolekcie<Karticka> = {
     let druh = jeden(DRUHY_KARTICIEK, s['druh'])
     const komu = textAleboNic(s['komu'])
     // Čo táto verzia nepozná alebo čo je pokazené, ukáže sa ako oznam s názvom; v dátach ostáva, ako prišlo (0001 §7).
-    if ((druh === 'odkaz' && adresa === undefined) || (druh === 'vec' && vec === undefined) || (druh === 'kod' && typ === undefined) || (druh === 'pochvala' && !komu) || (druh === 'vyzva' && !jeMenoSymbolu(s['vyzva']))) druh = undefined
+    if ((druh === 'odkaz' && adresa === undefined) || (druh === 'vec' && vec === undefined) || (druh === 'kod' && typ === undefined) || (druh === 'pochvala' && !komu) || (druh === 'vyzva' && !jeMenoSymbolu(s['vyzva'])) || (druh === 'cast' && !jeAdresaCasti(s['cast']))) druh = undefined
     return bezPrazdnych({
       nastenka: text(s['nastenka'], HLAVNA_NASTENKA),
       druh: druh ?? 'oznam',
@@ -58,6 +58,7 @@ const POPIS_KARTICIEK: PopisKolekcie<Karticka> = {
       komu: druh === 'pochvala' ? komu : undefined,
       pochvala: druh === 'pochvala' && jeMenoSymbolu(s['pochvala']) ? s['pochvala'] : undefined,
       vyzva: druh === 'vyzva' ? text(s['vyzva']) : undefined,
+      cast: druh === 'cast' ? text(s['cast']) : undefined,
       nalepky: druh === 'vyzva' ? priebeh(s['nalepky']) : undefined,
       vymenene: druh === 'vyzva' ? priebeh(s['vymenene']) : undefined,
       ...vzhlad(s),

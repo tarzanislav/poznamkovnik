@@ -2,10 +2,13 @@
 import type { Jadro } from '@poznamkovnik/jadro'
 import type { Skratka } from '../../platforma'
 import { menoSkratky } from './pripoj.svelte'
+import { pripravTexty as pripravNastenku } from '../nastenka/texty.svelte'
+import { pripravTexty as pripravRecepty } from '../recepty/texty.svelte'
 import { KLUC_SKRATKY, PREDVOLENA } from './skratka'
 import { pripravTexty, wtxt } from './texty.svelte'
 
-export const nacitajNastavenie = () => Promise.all([import('./NastavenieWindows.svelte'), pripravTexty()]).then(([m]) => m.default)
+/** Výber na plochu ukazuje aj nástenky a jedálniček, preto hovorí aj ich slovami. */
+export const nacitajNastavenie = () => Promise.all([import('./NastavenieWindows.svelte'), pripravTexty(), pripravNastenku(), pripravRecepty()]).then(([m]) => m.default)
 /** Riadok o novej verzii v „O aplikácii“. */
 export const nacitajVerziu = () => Promise.all([import('./VerziaWindows.svelte'), pripravTexty()]).then(([m]) => m.default)
 

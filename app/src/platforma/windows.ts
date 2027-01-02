@@ -56,6 +56,7 @@ export function windowsPlatforma(): ObalPlatformy {
     vieZdielat: false,
     zdielaj: async () => 'nejde',
     instalacia: () => 'netreba',
+    televizor: () => ukon(volaj('televizor')),
 
     priNovejVerzii: (prijemca) => aktualizacie.priNovej(prijemca),
     skontrolujVerziu: async () => ((await aktualizujeSa()) ? aktualizacie.skontrolujHned() : { stav: 'rucne' }),

@@ -46,9 +46,9 @@
 
   const modul = $derived(najdiModul(cesta.teraz.modul))
   const casti = $derived(modul.id === cesta.teraz.modul ? cesta.teraz.casti : [])
-  const cela = $derived(modul.celaObrazovka?.(casti) ?? false)
+  const cela = $derived((modul.celaObrazovka?.(casti) ?? false) || premietanie.vonku !== undefined)
   const bezListy = $derived(modul.bezListy?.(casti) ?? false)
-  const sTlacidlom = $derived(modul.zapis(casti))
+  const sTlacidlom = $derived(modul.zapis(casti) && !premietanie.ide)
 
   $effect(() => {
     document.title = stav.stav === 'pripravene' ? `${modul.nazov(txt())} – ${txt().aplikacia}` : txt().aplikacia
@@ -486,6 +486,7 @@
       <main id="obsah" tabindex="-1">
         <!-- Ostáva pripojený: čo svietilo pred premietaním, má po ňom svietiť ďalej. -->
         <div class="pruhy" hidden={premietanie.ide}><Pruh /></div>
+        {#if premietanie.vonku}{#await import('./moduly/nastenka/PruhPremietania.svelte') then { default: PruhPremietania }}<PruhPremietania />{/await}{/if}
         {#key modul.id}
           <svelte:boundary onerror={(chyba) => (console.error(chyba), zaznamenajChybu(chyba))}>
             {#key pokus}

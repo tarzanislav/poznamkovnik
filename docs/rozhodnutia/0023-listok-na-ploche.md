@@ -8,7 +8,7 @@
 
 | Lístok vie | Lístok nevie |
 | --- | --- |
-| ukázať jednu poznámku, jeden nákupný zoznam, pripomienky alebo dôležité dni | dve veci naraz, zošit, recept |
+| ukázať jednu poznámku, jeden nákupný zoznam, pripomienky alebo dôležité dni | dve veci naraz, zošit; recept, jedálniček a časti aplikácie pribudli v 0.7.1 ([0033](0033-cokolvek-na-nastenku-a-plochu.md)) |
 | písať do poznámky v tom istom editore ako v aplikácii, odškrtávať úlohy, krok späť | zmeniť názov, zošit a štítky, ukázať fotky; lístok povie, že fotky sú v aplikácii, a otvorí ju |
 | na nákupe odškrtnúť vec a pridať ďalšiu; čo pridal niekto z rodiny, má štítok s menom, kým sa človek lístka nedotkne | meniť množstvo, mazať, vyprázdniť kúpené |
 | pri pripomienkach a termínoch ukázať zmeškané a najbližších sedem dní, vybaviť ich (šesť sekúnd sa to dá vrátiť) a jedným riadkom pridať novú; bez dňa je na dnes | odložiť, zmeniť čas, prideliť; vec pridelená niekomu inému tu nie je |
@@ -16,7 +16,7 @@
 | posunúť sa myšou za hlavičku alebo šípkami, zmeniť veľkosť, jednu z ôsmich pastelových farieb, vo všetkých vzhľadoch rovnakých; vo voľnom mieste pod textom kresba, ktorú si človek zmení alebo vypne; poznámka dostane náhodnú z tých, ktoré na ploche ešte nie sú | priehľadnosť a obrázok pod textom: text je vždy na nepriehľadnom papieri s kontrastom ako inde, kresba sa mu uhne a napokon zmizne |
 | ostať na ploche so zavretým hlavným oknom aj po Windows + D | ostať, keď človek Poznámkovník ukončí; vtedy zmiznú aj lístky |
 
-Prilepí sa cez tri bodky pri poznámke, zozname, v Pripomienkach a v Dôležitých dňoch: „Prilepiť na plochu“, najviac osem. Pripomienky a dni sa dajú zapnúť aj v Nastaveniach. Nový lístok dostane náhodnú farbu, ktorá na ploche ešte nie je. Krížik, Alt + F4 a „Odlepiť z plochy“ ho odlepia, poznámka ostane. „Odlepiť všetky lístky“ je v ponuke každého lístka. Dole má každý pole „Pridať“: na nákupe pridá vec, v poznámke ďalší riadok (po položke zoznamu ďalšiu položku). Kto prilepí prvý a nemá zapnuté „Spúšťať s Windows“, dostane ponuku zapnúť to; bez toho by lístky po zapnutí počítača neboli.
+Prilepí sa cez tri bodky pri poznámke, zozname, v Pripomienkach a v Dôležitých dňoch: „Prilepiť na plochu“, najviac osem. Od 0.7.1 je všetko aj na jednom mieste: Nastavenia → Pridať na plochu, a v ponuke každého lístka (0033). Nový lístok dostane náhodnú farbu, ktorá na ploche ešte nie je. Krížik, Alt + F4 a „Odlepiť z plochy“ ho odlepia, poznámka ostane. „Odlepiť všetky lístky“ je v ponuke každého lístka. Dole má každý pole „Pridať“: na nákupe pridá vec, v poznámke ďalší riadok (po položke zoznamu ďalšiu položku). Kto prilepí prvý a nemá zapnuté „Spúšťať s Windows“, dostane ponuku zapnúť to; bez toho by lístky po zapnutí počítača neboli.
 
 ## Ako to funguje
 

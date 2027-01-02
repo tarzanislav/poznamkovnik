@@ -440,7 +440,10 @@ def skuska_b5(s: Skuska) -> None:
     karta(mama, "Test bude zajtra\nzopakovať si siete")
     ma(mama, "Kvíz", "Test bude zajtra")
     s.over(not any("Len pre mňa" in k for k in karticky(mama)), "nástenka triedy má len svoje kartičky")
-    mama.menu("Ukázať na tabuli")
+    mama.menu("Premietať")
+    okno = mama.s.get_by_role("dialog", name="Premietať nástenku")
+    s.over("spoločnej nástenke" not in okno.inner_text(), "pri vlastnej nástenke sa o rodine nehovorí")
+    okno.get_by_role("button", name="Na celú obrazovku").click()
     tabula = mama.s.locator("[data-tabula]")
     tabula.wait_for()
     s.over(mama.s.get_by_role("navigation").count() == 0 and mama.s.locator(".toast").count() == 0 and mama.s.locator(".karticky").count() == 0, "pri premietaní nie je vidno ponuku, oznámenia ani nič iné z aplikácie")
@@ -516,10 +519,11 @@ def skuska_b5(s: Skuska) -> None:
     ma(mama, "Kvíz", "Test bude zajtra")
     s.ok("zmazaná nástenka je v koši a vráti sa aj s kartičkami")
     nastenka(mama, "Spoločná")
-    mama.menu("Ukázať na tabuli")
-    mama.s.get_by_role("dialog").get_by_text("Ukázať rodinnú nástenku?").wait_for()
+    mama.menu("Premietať")
+    mama.s.get_by_role("dialog").get_by_text("bude vidno všetko, čo je na spoločnej nástenke").wait_for()
+    s.over(mama.s.locator("[data-tabula]").count() == 0, "pri rodinnej nástenke sa vopred povie, čo bude vidno")
     mama.zavri_okno()
-    s.ok("rodinná nástenka sa na tabuli neukáže bez opýtania")
+    s.ok("a bez potvrdenia sa nič nepremieta")
 
     # „Zdieľať → Poznámkovník“ z inej aplikácie: text prevezme pomocný skript, na server nejde.
     cakaj(lambda: mama.s.evaluate("!!navigator.serviceWorker.controller"), "pomocný skript", 60)
@@ -641,8 +645,8 @@ def skuska_b5(s: Skuska) -> None:
 
     # Na tabuli je fotka celá, aj zväčšená.
     nastenka(mama, "Spoločná")
-    mama.menu("Ukázať na tabuli")
-    okno.get_by_role("button", name="Ukázať", exact=True).click()
+    mama.menu("Premietať")
+    okno.get_by_role("button", name="Na celú obrazovku").click()
     tabula.wait_for()
     cela_je = """(co) => { const i = document.querySelector(co); if (!i?.naturalWidth) return null
       const r = i.getBoundingClientRect(), o = getComputedStyle(i).objectFit
@@ -886,6 +890,150 @@ def skuska_b5(s: Skuska) -> None:
     for z in s.zariadenia:
         z.zatvor()
     pridat_zvonku(s)
+
+
+def skuska_b6(s: Skuska) -> None:
+    """Ktorákoľvek obrazovka na nástenke (0033): aktivita, skupina Oddychu, rada aj časť s vlastnými vecami; otvorenie z tabule a striedanie."""
+    mama = ucet(s, "mama")
+    zaloz_rodinu(mama, "Mama", "Doma")
+    dcera = s.nove("dcera").otvor()
+    pridaj_clena(mama, dcera, "Dcéra", "Dieťa")
+    okno = mama.s.get_by_role("dialog")
+    karticky = lambda z: [x.replace("\n", " ").replace("\u00a0", " ").strip() for x in z.s.locator(".karticky .karticka").all_inner_texts()]  # noqa: E731
+    ma = lambda z, *slova: cakaj(lambda: all(any(x in k for k in karticky(z)) for x in slova), f"na nástenke je {slova}", 40)  # noqa: E731
+
+    def nastenka(z: Zariadenie, ktora: str) -> None:
+        z.chod("nastenka")
+        z.s.get_by_role("radio", name=ktora).check(force=True)
+        z.s.locator(f"label:has(:checked):has-text('{ktora}')").wait_for()
+
+    nastenka(mama, "Spoločná")
+
+    def pripni(hladane: str, nazov: str) -> None:
+        mama.tl("Pridať na nástenku").click()
+        okno.get_by_role("button", name="Pripnúť z aplikácie").click()
+        okno.get_by_role("radio", name="Oddych a časti").check(force=True)
+        okno.get_by_role("searchbox").fill(hladane)
+        okno.get_by_role("button", name=nazov, exact=True).click()
+        ma(mama, nazov)
+
+    pripni("sach", "Šach")
+    nastenka(dcera, "Spoločná")
+    ma(dcera, "Šach")
+    dcera.s.locator(".karticka").filter(has_text="Šach").locator("button.telo").click()
+    cakaj(lambda: dcera.s.evaluate("location.hash") == "#/hry/sach", "šach z kartičky", 10)
+    dcera.s.go_back()
+    ma(dcera, "Šach")
+    s.ok("pripnutá hra je na nástenke u celej rodiny a ťuknutie ju otvorí")
+    mama.tl("Pridať na nástenku").click()
+    okno.get_by_role("button", name="Pripnúť z aplikácie").click()
+    okno.get_by_role("radio", name="Oddych a časti").check(force=True)
+    okno.get_by_role("searchbox").wait_for()
+    s.over(okno.get_by_role("button", name="Rozpočet").count() == 0 and okno.get_by_role("button", name="Recepty", exact=True).count() == 1, "na spoločnú nástenku sa neponúka časť, ktorú má každý len pre seba")
+    mama.fot(str(s.priecinok / "b6-casti.png"))
+    mama.zavri_okno()
+
+    nastenka(mama, "Moja")
+    mama.menu("Nová nástenka")
+    okno.locator("input").fill("Obchodníci")
+    okno.get_by_role("button", name="Uložiť").click()
+    mama.s.get_by_role("heading", name="Obchodníci").wait_for()
+    mama.tl("Premietať").click()
+    okno.get_by_role("button", name="Na celú obrazovku").click()
+    tabula = mama.s.locator("[data-tabula]")
+    tabula.get_by_text("Na tejto nástenke nič nie je.").wait_for()
+    tabula.get_by_role("button", name="Skončiť premietanie").click()
+    tabula.wait_for(state="detached")
+    s.ok("premietať sa dá aj prázdna nástenka, tlačidlo je vidno vždy")
+    pripni("mlady obj", "Mladý objaviteľ")
+    pripni("kravata", "Kravata: štvorka")
+    pripni("krvacanie", "Silné krvácanie")
+    pripni("rozpocet", "Rozpočet")
+    mama.fot(str(s.priecinok / "b6-casti-nastenka.png"))
+
+    def premietaj() -> None:
+        mama.tl("Premietať").click()
+        okno.get_by_role("button", name="Na celú obrazovku").click()
+        tabula.wait_for()
+
+    premietaj()
+    cakaj(lambda: tabula.locator("img").count() >= 4, "obrázky na tabuli", 20)
+    mama.s.wait_for_timeout(600)
+    mama.fot(str(s.priecinok / "b6-casti-tabula.png"))
+    tabula.get_by_role("button", name="Kravata: štvorka").click()
+    mama.s.get_by_role("heading", name="Kravata: štvorka").wait_for()
+    pas = mama.s.get_by_role("button", name="Späť na nástenku")
+    pas.wait_for()
+    s.over(mama.s.get_by_role("navigation").count() == 0 and mama.s.locator(".toast").count() == 0, "rada otvorená z tabule je na celej obrazovke, bez ponuky aplikácie")
+    mama.s.wait_for_timeout(600)
+    mama.fot(str(s.priecinok / "b6-casti-rada.png"))
+    pas.click()
+    tabula.wait_for()
+    s.over(pas.count() == 0 and "tabula" in mama.s.evaluate("location.hash"), "pás sa vráti na tabuľu a premieta sa ďalej")
+    tabula.get_by_role("button", name="Mladý objaviteľ").click()
+    pas.wait_for()
+    cakaj(lambda: mama.s.evaluate("location.hash") == "#/hry", "skupina Oddychu", 10)
+    s.over(mama.s.get_by_role("button", name="Mladý objaviteľ", pressed=True).count() == 1, "skupina Oddychu sa otvorí rovno vybraná")
+    mama.s.get_by_role("link", name=re.compile("Genetik")).click()
+    cakaj(lambda: mama.s.evaluate("location.hash") == "#/hry/genetik" and pas.count() == 1, "aktivita zo skupiny", 10)
+    pas.click()
+    tabula.wait_for()
+    s.ok("aj po ďalšej aktivite sa jedným ťuknutím ide späť na tabuľu")
+    tabula.get_by_role("button", name="Rozpočet").click()
+    okno.get_by_text("Na tabuli bude vidno všetko, čo v tejto časti máš.").wait_for()
+    s.over("tabula" in mama.s.evaluate("location.hash"), "časť s vlastnými vecami sa na tabuli neotvorí bez opýtania")
+    okno.get_by_role("button", name="Zrušiť").click()
+    okno.wait_for(state="detached")
+    # Tlačidlo späť v telefóne: z aktivity na tabuľu, z tabule na nástenku.
+    tabula.get_by_role("button", name="Silné krvácanie").click()
+    mama.s.get_by_role("heading", name="Silné krvácanie", level=1).wait_for()
+    spat = lambda: mama.s.evaluate("history.back()")  # noqa: E731
+    spat()
+    mama.s.get_by_role("heading", name="Prvá pomoc", level=1).wait_for()
+    spat()
+    cakaj(lambda: tabula.count() == 1, "späť na tabuli", 10)
+    tabula.get_by_role("button", name="Skončiť premietanie").click()
+    tabula.wait_for(state="detached")
+    cakaj(lambda: mama.s.evaluate("location.hash").count("/") == 2 and mama.s.get_by_role("navigation").count() == 1, "koniec premietania", 10)
+    s.ok("po premietaní je nástenka taká ako predtým, aj s ponukou aplikácie")
+
+    # Skončiť sa dá aj priamo v otvorenej časti; človek v nej ostane.
+    premietaj()
+    tabula.get_by_role("button", name="Silné krvácanie").click()
+    mama.s.get_by_role("heading", name="Silné krvácanie", level=1).wait_for()
+    mama.s.locator(".pas").get_by_role("button", name="Skončiť premietanie").click()
+    cakaj(lambda: pas.count() == 0, "pás zmizne", 10)
+    s.over("prvapomoc" in mama.s.evaluate("location.hash"), "premietanie sa dá skončiť aj v otvorenej časti")
+    mama.s.evaluate("location.hash = '#/nastenka'")
+    mama.s.get_by_role("heading", name="Obchodníci").wait_for()
+
+    # Striedanie: kartička, celá nástenka a znova; dotyk ho na minútu zastaví.
+    mama.tl("Pridať na nástenku").click()
+    okno.locator("textarea").fill("Akcia týždňa")
+    okno.get_by_role("button", name="Uložiť").click()
+    ma(mama, "Akcia týždňa")
+    mama.tl("Premietať").click()
+    okno.get_by_role("radio", name="10 s").check(force=True)
+    mama.fot(str(s.priecinok / "b6-premietat.png"))
+    mama.s.clock.install()
+    okno.get_by_role("button", name="Na celú obrazovku").click()
+    tabula.wait_for()
+    mama.s.clock.run_for(70_500)
+    cakaj(lambda: tabula.locator("h2").count() == 1 and tabula.locator("h2").inner_text() == "Akcia týždňa", "kartička sa ukázala sama", 10)
+    mama.s.clock.run_for(10_500)
+    cakaj(lambda: tabula.locator("h2").count() == 0 and tabula.locator("ul li").count() == 5, "po poslednej je celá nástenka", 10)
+    mama.s.clock.run_for(10_500)
+    cakaj(lambda: tabula.locator("h2").count() == 1, "a potom znova", 10)
+    mama.s.mouse.click(5, 300)
+    mama.s.clock.run_for(30_000)
+    s.over(tabula.locator("h2").count() == 1, "kto sa tabule dotkne, má minútu pokoj")
+    mama.s.clock.resume()
+    tabula.get_by_role("button", name="Skončiť premietanie").click()
+    tabula.wait_for(state="detached")
+    mama.tl("Premietať").click()
+    okno.get_by_role("radio", name="Nie").check(force=True)
+    mama.zavri_okno()
+    s.bez_chyb()
 
 
 def snimka_obrazovky(kam: Path, kody: list[tuple[str, int, int, int]], tmava: bool = False) -> bytes:
@@ -6589,7 +6737,7 @@ def skuska_hry(s: Skuska) -> None:
 
 
 CASTI = {f.__name__.removeprefix("skuska_"): f for f in (
-    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_b4, skuska_b5, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_f3, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_hry, skuska_i, skuska_j, *aktualizacia.CASTI, *prechod.CASTI, *fotky.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_n2, skuska_n3, skuska_o, skuska_o2, skuska_p, skuska_q, skuska_q2, skuska_r, skuska_s, skuska_t, skuska_u, skuska_u2, skuska_u3, skuska_v, skuska_v2, skuska_v3, skuska_v4, skuska_v5, skuska_w, skuska_x, skuska_y, skuska_y2, skuska_y3, skuska_y4, skuska_z,
+    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_b4, skuska_b5, skuska_b6, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_f3, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_hry, skuska_i, skuska_j, *aktualizacia.CASTI, *prechod.CASTI, *fotky.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_n2, skuska_n3, skuska_o, skuska_o2, skuska_p, skuska_q, skuska_q2, skuska_r, skuska_s, skuska_t, skuska_u, skuska_u2, skuska_u3, skuska_v, skuska_v2, skuska_v3, skuska_v4, skuska_v5, skuska_w, skuska_x, skuska_y, skuska_y2, skuska_y3, skuska_y4, skuska_z,
 )}
 ZOSTAVA = Path()
 

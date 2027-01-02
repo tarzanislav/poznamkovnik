@@ -8,7 +8,7 @@ export const KRESBY = [
 ] as const
 export type MenoKresby = (typeof KRESBY)[number]
 /** Kým si ju človek nevyberie: podľa toho, čo na lístku je, poznámka podľa farby papiera. */
-export const kresbaPodla = (druh: string | undefined, farba: number): MenoKresby => (druh === 'zoznam' ? 'kosik' : druh === 'pripomienky' ? 'caj' : druh === 'dni' ? 'balony' : KRESBY[farba]!)
+export const kresbaPodla = (druh: string | undefined, farba: number): MenoKresby => (druh === 'zoznam' ? 'kosik' : druh === 'pripomienky' ? 'caj' : druh === 'dni' ? 'balony' : druh === 'recept' ? 'kuchyna' : druh === 'jedalnicek' ? 'ranajky' : KRESBY[farba]!)
 /** Človek kresbu na lístku nechce. */
 export const BEZ_KRESBY = ''
 export const jeKresba = (x: unknown): x is MenoKresby | '' => x === BEZ_KRESBY || KRESBY.includes(x as MenoKresby)

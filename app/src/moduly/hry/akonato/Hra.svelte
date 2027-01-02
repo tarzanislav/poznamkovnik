@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Praktické rady: kartičky podľa skupín, hľadanie a každá rada po krokoch s kresbou. „Viem to“ sa pamätá v zbierke objavov. -->
 <script lang="ts">
+  import { untrack } from 'svelte'
+  import { cesta } from '../../../lib/cesta.svelte'
   import { txt } from '../../../lib/vzhlad.svelte'
   import Ikona from '../../../prvky/Ikona.svelte'
   import { konfety } from '../iskry'
@@ -27,11 +29,14 @@
   let slub = $state(obsah.priprav())
   const t = $derived(htxt().akonato)
 
-  let otvorena = $state<string>()
+  /** Z kartičky na nástenke sa otvorí rovno jedna rada (#/hry/akonato/kravata). */
+  let otvorena = $state(untrack(() => RADY.find((r) => r.id === cesta.teraz.casti[1])?.id))
   let krok = $state(0)
   let hladane = $state('')
   /** Ako ťa vidí iný; predvolene je kresba ako v zrkadle. */
   let inak = $state(false)
+
+  if (untrack(() => otvorena)) void pripravObrazky(malbyRady(untrack(() => otvorena!)))
 
   const domov = () => void (otvorena = undefined)
   function otvor(id: string) {

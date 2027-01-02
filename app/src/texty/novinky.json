@@ -1,23 +1,28 @@
 {
   "0.7.1": {
     "sk": [
-      "Drobné opravy po veľkej novej verzii.",
+      "Na nástenku si pripneš čokoľvek z aplikácie: hru, radu, časť receptov aj prvú pomoc.",
+      "Nástenku premietneš na projektor, tabuľu aj televízor a kartičky sa vedia striedať samy.",
       "Pripravujeme miesto, kde nám napíšeš nápad, chybu alebo čo ti tu chýba."
     ],
     "cs": [
-      "Drobné opravy po velké nové verzi.",
+      "Na nástěnku si připneš cokoli z aplikace: hru, radu, část receptů i první pomoc.",
+      "Nástěnku promítneš na projektor, tabuli i televizi a kartičky se umí střídat samy.",
       "Připravujeme místo, kde nám napíšeš nápad, chybu nebo co ti tu chybí."
     ],
     "en": [
-      "Small fixes after the big new version.",
+      "Pin anything from the app to the board: a game, a tip, a recipe category or first aid.",
+      "Show the board on a projector, an interactive board or a TV, and let the cards change by themselves.",
       "Coming soon: a place to send us an idea, a problem or what’s missing."
     ],
     "de": [
-      "Kleine Korrekturen nach der großen neuen Version.",
+      "An die Pinnwand heftest du alles aus der App: ein Spiel, einen Tipp, Rezepte oder Erste Hilfe.",
+      "Die Pinnwand zeigst du über Beamer, Tafel oder Fernseher, und die Karten wechseln von selbst.",
       "Bald kannst du uns in der App schreiben: Ideen, Fehler und was dir fehlt."
     ],
     "ru": [
-      "Небольшие исправления после большой новой версии.",
+      "На доску можно закрепить что угодно: игру, совет, рецепты или первую помощь.",
+      "Доску можно показать на проекторе, интерактивной доске и телевизоре, а карточки меняются сами.",
       "Скоро здесь можно будет написать нам об идее, ошибке или о том, чего не хватает."
     ]
   },

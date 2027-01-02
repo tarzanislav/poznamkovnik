@@ -156,6 +156,21 @@ export function vymen(...casti: readonly string[]): void {
   })
 }
 
+/** Koľko obrazoviek sme otvorili; podľa toho sa dá vrátiť o viac krokov naraz (`spatNa`). */
+export const hlbkaTeraz = (): number => stavHistorie().hlbka ?? 0
+/**
+ * Späť na obrazovku, ktorá mala túto hĺbku, aj cez viac krokov. Ide sa po jednom: medzi obrazovkami môžu byť záznamy okien
+ * a úrovní aktivity, ktoré hĺbku nemenia. Keď sa v histórii nedá, vymení sa adresa.
+ */
+export function spatNa(hlbka: number, ...zaloha: readonly string[]): void {
+  const krok = () => {
+    if (hlbkaTeraz() <= hlbka) return
+    cakajuce.unshift(krok)
+    vratSa()
+  }
+  potom(() => (hlbkaTeraz() > hlbka ? krok() : vymen(...zaloha)))
+}
+
 /** O krok späť; ak sme prišli priamo sem, prejde na zadanú obrazovku. */
 export function spat(...zaloha: readonly string[]): void {
   potom(() => {

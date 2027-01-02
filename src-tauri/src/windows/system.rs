@@ -324,6 +324,12 @@ pub fn otvor_nastavenia_oznameni() -> bool {
     otvor(&HSTRING::from("ms-settings:notifications"))
 }
 
+pub fn otvor_vyber_televizora() -> bool {
+    otvor(&HSTRING::from(
+        "ms-settings-connectabledevices:devicediscovery",
+    ))
+}
+
 /// Čo smie otvoriť, musí overiť volajúci.
 pub fn otvor(adresa: &HSTRING) -> bool {
     // SAFETY: text žije počas volania.

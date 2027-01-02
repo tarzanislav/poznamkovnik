@@ -8,13 +8,14 @@
   import { txt, vzhlad } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
   import Symbol from '../../prvky/Symbol.svelte'
+  import { nacitajKartickuCasti } from '../casti/nacitaj'
   import { menoWifi } from './logika'
   import { nacitajKartickuVyzvy } from './nacitaj'
   import Pochvala from './Pochvala.svelte'
   import PripnutaVec from './PripnutaVec.svelte'
   import { natxt } from './texty.svelte'
 
-  let { karticka: k, priestor, dnes, ukaz, otvorVec, otvorVyzvu, uprav }: { karticka: Karticka; priestor: Priestor; dnes: Datum; ukaz: () => void; otvorVec: () => void; /** `miesto`: rovno jedna úloha. */ otvorVyzvu: (kto?: string, miesto?: string) => void; uprav: () => void } = $props()
+  let { karticka: k, priestor, dnes, ukaz, otvorVec, otvorVyzvu, uprav }: { karticka: Karticka; priestor: Priestor; dnes: Datum; ukaz: () => void; /** Pripnutá vec alebo časť aplikácie vo svojej obrazovke. */ otvorVec: () => void; /** `miesto`: rovno jedna úloha. */ otvorVyzvu: (kto?: string, miesto?: string) => void; uprav: () => void } = $props()
 
   const nazov = $derived(k.nazov || (k.fotka ? natxt().fotka : k.druh === 'kod' ? (menoWifi(k.text ?? '') ?? natxt().druhy.kod) : k.adresa ? kamVedieOdkaz(k.adresa) : ''))
   const popis = $derived(k.druh === 'odkaz' ? kamVedieOdkaz(k.adresa!) : k.druh === 'kod' ? natxt().ukazatKod : (k.text ?? ''))
@@ -34,6 +35,8 @@
   <span class="paska" aria-hidden="true"></span>
   {#if k.druh === 'vec'}
     <div class="telo"><PripnutaVec karticka={k} {priestor} {dnes} otvor={otvorVec} /></div>
+  {:else if k.druh === 'cast'}
+    <button class="telo" onclick={otvorVec}>{#await nacitajKartickuCasti()}{@render obsah()}{:then KartickaCasti}<KartickaCasti karticka={k} />{:catch}{@render obsah()}{/await}</button>
   {:else if k.druh === 'vyzva'}
     <!-- Kto žiadnu výzvu nemá, jej obrazovku ani úlohy nesťahuje. -->
     <div class="telo vyzva">

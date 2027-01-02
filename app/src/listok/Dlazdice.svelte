@@ -9,6 +9,8 @@
   import { povedz, stav } from './stav.svelte'
   import UpravaDlazdice from './UpravaDlazdice.svelte'
 
+  let { odober }: { /** Pri dlaždiciach, ktoré si človek na lístok vybral sám. */ odober?: { readonly popis: (nazov: string) => string; readonly urob: (id: string) => void } } = $props()
+
   const t = $derived(textyDlazdic(vzhlad.teraz.jazyk))
   let upravuje = $state<string>()
   const upravovana = $derived(stav.dlazdice.find((d) => d.id === upravuje))
@@ -19,8 +21,8 @@
   <div class="miesto">
     <ul class="dlazdice" aria-label={t.odkazyASubory}>
       {#each stav.dlazdice as d (d.id)}
-        <Dlazdica nazov={d.nazov} popis={d.popis} symbol={d.symbol} farba={d.farba} obrazok={d.obrazok} klik={() => otvor(d)}>
-          {#snippet navyse()}{#if d.druh === 'odkaz' || d.druh === 'subor'}<button class="tl-ikona uprav" aria-label={t.upravit(d.nazov)} title={t.upravit(d.nazov)} onclick={() => (upravuje = d.id)}><Ikona meno="pero" velkost={15} /></button>{/if}{/snippet}
+        <Dlazdica nazov={d.nazov} popis={d.popis} symbol={d.symbol} farba={d.farba} obrazok={d.obrazok} cely={d.druh === 'cast'} klik={() => otvor(d)}>
+          {#snippet navyse()}{#if d.druh === 'odkaz' || d.druh === 'subor'}<button class="tl-ikona uprav" aria-label={t.upravit(d.nazov)} title={t.upravit(d.nazov)} onclick={() => (upravuje = d.id)}><Ikona meno="pero" velkost={15} /></button>{:else if odober && d.druh === 'cast'}<button class="tl-ikona uprav" aria-label={odober.popis(d.nazov)} title={odober.popis(d.nazov)} onclick={() => odober!.urob(d.id)}><Ikona meno="zavriet" velkost={15} /></button>{/if}{/snippet}
         </Dlazdica>
       {/each}
     </ul>

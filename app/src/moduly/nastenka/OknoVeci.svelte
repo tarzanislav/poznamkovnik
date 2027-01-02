@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<!-- Ktorú vec z aplikácie pripnúť. Na spoločnú len to, čo vidí celá rodina; na moju aj moje, aj rodinné (0025). -->
+<!-- Ktorú vec alebo obrazovku z aplikácie pripnúť. Na spoločnú len to, čo vidí celá rodina; na moju aj moje, aj rodinné (0025). -->
 <script lang="ts">
   import { type DruhPripnutej, type Karticka, najblizsieDni, type Priestor, PRIPNUTY_JEDALNICEK } from '@poznamkovnik/jadro'
   import { untrack } from 'svelte'
@@ -12,18 +12,22 @@
   import Ikona from '../../prvky/Ikona.svelte'
   import Okno from '../../prvky/Okno.svelte'
   import Segment from '../../prvky/Segment.svelte'
+  import type { CastAplikacie } from '../casti/katalog'
+  import { nacitajKatalog, nacitajVyber } from '../casti/nacitaj'
   import { sledujLudi } from '../dni/zdroje.svelte'
   import { nazovZoznamu, zoradZoznamy } from '../nakupy/veci'
   import { nahlad } from '../poznamky/logika'
   import { rtxt } from '../recepty/texty.svelte'
-  import { idDna, MODUL_VECI, VZHLAD_VECI } from './logika'
+  import { idDna, inaFarba, MODUL_VECI, VZHLAD_VECI } from './logika'
   import { natxt } from './texty.svelte'
   import { pridajKarticku } from './ukony'
 
   let { priestor, nastenka, karticky, zavri }: { priestor: Priestor; nastenka: string; karticky: readonly Karticka[]; zavri: () => void } = $props()
 
-  type Druh = Exclude<DruhPripnutej, 'termin'>
-  const DRUHY: readonly Druh[] = ['zoznam', 'poznamka', 'pripomienka', 'recept', 'jedalnicek', 'osoba']
+  type Vec = Exclude<DruhPripnutej, 'termin'>
+  /** `cast`: obrazovka aplikácie alebo aktivita Oddychu (0033). */
+  type Druh = Vec | 'cast'
+  const VECI: readonly Vec[] = ['zoznam', 'poznamka', 'pripomienka', 'recept', 'jedalnicek', 'osoba']
   const lista = sledujListu()
   let zvoleny = $state<Druh>()
   let hladane = $state('')
@@ -31,8 +35,8 @@
   const rodina = sleduj(() => jadro().rodina.priestor)
   const spolocna = $derived(priestor.info.hodnota().druh === 'rodina')
   /** Dôležité dni má každý len pre seba, na spoločnú sa nedajú dať. */
-  const druhy = $derived(DRUHY.filter((d) => lista.zapnuty(MODUL_VECI[d]) && !(d === 'osoba' && spolocna)))
-  const druh = $derived(zvoleny ?? druhy[0] ?? 'zoznam')
+  const druhy = $derived<readonly Druh[]>([...VECI.filter((d) => lista.zapnuty(MODUL_VECI[d]) && !(d === 'osoba' && spolocna)), 'cast'])
+  const druh = $derived(zvoleny ?? druhy[0]!)
   const odkial = $derived<readonly Priestor[]>(spolocna || !rodina.hodnota ? [priestor] : [priestor, rodina.hodnota])
   // Čo vidia len dospelí, by na spoločnej nástenke dieťa videlo ako prázdnu kartičku.
   const vidno = (x: { readonly okruh: string }) => !spolocna || x.okruh === 'vsetci'
@@ -56,7 +60,13 @@
   const kdeJe = (v: { readonly priestor: string }) => (v.priestor === priestor.info.hodnota().id ? undefined : ('rodina' as const))
   const uzJe = (v: (typeof veci)[number]) => karticky.some((k) => k.vec_id === v.id && k.vec_druh === druh && k.vec_kde === kdeJe(v))
 
+  async function pripniCast({ kam, nazov }: CastAplikacie) {
+    zavri()
+    const { vzhladCasti } = await nacitajKatalog()
+    void pridajKarticku(priestor, nastenka, { druh: 'cast', nazov, cast: kam, symbol: vzhladCasti(kam).symbol, farba: inaFarba(karticky[0]?.farba) })
+  }
   function pripni(v: (typeof veci)[number]) {
+    if (druh === 'cast') return
     zavri()
     const vec_kde = kdeJe(v)
     void pridajKarticku(priestor, nastenka, { druh: 'vec', nazov: '', vec_druh: druh, vec_id: v.id, ...(vec_kde ? { vec_kde } : {}), ...VZHLAD_VECI[druh] })
@@ -65,6 +75,9 @@
 
 <Okno nadpis={natxt().vyberVec} {zavri}>
   <div class="druhy"><Segment popis={natxt().vyberVec} hodnota={druh} zmena={(d) => (zvoleny = d)} moznosti={druhy.map((id) => ({ id, text: natxt().druhVeci[id] }))} /></div>
+  {#if druh === 'cast'}
+    {#await nacitajVyber() then VyberCasti}<VyberCasti {spolocna} jeVybrana={(kam) => karticky.some((k) => k.cast === kam)} vyber={(c) => void pripniCast(c)} />{:catch}<p class="tlmene">{natxt().casti.nejde}</p>{/await}
+  {:else}
   {#if spolocna}<p class="male tlmene">{natxt().lenRodinne}</p>{/if}
   {#if veci.length > 8 || hladane}<input class="pole" type="search" bind:value={hladane} placeholder={natxt().hladatVec} aria-label={natxt().hladatVec} autocomplete="off" />{/if}
   <ul>
@@ -73,6 +86,7 @@
     {/each}
   </ul>
   {#if najdene.length === 0}<p class="tlmene">{natxt().niesuVeci}</p>{/if}
+  {/if}
 </Okno>
 
 <style>

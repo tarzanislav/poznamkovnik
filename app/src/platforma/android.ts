@@ -117,6 +117,7 @@ export function androidPlatforma(): PlatformaAndroid {
       ukon(doBase64(obsah).then((bajty) => volaj('uloz_subor', { nazov, typ: obsah.type, bajty }))),
     vytlac: () => ukon(volaj('vytlac')),
     skopiruj: (text) => ukon(volaj('skopiruj', { text })),
+    televizor: () => ukon(volaj('televizor')),
     // Webová časť obalu schránku čítať nesmie, preto ju prečíta telefón. Fotka potom príde tak ako pri zdieľaní.
     async zoSchranky() {
       const v = await vezmiZdielane(volaj, 'vezmi_schranku')

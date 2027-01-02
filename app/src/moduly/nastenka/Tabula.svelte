@@ -1,17 +1,22 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Nástenka na tabuli alebo projektore: celá obrazovka, len jej kartičky, žiadna ponuka ani oznámenia (0025). Jedna kartička
-     má veľký QR kód, ktorý si žiaci odfotia; účet ani aplikáciu na to nepotrebujú. -->
+     má veľký QR kód, ktorý si žiaci odfotia; účet ani aplikáciu na to nepotrebujú. Pripnutá aktivita alebo časť aplikácie sa
+     z nej otvorí a premieta sa ďalej (0033). -->
 <script lang="ts">
   import type { Datum, Karticka } from '@poznamkovnik/jadro'
   import { kamVedieOdkaz } from '@poznamkovnik/jadro/nastenka'
   import { untrack } from 'svelte'
-  import { spat, vymen } from '../../lib/cesta.svelte'
+  import { jadro } from '../../lib/app.svelte'
+  import { chod, hlbkaTeraz, spat, vymen } from '../../lib/cesta.svelte'
   import { premietanie } from '../../lib/premietanie.svelte'
+  import { sleduj } from '../../lib/sleduj.svelte'
   import { platforma } from '../../platforma'
   import Ikona from '../../prvky/Ikona.svelte'
+  import Otazka from '../../prvky/Otazka.svelte'
   import Symbol from '../../prvky/Symbol.svelte'
+  import { nacitajKartickuCasti, nacitajKatalog } from '../casti/nacitaj'
   import Kod from './Kod.svelte'
-  import { menoWifi } from './logika'
+  import { dalsiaNaTabuli, KLUC_STRIEDANIA, menoWifi, POKOJ_PO_DOTYKU, striedanie } from './logika'
   import Odpocet from './Odpocet.svelte'
   import Pochvala from './Pochvala.svelte'
   import PripnutaVec from './PripnutaVec.svelte'
@@ -36,18 +41,48 @@
   /** Čím menej kartičiek, tým sú väčšie; z poslednej lavice ich musí byť vidno. */
   const velkost = $derived(karticky.length <= 3 ? 44 : karticky.length <= 8 ? 35 : karticky.length <= 15 ? 27 : 21)
 
-  $effect(() => premietanie.zacni())
   $effect(() => {
-    let vypni: (() => void) | undefined
-    let koniec = false
-    void platforma.nechajSvietit().then((v) => (koniec ? v() : (vypni = v)), () => {})
-    // Bez ťuknutia to prehliadač nedovolí a iPhone vôbec; nástenka je potom na celé okno.
-    void document.documentElement.requestFullscreen?.().catch(() => {})
-    return () => {
-      koniec = true
-      vypni?.()
-      if (document.fullscreenElement) void document.exitFullscreen().catch(() => {})
-    }
+    premietanie.zacni(() => {
+      let vypni: (() => void) | undefined
+      let koniec = false
+      void platforma.nechajSvietit().then((v) => (koniec ? v() : (vypni = v)), () => {})
+      // Bez ťuknutia to prehliadač nedovolí a iPhone vôbec; nástenka je potom na celé okno.
+      void document.documentElement.requestFullscreen?.().catch(() => {})
+      return () => {
+        koniec = true
+        vypni?.()
+        if (document.fullscreenElement) void document.exitFullscreen().catch(() => {})
+      }
+    })
+    return () => premietanie.odisla()
+  })
+
+  /** Časť, v ktorej má človek svoje veci; než ju uvidí celá trieda, opýta sa. Oddych a recepty sú pre všetkých rovnaké. */
+  let pyta = $state.raw<{ readonly kam: string; readonly nazov: string }>()
+  async function otvorCast(x: Karticka) {
+    const { nazovCasti, poznaCast } = await nacitajKatalog()
+    const kam = x.cast!
+    if (!poznaCast(kam)) return
+    if (/^(?:hry|recepty\/cast)(?:\/|$)/u.test(kam)) otvorTeraz(kam)
+    else pyta = { kam, nazov: nazovCasti(kam, x.nazov) }
+  }
+  function otvorTeraz(kam: string) {
+    premietanie.otvor({ kluc: videna.kluc, hlbka: hlbkaTeraz() })
+    chod(...kam.split('/'))
+  }
+
+  // Na televízore v obývačke alebo na chodbe sa kartičky striedajú samy. Kto sa tabule dotkne, má minútu pokoj.
+  const ulozene = sleduj(() => jadro().nastavenia.zariadenie<unknown>(KLUC_STRIEDANIA, 0))
+  const sekund = $derived(striedanie(ulozene.hodnota))
+  let dotyk = $state(0)
+  const dotkolSa = () => void (dotyk = Date.now())
+  $effect(() => {
+    if (sekund === 0 || priamo || vybera || pyta || karticky.length === 0) return
+    const dalsia = dalsiaNaTabuli(karticky, jedna)
+    if (dalsia === undefined && jedna === undefined) return
+    const pokoj = dotyk === 0 ? 0 : dotyk + POKOJ_PO_DOTYKU * 1000 - Date.now()
+    const casovac = setTimeout(() => ukaz(karticky.find((x) => x.id === dalsia)), Math.max(sekund * 1000, pokoj))
+    return () => clearTimeout(casovac)
   })
 
   /** Je otvorený výber, koľko minút sa bude odpočítavať? */
@@ -60,7 +95,7 @@
   }
 </script>
 
-<svelte:window onkeydown={klaves} />
+<svelte:window onkeydown={(e) => (dotkolSa(), klaves(e))} onpointerdown={dotkolSa} />
 
 <main class="tabula" data-tabula>
   <header>
@@ -70,13 +105,15 @@
   </header>
   <Odpocet bind:vybera />
   {#if k}
-    <section class="jedna pastel{k.farba ?? 7}" class:sfotkou={k.fotka !== undefined} aria-label={nazov(k)}>
+    {#key k.id}<section class="jedna pastel{k.farba ?? 7}" class:sfotkou={k.fotka !== undefined} aria-label={nazov(k)}>
       {#if k.druh === 'odkaz' || k.druh === 'kod'}
         <div class="kod"><Kod text={k.druh === 'odkaz' ? k.adresa! : k.text!} typ={k.druh === 'odkaz' ? 'qr' : k.typ_kodu!} popis={nazov(k)} /></div>
       {/if}
       <div class="slova">
         {#if k.druh === 'vec'}
           <div class="vec"><PripnutaVec karticka={k} priestor={videna.priestor} {dnes} naTabuli velka /></div>
+        {:else if k.druh === 'cast'}
+          <button class="dlazdica" onclick={() => void otvorCast(k)}>{@render vnutro(k)}</button>
         {:else}
           {#if k.druh === 'pochvala'}<Pochvala karticka={k} velka />{:else}
           {#if k.symbol}<span class="znak"><Symbol meno={k.symbol} farba={k.farba} /></span>{/if}
@@ -89,7 +126,7 @@
           <button class="tl" onclick={zJednej}>{natxt().kroky.spat}</button>
         </div>
       </div>
-    </section>
+    </section>{/key}
   {:else if karticky.length === 0}
     <div class="nic"><Kresba meno="zaciatok-tabula" velkost={220} scena /><p>{natxt().prazdnaTabula}</p></div>
   {:else}
@@ -100,7 +137,7 @@
           {#if x.druh === 'vec'}
             <div class="vec"><PripnutaVec karticka={x} priestor={videna.priestor} {dnes} naTabuli otvor={() => ukaz(x)} /></div>
           {:else}
-            {#if x.druh === 'odkaz'}<a class="dlazdica" href={x.adresa} target="_blank" rel="noopener noreferrer">{@render vnutro(x)}</a>{:else}<button class="dlazdica" onclick={() => ukaz(x)}>{@render vnutro(x)}</button>{/if}
+            {#if x.druh === 'odkaz'}<a class="dlazdica" href={x.adresa} target="_blank" rel="noopener noreferrer">{@render vnutro(x)}</a>{:else}<button class="dlazdica" onclick={() => (x.druh === 'cast' ? void otvorCast(x) : ukaz(x))}>{@render vnutro(x)}</button>{/if}
             {#if x.druh === 'odkaz'}<button class="tl-ikona qr" aria-label="{natxt().ukazatKod}: {nazov(x)}" title={natxt().ukazatKod} onclick={() => ukaz(x)}><Ikona meno="qr" velkost={30} /></button>{/if}
           {/if}
         </li>
@@ -108,9 +145,13 @@
     </ul>
   {/if}
 </main>
+{#if pyta}
+  {@const { kam, nazov } = pyta}
+  <Otazka nadpis={nazov} text={natxt().casti.naTabuli} tlacidlo={natxt().kroky.otvorit} nebezpecna={false} ano={() => otvorTeraz(kam)} zavri={() => (pyta = undefined)} />
+{/if}
 
 {#snippet vnutro(x: Karticka)}
-  {#if x.druh === 'pochvala'}<Pochvala karticka={x} />{:else}
+  {#if x.druh === 'pochvala'}<Pochvala karticka={x} />{:else if x.druh === 'cast'}{#await nacitajKartickuCasti()}<b>{nazov(x)}</b>{:then KartickaCasti}<KartickaCasti karticka={x} velka />{:catch}<b>{nazov(x)}</b>{/await}{:else}
   {#if x.symbol}<span class="znak"><Symbol meno={x.symbol} farba={x.farba} /></span>{/if}
   <b>{nazov(x)}</b>
   {#if x.druh === 'odkaz'}<small>{kamVedieOdkaz(x.adresa!)}</small>{:else if x.druh === 'oznam' && x.text}<span class="uryvok">{x.text}</span>{/if}
@@ -220,8 +261,15 @@
   .vec {
     padding: 1em;
   }
+  @keyframes prichod {
+    from {
+      opacity: 0;
+      transform: translateY(1.2vmin);
+    }
+  }
   .jedna {
     display: flex;
+    animation: prichod calc(var(--pohyb) * 2) ease-out;
     flex: 1;
     flex-wrap: wrap;
     align-items: center;

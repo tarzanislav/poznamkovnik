@@ -12,6 +12,7 @@ import { txt, vzhlad } from '../../lib/vzhlad.svelte'
 import { platforma } from '../../platforma'
 import type { Skratka } from '../../platforma'
 import { textyV } from '../pripomienky/texty.svelte'
+import { planNaposledy } from '../recepty/tyzden'
 import { spustiListky } from './listky.svelte'
 import { klavesy, KLUC_SKRATKY, PREDVOLENA } from './skratka'
 import { pripravTexty, wtxt } from './texty.svelte'
@@ -50,8 +51,20 @@ export async function pripoj(jadro: Jadro, zapisat: () => void): Promise<() => v
   const listky = spustiListky(jadro, {
     otvorHlavne({ druh, id }, karticka) {
       if (druh === 'pripomienky' || druh === 'dni') chod(druh)
+      else if (druh === 'jedalnicek') {
+        planNaposledy.ktory = id === 'rodina' ? 'rodina' : 'ja'
+        chod('recepty', 'jedalnicek')
+      } else if (druh === 'casti') chod('hry')
       else if (druh === 'nastenka' && karticka) chod('nastenka', id, 'tabula', karticka)
-      else chod({ poznamka: 'poznamky', zoznam: 'nakupy', nastenka: 'nastenka' }[druh], id)
+      else chod({ poznamka: 'poznamky', zoznam: 'nakupy', nastenka: 'nastenka', recept: 'recepty' }[druh], id)
+      void windows.ukazOkno().catch(() => {})
+    },
+    otvorCast(kam) {
+      chod(...kam.split('/'))
+      void windows.ukazOkno().catch(() => {})
+    },
+    otvorVyber() {
+      chod('nastavenia', 'plocha')
       void windows.ukazOkno().catch(() => {})
     },
     // Kto má kurzor v lístku, používa aplikáciu, aj keď je hlavné okno zavreté. Po odchode odíde hneď, čo ešte čakalo.

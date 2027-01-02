@@ -10,14 +10,15 @@
     symbol,
     farba,
     obrazok,
+    cely = false,
     href,
     klik,
     navyse,
-  }: { nazov: string; popis: string; symbol?: string | undefined; farba?: number | undefined; /** Fotka namiesto symbolu. */ obrazok?: string | undefined; href?: string; klik?: () => void; /** Tlačidlo na úpravu. */ navyse?: Snippet } = $props()
+  }: { nazov: string; popis: string; symbol?: string | undefined; farba?: number | undefined; /** Fotka namiesto symbolu. */ obrazok?: string | undefined; /** Maľovaný obrázok aplikácie sa na rozdiel od fotky neoreže. */ cely?: boolean; href?: string; klik?: () => void; /** Tlačidlo na úpravu. */ navyse?: Snippet } = $props()
 </script>
 
 {#snippet obsah()}
-  {#if obrazok}<img class="fotka" src={obrazok} alt="" draggable="false" />{:else}<span class="znak"><Symbol meno={symbol} {farba} /></span>{/if}
+  {#if obrazok}<img class="fotka" class:cely src={obrazok} alt="" draggable="false" />{:else}<span class="znak"><Symbol meno={symbol} {farba} /></span>{/if}
   <span class="slova"><b>{nazov}</b><small>{popis}</small></span>
 {/snippet}
 
@@ -97,5 +98,9 @@
     font-size: 0.82em;
     line-height: 1.25;
     overflow-wrap: anywhere;
+  }
+  .fotka.cely {
+    border-radius: 0;
+    object-fit: contain;
   }
 </style>

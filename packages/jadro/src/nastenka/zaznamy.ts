@@ -22,6 +22,9 @@ const jeText = (h: unknown, najviac: number): h is string => typeof h === 'strin
 export const jeMenoSymbolu = (h: unknown): h is string => typeof h === 'string' && /^[a-z0-9][a-z0-9-]{0,39}$/u.test(h)
 export const jeFarba = (h: unknown): h is number => Number.isInteger(h) && (h as number) >= 0 && (h as number) <= 7
 
+/** Adresa obrazovky: časti z písmen, číslic a pomlčiek. Nič, čo by vedelo odísť z aplikácie alebo niesť text. */
+export const jeAdresaCasti = (h: unknown): h is string => typeof h === 'string' && h.length <= 120 && /^[a-z][a-z0-9_-]*(?:\/[A-Za-z0-9_-]+){0,3}$/u.test(h)
+
 function overVzhlad(z: Surovy): void {
   if (!chyba(z['symbol']) && !jeMenoSymbolu(z['symbol'])) zle('symbol')
   if (!chyba(z['farba']) && !jeFarba(z['farba'])) zle('farba')
@@ -74,6 +77,7 @@ export function overKarticku(z: Surovy, nova: boolean): void {
   if (nova ? druh === 'pochvala' : z['pochvala'] !== undefined) if (!jeMenoSymbolu(z['pochvala'])) zle('pochvala')
   // Ktorá výzva to je, sa po založení nemení; vlastná má úlohy v texte.
   if (nova ? druh === 'vyzva' : z['vyzva'] !== undefined) if (!jeMenoSymbolu(z['vyzva'])) zle('vyzva')
+  if (nova ? druh === 'cast' : z['cast'] !== undefined) if (!jeAdresaCasti(z['cast'])) zle('cast')
   if (nova && z['vyzva'] === VLASTNA_VYZVA && (chyba(text) || text === '')) zle('text')
   if (!chyba(z['do']) && !/^\d{4}-\d{2}-\d{2}$/u.test(String(z['do']))) zle('do')
   overVzhlad(z)

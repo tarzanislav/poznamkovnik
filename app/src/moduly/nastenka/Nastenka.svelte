@@ -11,17 +11,18 @@
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
   import Menu, { type PolozkaMenu } from '../../prvky/Menu.svelte'
-  import Otazka from '../../prvky/Otazka.svelte'
   import Prazdne from '../../prvky/Prazdne.svelte'
   import Segment from '../../prvky/Segment.svelte'
   import { sledujDnes } from '../recepty/dnes.svelte'
   import { planNaposledy } from '../recepty/tyzden'
+  import { nacitajKatalog } from '../casti/nacitaj'
   import KartickaNastenky from './Karticka.svelte'
   import { jePlatna, kohoPochvalit, MODUL_VECI, zoradKarticky } from './logika'
   import { nacitajOknaVyziev } from './nacitaj'
   import OknoKarticky from './OknoKarticky.svelte'
   import OknoNastenky from './OknoNastenky.svelte'
   import OknoPochvaly from './OknoPochvaly.svelte'
+  import OknoPremietania from './OknoPremietania.svelte'
   import OknoVeci from './OknoVeci.svelte'
   import Tabula from './Tabula.svelte'
   import { natxt } from './texty.svelte'
@@ -92,18 +93,22 @@
   const ludia = $derived(kohoPochvalit(clenovia.hodnota ?? []))
   let upravuje = $state<Karticka>()
   let nazyva = $state<{ stara?: Nastenka }>()
-  let pyta = $state(false)
+  let premieta = $state(false)
 
   const otvorNastenku = (kluc: string) => vymen('nastenka', kluc)
   function naTabulu(k?: Karticka) {
     if (!videna) return
     chod('nastenka', videna.kluc, 'tabula', ...(k ? [k.id] : []))
   }
-  /** Na spoločnej sú rodinné veci; tie sa triede nesmú ukázať omylom. */
-  const premietni = () => (videna?.spolocna ? (pyta = true) : naTabulu())
   function otvorVec(k: Karticka) {
+    if (k.druh === 'cast') return void otvorCast(k.cast!)
     if (k.vec_druh === 'jedalnicek') planNaposledy.ktory = videna?.spolocna || k.vec_kde === 'rodina' ? 'rodina' : 'ja'
     chod(MODUL_VECI[k.vec_druh!], k.vec_id!)
+  }
+  async function otvorCast(kam: string) {
+    const { poznaCast } = await nacitajKatalog()
+    if (poznaCast(kam)) chod(...kam.split('/'))
+    else oznamChybu(natxt().casti.novsia)
   }
   async function ulozNazov(nazov: string, stara: Nastenka | undefined) {
     const v = videna
@@ -131,7 +136,7 @@
     if (!videna) return []
     const v = videna
     return [
-      ...(platne.length > 0 ? [{ text: natxt().tabula, ikona: 'premietat' as const, akcia: premietni }] : []),
+      { text: natxt().tabula, ikona: 'premietat', akcia: () => (premieta = true) },
       { text: natxt().novaNastenka, ikona: 'plus', akcia: () => (nazyva = {}) },
       { text: natxt().premenovat, ikona: 'pero', akcia: () => (nazyva = { stara: v.nastenka }) },
       ...(listky ? [listky.polozkaMenu('nastenka', v.kluc)] : []),
@@ -161,7 +166,7 @@
       {/if}
       <div class="hore">
         <button class="tl hlavne" onclick={() => (pridava = true)}><Ikona meno="plus" velkost={22} />{natxt().pridat}</button>
-        {#if platne.length > 0}<button class="tl len-siroke" onclick={premietni}><Ikona meno="premietat" velkost={22} />{natxt().tabula}</button>{/if}
+        <button class="tl" onclick={() => (premieta = true)}><Ikona meno="premietat" velkost={22} />{natxt().tabula}</button>
       </div>
       {#if platne.length === 0}
         <Prazdne obraz="napady" nadpis={natxt().prazdnyNadpis} text={videna.spolocna ? `${natxt().prazdnyText} ${natxt().prazdnaSpolocna}` : natxt().prazdnyText} />
@@ -196,8 +201,8 @@
 {:else if nazyva}
   {@const stara = nazyva.stara}
   <OknoNastenky nastenka={stara} uloz={(n) => void ulozNazov(n, stara)} zavri={() => (nazyva = undefined)} />
-{:else if pyta}
-  <Otazka nadpis={natxt().rodinnaNadpis} text={natxt().rodinnaText} tlacidlo={natxt().ukazat} nebezpecna={false} ano={() => naTabulu()} zavri={() => (pyta = false)} />
+{:else if premieta}
+  <OknoPremietania spolocna={videna?.spolocna ?? false} spusti={() => naTabulu()} zavri={() => (premieta = false)} />
 {/if}
 
 <style>
@@ -254,12 +259,6 @@
   }
   .hore .tl {
     flex: 1 1 auto;
-  }
-  /* Na telefóne sa premieta zriedka, tam je v ponuke. */
-  @media (max-width: 699px) {
-    .hore .len-siroke {
-      display: none;
-    }
   }
   @media (min-width: 700px) {
     .hore .tl {

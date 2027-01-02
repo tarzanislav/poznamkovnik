@@ -44,13 +44,14 @@
     if (!stara) untrack(() => pole?.focus())
   })
 
-  const jeVec = stara?.druh === 'vec'
+  const jeCast = stara?.druh === 'cast'
+  const jeVec = stara?.druh === 'vec' || jeCast
   /** Skopírované a odfotené ide rovno na nástenku; názov aj vzhľad sa dajú doplniť potom. */
   function prijmi(co: Prijate) {
     zavri()
     void import('../../kostra/pridat/schranka.svelte').then((m) => m.zachyt(co))
   }
-  const druh = $derived<DruhZapisu>(stara && stara.druh !== 'vec' && stara.druh !== 'pochvala' && stara.druh !== 'vyzva' ? stara.druh : (zvolene ?? druhZapisu(text, naskenovany !== undefined)))
+  const druh = $derived<DruhZapisu>(stara && stara.druh !== 'vec' && stara.druh !== 'pochvala' && stara.druh !== 'vyzva' && stara.druh !== 'cast' ? stara.druh : (zvolene ?? druhZapisu(text, naskenovany !== undefined)))
   const typ = $derived<TypKodu>(naskenovany ?? (stara?.druh === 'kod' && stara.text === text.trim() ? stara.typ_kodu! : typKodu(text)))
   const odkaz = $derived(druh === 'odkaz' ? odkazZTextu(nazovDlazdice(nazov) && adresaOdkazu(text) ? `${nazov} ${adresaOdkazu(text)}` : text) : undefined)
   const navrh = $derived(jeVec ? VZHLAD_VECI[stara.vec_druh!] : odkaz ? odkaz : druh === 'kod' ? { symbol: symbolKodu(text, typ), farba: 4 } : { symbol: undefined, farba: navrhFarby })
@@ -69,6 +70,8 @@
   /** `undefined`: ešte to nie je hotové, človek vie prečo. */
   function zloz(): Partial<Novy<Karticka>> | undefined {
     const spolocne = { symbol: terajsi, farba: terajsia, do: dokedy || undefined }
+    // Názov časti aplikácie je v jazyku toho, kto sa pozerá; vlastný nemá.
+    if (jeCast) return { farba: terajsia, do: spolocne.do }
     if (jeVec) return { ...spolocne, nazov: nazovDlazdice(nazov) }
     const t = text.trim()
     if (!t) return undefined
@@ -137,17 +140,17 @@
         {#if !stara}
           <Segment popis={natxt().coToBude} hodnota={druh} zmena={(d) => ((zvolene = d), (chyba = ''))} moznosti={(['oznam', 'odkaz', 'kod'] as const).map((id) => ({ id, text: natxt().druhy[id] }))} />
         {/if}
-        {#if druh !== 'oznam' || jeVec}
+        {#if (druh !== 'oznam' || jeVec) && !jeCast}
           <label><span class="popis-pola">{natxt().nazov}</span><input class="pole" bind:value={nazov} maxlength="120" placeholder={nahradnyNazov} autocomplete="off" /></label>
         {/if}
         <div class="vedla">
           <button class="tl vzhlad" type="button" aria-expanded={vzhladOtvoreny} onclick={() => (vzhladOtvoreny = !vzhladOtvoreny)}>
-            <span class="vzorka pastel{terajsia}">{#if terajsi}<Symbol meno={terajsi} farba={terajsia} />{/if}</span>{natxt().vzhlad}
+            <span class="vzorka pastel{terajsia}">{#if terajsi && !jeCast}<Symbol meno={terajsi} farba={terajsia} />{/if}</span>{natxt().vzhlad}
           </button>
           <label class="do"><span class="popis-pola">{natxt().do}</span><input class="pole" type="date" bind:value={dokedy} min={stara ? undefined : denSuboru(new Date())} /></label>
         </div>
         {#if vzhladOtvoreny}
-          <VyberSymbolu symbol={terajsi} farba={terajsia} popis={natxt().symbol} zmena={(s) => (symbol = s)} />
+          {#if !jeCast}<VyberSymbolu symbol={terajsi} farba={terajsia} popis={natxt().symbol} zmena={(s) => (symbol = s)} />{/if}
           <VyberFarby pastel farba={terajsia} zmena={(f) => (farba = f)} />
         {/if}
         <button class="tl hlavne">{txt().spolocne.ulozit}</button>

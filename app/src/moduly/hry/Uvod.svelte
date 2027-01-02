@@ -1,10 +1,16 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Úvod časti Oddych: výber skupiny, rozrobené a naposledy otvorené, potom všetky skupiny a hry s výberom kategórie. Prázdna skupina sa neukazuje. -->
 <script lang="ts" module>
-  import type { KategoriaHry, KATEGORIE_MIMO as MIMO } from './rozhranie'
+  import { type KategoriaHry, KATEGORIE_HIER as HRY_KATEGORIE, KATEGORIE_MIMO as MIMO } from './rozhranie'
 
   /** Ostane, kým je aplikácia otvorená: po hre je človek späť pri tej istej skupine a kategórii. */
   const vyber = $state<{ skupina: (typeof MIMO)[number] | 'hry' | undefined; kategoria: KategoriaHry | undefined }>({ skupina: undefined, kategoria: undefined })
+  /** Kto prišiel z kartičky na nástenke, chce rovno túto skupinu. Neznáma ukáže všetko. */
+  export function ukazSkupinu(k: string | undefined): void {
+    const mimo = MIMO.find((x) => x === k)
+    vyber.kategoria = HRY_KATEGORIE.find((x) => x === k)
+    vyber.skupina = mimo ?? (vyber.kategoria ? 'hry' : undefined)
+  }
 </script>
 
 <script lang="ts">

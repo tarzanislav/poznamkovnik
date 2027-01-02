@@ -74,3 +74,15 @@ export const inaFarba = (posledna: number | undefined, nahoda: () => number = Ma
   const volne = [0, 1, 3, 4, 5, 6].filter((f) => f !== posledna)
   return volne[Math.floor(nahoda() * volne.length)]!
 }
+
+/** Nastavenie zariadenia: po koľkých sekundách sa kartičky na tabuli vystriedajú samy; 0 je nikdy. */
+export const KLUC_STRIEDANIA = 'm16.striedat'
+export const STRIEDANIE = [0, 10, 30, 60] as const
+export const striedanie = (x: unknown): (typeof STRIEDANIE)[number] => STRIEDANIE.find((s) => s === x) ?? 0
+/** Kto sa tabule dotkol, číta alebo ukazuje; potom sa striedanie na chvíľu zastaví. */
+export const POKOJ_PO_DOTYKU = 60
+/** Čo príde po tejto kartičke: ďalšia, po poslednej celá nástenka a potom odznova. Časti aplikácie sa len otvárajú, samy sa neukazujú. */
+export function dalsiaNaTabuli(karticky: readonly Karticka[], teraz: Id | undefined): Id | undefined {
+  const striedane = karticky.filter((k) => k.druh !== 'cast')
+  return striedane[striedane.findIndex((k) => k.id === teraz) + 1]?.id
+}

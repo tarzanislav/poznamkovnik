@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // Lístky na ploche bez okien: čo je prilepené, kde a akej farby (docs/rozhodnutia/0023). Platí pre toto zariadenie.
 
+import { jeAdresaCasti } from '@poznamkovnik/jadro/nastenka'
 import { DRUHY_LISTKOV, type DruhListka } from '../../listok/spravy'
 import { jeKresba, KRESBY } from '../../listok/kresby'
 import type { MiestoListka } from '../../platforma/rozhranie'
@@ -9,7 +10,7 @@ export interface Listok {
   /** Číslo okna; medzi prilepenými sa neopakuje. */
   readonly cislo: number
   readonly druh: DruhListka
-  /** Id poznámky alebo nákupného zoznamu; pripomienky a dôležité dni sú jedny, majú `VSETKO`. */
+  /** Id poznámky, zoznamu, nástenky alebo receptu; jedálniček má `ja` alebo `rodina`; pripomienky, dni a časti sú jedny, majú `VSETKO`. */
   readonly id: string
   /** Pastel 0 až 7 (styl/tokeny.css). */
   readonly farba: number
@@ -27,6 +28,24 @@ export const KLUC_LISTKOV = 'm12.listky'
 export const NAJVIAC_LISTKOV = 8
 export const PREDVOLENA_FARBA = 3
 
+/** Obrazovky aplikácie na jednom spoločnom lístku (druh `casti`), v poradí, v akom ich človek pridal. */
+export const KLUC_CASTI = 'm12.casti'
+export interface CastNaPloche {
+  /** Adresa obrazovky (`hry/sach`). */
+  readonly kam: string
+  /** Náhradný názov, kým sa nenačítajú texty tej časti. */
+  readonly nazov: string
+}
+export const NAJVIAC_CASTI = 40
+export const overCasti = (x: unknown): readonly CastNaPloche[] => {
+  const von: CastNaPloche[] = []
+  for (const c of Array.isArray(x) ? (x as unknown[]) : []) {
+    const { kam, nazov } = (typeof c === 'object' && c !== null ? c : {}) as Record<string, unknown>
+    if (jeAdresaCasti(kam) && typeof nazov === 'string' && von.length < NAJVIAC_CASTI && !von.some((v) => v.kam === kam)) von.push({ kam, nazov })
+  }
+  return von
+}
+
 /** Piesková žltá a sivá sa nového lístka samy nechytia, kým je voľná iná. */
 const NA_VYBER_RUCNE = [2, 7]
 /** Nový lístok dostane náhodnú farbu, ktorá na ploche ešte nie je; zmeniť sa dá v jeho ponuke. */
@@ -39,7 +58,7 @@ export function volnaFarba(listky: readonly Listok[], nahoda: () => number = Mat
 
 /** Poznámka dostane náhodnú kresbu, ktorú iný lístok nemá; nákup, pripomienky a dni majú svoju. */
 export function volnaKresba(listky: readonly Listok[], druh: DruhListka, nahoda: () => number = Math.random): string | undefined {
-  if (druh !== 'poznamka' && druh !== 'nastenka') return undefined
+  if (druh !== 'poznamka' && druh !== 'nastenka' && druh !== 'casti') return undefined
   const volne = KRESBY.filter((k) => k !== 'kosik' && !listky.some((l) => l.kresba === k))
   return volne[Math.floor(nahoda() * volne.length)]
 }

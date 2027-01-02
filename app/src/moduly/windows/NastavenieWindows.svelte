@@ -2,13 +2,16 @@
 <!-- Nastavenia, ktoré patria počítaču s Windows: spúšťanie po prihlásení a skratka na rýchly zápis (0015). -->
 <script lang="ts">
   import { jadro, skus } from '../../lib/app.svelte'
+  import { cesta, vymen } from '../../lib/cesta.svelte'
   import { sleduj } from '../../lib/sleduj.svelte'
   import { oznamChybu } from '../../lib/toasty.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
   import { platforma, type Skratka } from '../../platforma'
+  import Ikona from '../../prvky/Ikona.svelte'
   import Prepinac from '../../prvky/Prepinac.svelte'
   import { KLUC_ZVUKU } from './listky'
   import { jeNaPloche, naPlochu, VSETKO } from './listky.svelte'
+  import OknoPlochy from './OknoPlochy.svelte'
   import { menoSkratky } from './pripoj.svelte'
   import { jePlatna, KLUC_SKRATKY, PREDVOLENA, zKlavesov } from './skratka'
   import { wtxt } from './texty.svelte'
@@ -16,6 +19,14 @@
   const { nastavenia } = jadro()
   const { windows } = platforma
   const t = $derived(wtxt().nastavenie)
+
+  // Z lístka sa sem príde cez #/nastavenia/plocha; adresa sa vráti, aby Späť neotváralo okno znova.
+  let vybera = $state(false)
+  $effect(() => {
+    if (cesta.teraz.modul !== 'nastavenia' || cesta.teraz.casti[0] !== 'plocha') return
+    vymen('nastavenia')
+    vybera = true
+  })
 
   const zvuk = sleduj(() => nastavenia.zariadenie<boolean>(KLUC_ZVUKU, false))
 
@@ -103,10 +114,14 @@
 
 <section class="harok" aria-label={wtxt().listok.nadpis}>
   <h2>{wtxt().listok.nadpis}</h2>
+  <p>{wtxt().listok.pridatPopis}</p>
+  <button class="tl hlavne" onclick={() => (vybera = true)}><Ikona meno="pripnut" velkost={22} />{wtxt().listok.pridatNaPlochu}</button>
   <Prepinac nazov={txt().moduly.pripomienky} zapnute={jeNaPloche('pripomienky', VSETKO)} zmena={(ano) => naPlochu('pripomienky', VSETKO, ano)} />
   <Prepinac nazov={txt().moduly.dni} zapnute={jeNaPloche('dni', VSETKO)} zmena={(ano) => naPlochu('dni', VSETKO, ano)} />
   <p class="male tlmene">{wtxt().listok.akoPrilepit}</p>
 </section>
+
+{#if vybera}<OknoPlochy zavri={() => (vybera = false)} />{/if}
 
 <style>
   section,

@@ -81,12 +81,16 @@
     oznam(ztxt()?.pridane ?? rtxt().zapis.ulozene)
   }
 
+  /** Lístok na ploche má len aplikácia vo Windows. */
+  let listky = $state.raw<typeof import('../windows/listky.svelte')>()
+  if (__WINDOWS__) void import('../windows/nacitaj').then((m) => m.nacitajListky()).then((m) => (listky = m), () => {})
   const menu = $derived.by((): readonly PolozkaMenu[] => {
     const t = rtxt().detail
     return [
       { text: t.naplanovat, ikona: 'kalendar', akcia: () => (okno = 'jedlo') },
       { text: t.poslat, ikona: 'zdielat', akcia: () => void posli() },
       ...(!zoZbierky && lista.zapnuty('nastenka') ? [{ text: txt().moduly.pripnutNaNastenku, ikona: 'nastenka' as const, akcia: () => void import('../nastenka/nacitaj').then((m) => m.nacitajUkony()).then((m) => m.pripni(recept, 'recept')) }] : []),
+      ...(listky ? [listky.polozkaMenu('recept', recept.id)] : []),
       ...(naTlac() ? [{ text: t.vytlacit, ikona: 'tlacit' as const, akcia: () => void platforma.vytlac() }] : []),
       ...(volbaKomu ? [{ text: t.komu, ikona: spolocny ? ('rodina' as const) : ('clovek' as const), akcia: () => (okno = 'komu') }] : []),
       ...(zoZbierky ? [] : [{ text: t.zmazat, ikona: 'kos' as const, nebezpecne: true, akcia: () => void zmaz() }]),

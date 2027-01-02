@@ -338,6 +338,24 @@ class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
     }
   }
 
+  /**
+   * Výber televízora na prenos obrazovky (0033). Samsung má vlastný (Smart View), ostatné telefóny systémový; ktorý v telefóne
+   * je, sa dá len vyskúšať. Obraz posiela telefón, aplikácia sa k nemu nedostane.
+   */
+  @Command
+  fun televizor(invoke: Invoke) = praca(invoke, null) {
+    val otvoreny = listOf("com.samsung.wfd.LAUNCH_WFD_PICKER_DLG", Settings.ACTION_CAST_SETTINGS, "android.settings.WIFI_DISPLAY_SETTINGS").any {
+      try {
+        aktivita.startActivity(Intent(it))
+        true
+      } catch (e: Exception) {
+        false
+      }
+    }
+    if (!otvoreny) throw IllegalStateException()
+    JSObject()
+  }
+
   @Command
   fun vzhlad(invoke: Invoke) {
     val a = argumenty(invoke, VzhladArg::class.java) ?: return

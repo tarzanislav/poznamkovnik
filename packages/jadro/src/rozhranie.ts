@@ -1007,10 +1007,10 @@ export interface Nastenka extends Zaznam {
 /**
  * `vec` je pripnutá vec z aplikácie: kartička na ňu len ukazuje, nič z nej neopisuje. `pochvala` je pre jedného člena rodiny;
  * verzia, ktorá ju nepozná, ju ukáže ako oznam, preto má vždy aj `nazov` a `symbol`. To isté platí o `vyzva`: úlohy na pár dní,
- * za každú nálepka.
+ * za každú nálepka. `cast` je obrazovka aplikácie (Recepty, šach, uzly): kartička nesie len jej adresu, žiadny obsah.
  */
-export type DruhKarticky = 'odkaz' | 'kod' | 'oznam' | 'vec' | 'pochvala' | 'vyzva';
-export const DRUHY_KARTICIEK: readonly DruhKarticky[] = ['odkaz', 'kod', 'oznam', 'vec', 'pochvala', 'vyzva'];
+export type DruhKarticky = 'odkaz' | 'kod' | 'oznam' | 'vec' | 'pochvala' | 'vyzva' | 'cast';
+export const DRUHY_KARTICIEK: readonly DruhKarticky[] = ['odkaz', 'kod', 'oznam', 'vec', 'pochvala', 'vyzva', 'cast'];
 /** `vyzva` pri vlastnej výzve: jej úlohy sú riadky v `text` a Id úlohy je číslo riadku od 1. */
 export const VLASTNA_VYZVA = 'vlastna';
 /** Člen → miesto na cestičke (Id úlohy, ktorá tam bola na začiatku) → Id nálepky alebo inej úlohy. */
@@ -1050,6 +1050,8 @@ export interface Karticka extends Zaznam {
   readonly nalepky?: PriebehVyzvy;
   /** Len pri `vyzva`: ktorú úlohu si kto vymenil za inú. Mení sa cez `Nastenky.vymenUlohu`. */
   readonly vymenene?: PriebehVyzvy;
+  /** Len pri `cast`: adresa obrazovky bez mriežky, napríklad `hry/sach`. Môže ju poznať len novšia verzia. */
+  readonly cast?: string;
   readonly symbol?: string;
   readonly farba?: number;
   readonly poradie: string;

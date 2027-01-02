@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { mriezkaQr } from '../src/moduly/rodina/qr'
 import { ciary, platnyEan, typKodu } from '../src/moduly/nastenka/kody'
 import { kartickaZTextu } from '../src/moduly/nastenka/ukony'
-import { castiOznamu, druhZapisu, idDna, inaFarba, jePlatna, menoWifi, minutyZTextu, ostavaOdpoctu, pomerFotky, prepniOdpocet, symbolKodu, zoradKarticky } from '../src/moduly/nastenka/logika'
+import { castiOznamu, dalsiaNaTabuli, druhZapisu, idDna, inaFarba, jePlatna, menoWifi, minutyZTextu, ostavaOdpoctu, pomerFotky, prepniOdpocet, striedanie, symbolKodu, zoradKarticky } from '../src/moduly/nastenka/logika'
 
 describe('miesto na fotku', () => {
   it('má pomer strán fotky aj po otočení; na nástenke nie je privysoké ani priúzke, na tabuli je fotka celá', () => {
@@ -55,6 +55,18 @@ describe('poradie, platnosť a farba', () => {
   })
   it('dve kartičky za sebou nemajú rovnakú farbu', () => {
     for (let i = 0; i < 1; i += 0.05) expect(inaFarba(3, () => i)).not.toBe(3)
+  })
+})
+
+describe('striedanie kartičiek na tabuli', () => {
+  const k = (id: string, druh: Karticka['druh'] = 'oznam') => ({ id, druh }) as Karticka
+  it('ide po kartičkách, po poslednej je celá nástenka a potom odznova; časti aplikácie sa samy neukazujú', () => {
+    const karticky = [k('a'), k('sach', 'cast'), k('b', 'vec')]
+    expect([undefined, 'a', 'b', 'sach'].map((x) => dalsiaNaTabuli(karticky, x))).toEqual(['a', 'b', undefined, 'a'])
+    expect(dalsiaNaTabuli([k('sach', 'cast')], undefined)).toBeUndefined()
+  })
+  it('čomu nerozumie, to neplatí', () => {
+    expect([0, 10, 30, 60, 5, '10', null].map(striedanie)).toEqual([0, 10, 30, 60, 0, 0, 0])
   })
 })
 

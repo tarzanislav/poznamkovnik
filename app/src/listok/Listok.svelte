@@ -9,6 +9,8 @@
   import Prepinac from '../prvky/Prepinac.svelte'
   import { pripravTexty as pripravNastenku } from '../moduly/nastenka/texty.svelte'
   import { wtxt } from '../moduly/windows/texty.svelte'
+  import Casti from './Casti.svelte'
+  import Citanie from './Citanie.svelte'
   import Dni from './Dni.svelte'
   import Nakup from './Nakup.svelte'
   import Ulohy from './Ulohy.svelte'
@@ -47,7 +49,7 @@
   })
 
   // Prázdny papier by na ploche len preblikol; okno sa ukáže, až keď je na ňom obsah alebo veta, prečo chýba.
-  const jeCo = $derived([stav.text, stav.veci, stav.ulohy, stav.dni, stav.nejde, stav.hlavicka?.druh === 'nastenka' ? stav.dlazdice : undefined].some((x) => x !== undefined))
+  const jeCo = $derived([stav.text, stav.veci, stav.ulohy, stav.dni, stav.citanie, stav.nejde, stav.hlavicka?.druh === 'nastenka' || stav.hlavicka?.druh === 'casti' ? stav.dlazdice : undefined].some((x) => x !== undefined))
   $effect(() => {
     if (jeCo) void tick().then(() => povedz({ co: 'nakreslene' }))
   })
@@ -91,6 +93,7 @@
       <VyberKresby />
       <div class="zvuk"><Prepinac nazov={wtxt().nastavenie.zvuk} zapnute={stav.zvuk} zmena={(ano) => povedz({ co: 'zvuk', ano })} /></div>
       <button class="tl" onclick={() => ((nastavenie = false), povedz({ co: 'otvor' }))}><Ikona meno="von" velkost={20} />{wtxt().listok.otvorit}</button>
+      <button class="tl" onclick={() => ((nastavenie = false), povedz({ co: 'pridajDalsi' }))}><Ikona meno="plus" velkost={20} />{wtxt().listok.pridatDalsi}</button>
       {#if odstranitelne.length > 0}
         <button class="tl" onclick={() => (naozaj ? ((naozaj = nastavenie = false), povedz({ co: 'zmazDlazdice', ids: odstranitelne })) : (naozaj = true))}><Ikona meno="kos" velkost={20} />{naozaj ? d.naozaj : d.odstranitVsetky}</button>
       {/if}
@@ -110,6 +113,10 @@
     <Ulohy />
   {:else if stav.hlavicka?.druh === 'dni'}
     <Dni />
+  {:else if stav.hlavicka?.druh === 'recept' || stav.hlavicka?.druh === 'jedalnicek'}
+    <Citanie />
+  {:else if stav.hlavicka?.druh === 'casti'}
+    <Casti />
   {:else if stav.hlavicka?.druh === 'nastenka'}
     {#await Promise.all([import('./Nastenka.svelte'), pripravNastenku()]) then [{ default: Nastenka }]}<Nastenka />{/await}
   {:else if stav.hlavicka}

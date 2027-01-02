@@ -5,7 +5,7 @@ import { LoroDoc, LoroList, LoroMap, LoroText, UndoManager } from 'loro-crdt'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
-import { type Listok, NAJVIAC_LISTKOV, overListky, prilep, PREDVOLENA_FARBA, volnaFarba, volnaKresba, zmen } from '../src/moduly/windows/listky'
+import { type Listok, NAJVIAC_CASTI, NAJVIAC_LISTKOV, overCasti, overListky, prilep, PREDVOLENA_FARBA, volnaFarba, volnaKresba, zmen } from '../src/moduly/windows/listky'
 import { type DoListka, type OdListka, poRade, precitaj as precitajSpravu } from '../src/listok/spravy'
 import { type TextNaListku, textNaListku } from '../src/listok/text-na-listku'
 import { textUOkna } from '../src/listok/text-u-okna'
@@ -52,6 +52,19 @@ describe('čo je prilepené', () => {
     expect(overListky(null)).toEqual([])
     expect(overListky([dobry, null, { ...dobry, cislo: 2 }, { ...dobry, id: 'b' }, { ...dobry, cislo: 3, id: 'c', druh: 'kalendar' }, { ...dobry, cislo: 99, id: 'd' }, { ...dobry, cislo: 5, id: '' }])).toEqual([dobry])
     expect(overListky([{ ...dobry, farba: 12, miesto: { ...miesto, x: 'nula' } }])).toEqual([dobry])
+  })
+})
+
+describe('časti aplikácie na spoločnom lístku', () => {
+  it('každá je raz, adresa nikdy nevedie von z aplikácie a je ich rozumne veľa', () => {
+    const sach = { kam: 'hry/sach', nazov: 'Šach' }
+    expect(overCasti([sach, sach, { kam: 'recepty/cast/s_masom', nazov: 'S mäsom' }, { kam: 'https://x.sk', nazov: 'x' }, { kam: 'hry/../x', nazov: 'x' }, { kam: 'hry/go' }, null, 5])).toEqual([sach, { kam: 'recepty/cast/s_masom', nazov: 'S mäsom' }])
+    expect(overCasti(undefined)).toEqual([])
+    expect(overCasti(Array.from({ length: 99 }, (_, i) => ({ kam: `hry/h${i}`, nazov: '' })))).toHaveLength(NAJVIAC_CASTI)
+  })
+  it('recept, jedálniček a časti sa uložia a prečítajú ako ostatné druhy', () => {
+    const l = prilep(prilep(prilep([], 'recept', 'zb-halusky', 1)!, 'jedalnicek', 'rodina', 2)!, 'casti', 'vsetko', 4, volnaKresba([], 'casti'))!
+    expect(overListky(JSON.parse(JSON.stringify(l)))).toEqual(l)
   })
 })
 

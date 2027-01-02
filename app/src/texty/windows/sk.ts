@@ -28,7 +28,17 @@ export const sk = {
     ziadneDni: 'V najbližších 60 dňoch nič nie je.',
     /** Nadpis a veta v Nastaveniach. */
     nadpis: 'Lístky na ploche',
-    akoPrilepit: 'Poznámku a nákup prilepíš cez tri bodky pri nich.',
+    akoPrilepit: 'Nájdeš to aj pod tromi bodkami pri poznámke, nákupe, recepte a nástenke.',
+    /** Výber, čo dať na plochu (0033). */
+    pridatNaPlochu: 'Pridať na plochu',
+    pridatPopis: 'Nákup, poznámku, recept, jedálniček, hru alebo ktorúkoľvek časť aplikácie.',
+    pridatDalsi: 'Pridať ďalšie',
+    zalozky: { veci: 'Moje veci', casti: 'Oddych a časti' },
+    kolko: (n: number, najviac: number) => `Na ploche je ${n} z ${najviac} lístkov.`,
+    hladat: 'Hľadať nákup, poznámku alebo recept',
+    castiPopis: 'Všetko, čo tu vyberieš, bude spolu na jednom lístku. Ťuknutím sa to otvorí.',
+    casti: 'Rýchle otvorenie',
+    odobrat: (nazov: string) => `Odobrať z lístka: ${nazov}`,
     /** Pri prvom lístku, keď je „Spúšťať s Windows“ vypnuté. */
     poZapnuti: 'Po zapnutí počítača budú lístky na ploche, len keď sa Poznámkovník spúšťa s Windows.',
     zapnut: 'Zapnúť',

@@ -1,7 +1,7 @@
 # 0025 – Nástenka: spoločné miesto pre rodinu a pre triedu
 
 - Stav: nápad vlastníka z 31. 12. 2026, hotová vo vetve verzie 0.5.0. Vlastník videl kresbu a 31. 12. schválil dokončenie. Fotka ako kartička je hotová vo vetve verzie 0.6.0 (možnosť 1 nižšie).
-- **Povedal vlastník:** Nástenka je samostatná časť aplikácie. Lístky na ploche Windows ostávajú, ako sú ([0023](0023-listok-na-ploche.md), [0024](0024-dlazdice-na-listku.md)).
+- **Povedal vlastník:** Nástenka je samostatná časť aplikácie. Lístky na ploche Windows ostávajú, ako sú ([0023](0023-listok-na-ploche.md), [0024](0024-dlazdice-na-listku.md)); 2. 1. 2027 to zmenil, na plochu ide čokoľvek ([0033](0033-cokolvek-na-nastenku-a-plochu.md)).
 - **Povedal vlastník:** má byť aj súhrnom toho, čo si rodina zdieľa. Nákupný zoznam sa zdieľa samostatne ako doteraz, ale dá sa pridať aj na Nástenku. Má slúžiť aj žiakom na projektore alebo interaktívnej tabuli cez notebook.
 
 ## Čo na nej je
@@ -15,6 +15,7 @@
 5. **Fotka:** „Pridať na nástenku → Fotka“, odfotiť alebo vybrať, názov nemusí byť. Vznikne bežná poznámka s fotkou a pripne sa; podrobnosti sú v časti „Fotka ako kartička“.
 6. **Pochvala** pre jedného člena rodiny, len na Spoločnej; podrobnosti sú v časti „Pochvala“.
 7. **Výzva:** malé dobrodružstvo na 7 až 14 úloh, za každú nálepka; podrobnosti sú v časti „Výzvy“.
+8. **Časť aplikácie:** hra, rada, kategória receptov alebo celá časť, ťuknutím sa otvorí ([0033](0033-cokolvek-na-nastenku-a-plochu.md)).
 
 Každá má symbol a farbu ako na lístku a môže mať posledný deň, po ktorom sa presunie medzi skončené. Čo z textu bude, rozozná aplikácia sama a dá sa to jedným ťuknutím zmeniť. Pod názvom odkazu je vždy vidno koniec skutočnej domény, lebo ten hovorí, komu stránka patrí.
 
@@ -30,6 +31,8 @@ Každá má symbol a farbu ako na lístku a môže mať posledný deň, po ktoro
 - Učiteľ si spraví viac násteniek, napríklad jednu na každú triedu.
 
 ## Ukázať na tabuli
+
+Tlačidlo sa od 0.7.1 volá **Premietať**; striedanie kartičiek, otvorenie aktivity z tabule a televízor sú v [0033](0033-cokolvek-na-nastenku-a-plochu.md).
 
 - Celá nástenka: veľké kartičky na celú obrazovku; čím ich je menej, tým sú väčšie. Alebo jedna kartička s veľkým QR kódom. Žiak nepotrebuje účet ani aplikáciu.
 - **Premieta sa len vybraná nástenka.** Ponuka, oznámenia, hlásenia, rýchly zápis a ostatné časti sú pri premietaní vypnuté, pripomienky počkajú na koniec. Pri Spoločnej sa aplikácia najprv opýta. Keď premietaná nástenka alebo kartička medzitým zmizne, premietanie sa skončí; náhradná sa neukáže nikdy.
@@ -90,7 +93,7 @@ Nástenka sa dá prilepiť na plochu Windows ako lístok (druh `nastenka`). Čo 
 ## Neskôr alebo vôbec
 
 - Skupiny mimo rodiny (kamaráti, kolegovia): účet je dnes najviac v jednej rodine (0001), je to zásah do šifrovania.
-- Samostatná aplikácia pre Android TV; dovtedy obraz z počítača.
+- Samostatná aplikácia pre Android TV; dovtedy obraz z telefónu alebo počítača (0033).
 - Prenos dokumentov PDF, Word a Excel: vlastník ho zatiaľ nechce.
 
 ## Fotka ako kartička (hotová, možnosť 1)

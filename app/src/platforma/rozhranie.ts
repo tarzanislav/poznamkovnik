@@ -277,6 +277,9 @@ export interface ObalPlatformy {
   /** Nechá obrazovku svietiť (režim v obchode). Vrátená funkcia to zruší. */
   nechajSvietit(): Promise<() => void>
 
+  /** Otvorí výber televízora v systéme (prenos obrazovky). Prehliadač to nevie, tam chýba (0033). */
+  televizor?(): Promise<VysledokUkonu>
+
   /** Chýba, keď zariadenie čítať nahlas nevie vôbec. */
   readonly hlas?: HlasZariadenia
 

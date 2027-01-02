@@ -50,8 +50,12 @@
   })
 
   let okno = $state.raw<{ druh: 'jedlo'; datum: Datum; jedlo?: JedloVPlane } | { druh: 'nakup' }>()
+  /** Lístok na ploche má len aplikácia vo Windows. */
+  let listky = $state.raw<typeof import('../windows/listky.svelte')>()
+  if (__WINDOWS__) void import('../windows/nacitaj').then((m) => m.nacitajListky()).then((m) => (listky = m), () => {})
   const menu = $derived([
     ...(priestor && lista.zapnuty('nastenka') ? [{ text: txt().moduly.pripnutNaNastenku, ikona: 'nastenka' as const, akcia: () => void import('../nastenka/nacitaj').then((m) => m.nacitajUkony()).then((m) => m.pripni({ priestor: priestor.info.hodnota().id, id: PRIPNUTY_JEDALNICEK, okruh: 'vsetci' }, 'jedalnicek')) }] : []),
+    ...(priestor && listky ? [listky.polozkaMenu('jedalnicek', priestor.info.hodnota().druh === 'rodina' ? 'rodina' : 'ja')] : []),
     ...(naTlac() ? [{ text: rtxt().plan.vytlacit, ikona: 'tlacit' as const, akcia: () => void platforma.vytlac() }] : []),
   ])
   const kam = (o: number) => vymen('recepty', 'jedalnicek', ...(posun(prvy, o * 7) === tento ? [] : [posun(prvy, o * 7)]))
