@@ -12,6 +12,7 @@ export const PRECHOD_ODDYCHU = `(async () => {
   const ids = odkazy()
   const zle = []
   for (const id of ids) {
+    window.oddychKde = id
     location.hash = '#/hry/' + id
     const h = await nastane(() => location.hash.startsWith('#/hry/' + id) && !document.querySelector('a[href^="#/hry/"]') && document.querySelector('main')?.innerText.trim() && [...document.querySelectorAll('main img')].every((o) => o.complete), 15000)
     if (!h) zle.push(id + ': neotvorila sa')
@@ -26,15 +27,22 @@ export const PRECHOD_ODDYCHU = `(async () => {
   return { ids, zle, cudzie, volanie }
 })()`
 
-export async function skuskaOddychu({ over, snimka }, s) {
+/** `priPade` dostane meno aktivity, pri ktorej stránka prestala odpovedať. */
+export async function skuskaOddychu({ over, snimka, priPade = () => {} }, s) {
   // Na pomalom stroji trvá prechod dlhšie, než sa smie čakať na jednu odpoveď stránky.
   await s.vyhodnot(`(${PRECHOD_ODDYCHU}.then((r) => (window.oddych = r), (e) => (window.oddych = { chyba: String(e) })), true)`)
   let r
+  let kde
   for (let i = 0; i < 300 && !r; i++) {
-    await new Promise((h) => setTimeout(h, 2000))
-    r = await s.vyhodnot('window.oddych')
+    await new Promise((h) => setTimeout(h, 1000))
+    try {
+      ;({ kde, r } = await s.vyhodnot('({ kde: window.oddychKde, r: window.oddych })'))
+    } catch (chyba) {
+      priPade(kde)
+      throw new Error(`Oddych: aplikácia spadla pri aktivite ${kde} (${chyba.message})`)
+    }
   }
-  if (!r?.ids) return over(false, `Oddych sa neprešiel: ${r?.chyba ?? 'čas vypršal'}`)
+  if (!r?.ids) return over(false, `Oddych sa neprešiel, skončil pri ${kde}: ${r?.chyba ?? 'čas vypršal'}`)
   over(r.ids.length > 40 && r.zle.length === 0, `Oddych: otvorí sa všetkých ${r.ids.length} aktivít aj s obrázkami ${JSON.stringify(r.zle)}`)
   over(r.cudzie.length === 0, `a nič z nich nejde z internetu ${JSON.stringify(r.cudzie.slice(0, 5))}`)
   over(r.volanie.includes('tel:112'), `prvá pomoc má tlačidlo na volanie (${r.volanie.join(', ')})`)

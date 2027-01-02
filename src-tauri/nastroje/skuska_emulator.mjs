@@ -67,10 +67,13 @@ async function pripoj() {
     if (m.method === 'Runtime.exceptionThrown') konzola.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text)
   }
   const posli = (method, params = {}) =>
-    new Promise((h) => {
-      cakaju.set(++cislo, h)
+    new Promise((h, z) => {
+      if (ws.readyState !== WebSocket.OPEN) return z(new Error('stránka zanikla'))
+      cakaju.set(++cislo, (m) => (m ? h(m) : z(new Error('stránka zanikla'))))
       ws.send(JSON.stringify({ id: cislo, method, params }))
     })
+  // Keď aplikácia spadne, nesmie skúška ticho skončiť bez výsledku.
+  ws.onclose = () => cakaju.forEach((h) => h())
   await posli('Runtime.enable')
   await posli('Log.enable')
   const vyhodnot = async (expression) => {
@@ -154,7 +157,11 @@ over(await maUcet(), 'nový účet vznikol')
 const ulozene = shell(`run-as ${ID} ls no_backup/uschova`).split(/\s+/).filter(Boolean)
 over(ulozene.includes('zariadenie.bin') && ulozene.includes('zachranny-kod.bin'), `kľúče účtu sú v úschove (${ulozene.join(', ')})`)
 snimka('1a-ucet')
-await skuskaOddychu({ over, snimka }, s)
+await skuskaOddychu({ over, snimka, priPade: (kde) => {
+  snimka('pad-v-oddychu')
+  console.log(`spadlo pri ${kde}\n${shell('logcat -d -v brief').split('\n').filter((r) => /lowmemorykiller|lmkd|FATAL|DEBUG|has died|am_kill|am_proc_died|RenderProcessGone|renderer|Out of memory|OOM/i.test(r)).slice(-60).join('\n')}`)
+  console.log(shell('cat /proc/meminfo | head -5'))
+} }, s)
 await s.vyhodnot(`(location.hash = '#/poznamky', true)`)
 
 // ── úschova ──
