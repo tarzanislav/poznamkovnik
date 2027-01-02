@@ -16,6 +16,20 @@ describe('obsah', () => {
     for (const t of TOVAR) if (t.ean) expect(mam(rozborKodu(t.ean))).toEqual({ druh: 'kus', ean: t.ean })
   })
 
+  it('názov je ako na cenovke: po slovensky, krátky, bez bodky na konci a každý iný', () => {
+    const nazvy = Object.entries(texty.tovar)
+    // Raz sa sem dostali anglické opisy obrázkov zo zadaní pre ChatGPT.
+    const anglicke = new Set('an and bag bottle box bread can carton clear cup four glass in jar large of one pack paper plastic roll rolls small the three tray two white with'.split(' '))
+    for (const [id, nazov] of nazvy) {
+      expect(nazov.length, id).toBeLessThanOrEqual(32)
+      expect(nazov, id).not.toMatch(/[.…]$/)
+      expect(nazov.toLowerCase().split(/[^\p{L}]+/u).filter((slovo) => anglicke.has(slovo)), id).toEqual([])
+      expect(nazov[0], id).toBe(nazov[0]!.toLocaleUpperCase('sk'))
+    }
+    expect(new Set(nazvy.map(([, n]) => n)).size).toBe(nazvy.length)
+    expect(kluce(texty.tovar)).toEqual(TOVAR.map((t) => t.id).sort())
+  })
+
   it('každé oddelenie, dôvod, obal a spôsob platby má text a nič navyše tam nie je', () => {
     expect(kluce(texty.oddelenia)).toEqual([...ODDELENIA].sort())
     expect(kluce(texty.dovody)).toEqual([...DOVODY].sort())
