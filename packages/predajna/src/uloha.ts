@@ -219,14 +219,16 @@ function pokladna(d: Dielna, pocet: number): ZadaniePokladne {
   const naOsobe = (chcene ?? mozne).filter((x) => x !== 'chybaju_drobne' && x !== 'dosiel_papier')
   const poradie = zamiesaj(r, naOsobe)
   const ktory = medzi(r, 0, pocet - 1)
+  const boli: string[] = []
   const zakaznici = Array.from({ length: pocet }, (_, i) => {
     // Vybrané poruchy sa rozdelia medzi zákazníkov; náhodná príde asi ku každému druhému.
     const jeho = chcene ? poradie.filter((__, j) => j % pocet === i) : r() < 0.5 ? [jedno(r, naOsobe)] : []
     const v = vyrobZakaznika(r, p, o, {
-      typy: d.ulohy.zakaznici, mesiac: d.mesiac, cas: pridajSekundy(d.cas, i * NA_ZAKAZNIKA), drobne, tovar: d.n.tovar,
+      typy: d.ulohy.zakaznici, mesiac: d.mesiac, cas: pridajSekundy(d.cas, i * NA_ZAKAZNIKA), drobne, tovar: d.n.tovar, nedavni: boli.slice(-5),
       poruchy: drobne && i === ktory ? [...jeho.filter((x) => x !== 'karta_zamietnuta'), 'chybaju_drobne'] : jeho,
     })
     ;[p, drobne] = [v.pokladnica, v.drobne]
+    boli.push(v.zakaznik.obraz)
     return v.zakaznik
   })
   return { ...spolocne(d, 'pokladna'), pokladnik: p.smena!.pokladnik, pociatok, papier, drobne: maDrobne ? DROBNE : null, zakaznici }
@@ -385,12 +387,14 @@ function objednavka(d: Dielna): ZadanieObjednavky {
   const dod = jedno(r, d.dodavatelia)
   const interval = nahor(7, dod.dni.length)
   const riadky = vyber(r, ponuka(d, (t) => t.dodavatel === dod.id && t.predaj === 'kusy', 1), 5).map((t) => {
-    const denne = medzi(r, 1, Math.max(2, nahor(t.balenie, 2)))
+    // Chlieb a pečivo sa predajú v ten istý deň, inak by sa celé balenie objednať neoplatilo nikdy.
+    const denny = (t.trvanlivost ?? 99) <= 3
+    const denne = denny ? medzi(r, t.balenie, 2 * t.balenie) : medzi(r, 1, Math.max(2, nahor(t.balenie, 2)))
     const predaje = Array.from({ length: 7 }, () => medzi(r, 0, 2 * denne))
     return {
       tovar: t.id,
       podklad: {
-        predaje, zasoba: medzi(r, 0, denne * 4), naCeste: r() < 0.3 ? t.balenie : 0, lehota: dod.lehota, interval, poistna: denne, balenie: t.balenie,
+        predaje, zasoba: medzi(r, 0, denny ? nahor(denne, 3) : denne * 4), naCeste: !denny && r() < 0.3 ? t.balenie : 0, lehota: dod.lehota, interval, poistna: denny ? nahor(denne, 5) : denne, balenie: t.balenie,
         ...(t.trvanlivost === undefined ? {} : { trvanlivost: t.trvanlivost }),
       },
     }

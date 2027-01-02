@@ -95,7 +95,8 @@ describe('DPH', () => {
   it('základ a daň dajú pri náhodných košíkoch vždy presne sumu', () => {
     const r = nahodaZo(3)
     for (let i = 0; i < 1000; i++) {
-      const polozky = Array.from({ length: medzi(r, 1, 30) }, () => ({ suma: medzi(r, -500, 5000), sadzba: [0, 5, 19, 23][medzi(r, 0, 3)]! }))
+      // 10 a 20 % sú tu preto, že pri párnych sadzbách vychádza daň aj presne na pol centu.
+      const polozky = Array.from({ length: medzi(r, 1, 30) }, () => ({ suma: medzi(r, -500, 5000), sadzba: [0, 5, 10, 19, 20, 23][medzi(r, 0, 5)]! }))
       const rozpis = rozpisDph(polozky)
       for (const x of rozpis) expect(x.zaklad + x.dan).toBe(x.spolu)
       expect(rozpis.reduce((n, x) => n + x.spolu, 0)).toBe(polozky.reduce((n, x) => n + x.suma, 0))

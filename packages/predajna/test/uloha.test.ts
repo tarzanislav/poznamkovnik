@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import { describe, expect, it } from 'vitest'
 import {
-  CINNOSTI, daSaPredat, eanVahy, hodnotaHotovosti, type Hodnotenie, KONTROLY, maBytNaDoklade, moznePoruchy, type Obchod, type Odpoved, odohraj, ohodnot, porovnaj, type Porucha, PORUCHY,
+  CINNOSTI, daSaPredat, DOVODY_OBJEDNAVKY, eanVahy, hodnotaHotovosti, type Hodnotenie, KONTROLY, maBytNaDoklade, moznePoruchy, navrhObjednavky, type Obchod, type Odpoved, odohraj, ohodnot, porovnaj, type Porucha, PORUCHY,
   posudDodavku, posudUlozenie, pravdepodobnePriciny, skutocnePriciny, skutocnyStav, type Stanica, STANICE, uzavriSmenu, vPredaji, vzorovaOdpoved, zaciatok, zadanie, type Zadanie, zleVydane,
   denZ, rozborKodu,
 } from '../src/index'
@@ -89,6 +89,21 @@ describe('zákazník', () => {
     }
   })
 
+  it('porucha pri mene zákazníka zodpovedá tomu, čo sa naozaj stane', () => {
+    for (const c of CISLA.slice(0, 200)) {
+      const z = uloha(c, 'pokladna')
+      let papier = z.papier
+      for (const k of z.zakaznici) {
+        const stane: Partial<Record<Porucha, boolean>> = {
+          necitatelny_kod: k.pas.some((v) => v.ako === 'necitatelny'), neznamy_kod: k.pas.some((v) => v.ako === 'neznamy'), rozmyslel_si: k.pas.some((v) => v.rozmysli),
+          karta_zamietnuta: k.platby.some((p) => 'schvalena' in p && !p.schvalena), stlaceny_obal: k.obaly.some((x) => x.stlacene > 0), odlozi_nakup: k.odlozi, dosiel_papier: papier === 0,
+        }
+        for (const [porucha, je] of Object.entries(stane)) expect(k.poruchy.includes(porucha as never), `${c} ${porucha}`).toBe(je)
+        papier = papier === 0 ? 199 : papier - 1
+      }
+    }
+  })
+
   it('kým vek nie je overený v zákone, nikto taký tovar nekúpi; potom mladistvý nedostane nič', () => {
     for (const c of CISLA.slice(0, 100)) expect(uloha(c, 'pokladna', {}, DNESNA).zakaznici.every((k) => k.vek === null)).toBe(true)
     let mladistvych = 0
@@ -112,8 +127,29 @@ describe('zákazník', () => {
     expect(vPredaji(OBCHOD.predajna, 12).some((t) => t.id === 'kapor') && !vPredaji(OBCHOD.predajna, 6).some((t) => t.id === 'kapor')).toBe(true)
   })
 
+  it('tváre sa hneď za sebou neopakujú a drahé sa nekupuje po kilogramoch', () => {
+    for (const c of CISLA.slice(0, 50)) {
+      const z = uloha(c, 'pokladna', { zakaznikov: 6, poruchy: [] }, DNESNA).zakaznici
+      expect(new Set(z.map((k) => k.obraz)).size).toBe(6)
+      for (const v of z.flatMap((k) => k.pas)) {
+        const t = OBCHOD.predajna.tovar.get(v.tovar)!
+        if (t.predaj === 'vaha') expect(v.mnozstvo, t.id).toBeLessThanOrEqual(t.cena >= 900 ? 400 : 2500)
+      }
+    }
+  })
+
   it('počet zákazníkov je v medziach', () => {
     expect([0, 1, 20, 99].map((zakaznikov) => uloha(5, 'pokladna', { zakaznikov }).zakaznici.length)).toEqual([1, 1, 20, 20])
+  })
+})
+
+describe('objednávka', () => {
+  it('čerstvé pečivo sa dá objednať a aspoň pri časti tovaru treba niečo objednať', () => {
+    const dovody = CISLA.slice(0, 200).flatMap((c) => uloha(c, 'objednavka').riadky.map((r) => navrhObjednavky(r.podklad).dovod))
+    expect(new Set(dovody)).toEqual(new Set(DOVODY_OBJEDNAVKY))
+    // Že sa neoplatí ani jedno balenie, je poučné, ale má to byť výnimka.
+    expect(dovody.filter((d) => d === 'kratka_trvanlivost').length * 20).toBeLessThan(dovody.length)
+    expect(dovody.filter((d) => d !== 'dost').length * 3).toBeGreaterThan(dovody.length)
   })
 })
 
@@ -136,6 +172,16 @@ describe('smena a inventúra', () => {
         expect(mozne, tovar).toContain(skutocnePriciny(z.zasoby, tovar)[0])
       }
     }
+  })
+
+  it('jeden chýbajúci kus sa na dodávku nezvedie, celé balenie áno', () => {
+    const z = uloha(1, 'inventura', { poruchy: [] })
+    const { tovar } = z.prijemky[0]!.riadky[0]!
+    const pri = (chyba: number) => {
+      const r = porovnaj(z.zasoby, { ...skutocnyStav(z.zasoby), [tovar]: skutocnyStav(z.zasoby)[tovar]! - chyba }, OBCHOD.predajna)
+      return pravdepodobnePriciny(z.zasoby, r, tovar, z, OBCHOD.predajna, denZ(z.cas)).map((m) => m.pricina)
+    }
+    expect([pri(0), pri(1), pri(OBCHOD.predajna.tovar.get(tovar)!.balenie)]).toEqual([[], ['nenaskenovane', 'kradez', 'prepocet'], ['prijem', 'nenaskenovane', 'kradez', 'prepocet']])
   })
 })
 

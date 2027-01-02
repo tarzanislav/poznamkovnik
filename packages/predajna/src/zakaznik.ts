@@ -157,7 +157,8 @@ export const vPredaji = (o: Predajna, mesiac: number, len?: readonly string[]): 
   [...o.tovar.values()].filter((t) => t.dph !== 0 && daSaPredat(o, t).ok && (t.mesiace?.includes(mesiac) ?? true) && (!len || len.includes(t.id)))
 
 export function bezneMnozstvo(r: Nahoda, t: Tovar): number {
-  if (t.predaj === 'vaha') return 5 * (t.balenie >= 12_000 ? medzi(r, 120, 500) : medzi(r, 30, 220))
+  // Drahé na kilogram sa kupuje po deckách, ťažké (zemiaky, melón) po kilogramoch.
+  if (t.predaj === 'vaha') return 5 * (t.cena >= 900 ? medzi(r, 16, 80) : t.balenie >= 12_000 ? medzi(r, 120, 500) : medzi(r, 30, 220))
   if (t.oddelenie === 'pecivo' && t.cena < 50) return medzi(r, 2, 12)
   return t.zaloha === 'plast' ? jedno(r, [1, 1, 2, 6]) : jedno(r, [1, 1, 1, 1, 2, 3])
 }
@@ -193,6 +194,8 @@ export interface VyrobaZakaznika {
   readonly poruchy: readonly PoruchaPokladne[]
   readonly drobne: Hotovost | null
   readonly tovar?: readonly string[] | undefined
+  /** Kto tu bol pred chvíľou, aby sa tváre zbytočne neopakovali. */
+  readonly nedavni?: readonly string[]
   /** Musí platiť v hotovosti a dostať výdavok. */
   readonly vydavok?: boolean
 }
@@ -205,7 +208,9 @@ export function vyrobZakaznika(r: Nahoda, p: Pokladnica, o: Predajna, v: VyrobaZ
   const vekovy = sVekom.length > 0 && (ma('mladistvy') || r() < 0.2) ? jedno(r, sVekom) : undefined
   const hranica = vekovy ? odVeku(o, vekovy) : undefined
   const od = hranica?.ok ? hranica.hodnota : 0
-  const typ = jedno(r, v.typy.filter((t) => (!vekovy ? true : t.bez_veku ? false : ma('mladistvy') ? t.od < od : t.do >= od)))
+  const hodiSa = v.typy.filter((t) => (!vekovy ? true : t.bez_veku ? false : ma('mladistvy') ? t.od < od : t.do >= od))
+  const novi = hodiSa.filter((t) => !v.nedavni?.includes(t.id))
+  const typ = jedno(r, novi.length > 0 ? novi : hodiSa)
   const vek = vekovy ? (ma('mladistvy') ? medzi(r, typ.od, Math.min(typ.do, od - 1)) : medzi(r, Math.max(typ.od, od), typ.do)) : null
 
   let pas = vyber(r, bezVeku, medzi(r, 2, 6)).map((t) => naPas(r, t))

@@ -32,6 +32,8 @@ describe('doplnok', () => {
     expect(ohodnot(z, vzorovaOdpoved(z, obchod.predajna), obchod.predajna).listok.every((r) => r.dobre)).toBe(true)
     expect([...mam(odoberDoplnok(obchod, 'nasa-trieda')).predajna.tovar.keys()]).toEqual([...OBCHOD.predajna.tovar.keys()])
     odmietne(pripojDoplnok(obchod, d), 'id_obsadene')
+    // Iný doplnok s tým istým menom by sa s prvým zmiešal a nedal by sa odobrať.
+    odmietne(pripojDoplnok(obchod, mam(citajDoplnok(sTovarom({ id: 'iny', ean: ean(9) })))), 'id_obsadene')
   })
 
   it('neznáme pole, zlý typ a chýbajúce pole zhodia celok a povedia kde', () => {

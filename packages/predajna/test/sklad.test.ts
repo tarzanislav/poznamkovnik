@@ -88,6 +88,8 @@ describe('príjem', () => {
     expect(prvy(so('mlieko', { teplota: 9 }))).toMatchObject({ chyby: ['teplota'], spravne: ['odmietnut'] })
     expect(prvy(so('mlieko', { datum: '2027-03-07' }))).toMatchObject({ chyby: ['po_datume'], spravne: ['odmietnut'] })
     expect(prvy(so('mlieko', { datum: '2027-03-12' }))).toMatchObject({ chyby: ['kratky_datum'], spravne: ['odmietnut', 'vyhrada'] })
+    // Mlieko vydrží štrnásť dní: päť je ešte dosť, štyri už nie.
+    expect([prvy(so('mlieko', { datum: '2027-03-13' })).chyby, prvy(so('mlieko', { datum: DNES })).chyby]).toEqual([[], ['kratky_datum']])
     expect(prvy({ ...dodavka, objednavka: { ...dodavka.objednavka, riadky: [] } })).toMatchObject({ chyby: ['neobjednane'], spravne: ['odmietnut'] })
   })
 

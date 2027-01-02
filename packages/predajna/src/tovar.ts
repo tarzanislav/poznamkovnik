@@ -100,7 +100,6 @@ export function jednotkovaCena(t: Pick<Tovar, 'predaj' | 'cena' | 'obsah'>): Jed
 // ── Čítanie ──
 
 export const NAJDRAHSIE = 1_000_000
-export const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/
 export const id = vzor(/^(?=.{1,40}$)[a-z0-9]+(-[a-z0-9]+)*$/)
 
 const tvarTovaru = {
