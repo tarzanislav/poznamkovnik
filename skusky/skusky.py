@@ -6568,6 +6568,11 @@ def skuska_hry(s: Skuska) -> None:
     hraj()
     z.s.locator(".had canvas").first.wait_for()
     s.ok("raz otvorená hra ide aj bez internetu")
+    # Prvú pomoc v tejto skúške nikto neotvoril, stiahla sa s úvodom Oddychu.
+    z.s.evaluate("location.hash = '#/hry/prvapomoc'")
+    z.s.locator(".situacie button").first.click()
+    z.s.locator(".karta .text").first.wait_for()
+    s.over(z.s.locator("a[href='tel:112']").count() > 0, "prvá pomoc ide bez internetu aj tomu, kto ju ešte neotvoril")
     z.zatvor()
     ovladaj("web", kam=str(ZOSTAVA))
     z.siet("ide")

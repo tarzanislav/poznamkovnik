@@ -8,8 +8,10 @@
 </script>
 
 <script lang="ts">
+  import { onMount } from 'svelte'
   import { chod, zloz } from '../../lib/cesta.svelte'
   import { sleduj } from '../../lib/sleduj.svelte'
+  import { nacitajVopred } from '../../lib/vopred'
   import { txt } from '../../lib/vzhlad.svelte'
   import ZnakCasti from '../../prvky/ZnakCasti.svelte'
   import IkonaHry from './IkonaHry.svelte'
@@ -19,6 +21,10 @@
   import Titulok from './Titulok.svelte'
   import { casom, overZaznam, type Rozohrana, zdrojZaznamu } from './zaznam'
   import { HRY, hryKategorie } from './zoznam'
+
+  onMount(() => {
+    if (navigator.onLine) void nacitajVopred([() => import('./prvapomoc/vopred').then((m) => m.stiahniPrvuPomoc())])
+  })
 
   const zaznamy = HRY.map((hra) => ({ hra, zaznam: sleduj(() => zdrojZaznamu(hra)) }))
   const rozohrane = $derived(

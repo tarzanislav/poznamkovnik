@@ -2,6 +2,7 @@
 <!-- Prvá pomoc: volanie, postupy po krokoch, ktoré sa vetvia podľa odpovede, a kvíz. Texty sú len z overených odporúčaní (docs/rozhodnutia/0031). -->
 <script lang="ts">
   import { untrack } from 'svelte'
+  import { ulozNaNeskor } from '../../../lib/pismo'
   import { txt, vzhlad } from '../../../lib/vzhlad.svelte'
   import IkonaHry from '../IkonaHry.svelte'
   import type { Otazka } from '../objavy/kviz'
@@ -13,7 +14,6 @@
   import Malba from '../kroky/Malba.svelte'
   import Minutka from '../kroky/Minutka.svelte'
   import Tvary from '../kroky/Tvary.svelte'
-  import { pripravObrazky } from '../obrazky'
   import { htxt } from '../texty.svelte'
   import { pripravZvuky, zahraj } from '../zvuky.svelte'
   import { KRESBY, ZNAKY } from './kresby'
@@ -37,7 +37,8 @@
     readonly kviz: readonly Otazka[]
   }
   const obsah = new Obsah<Texty>('prvapomoc')
-  void pripravObrazky(vsetkyMalby())
+  // Len sa uložia; dekódovať všetky naraz by malému telefónu vzalo pamäť.
+  for (const a of vsetkyMalby()) if (a.startsWith('/')) ulozNaNeskor(a)
   let slub = $state(obsah.priprav())
   let zdroje = $state.raw<readonly Zdroj[]>([])
   void nacitajZdroje('prvapomoc').then((z) => (zdroje = z.filter((x) => x.hlavny)), () => {})
