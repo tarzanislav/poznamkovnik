@@ -647,12 +647,12 @@ export const sk = {
 
   odkazy: {
     nadpis: 'Napíš nám',
-    riadok: 'Nápad, chyba, pochvala alebo čokoľvek iné',
+    riadok: 'Nápad, chyba, pochvala alebo čo tu chýba',
     novaOdpoved: 'Máš novú odpoveď',
     novinka: 'nová správa',
     druh: 'O čo ide?',
-    druhy: { napad: 'Mám nápad', chyba: 'Niečo nefunguje', pochvala: 'Chcem pochváliť', ine: 'Niečo iné' },
-    otazky: { napad: 'Čo by sa ti hodilo?', chyba: 'Čo sa stalo a čo sa malo stať?', pochvala: 'Čo sa ti páči? Nemusíš písať nič.', ine: 'Čo nám chceš napísať?' },
+    druhy: { napad: 'Mám nápad', chyba: 'Niečo nefunguje', pochvala: 'Chcem pochváliť', doplnit: 'Niečo chýba' },
+    otazky: { napad: 'Čo by sa dalo zlepšiť?', chyba: 'Čo sa stalo a čo sa malo stať?', pochvala: 'Čo sa ti páči? Nemusíš písať nič.', doplnit: 'Čo máme do aplikácie doplniť?' },
     zostava: (n: number) => `Ešte ${sPoctom(n, 'znak', 'znaky', 'znakov')}`,
     udaje: 'Pridať údaje o zariadení',
     udajePopis: 'Pomôžu nájsť chybu. Pošle sa presne toto a nič z tvojich poznámok:',
@@ -680,7 +680,7 @@ export const sk = {
     autor: {
       nadpis: 'Odkazy od ľudí',
       neprecitane: (n: number) => `${sPoctom(n, 'nový', 'nové', 'nových')}`,
-      skupiny: { napad: 'Nápady', chyba: 'Chyby', pochvala: 'Pochvaly', ine: 'Ostatné' },
+      skupiny: { napad: 'Nápady', chyba: 'Chyby', pochvala: 'Pochvaly', doplnit: 'Čo doplniť' },
       vybavene: 'Vybavené',
       prazdne: 'Zatiaľ nikto nenapísal',
       prazdneText: 'Keď niekto pošle odkaz, ukáže sa tu.',

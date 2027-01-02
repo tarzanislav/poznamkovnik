@@ -2,14 +2,14 @@
 
 - Stav: prijaté 23. 12. 2026, vlastník poveril koordinátora návrhom. Nahrádza spätnú väzbu e-mailom z plánu (M11, Z49).
 - Zostavené a doplnené 23. 12. 2026: čo sa oproti prvej verzii zmenilo, je na konci
-- 2. 1. 2027 (0.7.1): štvrtá voľba **Niečo iné** a hybridná ochrana podľa 0026 §9; predošlý tvar sa nikdy nepoužil
+- 2. 1. 2027 (0.7.1): štvrtá voľba **Niečo chýba** (názov chcel vlastník taký, aby bolo jasné, že sem patrí, čo máme do aplikácie doplniť) a hybridná ochrana podľa 0026 §9; predošlý tvar sa nikdy nepoužil
 - Súvisí: 0002 (server, limity), 0003 (kľúče, zapečatenie), 0004 (prevádzka)
 
 ## Čo človek zažije
 
 V Nastaveniach je riadok **Napíš nám**. Otvorí jednu obrazovku:
 
-1. Štyri voľby: **Mám nápad**, **Niečo nefunguje**, **Chcem pochváliť**, **Niečo iné**. Každá zmení len pomocnú vetu v poli.
+1. Štyri voľby: **Mám nápad**, **Niečo nefunguje**, **Niečo chýba**, **Chcem pochváliť**. Každá zmení len pomocnú vetu v poli.
 2. Jedno textové pole, najviac 2 000 znakov. Rozpísaný text ostane v zariadení, kým sa neodošle alebo nezmaže. Pochvala sa dá odoslať aj bez textu.
 3. Pri voľbe „Niečo nefunguje“ prepínač **Pridať údaje o zariadení** (zapnutý, dá sa vypnúť). Pod ním je presný text, ktorý odíde: verzia, systém a prehliadač, jazyk, vzhľad, stav odosielania a posledné kódy chýb. Nikdy nie obsah, názvy, mená, čísla účtu, model telefónu ani text chyby (mohol by v ňom byť kus poznámky).
 4. Tlačidlo **Odoslať**. Bez internetu sa odkaz uloží a odíde neskôr; človek to vidí.
@@ -19,7 +19,7 @@ Na chybovej obrazovke je tlačidlo **Napísať o tom**, ktoré otvorí to isté 
 
 ## Čo zažije vlastník
 
-V jeho aplikácii je v Nastaveniach **Odkazy od ľudí**: zoznam rozdelený na nápady, chyby, pochvaly a ostatné, neprečítané hore. Odkaz si otvorí, môže naň odpísať, označiť ho za vybavený alebo zmazať. Vybavené a zmazané zmiznú zo servera; prečítané ostávajú v jeho zariadeniach.
+V jeho aplikácii je v Nastaveniach **Odkazy od ľudí**: zoznam rozdelený na nápady, chyby, čo doplniť a pochvaly, neprečítané hore. Odkaz si otvorí, môže naň odpísať, označiť ho za vybavený alebo zmazať. Vybavené a zmazané zmiznú zo servera; prečítané ostávajú v jeho zariadeniach.
 
 ## Ako to funguje
 

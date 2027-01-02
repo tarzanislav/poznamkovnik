@@ -370,12 +370,12 @@ describe('obsah odkazu', () => {
 
   test('odkaz otvorí len ten, kto má oba kľúče: na krivku aj na druhú ochranu', () => {
     const iny = kluceAutora(nahodne(32)).pecat
-    const o = zapecatOdkaz(autor, id, { druh: 'ine', text: 'čokoľvek', klucOdpovede })
-    expect(otvorOdkaz(pecat, id, o)).toMatchObject({ druh: 'ine', text: 'čokoľvek' })
+    const o = zapecatOdkaz(autor, id, { druh: 'doplnit', text: 'čokoľvek', klucOdpovede })
+    expect(otvorOdkaz(pecat, id, o)).toMatchObject({ druh: 'doplnit', text: 'čokoľvek' })
     expect(otvorOdkaz({ kx: pecat.kx, kem: iny.kem }, id, o)).toBeUndefined()
     expect(otvorOdkaz({ kx: iny.kx, kem: pecat.kem }, id, o)).toBeUndefined()
     const cudzi: PrijemcaOdkazov = { kx: autor.kx, kem: prijemcaOdkazov(kluceAutora(nahodne(32)).verejny)!.kem }
-    expect(otvorOdkaz(pecat, id, zapecatOdkaz(cudzi, id, { druh: 'ine', text: 'x', klucOdpovede }))).toBeUndefined()
+    expect(otvorOdkaz(pecat, id, zapecatOdkaz(cudzi, id, { druh: 'doplnit', text: 'x', klucOdpovede }))).toBeUndefined()
   })
 
   test('najdlhší odkaz sa zmestí v každom písme a každý balík má pevnú veľkosť', () => {

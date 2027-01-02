@@ -640,12 +640,12 @@ export const de: Texty = {
 
   odkazy: {
     nadpis: 'Schreib uns',
-    riadok: 'Idee, Fehler, Lob oder etwas anderes',
+    riadok: 'Idee, Fehler, Lob oder was hier fehlt',
     novaOdpoved: 'Du hast eine neue Antwort',
     novinka: 'neue Nachricht',
     druh: 'Worum geht es?',
-    druhy: { napad: 'Ich habe eine Idee', chyba: 'Etwas geht nicht', pochvala: 'Mir gefällt etwas', ine: 'Etwas anderes' },
-    otazky: { napad: 'Was würde dir helfen?', chyba: 'Was ist passiert, und was hätte passieren sollen?', pochvala: 'Was gefällt dir? Du musst nichts schreiben.', ine: 'Was möchtest du uns schreiben?' },
+    druhy: { napad: 'Ich habe eine Idee', chyba: 'Etwas geht nicht', pochvala: 'Mir gefällt etwas', doplnit: 'Etwas fehlt' },
+    otazky: { napad: 'Was könnte besser sein?', chyba: 'Was ist passiert, und was hätte passieren sollen?', pochvala: 'Was gefällt dir? Du musst nichts schreiben.', doplnit: 'Was sollen wir in der App ergänzen?' },
     zostava: (n) => `Noch ${n} Zeichen`,
     udaje: 'Angaben zum Gerät mitschicken',
     udajePopis: 'Sie helfen, den Fehler zu finden. Gesendet wird genau das hier und nichts aus deinen Notizen:',
@@ -671,7 +671,7 @@ export const de: Texty = {
     autor: {
       nadpis: 'Nachrichten von Leuten',
       neprecitane: (n) => `${n} neu`,
-      skupiny: { napad: 'Ideen', chyba: 'Fehler', pochvala: 'Lob', ine: 'Sonstiges' },
+      skupiny: { napad: 'Ideen', chyba: 'Fehler', pochvala: 'Lob', doplnit: 'Was fehlt' },
       vybavene: 'Erledigt',
       prazdne: 'Noch hat niemand geschrieben',
       prazdneText: 'Wenn jemand eine Nachricht schickt, erscheint sie hier.',

@@ -21,7 +21,7 @@ Skúška: pošlite si odkaz z iného telefónu. V Nastaveniach sa ukáže do hod
 
 ## Čítanie a odpovede
 
-- Odkazy sú rozdelené na nápady, chyby, pochvaly a ostatné. Nové sú hore a pri Nastaveniach svieti bodka.
+- Odkazy sú rozdelené na nápady, chyby, čo doplniť a pochvaly. Nové sú hore a pri Nastaveniach svieti bodka.
 - **Odpovedať** sa dá na každý odkaz raz. Človek odpoveď uvidí pri najbližšom otvorení aplikácie, najviac o deň neskôr. Kým si ju jeho aplikácia neprevzala, môžete ju opraviť.
 - **Označiť ako vybavené** odkaz zmaže zo servera a nechá vám ho v zariadení. **Zmazať** ho zmaže všade.
 - Čo nevybavíte, zmizne zo servera samo po 90 dňoch.

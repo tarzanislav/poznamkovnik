@@ -88,8 +88,8 @@ export interface ObsahOdkazu {
   readonly klucOdpovede: Uint8Array
 }
 
-const DRUHY: Readonly<Record<string, DruhOdkazu>> = { n: 'napad', c: 'chyba', p: 'pochvala', i: 'ine' }
-const ZNAK = { napad: 'n', chyba: 'c', pochvala: 'p', ine: 'i' } as const satisfies Record<DruhOdkazu, string>
+const DRUHY: Readonly<Record<string, DruhOdkazu>> = { n: 'napad', c: 'chyba', p: 'pochvala', d: 'doplnit' }
+const ZNAK = { napad: 'n', chyba: 'c', pochvala: 'p', doplnit: 'd' } as const satisfies Record<DruhOdkazu, string>
 
 export const zapecatOdkaz = (autor: PrijemcaOdkazov, id: IdHex, o: ObsahOdkazu): Bajty =>
   zapecat2(autor, dopln({ v: 1, d: ZNAK[o.druh], t: o.text, ...(o.udaje === undefined ? {} : { u: o.udaje }), k: naB64(o.klucOdpovede) }, REZIA_PECATE2), aadOdkazu(id))

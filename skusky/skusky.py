@@ -2722,10 +2722,10 @@ def skuska_n(s: Skuska) -> None:
     cakaj(lambda: mama.s.get_by_text("Čaká na odoslanie").count() == 0 and mama.s.get_by_text(re.compile("^Odoslané ")).count() == 2, "odoslanie po návrate internetu")
     s.over(len(server("sqlSchranky", "odkazy", "SELECT id FROM odkazy")) == 2, "po zatvorení a návrate internetu odíde sama, na serveri sú práve dva odkazy")
 
-    # Čokoľvek iné.
-    mama.s.get_by_role("radio", name="Niečo iné").check(force=True)
-    mama.s.get_by_label("Čo nám chceš napísať?").fill("KANARIK Dá sa to používať aj v práci?")
-    s.over(mama.s.locator("pre.udaje").count() == 0, "pri „Niečo iné“ sa údaje o zariadení neposielajú")
+    # Čo v aplikácii chýba.
+    mama.s.get_by_role("radio", name="Niečo chýba").check(force=True)
+    mama.s.get_by_label("Čo máme do aplikácie doplniť?").fill("KANARIK Dá sa to používať aj v práci?")
+    s.over(mama.s.locator("pre.udaje").count() == 0, "pri „Niečo chýba“ sa údaje o zariadení neposielajú")
     mama.fot(str(s.priecinok / "n-ine.png"))
     mama.tl("Odoslať").click()
     cakaj(lambda: mama.s.get_by_text(re.compile("^Odoslané ")).count() >= 3 and len(server("sqlSchranky", "odkazy", "SELECT id FROM odkazy")) == 3, "tretí odkaz")
@@ -2742,7 +2742,7 @@ def skuska_n(s: Skuska) -> None:
     riadok = autor.tl(re.compile("KANARIK Keď otočím"), presne=False)
     riadok.wait_for()
     s.over(autor.s.get_by_role("heading", name="Pochvaly").count() == 1 and autor.s.get_by_text("Pochvala bez textu").count() == 1, "autor má chybu aj pochvalu, každú vo svojej skupine")
-    s.over(autor.s.get_by_role("heading", name="Ostatné").count() == 1 and autor.s.get_by_text("Dá sa to používať aj v práci?").count() == 1, "ostatné správy má tiež zvlášť")
+    s.over(autor.s.get_by_role("heading", name="Čo doplniť").count() == 1 and autor.s.get_by_text("Dá sa to používať aj v práci?").count() == 1, "čo doplniť má tiež zvlášť")
     autor.fot(str(s.priecinok / "n-od-ludi.png"))
     riadok.click()
     s.over(okno(autor).locator("p.cudzi").first.inner_text() == text, "text je presne taký, aký človek napísal")
@@ -2798,7 +2798,7 @@ def skuska_n(s: Skuska) -> None:
     autor.fot(str(s.priecinok / "n-zmazat-vsetky.png"))
     okno(autor).get_by_role("button", name="Zmazať všetky").click()
     autor.s.get_by_role("heading", name="Chyby").wait_for(state="detached")
-    s.over(autor.s.get_by_role("heading", name="Vybavené").count() == 1 and autor.s.get_by_role("heading", name="Ostatné").count() == 1 and len(server("sqlSchranky", "odkazy", "SELECT id FROM odkazy")) == 1, "autor zmazal všetky chyby naraz aj zo servera, vybavená pochvala a ostatné správy ostali")
+    s.over(autor.s.get_by_role("heading", name="Vybavené").count() == 1 and autor.s.get_by_role("heading", name="Čo doplniť").count() == 1 and len(server("sqlSchranky", "odkazy", "SELECT id FROM odkazy")) == 1, "autor zmazal všetky chyby naraz aj zo servera, vybavená pochvala a ostatné správy ostali")
     mama.tl("Skúsiť znova").click()
     mama.s.get_by_role("heading", name="Poznámky", exact=True).wait_for()
     mama.chod("nastavenia")

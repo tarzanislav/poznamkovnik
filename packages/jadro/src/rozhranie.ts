@@ -1906,7 +1906,7 @@ export interface Zaloha {
 
 // ───────────────────────── Odkazy autorovi (0005) ─────────────────────────
 
-export type DruhOdkazu = 'napad' | 'chyba' | 'pochvala' | 'ine';
+export type DruhOdkazu = 'napad' | 'chyba' | 'pochvala' | 'doplnit';
 
 /** Najviac znakov odkazu aj odpovede. */
 export const NAJDLHSI_ODKAZ = 2_000;
