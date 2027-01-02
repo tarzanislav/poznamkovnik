@@ -8,9 +8,10 @@ import { mount } from 'svelte'
 import { spustiVzhlad } from '../lib/vzhlad.svelte'
 import type { Okolie } from '../moduly/hry/pokladnik/pamat'
 import Predajna from '../moduly/hry/pokladnik/Predajna.svelte'
+import { pripravPredajnu } from '../moduly/hry/pokladnik/texty.svelte'
 import { nechajSvietit, ulozSubor, vytlac } from './obal'
 import { pamatZariadenia } from './pamat'
 
-const [pamat] = await Promise.all([pamatZariadenia(), spustiVzhlad()])
+const [pamat] = await Promise.all([pamatZariadenia(), spustiVzhlad(), pripravPredajnu()])
 const okolie: Okolie = { pamat, verzia: __VERZIA__, ulozSubor, vytlac, nechajSvietit }
 mount(Predajna, { target: document.getElementById('app')!, props: { okolie } })

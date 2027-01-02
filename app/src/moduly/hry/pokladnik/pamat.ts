@@ -17,4 +17,6 @@ export interface Okolie {
   ulozSubor(obsah: Blob, nazov: string): Promise<boolean>
   vytlac(): void
   nechajSvietit(ano: boolean): Promise<void>
+  /** V Poznámkovníku späť do Oddychu; samostatná aplikácia nemá kam. */
+  readonly spat?: () => void
 }
