@@ -36,3 +36,10 @@ function format(miest: number): Intl.NumberFormat {
 export const suma = (centy: number): string => format(2).format(centy / 100).replace('-', '−')
 export const eur = (centy: number): string => `${suma(centy)}\u00a0€`
 export const kg = (gramy: number): string => `${format(3).format(gramy / 1000)}\u00a0kg`
+/** Percentá z desatín: 253 je 25,3 %. */
+export const percenta = (desatiny: number): string => `${format(1).format(desatiny / 10)}\u00a0%`
+/** Deň z tvaru RRRR-MM-DD; `kratky` bez roka. */
+export function datum(den: string, kratky = false): string {
+  const [r, m, d] = den.split('-').map(Number)
+  return `${d}.\u00a0${m}.${kratky ? '' : `\u00a0${r}`}`
+}

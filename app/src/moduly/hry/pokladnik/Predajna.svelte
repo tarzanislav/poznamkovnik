@@ -3,19 +3,21 @@
      farby má schválne: pokladnica má vyzerať ako pracovný stroj a na tabuli musí byť čitateľná vo dne aj v noci. -->
 <script lang="ts">
   import { flushSync, onDestroy, untrack } from 'svelte'
-  import { type Doklad, type NastavenieUlohy, zadanie } from '@poznamkovnik/predajna'
+  import { type Doklad, type NastavenieUlohy, STANICE, type Stanica as IdStanice, zadanie } from '@poznamkovnik/predajna'
   import Ikona from '../../../prvky/Ikona.svelte'
+  import Okno from '../../../prvky/Okno.svelte'
   import Klaves from './Klaves.svelte'
   import NovaUloha from './NovaUloha.svelte'
-  import { obchod, otvorPredajnu } from './obsah'
+  import { obchod, otvorPredajnu, slovo } from './obsah'
   import type { Okolie } from './pamat'
   import Pokladna from './Pokladna.svelte'
   import Prihlasenie from './Prihlasenie.svelte'
   import PultView from './Pult.svelte'
   import { KLUC_SMENY, Stanica } from './stanica.svelte'
+  import Praca from './stanice/Praca.svelte'
   import { ptxt } from './texty.svelte'
   import Tlac from './Tlac.svelte'
-  import { Uloha } from './uloha.svelte'
+  import { MA_OBRAZOVKU, Uloha } from './uloha.svelte'
   import Uzavierka from './Uzavierka.svelte'
   import VysledokUlohy from './VysledokUlohy.svelte'
 
@@ -31,24 +33,25 @@
   let pripravene = $state(false)
   void volna.nacitaj().finally(() => (pripravene = true))
 
-  let kde = $state<'uvod' | 'nova' | 'prihlasenie' | 'pokladna' | 'uzavierka' | 'vysledok'>('uvod')
+  let kde = $state<'uvod' | 'nova' | 'prihlasenie' | 'pokladna' | 'uzavierka'>('uvod')
   const bezi = $derived(volna.p.smena !== null)
 
+  let stanica = $state<IdStanice>('pokladna')
   let posledna: readonly [number, NastavenieUlohy] | undefined
   function zacni(cislo: number, n: NastavenieUlohy): void {
     posledna = [cislo, n]
-    const z = zadanie(cislo, n, d)
-    if (z.stanica !== 'pokladna') return
-    const stanica = new Stanica(o, okolie.pamat)
-    stanica.zvuk = s.zvuk
-    uloha = new Uloha(z, stanica)
+    const nova = (): Stanica => {
+      const x = new Stanica(o, okolie.pamat)
+      x.zvuk = s.zvuk
+      return x
+    }
+    uloha = new Uloha(zadanie(cislo, n, d), nova)
     kde = 'pokladna'
   }
-  function dalsi(): void {
-    uloha?.dalsi()
-    if (uloha?.hotovo) kde = 'vysledok'
-  }
+  const prace = STANICE.filter(MA_OBRAZOVKU)
+  let skoncit = $state(false)
   function domov(): void {
+    skoncit = false
     uloha = undefined
     kde = 'uvod'
   }
@@ -83,11 +86,12 @@
 <div class="predajna" bind:this={koren}>
   <header>
     {#if kde === 'uvod' && okolie.spat}<button class="ik" aria-label={t.spat} onclick={okolie.spat}><Ikona meno="dozadu" /></button>
-    {:else if kde !== 'uvod' && kde !== 'uzavierka'}<button class="ik" aria-label={t.spat} onclick={domov}><Ikona meno="dozadu" /></button>{/if}
+    {:else if kde !== 'uvod' && kde !== 'uzavierka'}<button class="ik" aria-label={t.spat} onclick={() => (uloha && !uloha.odpoved ? (skoncit = true) : domov())}><Ikona meno="dozadu" /></button>{/if}
     <b class="znacka">{o.nastavenie.nazov}</b>
-    {#if kde === 'pokladna' && s.p.smena}
+    {#if uloha}<span class="udaj">{t.uloha.cislo} {uloha.z.cislo}</span>{/if}
+    {#if kde === 'pokladna' && s.p.smena && !(uloha && (!uloha.s || uloha.udalost || uloha.odpoved))}
       <span class="udaj">{t.hlavicka.pokladnica}</span>
-      <span class="udaj">{uloha ? `${t.uloha.cislo} ${uloha.z.cislo}` : t.hlavicka.pokladnik(s.p.smena.pokladnik)}</span>
+      <span class="udaj">{t.hlavicka.pokladnik(s.p.smena.pokladnik)}</span>
       <button class="papier" class:malo={s.p.papier <= 10} onclick={() => s.urob({ co: 'papier' })} title={t.hlavicka.papierNovy}>{t.hlavicka.papier(s.p.papier)}</button>
     {/if}
     <span class="medzera"></span>
@@ -102,8 +106,9 @@
   {:else if kde === 'uvod'}
     <main class="uvod">
       <h1>{t.nazov}</h1>
+      <p>{t.uvod.vyber}</p>
       <div class="volby">
-        <button class="volba hlavna" onclick={() => (kde = 'nova')}><b>{t.uvod.uloha}</b><span>{t.uvod.ulohaOpis}</span></button>
+        {#each prace as x (x)}<button class="volba" class:hlavna={x === 'pokladna'} onclick={() => ((stanica = x), (kde = 'nova'))}><b>{slovo('stanice', x)}</b><span>{t.uloha.opis[x]}</span></button>{/each}
         <button class="volba" onclick={() => (kde = bezi ? 'pokladna' : 'prihlasenie')}>
           <b>{bezi ? t.uvod.pokracovat : t.uvod.volna}</b><span>{t.uvod.volnaOpis}</span>
         </button>
@@ -113,19 +118,30 @@
       {#if !okolie.pamat.trvala}<p class="pozor">{t.nezapamata}</p>{/if}
     </main>
   {:else if kde === 'nova'}
-    <div class="posuvne"><NovaUloha {zacni} /></div>
-  {:else if kde === 'vysledok' && uloha}
-    <div class="posuvne"><VysledokUlohy {uloha} znova={() => posledna && zacni(...posledna)} {domov} nova={() => ((uloha = undefined), (kde = 'nova'))} /></div>
+    <div class="posuvne"><NovaUloha {stanica} {d} {zacni} /></div>
+  {:else if uloha?.odpoved}
+    <div class="posuvne"><VysledokUlohy z={uloha.z} odpoved={uloha.odpoved} {o} znova={() => posledna && zacni(...posledna)} {domov} nova={() => ((uloha = undefined), (kde = 'nova'))} /></div>
+  {:else if uloha && (uloha.udalost || !uloha.s)}
+    {#key uloha.udalost ?? uloha}<Praca z={uloha.udalost ?? uloha.z} {d} odovzdaj={(a) => uloha?.odovzdaj(a)} />{/key}
   {:else if kde === 'prihlasenie'}
     <div class="posuvne"><Prihlasenie {s} hotovo={() => (kde = 'pokladna')} /></div>
   {:else if kde === 'uzavierka'}
     <div class="posuvne"><Uzavierka {s} spat={() => (kde = 'pokladna')} nova={() => (kde = 'prihlasenie')} /></div>
   {:else}
-    {#if uloha && s.pult}<PultView {s} pult={s.pult} poradie={uloha.kolky + 1} vsetkych={uloha.z.zakaznici.length} />{/if}
-    {#key s}<Pokladna {s} vytlac={(cislo) => vytlac(s.p.doklady.find((x) => x.cislo === cislo))} {...uloha ? { dalsi } : {}} />{/key}
+    {#if uloha && s.pult}<PultView {s} pult={s.pult} poradie={uloha.kolky + 1} vsetkych={uloha.pokladna?.zakaznici.length ?? 0} />{/if}
+    {#key s}<Pokladna {s} vytlac={(cislo) => vytlac(s.p.doklady.find((x) => x.cislo === cislo))} {...uloha ? { dalsi: () => uloha?.dalsi() } : {}} />{/key}
   {/if}
 </div>
 
+{#if skoncit}
+  <Okno nadpis={t.uloha.skoncit} zavri={() => (skoncit = false)}>
+    <div class="otazka">
+      <p>{t.uloha.skoncitVeta}</p>
+      <button class="tl hlavne siroke" onclick={() => (skoncit = false)}>{t.uloha.nie}</button>
+      <button class="tl siroke" onclick={domov}>{t.uloha.ano}</button>
+    </div>
+  </Okno>
+{/if}
 {#if tlaci}<Tlac co={tlaci} {o} />{/if}
 
 <style>
@@ -209,30 +225,37 @@
     overflow-y: auto;
   }
   .uvod {
-    display: grid;
+    display: flex;
     flex: 1;
-    align-content: center;
-    justify-items: center;
-    gap: 1.4em;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.9em;
     min-height: 0;
     overflow-y: auto;
     text-align: center;
+  }
+  /* Okraje namiesto stredovania: keď je kariet veľa, dá sa posunúť až na začiatok. */
+  .uvod > :first-child {
+    margin-top: auto;
+  }
+  .uvod > :last-child {
+    margin-bottom: auto;
   }
   h1 {
     font-size: 2.6em;
   }
   .volby {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(16em, 1fr));
-    gap: 0.9em;
-    width: min(100%, 48em);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15em), 1fr));
+    gap: 0.6em;
+    width: min(100%, 68em);
   }
   .volba {
     display: grid;
     align-content: center;
     gap: 0.4em;
-    min-height: 8em;
-    padding: 1.2em;
+    min-height: 6.4em;
+    padding: 0.8em 1em;
     border: 1px solid #47574f;
     border-radius: 0.9em;
     background: #26312c;
@@ -252,6 +275,10 @@
     border-color: #ffc987;
     background: #1f4d3a;
   }
+  .otazka {
+    display: grid;
+    gap: var(--m-3);
+  }
   .uvod .pozor {
     color: #ffb4ab;
   }
@@ -268,6 +295,19 @@
     }
     .koniec {
       font-size: 0.85em;
+    }
+    .volby {
+      grid-template-columns: 1fr 1fr;
+    }
+    .volba {
+      min-height: 4.6em;
+      padding: 0.5em;
+    }
+    .volba b {
+      font-size: 1.1em;
+    }
+    .volba span {
+      display: none;
     }
   }
 </style>

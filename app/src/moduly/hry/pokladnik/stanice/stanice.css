@@ -1,0 +1,93 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* Spoločné prvky staníc cvičnej predajne. Farby sú pevné, lebo predajňa má vlastný vzhľad (docs/rozhodnutia/0032). */
+.pk-mriezka {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24em), 1fr));
+  gap: 0.7em;
+}
+.pk-karta {
+  display: grid;
+  align-content: start;
+  gap: 0.6em;
+  padding: 0.8em 0.9em;
+  border-radius: 0.7em;
+  background: #fbfbf8;
+  color: #17201c;
+}
+.pk-hlava {
+  display: grid;
+  grid-template-columns: 3.2em 1fr auto;
+  align-items: center;
+  gap: 0.7em;
+  font-weight: 650;
+}
+.pk-hlava > :first-child {
+  height: 3.2em;
+}
+.pk-udaje {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.3em 1em;
+  margin: 0;
+}
+.pk-udaje dt {
+  color: #47514b;
+}
+.pk-udaje dd {
+  margin: 0;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.pk-volby {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.5em, 1fr));
+  gap: 0.35em;
+}
+.pk-tl {
+  min-height: 2.7em;
+  padding: 0.25em 0.7em;
+  border: 1px solid #a9b5ae;
+  border-radius: 0.5em;
+  background: #eef1ec;
+  color: #17201c;
+  font: 620 0.95em/1.15 var(--pismo);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.pk-tl[aria-pressed='true'] {
+  border-color: #1a6d49;
+  background: #1a6d49;
+  color: #fff;
+}
+.pk-tl.zle[aria-pressed='true'] {
+  border-color: #9c342b;
+  background: #9c342b;
+}
+.pk-tl.pozor[aria-pressed='true'] {
+  border-color: #c77a12;
+  background: #f6c071;
+  color: #2a1c05;
+}
+.pk-tl:focus-visible,
+.pk-pole:focus-visible {
+  outline: 3px solid #245a96;
+  outline-offset: 2px;
+}
+.pk-pole {
+  width: 6.5em;
+  min-height: 2.6em;
+  padding: 0 0.5em;
+  border: 1px solid #6f8278;
+  border-radius: 0.45em;
+  background: #fff;
+  color: #17201c;
+  font: 650 1.05em var(--pismo);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.pk-tichy {
+  color: #47514b;
+  font-size: 0.9em;
+}
