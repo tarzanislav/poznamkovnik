@@ -250,6 +250,16 @@ const prislo = async () => {
 spusti('-a', 'android.intent.action.SEND', '-t', 'text/plain', '--es', 'android.intent.extra.TEXT', ZDIELANE)
 over(await prislo(), 'zdieľaný text prišiel do bežiacej aplikácie')
 snimka('2-zdielanie')
+/** Čo ukazuje okno „Kam to dáme?“ (docs/rozhodnutia/0025); prázdne, keď otvorené nie je. */
+const vOkne = () => s.vyhodnot(`document.querySelector('.kam .nahlad')?.innerText ?? ''`)
+const ulozDoPoznamky = (text) =>
+  skusaj(async () => {
+    if (!(await vOkne()).includes(text)) throw new Error('okno ešte neukazuje, čo prišlo')
+    await s.vyhodnot(`(() => { const d = document.querySelector('.kam [data-kam="poznamka"]'); if (!d || d.disabled) throw new Error('nie je dlaždica Poznámka'); d.click(); return true })()`)
+  }, 30)
+    .then(() => skusaj(async () => { if ((await vOkne()).includes(text)) throw new Error('okno sa nezavrelo') }, 30))
+    .then(() => true, () => false)
+over(await ulozDoPoznamky(ZDIELANE), 'dlaždica Poznámka ho uloží a okno sa zavrie')
 
 // ── zdieľanie fotiek do bežiacej aplikácie ──
 // Galériu zastupuje `am start` s povolením čítať práve túto fotku; povolenie na fotky v telefóne aplikácia nemá.
@@ -262,6 +272,14 @@ const fotka = await skusaj(async () => {
 }, 20)
 const PRI_FOTKE = 'Fotka-zo-zdieľania'
 spusti('-a', 'android.intent.action.SEND', '-d', fotka, '-t', 'image/png', '--grant-read-uri-permission', '--eu', 'android.intent.extra.STREAM', fotka, '--es', 'android.intent.extra.TEXT', PRI_FOTKE)
+over(await ulozDoPoznamky(PRI_FOTKE), 'zdieľaná fotka sa opýta, kam patrí')
+await skusaj(() => s.vyhodnot(`(() => {
+  if (!location.hash.startsWith('#/poznamky')) location.hash = '#/poznamky'
+  const p = [...document.querySelectorAll('.zoznam .harok li')].find((x) => x.innerText.includes(${JSON.stringify(PRI_FOTKE)}))
+  if (!p) throw new Error('poznámka nie je v zozname')
+  ;(p.querySelector('a, button') ?? p).click()
+  return true
+})()`), 30).catch(() => {})
 const vPoznamke = () => s.vyhodnot(`document.querySelector('.detail')?.innerText.includes(${JSON.stringify(PRI_FOTKE)}) && document.querySelectorAll('.detail .fotky li img').length`)
 over(await skusaj(async () => { if ((await vPoznamke()) !== 1) throw new Error('nie je') }, 30).then(() => true, () => false), 'zdieľaná fotka má vlastnú poznámku aj s textom')
 snimka('2b-zdielana-fotka')
@@ -295,9 +313,9 @@ shell(`am kill ${ID}`)
 over(await skusaj(async () => { if (shell(`pidof ${ID} || true`).trim()) throw new Error('ešte beží') }, 15).then(() => true, () => false), 'systém zavrel aplikáciu na pozadí')
 spusti('-a', 'android.intent.action.SEND', '-t', 'text/plain', '--es', 'android.intent.extra.TEXT', PO_ZAVRETI)
 s = await pripoj()
-const vPoli = () => s.vyhodnot(`[...document.querySelectorAll('textarea')].map((p) => p.value).find((x) => x.includes(${JSON.stringify(PO_ZAVRETI)})) ?? ''`)
-over(await skusaj(async () => { if (!(await vPoli())) throw new Error('nie je') }, 30).then(() => true, () => false), 'zdieľaný text prišiel aj do nej')
-over((await vPoli()).split(PO_ZAVRETI).length === 2, 'a je v nej raz')
+over(await skusaj(async () => { if (!(await vOkne()).includes(PO_ZAVRETI)) throw new Error('nie je') }, 30).then(() => true, () => false), 'zdieľaný text prišiel aj do nej')
+over((await vOkne()).split(PO_ZAVRETI).length === 2, 'a je v nej raz')
+over(await ulozDoPoznamky(PO_ZAVRETI), 'a uloží sa, nič ďalšie nečaká')
 
 // ── poškodená úschova nesmie vyzerať ako prázdna ──
 const subor = 'no_backup/uschova/skuska.bin'
