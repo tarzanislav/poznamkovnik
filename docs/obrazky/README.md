@@ -15,6 +15,7 @@ Farebné maľované obrázky k receptom, oddeleniam obchodu, prázdnym obrazovk�
   - 46 a 78 členovia rodiny: `clen-<id>.webp`; 82 nástroje a prázdne obrazovky, 84 `kresba-zaciatok-<čie>.webp` a `kresba-prazdne-<čo>.webp`.
 - **Hry, tvorivé veci a náučné aktivity** (hárky 62 až 104) idú ako `hra-<meno>.webp` a ukazuje ich `obrazokHry('<meno>')`. Titulok aktivity je `hra-titul-<id>.webp` (360 bodov, celý viditeľný). Aké meno, veľkosť a najviac koľko bajtov dostane políčko, hovorí tabuľka `ODDYCH` v `scripts/obrazky.py`. Čo sa po narezaní poskladalo ručne (`RUCNE`) alebo čo aplikácia neukazuje (`NEUKAZUJE`), skript nechá tak.
 - **Kroky prvej pomoci a praktických rád** (hárky 105 až 129) skladajú `balik_pomoc.py` a `balik_rady.py`, strihá ich `scripts/obrazky_kroky.py <priečinok>` na `hra-pomoc-<krok>.webp` a `hra-krok-<vec>.webp` v ploche 3 : 2.
+- **Mladý pokladník** (zadania 130 až 155, `balik_obchod.py`, rozhodnutie 0032) je realistický ako fotografia, nie maľovaný; na obaloch je prázdne miesto a názov, cenu a kód naň kreslí aplikácia.
 - Čo sa pohybuje, mení farbu alebo ukazuje stav, kreslí ďalej kód; namaľovaný obrázok je predmet, ktorý v ňom stojí. Keď sa obrázok nenačíta, ostane kresba z kódu alebo pokojné miesto a dá sa hrať ďalej.
 - Hárky, ktoré sú už nakreslené, `vyrob.py` neprepisuje (`NAKRESLENE`), ani keď sa zmení poradie receptov.
 
