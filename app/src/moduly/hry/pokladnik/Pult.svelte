@@ -89,7 +89,7 @@
     justify-items: center;
     width: 6.5em;
     text-align: center;
-    transition: opacity 0.3s;
+    transition: opacity var(--pohyb);
   }
   .prec {
     opacity: 0.25;
