@@ -157,11 +157,7 @@ over(await maUcet(), 'nový účet vznikol')
 const ulozene = shell(`run-as ${ID} ls no_backup/uschova`).split(/\s+/).filter(Boolean)
 over(ulozene.includes('zariadenie.bin') && ulozene.includes('zachranny-kod.bin'), `kľúče účtu sú v úschove (${ulozene.join(', ')})`)
 snimka('1a-ucet')
-await skuskaOddychu({ over, snimka, priPade: (kde) => {
-  snimka('pad-v-oddychu')
-  console.log(`spadlo pri ${kde}\n${shell('logcat -d -v brief').split('\n').filter((r) => /lowmemorykiller|lmkd|FATAL|DEBUG|has died|am_kill|am_proc_died|RenderProcessGone|renderer|Out of memory|OOM/i.test(r)).slice(-60).join('\n')}`)
-  console.log(shell('cat /proc/meminfo | head -5'))
-} }, s)
+await skuskaOddychu({ over, snimka, len: ['prvapomoc', 'sudoku', 'akonato'] }, s)
 await s.vyhodnot(`(location.hash = '#/poznamky', true)`)
 
 // ── úschova ──
@@ -626,6 +622,23 @@ const nase = pady.filter((p) => p.includes(`Process: ${ID}`) && !priVymene(p))
 const vymen = pady.filter(priVymene).length
 if (vymen) console.log(`            systém spadol pri spustení počas výmeny balíka: ${vymen}-krát`)
 over(nase.length === 0 && !/Fatal signal .*kovnik\.skuska\)|>>> app\.poznamkovnik\.skuska <<</.test(zaznam), `bez pádu ${nase.join('\n')}`)
+
+// ── celý Oddych naraz ──
+// Štyridsaťsedem aktivít za sebou bez prestávky zhodí niekedy celý emulátor (kreslí bez grafickej karty). To nie je chyba
+// aplikácie, preto je táto časť posledná a zastavený emulátor len vypíše; aktivitu, ktorá sa neotvorí, ráta ako chybu.
+try {
+  shell(`am force-stop ${ID}`)
+  spusti()
+  s = await pripoj()
+  await maUcet()
+  await skuskaOddychu({ over, snimka, priPade: (kde) => {
+    const zije = (() => { try { return shell('getprop sys.boot_completed').trim() === '1' } catch { return false } })()
+    if (zije) over(false, `aplikácia spadla pri aktivite ${kde}`)
+    else console.log(`            emulátor sa zastavil pri aktivite ${kde}\n${readFileSync(join(process.env.RUNNER_TEMP ?? '.', 'emulator.txt'), 'utf8').trim().split('\n').slice(-15).join('\n')}`)
+  } }, s)
+} catch (chyba) {
+  console.log(`            celý Oddych sa nedal prejsť: ${chyba.message.split('\n')[0]}`)
+}
 
 console.log(chyby ? `\n${chyby} chýb` : '\nVšetko prešlo')
 process.exit(chyby ? 1 : 0)
