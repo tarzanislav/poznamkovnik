@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { RECEPT_NAHLAS, skuskaHlasu } from './skuska_hlasu.mjs'
+import { skuskaOddychu } from './skuska_oddychu.mjs'
 import { skuskaPripomienok, TAJNE_NAZVY } from './skuska_pripomienok.mjs'
 import { cisloVerzie as cisloZVerzie } from '../../scripts/vydanie-android.mjs'
 
@@ -153,6 +154,8 @@ over(await maUcet(), 'nový účet vznikol')
 const ulozene = shell(`run-as ${ID} ls no_backup/uschova`).split(/\s+/).filter(Boolean)
 over(ulozene.includes('zariadenie.bin') && ulozene.includes('zachranny-kod.bin'), `kľúče účtu sú v úschove (${ulozene.join(', ')})`)
 snimka('1a-ucet')
+await skuskaOddychu({ over, snimka }, s)
+await s.vyhodnot(`(location.hash = '#/poznamky', true)`)
 
 // ── úschova ──
 const TAJNE = 'VGFqbmUtdWRhamUtc2t1c2t5LTEyMzQ1Njc4OTA='
