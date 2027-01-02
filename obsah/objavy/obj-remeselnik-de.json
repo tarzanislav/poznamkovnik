@@ -1,0 +1,192 @@
+{
+ "remesla": {
+  "kovac": {
+   "nazov": "Schmied",
+   "nastroj": "Amboss und Hammer.",
+   "text": "Er schmiedet Eisen, solange es glüht. Ist es kalt, muss es wieder ins Feuer."
+  },
+  "hrnciar": {
+   "nazov": "Töpfer",
+   "nastroj": "Töpferscheibe.",
+   "text": "Der Ton dreht sich und die Hände führen ihn nur. Dann kommt er in den Ofen."
+  },
+  "tkac": {
+   "nazov": "Weber",
+   "nastroj": "Schiffchen.",
+   "text": "Es trägt den Faden zwischen den gespannten Fäden hin und her."
+  },
+  "stolar": {
+   "nazov": "Tischler",
+   "nastroj": "Hobel.",
+   "text": "Sein Messer nimmt einen dünnen Span ab und das Brett wird glatt."
+  },
+  "vcelar": {
+   "nazov": "Imker",
+   "nastroj": "Smoker.",
+   "text": "Bei Rauch trinken sich die Bienen mit Honig voll und sind ruhiger."
+  },
+  "mlynar": {
+   "nazov": "Müller",
+   "nastroj": "Mühlsteine.",
+   "text": "Der untere steht, der obere dreht sich, und dazwischen wird Korn zu Mehl."
+  },
+  "rezbar": {
+   "nazov": "Holzschnitzer",
+   "nastroj": "Schnitzeisen.",
+   "text": "Damit nimmt er Holz weg, Stück für Stück, bis eine Figur bleibt."
+  },
+  "kosikar": {
+   "nazov": "Korbmacher",
+   "nastroj": "Weidenruten.",
+   "text": "Vor dem Flechten werden sie eingeweicht, damit sie sich biegen und nicht brechen."
+  },
+  "pekar": {
+   "nazov": "Bäcker",
+   "nastroj": "Brotschieber.",
+   "text": "Mit dem langen Stiel schiebt er das Brot tief in den heißen Ofen."
+  },
+  "debnar": {
+   "nazov": "Fassbinder",
+   "nastroj": "Fass mit Reifen.",
+   "text": "Es hält ohne Leim: Eiserne Reifen pressen die Bretter zusammen."
+  },
+  "sklar": {
+   "nazov": "Glasbläser",
+   "nastroj": "Glasmacherpfeife.",
+   "text": "Durch das hohle Rohr bläst er in das glühende Glas wie in eine Blase."
+  },
+  "obuvnik": {
+   "nazov": "Schuster",
+   "nastroj": "Leisten und Hammer.",
+   "text": "Der Leisten hat die Form eines Fußes und darauf wird der Schuh genäht."
+  }
+ },
+ "kviz": [
+  {
+   "id": "q1",
+   "otazka": "Warum schmiedet man Eisen, solange es glüht?",
+   "moznosti": [
+    "Heiß lässt es sich formen",
+    "Es sieht schöner aus",
+    "Es ist dann leichter"
+   ],
+   "preco": "Kaltes Eisen klingt nur und kann reißen.",
+   "obrazok": "remeslo-kovac"
+  },
+  {
+   "id": "q2",
+   "otazka": "Was macht der Ofen mit dem Ton?",
+   "moznosti": [
+    "Er wird für immer hart",
+    "Er schmilzt zu Wasser",
+    "Nach dem Abkühlen wird er wieder weich"
+   ],
+   "preco": "Gebrannter Ton ist Keramik. Wasser weicht ihn nicht mehr auf.",
+   "obrazok": "remeslo-hrnciar"
+  },
+  {
+   "id": "q3",
+   "otazka": "Was ist die Kette beim Weben?",
+   "moznosti": [
+    "Fäden, die längs gespannt sind",
+    "Farbe für Stoff",
+    "Ein verzierter Rand"
+   ],
+   "preco": "Quer durch die Kette läuft ein zweiter Faden, der Schuss.",
+   "obrazok": "remeslo-tkac"
+  },
+  {
+   "id": "q4",
+   "otazka": "Woraus macht man Glas?",
+   "moznosti": [
+    "Vor allem aus Sand",
+    "Aus Eis",
+    "Aus durchsichtigem Ton"
+   ],
+   "preco": "Sand schmilzt mit weiteren Zutaten bei über tausend Grad.",
+   "obrazok": "remeslo-sklar"
+  },
+  {
+   "id": "q5",
+   "otazka": "Was hält ein Holzfass zusammen?",
+   "moznosti": [
+    "Eiserne Reifen",
+    "Leim",
+    "Nägel"
+   ],
+   "preco": "Nasses Holz quillt außerdem auf und schließt die Fugen.",
+   "obrazok": "remeslo-debnar"
+  },
+  {
+   "id": "q6",
+   "otazka": "Wozu ist die Glasur auf einem Topf?",
+   "moznosti": [
+    "Damit kein Wasser durchsickert",
+    "Damit er leichter wird",
+    "Damit er nicht zerbrechen kann"
+   ],
+   "preco": "Sie ist eine dünne Glasschicht, die im Ofen über den Ton fließt."
+  },
+  {
+   "id": "q7",
+   "otazka": "Warum weicht man Weidenruten vor dem Flechten ein?",
+   "moznosti": [
+    "Damit sie sich biegen und nicht brechen",
+    "Damit sie schwerer werden",
+    "Damit sie grün werden"
+   ],
+   "preco": "Trocknet der Korb, bleibt er fest in seiner Form.",
+   "obrazok": "remeslo-kosikar"
+  },
+  {
+   "id": "q8",
+   "otazka": "Wie entsteht Blaudruck?",
+   "moznosti": [
+    "Das Muster wird abgedeckt und der übrige Stoff wird blau",
+    "Das Muster wird blau aufgemalt",
+    "Das Muster wird mit blauem Faden gestickt"
+   ],
+   "preco": "Wo die Schutzmasse aufgedruckt wurde, bleibt der Stoff weiß. Blaudruck steht auf der UNESCO-Liste."
+  },
+  {
+   "id": "q9",
+   "otazka": "Was machte ein Drahtbinder?",
+   "moznosti": [
+    "Er flickte Töpfe mit Draht",
+    "Er baute Zäune",
+    "Er machte Saiten"
+   ],
+   "preco": "Drahtbinder aus der Slowakei zogen durch ganz Europa. Ihr Handwerk steht auf der UNESCO-Liste."
+  },
+  {
+   "id": "q10",
+   "otazka": "Was ist Härten?",
+   "moznosti": [
+    "Glühenden Stahl schnell abkühlen",
+    "Eisen putzen",
+    "Metall anmalen"
+   ],
+   "preco": "Der Stahl wird dadurch hart."
+  },
+  {
+   "id": "q11",
+   "otazka": "Wer war ein Geselle?",
+   "moznosti": [
+    "Ein ausgelernter Handwerker, der noch kein Meister war",
+    "Der Besitzer der Werkstatt",
+    "Ein Kunde, der im Voraus zahlte"
+   ],
+   "preco": "Zuerst war man Lehrling, dann Geselle und nach der Prüfung Meister."
+  },
+  {
+   "id": "q12",
+   "otazka": "Warum sind Jeans innen heller?",
+   "moznosti": [
+    "Nur die Kettfäden sind blau",
+    "Sie sind vom Tragen ausgeblichen",
+    "Sie wurden nur außen gefärbt"
+   ],
+   "preco": "Der Schuss ist weiß und bei Köperbindung sieht man ihn vor allem auf der Rückseite."
+  }
+ ]
+}

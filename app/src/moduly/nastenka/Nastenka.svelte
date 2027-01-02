@@ -6,7 +6,8 @@
   import StavOdosielania from '../../kostra/StavOdosielania.svelte'
   import { jadro, skus } from '../../lib/app.svelte'
   import { chod, vymen } from '../../lib/cesta.svelte'
-  import { oznamSoSpat } from '../../lib/toasty.svelte'
+  import { sleduj } from '../../lib/sleduj.svelte'
+  import { oznamChybu, oznamSoSpat } from '../../lib/toasty.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
   import Menu, { type PolozkaMenu } from '../../prvky/Menu.svelte'
@@ -16,14 +17,19 @@
   import { sledujDnes } from '../recepty/dnes.svelte'
   import { planNaposledy } from '../recepty/tyzden'
   import KartickaNastenky from './Karticka.svelte'
-  import { jePlatna, MODUL_VECI, zoradKarticky } from './logika'
-  import OknoFotky from './OknoFotky.svelte'
+  import { jePlatna, kohoPochvalit, MODUL_VECI, zoradKarticky } from './logika'
+  import { nacitajOknaVyziev } from './nacitaj'
   import OknoKarticky from './OknoKarticky.svelte'
   import OknoNastenky from './OknoNastenky.svelte'
+  import OknoPochvaly from './OknoPochvaly.svelte'
   import OknoVeci from './OknoVeci.svelte'
   import Tabula from './Tabula.svelte'
   import { natxt } from './texty.svelte'
+  import { videna as pred } from './videna'
   import { sledujNastenky } from './zdroje.svelte'
+  import ZnakCasti from '../../prvky/ZnakCasti.svelte'
+  import { nacitajPocuvanie } from '../../kostra/nacitaj'
+  import AkoPridat from '../../kostra/pridat/AkoPridat.svelte'
 
   let { casti }: { casti: readonly string[] } = $props()
 
@@ -42,6 +48,13 @@
     }
   })
 
+  // Vložené (Ctrl + V) aj pretiahnuté ide rovno na nástenku, ktorú má človek pred sebou.
+  $effect(() => {
+    pred.teraz = videna
+    return () => (pred.teraz = undefined)
+  })
+  void nacitajPocuvanie().then((pocuvaj) => pocuvaj(), () => {})
+
   /** Na tabuľu ide len tá nástenka, ktorá je v adrese. Keď ju medzitým niekto zmazal, premietanie sa skončí; náhradná by mohla byť rodinná. */
   const naTabuli = $derived(casti[1] === 'tabula' && zdroj.nacitane && videna?.kluc === casti[0])
   $effect(() => {
@@ -59,8 +72,24 @@
 
   let pridava = $state(false)
   let zVeci = $state(false)
-  /** Vybraná fotka, ktorá čaká na názov a uloženie. */
-  let fotka = $state.raw<File>()
+  let chvali = $state(false)
+  /** Otvorená výzva; `undefined` Id je výber novej. `kto` je na tablete ten, kto si na seba ťukol. */
+  let vyzva = $state<{ readonly id?: string; readonly kto?: string | undefined; readonly miesto?: string | undefined; readonly uprava?: boolean }>()
+  let oknaVyziev = $state.raw<Awaited<ReturnType<typeof nacitajOknaVyziev>>>()
+  const otvorena = $derived(vyzva?.id === undefined ? undefined : vsetky.find((k) => k.id === vyzva!.id))
+  async function otvorVyzvu(co: NonNullable<typeof vyzva>) {
+    oknaVyziev ??= await nacitajOknaVyziev().catch(() => undefined)
+    if (oknaVyziev) vyzva = co
+    else oznamChybu(natxt().vyzvaNejde)
+  }
+  // Z Prehľadu sa otvorí rovno výzva; adresa sa vráti na nástenku, aby Späť neotváralo okno znova.
+  $effect(() => {
+    if (casti[1] !== 'vyzva' || !casti[2] || !zdroj.nacitane) return
+    const id = casti[2]
+    untrack(() => (vymen('nastenka', casti[0]!), void otvorVyzvu({ id })))
+  })
+  const clenovia = sleduj(() => jadro().rodina.clenovia)
+  const ludia = $derived(kohoPochvalit(clenovia.hodnota ?? []))
   let upravuje = $state<Karticka>()
   let nazyva = $state<{ stara?: Nastenka }>()
   let pyta = $state(false)
@@ -119,7 +148,7 @@
 {:else if casti[1] !== 'tabula'}
   <div class="posun">
     <header>
-      <h1>{nadpis || natxt().nastenka}</h1>
+      <ZnakCasti cast="nastenka" hlava /><h1>{nadpis || natxt().nastenka}</h1>
       <span class="len-telefon"><StavOdosielania /></span>
       {#if menu.length > 0}<Menu popis={txt().spolocne.viac} polozky={menu} />{/if}
     </header>
@@ -136,15 +165,16 @@
       </div>
       {#if platne.length === 0}
         <Prazdne obraz="napady" nadpis={natxt().prazdnyNadpis} text={videna.spolocna ? `${natxt().prazdnyText} ${natxt().prazdnaSpolocna}` : natxt().prazdnyText} />
+        <AkoPridat />
       {/if}
       <ul class="karticky">
-        {#each platne as k (k.id)}<KartickaNastenky karticka={k} priestor={videna.priestor} {dnes} ukaz={() => naTabulu(k)} otvorVec={() => otvorVec(k)} uprav={() => (upravuje = k)} />{/each}
+        {#each platne as k (k.id)}<KartickaNastenky karticka={k} priestor={videna.priestor} {dnes} ukaz={() => naTabulu(k)} otvorVec={() => otvorVec(k)} otvorVyzvu={(kto, miesto) => void otvorVyzvu({ id: k.id, kto, miesto })} uprav={() => (k.druh === 'vyzva' ? void otvorVyzvu({ id: k.id }) : (upravuje = k))} />{/each}
       </ul>
       {#if skoncene.length > 0}
         <details>
           <summary>{natxt().skoncene(skoncene.length)}</summary>
           <ul class="karticky">
-            {#each skoncene as k (k.id)}<KartickaNastenky karticka={k} priestor={videna.priestor} {dnes} ukaz={() => (upravuje = k)} otvorVec={() => otvorVec(k)} uprav={() => (upravuje = k)} />{/each}
+            {#each skoncene as k (k.id)}<KartickaNastenky karticka={k} priestor={videna.priestor} {dnes} ukaz={() => (upravuje = k)} otvorVec={() => otvorVec(k)} otvorVyzvu={(kto, miesto) => void otvorVyzvu({ id: k.id, kto, miesto })} uprav={() => (k.druh === 'vyzva' ? void otvorVyzvu({ id: k.id }) : (upravuje = k))} />{/each}
           </ul>
           <button class="tl" onclick={() => void odoberSkoncene()}><Ikona meno="kos" velkost={20} />{natxt().odobratSkoncene}</button>
         </details>
@@ -153,12 +183,16 @@
   </div>
 {/if}
 
-{#if videna && (pridava || upravuje)}
-  <OknoKarticky priestor={videna.priestor} nastenka={videna.nastenka.id} karticka={upravuje} najvyssie={vsetky[0]?.poradie} zVeci={() => ((pridava = false), (zVeci = true))} zFotky={(f) => ((pridava = false), (fotka = f))} otvorVec={() => upravuje && otvorVec(upravuje)} zavri={() => ((pridava = false), (upravuje = undefined))} />
+{#if videna && vyzva && oknaVyziev && (vyzva.id === undefined || vyzva.uprava)}
+  <oknaVyziev.OknoVyberu priestor={videna.priestor} nastenka={videna.nastenka.id} spolocna={videna.spolocna} karticka={otvorena} zavri={() => (vyzva = undefined)} />
+{:else if videna && vyzva && otvorena && oknaVyziev}
+  <oknaVyziev.OknoVyzvy karticka={otvorena} priestor={videna.priestor} kto={vyzva.kto} miesto={vyzva.miesto} dalsia={() => (vyzva = {})} uprav={() => (vyzva = { ...vyzva, uprava: true })} zavri={() => (vyzva = undefined)} />
+{:else if videna && (chvali || upravuje?.druh === 'pochvala')}
+  <OknoPochvaly priestor={videna.priestor} nastenka={videna.nastenka.id} ludia={videna.spolocna ? ludia : []} karticka={upravuje} zavri={() => ((chvali = false), (upravuje = undefined))} />
+{:else if videna && (pridava || upravuje)}
+  <OknoKarticky priestor={videna.priestor} nastenka={videna.nastenka.id} karticka={upravuje} najvyssie={vsetky[0]?.poradie} zVyzvy={() => ((pridava = false), void otvorVyzvu({}))} zVeci={() => ((pridava = false), (zVeci = true))} zPochvaly={videna.spolocna && ludia.length > 0 ? () => ((pridava = false), (chvali = true)) : undefined} otvorVec={() => upravuje && otvorVec(upravuje)} zavri={() => ((pridava = false), (upravuje = undefined))} />
 {:else if videna && zVeci}
   <OknoVeci priestor={videna.priestor} nastenka={videna.nastenka.id} karticky={vsetky} zavri={() => (zVeci = false)} />
-{:else if videna && fotka}
-  <OknoFotky priestor={videna.priestor} nastenka={videna.nastenka.id} spolocna={videna.spolocna} subor={fotka} zavri={() => (fotka = undefined)} />
 {:else if nazyva}
   {@const stara = nazyva.stara}
   <OknoNastenky nastenka={stara} uloz={(n) => void ulozNazov(n, stara)} zavri={() => (nazyva = undefined)} />
@@ -193,8 +227,8 @@
   .stitky {
     display: flex;
     gap: 8px;
-    margin: var(--m-3) calc(-1 * var(--kraj) - var(--vpravo)) 0 calc(-1 * var(--kraj) - var(--vlavo));
-    padding: 4px calc(var(--kraj) + var(--vpravo)) 4px calc(var(--kraj) + var(--vlavo));
+    margin: var(--m-3) calc(-1 * var(--kraj) - var(--vpravo)) -8px calc(-1 * var(--kraj) - var(--vlavo));
+    padding: 4px calc(var(--kraj) + var(--vpravo)) 12px calc(var(--kraj) + var(--vlavo));
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -206,6 +240,7 @@
     border-radius: 999px;
     background: var(--papier);
     font-weight: 550;
+    box-shadow: var(--hrana), var(--tien-2);
   }
   .stitky [aria-pressed='true'] {
     background: var(--pero);

@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { runInNewContext } from 'node:vm'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { oznacStranku, pomocnySkript } from '../../app/zostavenie/zasuvka'
 
 const ZDROJ = readFileSync(new URL('../../app/zostavenie/sw.js', import.meta.url), 'utf8')
@@ -35,6 +35,7 @@ class Zasobarne {
         z.set(cestaZ(k), { telo, hlavicky: o.headers })
       },
       delete: async (k: Kluc) => z.delete(cestaZ(k)),
+      keys: async () => [...z.keys()].map((c) => ({ url: new URL(c, POVOD).href })),
     }
   }
   async match(k: Kluc) {
@@ -100,7 +101,9 @@ function spusti(skript: string, caches: Zasobarne, server: Server) {
     if (!stav.preskocene) stav.cakalo += ms
     queueMicrotask(f)
   }
-  runInNewContext(skript, { self, caches, fetch, Request: Poziadavka, Response, URL, crypto: globalThis.crypto, Uint8Array, setTimeout })
+  // Uzol presmerovanie bez celej adresy odmietne, prehliadač ju doplní.
+  const Odpoved = Object.assign(Response, { redirect: (kam: string, status: number) => new Response(null, { status, headers: { location: kam } }) })
+  runInNewContext(skript, { self, caches, fetch, Request: Poziadavka, Response: Odpoved, File, Date, URL, crypto: globalThis.crypto, Uint8Array, setTimeout })
   const udalost = async (druh: string, navyse: object = {}) => {
     const praca: Promise<unknown>[] = []
     let odpoved: Promise<Response> | undefined
@@ -126,6 +129,8 @@ function spusti(skript: string, caches: Zasobarne, server: Server) {
       await udalost('message', { data, ports: [{ postMessage: (x: unknown) => (v = x) }] })
       return v
     },
+    /** „Zdieľať → Poznámkovník“: systém pošle formulár. */
+    zdielaj: async (formular: FormData) => (await udalost('fetch', { request: { method: 'POST', url: `${POVOD}/zdielat`, formData: async () => formular } })),
     otvor: async (cesta: string, mode = 'cors') => {
       const o = await udalost('fetch', { request: { method: 'GET', url: POVOD + cesta, mode } })
       return o && (await o).text()
@@ -348,6 +353,21 @@ describe('pomocný skript', () => {
     expect(server.pytane).not.toContain('/assets/azbuka-1.woff2')
   })
 
+  it('hra, ktorú človek hrával, príde s novou verziou celá, hoci sa jej súbor volá inak; ostatné hry nie', async () => {
+    const X = verzia('X', {}, { '/assets/hry-had-Stary123.js': 'had 1', '/assets/hry-sudoku-Stary123.js': 'sudoku 1' })
+    const Y = verzia('Y', {}, { '/assets/hry-had-Novy_-45.js': 'had 2', '/assets/hry-sudoku-Novy_-45.js': 'sudoku 2' })
+    const caches = new Zasobarne()
+    const server: Server = { subory: X.subory, pytane: [] }
+    const x = spusti(X.skript, caches, server)
+    await x.nainstaluj()
+    await x.aktivuj()
+    await x.sprava({ doplnit: '/assets/hry-had-Stary123.js' })
+    server.subory = Y.subory
+    await spusti(Y.skript, caches, server).nainstaluj()
+    expect(caches.obsah('poznamkovnik-Y')).toHaveProperty('/assets/hry-had-Novy_-45.js', 'had 2')
+    expect(caches.obsah('poznamkovnik-Y')).not.toHaveProperty('/assets/hry-sudoku-Novy_-45.js')
+  })
+
   it('nikdy nesiaha na úložisko poznámok a nezmaže cudziu zásobáreň', async () => {
     expect(ZDROJ).not.toMatch(/indexedDB|localStorage/)
     const { caches, server } = await sVerziouA()
@@ -446,5 +466,63 @@ describe('upozornenia do zavretej aplikácie', () => {
     await a.ukon('notificationclick')
     expect(a.otvorene).toEqual([`${POVOD}/`])
     expect(await a.sprava('ukazane')).toEqual([])
+  })
+})
+
+describe('zdieľanie z inej aplikácie (0025)', () => {
+  const formular = (texty: Record<string, string>, fotky: readonly File[] = []) => {
+    const f = new FormData()
+    for (const [k, h] of Object.entries(texty)) f.append(k, h)
+    for (const x of fotky) f.append('fotky', x)
+    return f
+  }
+  const fotka = (obsah: string, type = 'image/png') => new File([obsah], 'Screenshot.png', { type })
+  const vZariadeni = (caches: Zasobarne) => Object.keys(caches.obsah('poznamkovnik-stav')).filter((k) => k.includes('zdielane'))
+  const novy = () => {
+    const [caches, server] = [new Zasobarne(), { subory: A.subory, pytane: [] as string[] }]
+    return { caches, server, a: spusti(A.skript, caches, server) }
+  }
+  afterEach(() => vi.restoreAllMocks())
+
+  it('text aj fotky vydá raz a nič po nich neostane ani neodíde na server', async () => {
+    const { a, caches, server } = novy()
+    const o = await a.zdielaj(formular({ title: 'Lístok', text: '', url: 'https://skola.example' }, [fotka('prvá'), fotka('druhá', 'image/jpeg')]))
+    expect([o?.status, o?.headers.get('location')]).toEqual([303, '/?zdielane'])
+    expect(JSON.parse((await a.sprava('zdielane')) as string)).toMatchObject({ nazov: 'Lístok', text: 'https://skola.example', fotiek: 2 })
+    const fotky = (await a.sprava('zdielane-fotky')) as File[]
+    expect(await Promise.all(fotky.map(async (f) => [f.type, await f.text()]))).toEqual([['image/png', 'prvá'], ['image/jpeg', 'druhá']])
+    expect([await a.sprava('zdielane'), await a.sprava('zdielane-fotky')]).toEqual([undefined, []])
+    expect(vZariadeni(caches)).toEqual([])
+    expect(server.pytane).toEqual([])
+  })
+  it('text bez fotiek má ten istý tvar ako doteraz', async () => {
+    const { a } = novy()
+    await a.zdielaj(formular({ title: 'Názov', text: 'text', url: '' }))
+    expect(JSON.parse((await a.sprava('zdielane')) as string)).toEqual({ kedy: expect.any(Number), nazov: 'Názov', text: 'text', fotiek: 0 })
+  })
+  it('po desiatich minútach neplatí a fotky sa zahodia; zahodia sa aj tie, ktoré si nikto nevzal', async () => {
+    const { a, caches } = novy()
+    await a.zdielaj(formular({}, [fotka('stará')]))
+    const teraz = Date.now()
+    vi.spyOn(Date, 'now').mockReturnValue(teraz + 11 * 60_000)
+    expect(await a.sprava('zdielane')).toBeUndefined()
+    expect(vZariadeni(caches)).toEqual([])
+    vi.restoreAllMocks()
+    await a.zdielaj(formular({}, [fotka('jedna'), fotka('dva')]))
+    await a.zdielaj(formular({}, [fotka('nová')]))
+    await a.sprava('zdielane')
+    expect(((await a.sprava('zdielane-fotky')) as File[]).length).toBe(1)
+  })
+  it('má strop: najviac šesť fotiek, priveľká je prázdna a iné súbory sa neprijmú', async () => {
+    const { a } = novy()
+    const velka = fotka('x')
+    Object.defineProperty(velka, 'size', { value: 20_000_001 })
+    const f = formular({ text: 'x'.repeat(30_000) })
+    f.getAll = ((meno: string) => (meno === 'fotky' ? ['text namiesto súboru', new File(['a'], 'a.html', { type: 'text/html' }), velka, ...Array.from({ length: 9 }, (_, i) => fotka(`f${i}`))] : [])) as FormData['getAll']
+    await a.zdielaj(f)
+    const z = JSON.parse((await a.sprava('zdielane')) as string)
+    expect([z.fotiek, z.text.length]).toEqual([6, 20_000])
+    const fotky = (await a.sprava('zdielane-fotky')) as File[]
+    expect(await Promise.all(fotky.map((x) => x.text()))).toEqual(['', 'f0', 'f1', 'f2', 'f3', 'f4'])
   })
 })

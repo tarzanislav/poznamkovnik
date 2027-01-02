@@ -1,0 +1,428 @@
+{
+ "vtaky": {
+  "sykorka": {
+   "nazov": "Great tit",
+   "znaky": "Black head, white cheeks and a black stripe down a yellow belly.",
+   "potrava": "Caterpillars and other insects in summer, seeds and suet in winter.",
+   "kedy": "All year round.",
+   "pravda": "One pair brings its chicks thousands of caterpillars in a single spring."
+  },
+  "belasa": {
+   "nazov": "Blue tit",
+   "znaky": "Blue cap, white face with a dark line through the eye, yellow belly.",
+   "potrava": "Tiny insects and their eggs, seeds in winter.",
+   "kedy": "All year round.",
+   "pravda": "It weighs about 11 grams and hangs upside down from twigs to find insects."
+  },
+  "vrabec": {
+   "nazov": "House sparrow",
+   "znaky": "The male has a grey crown, chestnut sides to his head and a black bib. The female is grey-brown.",
+   "potrava": "Seeds and grain; the chicks are fed insects.",
+   "kedy": "All year round.",
+   "pravda": "It lives almost everywhere people do and loves to bathe in dust."
+  },
+  "drozd": {
+   "nazov": "Blackbird",
+   "znaky": "The male is black with an orange-yellow bill and eye ring. The female is brown.",
+   "potrava": "Earthworms, insects and berries.",
+   "kedy": "All year round; some fly south for winter.",
+   "pravda": "It used to live only in forests. Today it sings in the middle of cities too."
+  },
+  "cervienka": {
+   "nazov": "Robin",
+   "znaky": "Orange face and breast, brown back and big dark eyes.",
+   "potrava": "Insects, spiders and worms, and berries in winter.",
+   "kedy": "All year round; some fly south for winter.",
+   "pravda": "It sings in autumn and winter too, and both males and females do it."
+  },
+  "stehlik": {
+   "nazov": "Goldfinch",
+   "znaky": "Red face, black and white head and a yellow band on the wing.",
+   "potrava": "Seeds of thistles and other wild plants.",
+   "kedy": "All year round.",
+   "pravda": "Its slim bill can pull seeds even out of a prickly thistle."
+  },
+  "pinka": {
+   "nazov": "Chaffinch",
+   "znaky": "The male has a blue-grey crown, a pinkish breast and two white bars on the wing.",
+   "potrava": "Seeds, beechnuts and insects.",
+   "kedy": "All year round; many fly south for winter.",
+   "pravda": "Its Latin name coelebs means bachelor: females leave more often and the males stay behind alone."
+  },
+  "straka": {
+   "nazov": "Magpie",
+   "znaky": "Black and white, with a long tail that shines green and blue.",
+   "potrava": "Insects, worms, berries, eggs and leftovers.",
+   "kedy": "All year round.",
+   "pravda": "It builds its nest from sticks and even gives it a roof."
+  },
+  "sojka": {
+   "nazov": "Jay",
+   "znaky": "Pinkish brown with a black moustache and a blue striped patch on the wing.",
+   "potrava": "Acorns, beechnuts and insects, sometimes eggs.",
+   "kedy": "All year round.",
+   "pravda": "It buries acorns for winter. Some are forgotten and grow into oaks."
+  },
+  "datel": {
+   "nazov": "Great spotted woodpecker",
+   "znaky": "Black and white, red under the tail. The male also has a red patch on the back of his head.",
+   "potrava": "Insect grubs from wood, and seeds from cones in winter.",
+   "kedy": "All year round.",
+   "pravda": "When it drums it is not looking for food. It is saying: this is my territory."
+  },
+  "brhlik": {
+   "nazov": "Nuthatch",
+   "znaky": "Blue-grey back, orange belly and a black stripe through the eye.",
+   "potrava": "Insects and spiders from bark, seeds and nuts.",
+   "kedy": "All year round.",
+   "pravda": "It can climb down a trunk head first. It makes the entrance to its nest hole smaller with mud."
+  },
+  "kukucka": {
+   "nazov": "Cuckoo",
+   "znaky": "Grey, with a striped belly like a sparrowhawk and a yellow ring around the eye.",
+   "potrava": "Caterpillars, even the hairy ones other birds avoid.",
+   "kedy": "From April to late summer; it winters in Africa.",
+   "pravda": "It builds no nest. It lays its egg in another bird’s nest, and that bird raises the chick."
+  },
+  "sova": {
+   "nazov": "Tawny owl",
+   "znaky": "A large round head, black eyes and mottled feathers like tree bark.",
+   "potrava": "Mice, voles and other small animals.",
+   "kedy": "All year round; it sleeps on a branch by day.",
+   "pravda": "It cannot move its eyes, but it can turn its head three quarters of a full circle."
+  },
+  "kacica": {
+   "nazov": "Mallard",
+   "znaky": "The male has a green head and a white ring around his neck, the female is brown. Both have a shiny blue patch on the wing.",
+   "potrava": "Water plants, seeds, snails and insects.",
+   "kedy": "All year round.",
+   "pravda": "The loud quack belongs to the female. The male is much quieter."
+  },
+  "labut": {
+   "nazov": "Mute swan",
+   "znaky": "White, with a long neck and an orange bill with a black knob.",
+   "potrava": "Water plants it can reach with its long neck.",
+   "kedy": "All year round.",
+   "pravda": "It is one of the heaviest birds that can fly. A male can weigh more than 10 kilograms."
+  },
+  "volavka": {
+   "nazov": "Grey heron",
+   "znaky": "Tall and grey, with a black stripe behind the eye and a long yellow bill.",
+   "potrava": "Fish, frogs, insects and voles.",
+   "kedy": "All year round; some fly south for winter.",
+   "pravda": "In flight it folds its neck into an S. A stork stretches its neck out."
+  },
+  "rybarik": {
+   "nazov": "Kingfisher",
+   "znaky": "Brilliant blue back, orange belly and a long straight bill.",
+   "potrava": "Small fish and water insects.",
+   "kedy": "All year round, in winter by water that does not freeze.",
+   "pravda": "It nests at the end of a tunnel it digs in an earth bank."
+  },
+  "bocian": {
+   "nazov": "White stork",
+   "znaky": "White with black wing ends, red bill and red legs.",
+   "potrava": "Voles, frogs, insects and earthworms.",
+   "kedy": "From March to August; it winters in Africa.",
+   "pravda": "It does not sing. It greets its partner by clattering its bill."
+  },
+  "lastovicka": {
+   "nazov": "Barn swallow",
+   "znaky": "Dark blue back, red throat and a long forked tail.",
+   "potrava": "Insects it catches in flight.",
+   "kedy": "From April to September; it winters in Africa.",
+   "pravda": "It builds its nest from little lumps of mud, most often in a barn or a shed."
+  },
+  "skovranok": {
+   "nazov": "Skylark",
+   "znaky": "Brown and streaky with a short crest it can raise.",
+   "potrava": "Insects, seeds and green leaves.",
+   "kedy": "From late February to autumn.",
+   "pravda": "It sings high in the air, sometimes for minutes without a break."
+  },
+  "mysiak": {
+   "nazov": "Common buzzard",
+   "znaky": "A brown bird of prey with broad wings that circles over fields.",
+   "potrava": "Voles and other small animals, and dead animals too.",
+   "kedy": "All year round.",
+   "pravda": "It is one of our most common birds of prey. Its call sounds like a cat mewing."
+  },
+  "orol": {
+   "nazov": "Golden eagle",
+   "znaky": "Large and dark brown with a golden nape and legs feathered down to the toes.",
+   "potrava": "Marmots, hares and dead animals.",
+   "kedy": "All year round, in the mountains.",
+   "pravda": "Its wings span about two metres."
+  },
+  "sokol": {
+   "nazov": "Peregrine falcon",
+   "znaky": "Blue-grey back, dark moustache below the eye and a barred belly.",
+   "potrava": "Birds it catches in flight.",
+   "kedy": "All year round.",
+   "pravda": "When it dives at its prey it flies faster than 300 kilometres an hour. No bird is faster."
+  },
+  "vyr": {
+   "nazov": "Eagle owl",
+   "znaky": "Our largest owl, with orange eyes and feather ear tufts.",
+   "potrava": "Voles, hedgehogs, hares and birds.",
+   "kedy": "All year round; it rests by day.",
+   "pravda": "The ear tufts are not ears. Its real ears are hidden in the feathers on the sides of its head."
+  }
+ },
+ "ulohy": {
+  "volavka": {
+   "zadanie": "It will stand in shallow water and wait for fish.",
+   "preco": "Long legs keep its feathers dry and the long bill grabs a fish in a flash."
+  },
+  "datel": {
+   "zadanie": "It will climb a trunk and pick grubs out of the wood.",
+   "preco": "Two toes up and two toes down hold it on the bark, and the bill chisels a hole."
+  },
+  "kacica": {
+   "zadanie": "It will swim and look for tiny food in the water.",
+   "preco": "Webbed feet work like paddles and the flat bill strains the water."
+  },
+  "orol": {
+   "zadanie": "It will hunt marmots and hares in the mountains.",
+   "preco": "The claws hold the prey tight and the hooked bill cuts it into pieces."
+  },
+  "vrabec": {
+   "zadanie": "It will sit on branches and crack seeds.",
+   "preco": "Its toes wrap around the twig and the short thick bill cracks the seed."
+  },
+  "lastovicka": {
+   "zadanie": "It will fly for hours and catch flies.",
+   "preco": "The tiny bill opens very wide. Short legs are enough, it hardly ever walks."
+  }
+ },
+ "zobaky": {
+  "dyka": {
+   "nazov": "Long and pointed",
+   "preco": "It quickly grabs a fish or a frog."
+  },
+  "dlato": {
+   "nazov": "Strong as a chisel",
+   "preco": "It cuts a hole in wood."
+  },
+  "plochy": {
+   "nazov": "Wide and flat",
+   "preco": "It strains tiny food from the water."
+  },
+  "hak": {
+   "nazov": "Curved like a hook",
+   "preco": "It cuts meat into pieces."
+  },
+  "kuzel": {
+   "nazov": "Short and thick",
+   "preco": "It cracks seeds."
+  },
+  "kratky": {
+   "nazov": "Tiny, opens wide",
+   "preco": "It catches insects in flight."
+  }
+ },
+ "nohy": {
+  "brod": {
+   "nazov": "Long and thin",
+   "preco": "They wade in water and the feathers stay dry."
+  },
+  "splh": {
+   "nazov": "Two toes up, two down",
+   "preco": "They hold on to an upright trunk."
+  },
+  "plav": {
+   "nazov": "Webbed",
+   "preco": "They paddle in water."
+  },
+  "pazur": {
+   "nazov": "With big claws",
+   "preco": "They grab prey."
+  },
+  "konar": {
+   "nazov": "Toes that wrap a twig",
+   "preco": "They hold a twig and do not let go even in sleep."
+  },
+  "mala": {
+   "nazov": "Short and tiny",
+   "preco": "Enough for a bird that is always flying."
+  }
+ },
+ "hlasy": {
+  "kukucka": "“Cuck-oo”: two notes, the second one lower. That is the male calling.",
+  "sykorka": "“Tea-tea-cher”: two high notes, then a lower one, over and over.",
+  "drozd": "Calm flute-like notes with a quiet twitter at the end.",
+  "vrabec": "“Chirp, chirp”: short chirps without a steady rhythm.",
+  "pinka": "A run of notes that falls fast and ends with a little flourish.",
+  "skovranok": "A long trill without a break, high up in the air.",
+  "sova": "A long hoot, silence, then a trembling “hoo-hoo-hooo”.",
+  "vyr": "A deep “oo-hoo” that carries far at night.",
+  "datel": "This is not a voice. The woodpecker is drumming on a dry branch with its bill.",
+  "kacica": "“Quack-quack-quack”, each one quieter. It is the female who quacks this loudly.",
+  "bocian": "A clattering bill that speeds up and slows down.",
+  "mysiak": "A long falling “hee-ya” that sounds like a cat mewing."
+ },
+ "pomoc": [
+  {
+   "id": "krmenie",
+   "nadpis": "Feed them only in winter",
+   "text": "When it freezes or there is snow, put sunflower seeds, oats or unsalted suet in the feeder. Bread and salty or spicy food harm birds."
+  },
+  {
+   "id": "cistota",
+   "nadpis": "Keep the feeder clean",
+   "text": "Add less food more often and sweep out old leftovers. Put the feeder where a cat cannot sneak up on it."
+  },
+  {
+   "id": "voda",
+   "nadpis": "Give them water",
+   "text": "A shallow dish of clean water is good for drinking and bathing. Change the water often."
+  },
+  {
+   "id": "budka",
+   "nadpis": "Put up a nest box",
+   "text": "Autumn or winter is best, so that birds find it by spring. Clean it only when nobody lives there."
+  },
+  {
+   "id": "hniezdo",
+   "nadpis": "Leave nests alone",
+   "text": "Do not touch a nest or stay near it. Disturbed parents stop feeding and the chicks get cold."
+  },
+  {
+   "id": "mlada",
+   "nadpis": "Leave a young bird where it is",
+   "text": "A feathered chick on the ground is usually not abandoned, its parents feed it. If a car or a cat is a danger, move it to a nearby bush. For an injured bird, call a wildlife rescue centre."
+  }
+ ],
+ "kviz": [
+  {
+   "id": "hniezdo",
+   "otazka": "Which bird builds no nest and lays its egg in someone else’s?",
+   "moznosti": [
+    "Cuckoo",
+    "Swallow",
+    "Stork"
+   ],
+   "preco": "The other parents then raise the young cuckoo.",
+   "obrazok": "vajicka"
+  },
+  {
+   "id": "bubnovanie",
+   "otazka": "Why does a woodpecker drum on a dry branch?",
+   "moznosti": [
+    "To announce its territory",
+    "To find grubs in it",
+    "To sharpen its bill"
+   ],
+   "preco": "Drumming is its song. When it looks for food, it pecks more quietly.",
+   "obrazok": "vtak-datel"
+  },
+  {
+   "id": "kedykrmit",
+   "otazka": "When is it good to feed birds?",
+   "moznosti": [
+    "In winter, when it freezes or there is snow",
+    "All summer",
+    "In spring, when they have chicks"
+   ],
+   "preco": "Food is hard to find in winter. Chicks need insects, not seeds.",
+   "obrazok": "vtak-sykorka"
+  },
+  {
+   "id": "nekrmit",
+   "otazka": "What does not belong in a bird feeder?",
+   "moznosti": [
+    "Salty bread",
+    "Sunflower seeds",
+    "Unsalted suet"
+   ],
+   "preco": "Salt harms birds and bread does not give them what they need in winter.",
+   "obrazok": "titul-krmidlo"
+  },
+  {
+   "id": "mlada",
+   "otazka": "A feathered chick is sitting on the ground. What is best?",
+   "moznosti": [
+    "Leave it there, its parents are near",
+    "Take it home",
+    "Give it bread"
+   ],
+   "preco": "Chicks often leave the nest before they can fly well. Their parents keep feeding them.",
+   "obrazok": "hniezdo"
+  },
+  {
+   "id": "nohy",
+   "otazka": "What are a heron’s long legs good for?",
+   "moznosti": [
+    "Wading in water with dry feathers",
+    "Running fast",
+    "Climbing trees"
+   ],
+   "preco": "It stands still in shallow water and waits for a fish to swim by.",
+   "obrazok": "vtak-volavka"
+  },
+  {
+   "id": "afrika",
+   "otazka": "Which of these birds flies to Africa for winter?",
+   "moznosti": [
+    "Swallow",
+    "Magpie",
+    "House sparrow"
+   ],
+   "preco": "In winter there are no flying insects here for the swallow to eat."
+  },
+  {
+   "id": "sojka",
+   "otazka": "How do you recognise a jay at once?",
+   "moznosti": [
+    "By the blue patch on its wing",
+    "By its red breast",
+    "By its green tail"
+   ],
+   "preco": "No other bird here has blue feathers with black stripes like that.",
+   "obrazok": "vtak-sojka"
+  },
+  {
+   "id": "rychly",
+   "otazka": "Which bird is the fastest?",
+   "moznosti": [
+    "Peregrine falcon",
+    "Golden eagle",
+    "Swallow"
+   ],
+   "preco": "When it dives at its prey it flies faster than 300 kilometres an hour."
+  },
+  {
+   "id": "duby",
+   "otazka": "How does the jay help the forest?",
+   "moznosti": [
+    "It forgets buried acorns and oaks grow",
+    "It waters young trees",
+    "It chases deer away"
+   ],
+   "preco": "It hides a great many for winter and never finds them all.",
+   "obrazok": "pero"
+  },
+  {
+   "id": "hlava",
+   "otazka": "Why does an owl turn its head so far?",
+   "moznosti": [
+    "It cannot move its eyes",
+    "Its neck hurts",
+    "It wants to scare us"
+   ],
+   "preco": "Its big eyes are fixed in place, so it looks around with its whole head.",
+   "obrazok": "vtak-mysiarka"
+  },
+  {
+   "id": "bocian",
+   "otazka": "What does a stork do instead of singing?",
+   "moznosti": [
+    "It clatters its bill",
+    "It whistles",
+    "It hoots"
+   ],
+   "preco": "Pairs greet each other on the nest by clattering.",
+   "obrazok": "vtak-bocian"
+  }
+ ]
+}

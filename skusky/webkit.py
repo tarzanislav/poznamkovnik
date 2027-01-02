@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MPL-2.0
-"""Hlavná cesta aplikácie vo WebKite, jadre prehliadača Safari. Spúšťa sa len ručne a miestne, nie v CI:
+"""Hlavná cesta aplikácie vo WebKite, jadre prehliadača Safari. Miestne:
 
     python3 skusky/webkit.py            všetko (asi 2 minúty)
-    python3 skusky/webkit.py strata     len vybrané časti: zapis, dve, strata, verzia
+    python3 skusky/webkit.py strata     len vybrané časti: zapis, dve, strata, verzia, oddych
 
 Potrebuje balíky webkit2gtk-driver a xvfb a Python s balíkom pillow (do projektu nepatria).
 WebKitGTK nie je iPhone: klávesnicu, výrez, fotoaparát, zdieľanie, tlač a aplikáciu na ploche neoverí.
@@ -484,7 +484,37 @@ def verzia(priecinok: Path) -> None:
         ok(True, "z pokazenej verzie sa človek dostane k poznámkam a píše ďalej")
 
 
-CASTI = {"zapis": zapis, "dve": dve, "strata": strata, "verzia": verzia}
+def oddych(priecinok: Path) -> None:
+    """Každá aktivita Oddychu sa v jadre Safari otvorí, niečo nakreslí a nehlási chybu. Snímky idú do SNIMKY, keď je nastavená."""
+    zdroj = (KOREN / "app/src/moduly/hry/zoznam.ts").read_text()
+    aktivity = re.findall(r"^  \{ id: '([a-z]+)'", zdroj, re.M)
+    snimky = os.environ.get("SNIMKY")
+    # Časť „verzia“ necháva na webe pokazenú zostavu.
+    ovladaj("web", kam=str(priecinok / "zostava"))
+    with Telefon("o", priecinok, PORT + 3) as z:
+        z.otvor()
+        z.tl("Začať písať")
+        z.prvok("nav .polozka")
+        z.js("""window.chyby = []; addEventListener('error', (e) => chyby.push(String(e.message)))
+addEventListener('unhandledrejection', (e) => chyby.push(String(e.reason)))
+const povodna = console.error; console.error = (...a) => (chyby.push(a.map(String).join(' ')), povodna(...a))""")
+        zle = []
+        for a in aktivity:
+            z.js("chyby.length = 0; location.hash = arguments[0]", f"#/hry/{a}")
+            try:
+                cakaj(lambda: z.js("return [...document.querySelectorAll('main canvas, main svg, main img')].some((x) => x.checkVisibility() && x.getBoundingClientRect().width > 40)"), a, 15)
+            except AssertionError:
+                zle.append(f"{a}: nič sa nenakreslilo")
+            time.sleep(2)
+            if snimky:
+                z.fot(Path(snimky) / f"{a}.png")
+            zle += [f"{a}: {x[:160]}" for x in z.js("return chyby")]
+            if z.js("return document.documentElement.scrollWidth > innerWidth + 1"):
+                zle.append(f"{a}: stránka trčí do strany")
+        ok(len(aktivity) > 40 and zle == [], f"Oddych: {len(aktivity)} aktivít sa otvorí bez chyby" + "".join(f"\n    {x}" for x in zle))
+
+
+CASTI = {"zapis": zapis, "dve": dve, "strata": strata, "oddych": oddych, "verzia": verzia}
 
 
 def main() -> int:

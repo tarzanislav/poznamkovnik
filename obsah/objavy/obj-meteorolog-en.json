@@ -1,0 +1,374 @@
+{
+ "javy": {
+  "jasno": {
+   "nazov": "Clear sky",
+   "text": "The air is sinking or dry, so there is nothing for a cloud to form from.",
+   "uloha": "a clear sky",
+   "rada": "Keep the air still or lower the humidity."
+  },
+  "kopy": {
+   "nazov": "Fair-weather clouds",
+   "text": "Warm air rises in bubbles and high up the vapour turns into droplets.",
+   "uloha": "puffy white clouds",
+   "rada": "Let the air rise fast. Set humidity to 40 to 55%."
+  },
+  "zamracene": {
+   "nazov": "Overcast",
+   "text": "The air rises slowly over a large area, so the cloud covers the whole sky.",
+   "uloha": "an overcast sky without rain",
+   "rada": "Let the air rise slowly. Set humidity to 50 to 75%."
+  },
+  "dazd": {
+   "nazov": "Rain",
+   "text": "Droplets in the cloud collide and grow until the air can no longer hold them.",
+   "uloha": "rain",
+   "rada": "The air is rising slowly. All you need is humidity over 80%."
+  },
+  "sneh": {
+   "nazov": "Snow",
+   "text": "In a freezing cloud, six-pointed crystals grow from vapour. In the cold they do not melt on the way down.",
+   "uloha": "snow",
+   "rada": "There is enough humidity. You need frost."
+  },
+  "hmla": {
+   "nazov": "Fog",
+   "text": "A cloud lying on the ground. It forms when moist air cools and nothing blows it away.",
+   "uloha": "fog",
+   "rada": "Keep the air still, the wind light at most and humidity at full."
+  },
+  "rosa": {
+   "nazov": "Dew",
+   "text": "On a clear night the ground cools and vapour turns into drops on it.",
+   "uloha": "dew on the grass",
+   "rada": "You need night, still air, a light wind at most and humidity of 70 to 90%."
+  },
+  "inovat": {
+   "nazov": "Hoarfrost",
+   "text": "The same as dew, only in frost: vapour turns straight into ice needles.",
+   "uloha": "hoarfrost",
+   "rada": "As with dew: night and still air, but a temperature below zero."
+  },
+  "dazdSoSnehom": {
+   "nazov": "Sleet",
+   "text": "Just above zero some of the snowflakes manage to melt.",
+   "uloha": "rain mixed with snow",
+   "rada": "Let the air rise slowly, humidity over 80% and a temperature of 1 to 3 °C."
+  },
+  "duha": {
+   "nazov": "Rainbow",
+   "text": "The Sun shines from behind you and the drops in front of you split its light into colours.",
+   "uloha": "a shower with a rainbow",
+   "rada": "You need daytime, fast rising air, humidity over 60% and 4 to 19 °C."
+  },
+  "burka": {
+   "nazov": "Thunderstorm",
+   "text": "Hot moist air shoots up more than ten kilometres. Ice in the cloud rubs, becomes charged, and lightning strikes.",
+   "uloha": "a thunderstorm",
+   "rada": "Over 20 °C, humidity of 60 to 80% and air rising fast."
+  },
+  "krupy": {
+   "nazov": "Hail",
+   "text": "A strong current throws pieces of ice up again and again until they get too heavy.",
+   "uloha": "a storm with hail",
+   "rada": "Like a storm, only more humid: over 82%."
+  },
+  "fujavica": {
+   "nazov": "Blizzard",
+   "text": "Strong wind drives the snow almost sideways and builds drifts.",
+   "uloha": "a blizzard",
+   "rada": "Frost, humidity over 80%, rising air and a gale."
+  }
+ },
+ "oblaky": {
+  "cirrus": {
+   "nazov": "Cirrus",
+   "ludovo": "mares’ tails",
+   "text": "Fine white threads of ice, 5 to 13 kilometres up. When there are more and more of them, the weather often changes within a day or two."
+  },
+  "cirrocumulus": {
+   "nazov": "Cirrocumulus",
+   "ludovo": "mackerel sky",
+   "text": "Tiny white grains in rows, like fish scales. It is rare and brings no rain."
+  },
+  "cirrostratus": {
+   "nazov": "Cirrostratus",
+   "ludovo": "a veil with a halo",
+   "text": "A thin veil. There is often a bright ring around the Sun, and rain may follow."
+  },
+  "altocumulus": {
+   "nazov": "Altocumulus",
+   "ludovo": "fleecy clouds",
+   "text": "White and grey tufts, each about as big as your thumb at arm’s length."
+  },
+  "altostratus": {
+   "nazov": "Altostratus",
+   "ludovo": "a grey sheet",
+   "text": "A grey sheet with the Sun shining through as if through frosted glass. Rain is often near."
+  },
+  "nimbostratus": {
+   "nazov": "Nimbostratus",
+   "ludovo": "rain cloud",
+   "text": "A dark thick layer without end. It rains or snows for hours."
+  },
+  "stratocumulus": {
+   "nazov": "Stratocumulus",
+   "ludovo": "lumpy rolls",
+   "text": "Large grey-white rolls with patches of blue between them. Mostly without rain."
+  },
+  "stratus": {
+   "nazov": "Stratus",
+   "ludovo": "low grey layer",
+   "text": "A grey ceiling low above the roofs, sometimes hiding the hills. Drizzle at most."
+  },
+  "cumulus": {
+   "nazov": "Cumulus",
+   "ludovo": "fair-weather cloud",
+   "text": "A white heap with a flat base. It grows in the afternoon and melts away in the evening. A sign of fine weather."
+  },
+  "cumulonimbus": {
+   "nazov": "Cumulonimbus",
+   "ludovo": "thundercloud",
+   "text": "A giant tower with a flat top like an anvil. It brings storms, downpours, hail and gales."
+  }
+ },
+ "situacie": [
+  {
+   "id": "riasy",
+   "oblak": "cirrus",
+   "tlak": -1,
+   "znaky": "More and more mares’ tails appear in the blue sky and the pressure slowly falls.",
+   "moznosti": [
+    "It will probably turn bad in a day or two",
+    "It will be clear for a week",
+    "It will rain any minute"
+   ],
+   "preco": "Cirrus often runs ahead of a warm front. The rain comes only after it."
+  },
+  {
+   "id": "kruh",
+   "oblak": "cirrostratus",
+   "tlak": -1,
+   "znaky": "There is a bright ring around the Sun and the sky is turning white.",
+   "moznosti": [
+    "Rain may come within a day",
+    "A heatwave is coming",
+    "Nothing will change"
+   ],
+   "preco": "The ring is made by ice crystals in the veil that moves ahead of rain."
+  },
+  {
+   "id": "kopy",
+   "oblak": "cumulus",
+   "tlak": 0,
+   "znaky": "In the afternoon there are small white heaps in the sky and they are not growing.",
+   "moznosti": [
+    "It will stay fine",
+    "A storm with hail is coming",
+    "It will rain all day"
+   ],
+   "preco": "Small cumulus clouds belong to fine weather. They melt away in the evening."
+  },
+  {
+   "id": "veza",
+   "oblak": "cumulonimbus",
+   "tlak": -1,
+   "znaky": "It is muggy. A heap has quickly grown into a tower and is spreading at the top.",
+   "moznosti": [
+    "There may be a storm within an hour",
+    "It will cool down and turn foggy",
+    "It will stay clear until evening"
+   ],
+   "preco": "A flat top like an anvil belongs to a thundercloud. Go inside before you hear thunder."
+  },
+  {
+   "id": "mliecne",
+   "oblak": "altostratus",
+   "tlak": -1,
+   "znaky": "The Sun shines as if through frosted glass and the pressure is falling.",
+   "moznosti": [
+    "It will start raining in a few hours",
+    "It will clear up",
+    "Frost is coming"
+   ],
+   "preco": "Altostratus thickens until it becomes a rain cloud."
+  },
+  {
+   "id": "front",
+   "oblak": "nimbostratus",
+   "tlak": 1,
+   "znaky": "It has rained all day. Now the pressure is rising quickly and the wind is cooler.",
+   "moznosti": [
+    "The rain will stop and it will clear",
+    "It will rain for another week",
+    "A heatwave is coming"
+   ],
+   "preco": "The front has passed. Behind it the air is usually cooler and cleaner."
+  },
+  {
+   "id": "inverzia",
+   "oblak": "stratus",
+   "tlak": 1,
+   "znaky": "It is November, no wind, high pressure, and a grey ceiling hangs in the valley.",
+   "moznosti": [
+    "The valley stays grey, the mountains get sunshine",
+    "A thunderstorm is coming",
+    "There will be a blizzard"
+   ],
+   "preco": "Cold air lies in the valley like in a bowl. It is called an inversion."
+  },
+  {
+   "id": "mrazik",
+   "oblak": "altocumulus",
+   "tlak": 1,
+   "znaky": "The last fleecy clouds are fading. It will be a clear April night without wind.",
+   "moznosti": [
+    "There may be frost in the morning",
+    "The morning will be warmer than noon",
+    "It will rain at night"
+   ],
+   "preco": "Clouds are like a duvet. Without them the ground loses heat quickly at night."
+  },
+  {
+   "id": "valy",
+   "oblak": "stratocumulus",
+   "tlak": 0,
+   "znaky": "Grey-white rolls cross the sky with blue between them. The pressure is steady.",
+   "moznosti": [
+    "Cloudy, but almost no rain",
+    "A heavy storm is coming",
+    "Clear all day"
+   ],
+   "preco": "Stratocumulus is thin and big drops have no time to grow in it."
+  }
+ ],
+ "burka": [
+  "Can you hear thunder? Lightning can already strike near you. Go inside at once.",
+  "The safest place is a house or a car with the windows closed.",
+  "Outdoors, never stand under a lone tree, by a pole or on a hilltop.",
+  "Get out of the water as soon as you hear thunder.",
+  "Nowhere to hide? Come down from the hill, keep away from trees and, in a group, stay at least three metres apart. Nowhere outdoors is completely safe.",
+  "Wait 30 minutes after the last thunder before you go out."
+ ],
+ "kviz": [
+  {
+   "id": "q1",
+   "otazka": "What is a cloud made of?",
+   "moznosti": [
+    "Tiny droplets of water or ice",
+    "Water vapour that you can see",
+    "Smoke"
+   ],
+   "preco": "Vapour is invisible. We see only the droplets it turns into."
+  },
+  {
+   "id": "q2",
+   "otazka": "Why do you see lightning before you hear thunder?",
+   "moznosti": [
+    "Light is much faster than sound",
+    "Thunder starts later than lightning",
+    "The cloud holds the sound back"
+   ],
+   "preco": "Sound travels a kilometre in about three seconds. Divide the seconds by three and you have the distance in kilometres."
+  },
+  {
+   "id": "q3",
+   "otazka": "What does a barometer measure?",
+   "moznosti": [
+    "How hard the air presses on us",
+    "How fast the wind blows",
+    "How much rain falls"
+   ],
+   "preco": "When the pressure falls, worse weather is often on its way."
+  },
+  {
+   "id": "q4",
+   "otazka": "Where should you look for a rainbow?",
+   "moznosti": [
+    "Opposite the Sun",
+    "Right next to the Sun",
+    "Always in the north"
+   ],
+   "preco": "You need the Sun behind you and the rain in front of you."
+  },
+  {
+   "id": "q5",
+   "otazka": "How many points does a snowflake have?",
+   "moznosti": [
+    "Six",
+    "Five",
+    "Eight"
+   ],
+   "preco": "In ice, particles of water arrange themselves in hexagons."
+  },
+  {
+   "id": "q6",
+   "otazka": "What is fog?",
+   "moznosti": [
+    "A cloud on the ground",
+    "Smoke from chimneys",
+    "Very fine snow"
+   ],
+   "preco": "When you walk through a cloud on a mountain, you walk in fog."
+  },
+  {
+   "id": "q7",
+   "otazka": "What is a north wind?",
+   "moznosti": [
+    "It blows from the north",
+    "It blows to the north",
+    "It blows in the north of a country"
+   ],
+   "preco": "A wind is named after where it comes from."
+  },
+  {
+   "id": "q8",
+   "otazka": "When is it usually coldest?",
+   "moznosti": [
+    "Around sunrise",
+    "At midnight",
+    "At sunset"
+   ],
+   "preco": "The ground loses heat all night and starts to warm up only in the morning."
+  },
+  {
+   "id": "q9",
+   "otazka": "One millimetre of rain falls. How much water is that per square metre?",
+   "moznosti": [
+    "One litre",
+    "One glass",
+    "Ten litres"
+   ],
+   "preco": "So ten millimetres is a full bucket on every square metre."
+  },
+  {
+   "id": "q10",
+   "otazka": "What is the difference between weather and climate?",
+   "moznosti": [
+    "Weather is today, climate is long-term",
+    "None, they are the same",
+    "Climate is weather by the sea"
+   ],
+   "preco": "Climate is worked out from thirty years of measurements."
+  },
+  {
+   "id": "q11",
+   "otazka": "Why not stand under a tree in a storm?",
+   "moznosti": [
+    "Lightning often strikes tall things",
+    "Trees attract rain",
+    "It is colder under a tree"
+   ],
+   "preco": "The current can jump from the tree to a person or travel through the ground."
+  },
+  {
+   "id": "q12",
+   "otazka": "Which cloud brings a thunderstorm?",
+   "moznosti": [
+    "Cumulonimbus",
+    "Cirrus",
+    "Stratus"
+   ],
+   "preco": "You can tell it by its height and its flat top that looks like an anvil."
+  }
+ ]
+}

@@ -19,7 +19,7 @@ function naListok(k: Karticka): DlazdicaNaListku {
   const { symbol, farba } = k.druh === 'vec' ? { ...VZHLAD_VECI[k.vec_druh!], ...(k.symbol === undefined ? {} : { symbol: k.symbol }), ...(k.farba === undefined ? {} : { farba: k.farba }) } : k
   const spolocne = { id: k.id, ...(symbol === undefined ? {} : { symbol }), ...(farba === undefined ? {} : { farba }) }
   if (k.druh === 'odkaz') return { ...spolocne, druh: 'odkaz', nazov: k.nazov || kamVedieOdkaz(k.adresa!), popis: kamVedieOdkaz(k.adresa!) }
-  return { ...spolocne, symbol: symbol ?? 'bublina', druh: 'karticka', nazov: nazov(k), popis: k.druh === 'kod' ? natxt().ukazatKod : (k.text?.split('\n')[0] ?? '') }
+  return { ...spolocne, symbol: symbol ?? 'bublina', druh: 'karticka', nazov: nazov(k), popis: k.druh === 'kod' ? natxt().ukazatKod : k.druh === 'vyzva' ? '' : (k.text?.split('\n')[0] ?? '') }
 }
 
 export function nastenka(kluc: string, zacate: () => boolean, posli: (s: DoListka) => void): (s: OdListka) => void {

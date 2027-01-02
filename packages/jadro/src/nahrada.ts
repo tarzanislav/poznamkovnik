@@ -11,7 +11,8 @@ import { naplnRecepty, ReceptyNahrady } from './nahrada/recepty'
 import { LudiaNahrady, naplnLudi } from './dni/nahrada'
 import { NapadyNahrady, naplnNapady } from './napady/nahrada'
 import { NastenkyNahrady } from './nastenka/nahrada'
-import { overOdkaz } from './nastenka/zaznamy'
+import { jeMenoSymbolu, overOdkaz } from './nastenka/zaznamy'
+import { ZahradaNahrady } from './zahrada/nahrada'
 import { naplnRozpocet, RozpoctyNahrady } from './rozpocet/nahrada'
 import { odkazyNahrady, type OvladanieOdkazov } from './odkazy/nahrada'
 import { kolkoPolozky, mnozstvoPolozky, pridajPrispevky, spojMnozstva, spojPoznamky } from './moduly/mnozstvo'
@@ -473,6 +474,7 @@ class PriestorNahrady implements Priestor {
   readonly recepty: ReceptyNahrady
   readonly rozpocty: RozpoctyNahrady
   readonly nastenky: NastenkyNahrady
+  readonly zahrada: ZahradaNahrady
   readonly mojiLudia: LudiaNahrady | undefined
   readonly mojeNapady: NapadyNahrady | undefined
   readonly id: IdPriestoru
@@ -488,6 +490,7 @@ class PriestorNahrady implements Priestor {
     const okruh = info.druh === 'sukromny' ? 'vsetci' : 'dospeli'
     this.rozpocty = new RozpoctyNahrady(p, this, okruh, () => this.info.nahliadni().okruhy.includes(okruh), (x) => jadro.priestorNahrady(x).rozpocty)
     this.nastenky = new NastenkyNahrady(p, this, (x) => jadro.priestorNahrady(x).nastenky)
+    this.zahrada = new ZahradaNahrady(p, ja)
     this.mojiLudia = info.druh === 'sukromny' ? new LudiaNahrady(p, this) : undefined
     this.mojeNapady = info.druh === 'sukromny' ? new NapadyNahrady(p, this) : undefined
   }
@@ -661,7 +664,13 @@ function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean; spolo
           if (r === undefined) throw new Chyba('nenajdene')
           r.info.nastav({ ...r.info.nahliadni(), nazov })
         }),
-      upravClena: (id, zmena) => p.zapis(() => zmenClena(id, zmena)),
+      upravClena: (id, { zviera, ...zmena }) =>
+        p.zapis(() => {
+          if (typeof zviera === 'string' && !jeMenoSymbolu(zviera)) throw new Chyba('neplatne', 'zviera')
+          zmenClena(id, zmena)
+          if (zviera !== undefined) clenovia.nastav(clenovia.nahliadni().map(({ zviera: stare, ...c }) => (c.id === id ? (zviera === null ? c : { ...c, zviera }) : stare === undefined ? c : { ...c, zviera: stare })))
+          if (id === JA) profil.nastav({ ...profil.nahliadni(), ...zmena })
+        }),
       zmenRolu: (id, rola) =>
         p.zapis(() => {
           hlavny()

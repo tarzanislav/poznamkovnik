@@ -2,12 +2,15 @@
      Podľa projektu Kometa, © 2026 tarzanislav, licencia MIT (ui/src/components/Prepinac.svelte).
      Zmenené: celý riadok je jedno tlačidlo s dotykovou plochou aspoň 44 px. -->
 <script lang="ts">
+  import type { Snippet } from 'svelte'
+
   let {
     zapnute = $bindable(false),
     nazov,
     popis = '',
     zmena,
-  }: { zapnute?: boolean; nazov: string; popis?: string; zmena?: (v: boolean) => void } = $props()
+    znak,
+  }: { zapnute?: boolean; nazov: string; popis?: string; zmena?: (v: boolean) => void; /** Obrázok pred názvom. */ znak?: Snippet } = $props()
 
   function prepni() {
     zapnute = !zapnute
@@ -15,7 +18,8 @@
   }
 </script>
 
-<button type="button" role="switch" aria-checked={zapnute} onclick={prepni}>
+<button class:so-znakom={znak} type="button" role="switch" aria-checked={zapnute} onclick={prepni}>
+  {#if znak}<span class="znak">{@render znak()}</span>{/if}
   <span class="text">
     <span class="nazov">{nazov}</span>
     {#if popis}<span class="male tlmene">{popis}</span>{/if}
@@ -27,8 +31,7 @@
   button {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--m-4);
+    gap: var(--m-3);
     width: 100%;
     min-height: var(--dotyk);
     padding: var(--m-2) 0;
@@ -36,8 +39,19 @@
     background: none;
     text-align: left;
   }
+  /* Pri veľkom písme na malom telefóne potrebuje celú šírku text. Len so znakom: kontajner nemá šírku podľa obsahu, takže vo
+     vystredenom bloku (upozornenia pri pripomienkach) by sa prepínač zložil na nulu. */
+  .so-znakom {
+    container: prepinac / inline-size;
+  }
+  @container prepinac (width < 17rem) {
+    .znak {
+      display: none;
+    }
+  }
   .text {
     display: flex;
+    flex: 1;
     flex-direction: column;
     min-width: 0;
   }
@@ -55,6 +69,7 @@
     border-radius: 999px;
     background: var(--papier-2);
     transition: background-color var(--rychlo);
+    box-shadow: var(--vtlacene);
   }
   .gulicka {
     position: absolute;
@@ -65,6 +80,7 @@
     border-radius: 50%;
     background: var(--text-3);
     transition: transform var(--pohyb) var(--krivka);
+    box-shadow: var(--tien-2);
   }
   [aria-checked='true'] .draha {
     border-color: var(--pero);

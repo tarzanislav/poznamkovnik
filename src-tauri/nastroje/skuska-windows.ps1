@@ -48,7 +48,7 @@ $hodina = [DateTime]::UtcNow.Hour
 Set-TimeZone -Id $(if ($hodina -lt 7) { 'UTC+12' } elseif ($hodina -lt 18) { 'UTC' } else { 'UTC-08' })
 $kde = "C:\skuska-$Ucet"
 New-Item -ItemType Directory -Force $kde, "$kde\snimky" | Out-Null
-Copy-Item $PSScriptRoot\skuska-windows.ps1, $PSScriptRoot\skuska_windows.mjs $kde
+Copy-Item $PSScriptRoot\skuska-windows.ps1, $PSScriptRoot\skuska_windows.mjs, $PSScriptRoot\skuska_oddychu.mjs $kde
 Copy-Item $Instalator "$kde\instalator.exe"
 Copy-Item $Skusobne "$kde\skusobne" -Recurse
 Set-Content "$kde\node.txt" $node

@@ -87,7 +87,7 @@
       {/each}
     </ul>
   {:else if kos.nacitane && zoznamy.nacitane && pripomienky.nacitane && recepty.nacitane && nastenky.nacitane && ludia.every((k) => k.nacitane) && napady.nacitane && zapisy.nacitane && zRozpoctu.nacitane}
-    <Prazdne nadpis={txt().poznamky.kosPrazdny} text={txt().poznamky.kosText} />
+    <Prazdne obraz="kos" nadpis={txt().poznamky.kosPrazdny} text={txt().poznamky.kosText} />
   {/if}
 </div>
 

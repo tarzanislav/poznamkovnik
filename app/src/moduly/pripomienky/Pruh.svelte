@@ -109,7 +109,9 @@
       return [{ nazov: nazovLimitu(p.zaznam, ptxt()), veta: vetaLimitu(p.zaznam, ptxt()), ikona: 'rozpocet', limit: p.zaznam.id }]
     })
   const pruhy = $derived(ukazane.map((u) => ({ u, veci: plati(u), dni: dniZ(u), ine: ineZ(u) })).filter((x) => x.veci.length + x.dni.length + x.ine.length > 0))
-  const prvy = $derived(pruhy[0])
+  // Kto v Oddychu hrá alebo tvorí, tomu sa ohlási len pripomienka, ktorej čas práve prišiel; súhrn zmeškaných, narodeniny
+  // a platby počkajú, kým aktivitu zavrie.
+  const prvy = $derived(cesta.teraz.modul === 'hry' && cesta.teraz.casti.length > 0 ? pruhy.find((x) => x.veci.length > 0 && x.u.druh !== 'zmeskane') : pruhy[0])
   const den = $derived(prvy && prvy.veci.length + prvy.ine.length === 0 && prvy.dni.length === 1 ? prvy.dni[0] : undefined)
   const sam = $derived(prvy?.veci.length === 1 && prvy.dni.length + prvy.ine.length === 0 ? prvy.veci[0] : undefined)
   const ina = $derived(prvy?.ine.length === 1 && prvy.dni.length + prvy.veci.length === 0 ? prvy.ine[0] : undefined)
@@ -224,7 +226,7 @@
     padding: 8px 6px 10px 12px;
     border-radius: 14px;
     background: var(--papier);
-    box-shadow: inset 0 0 0 2px var(--pero);
+    box-shadow: inset 0 0 0 2px var(--pero), var(--tien-1);
   }
   .tichy {
     box-shadow: inset 0 0 0 1px var(--obrys);
@@ -265,11 +267,10 @@
   .tlacidla .tl {
     flex: 1 1 auto;
   }
-  @media (min-width: 900px) {
+  /* Aj na telefóne naležato v jednom riadku, inak by z obrazovky pod ním ostala polovica. */
+  @media (min-width: 900px), (min-width: 560px) and (max-height: 500px) {
     .pruh {
       grid-template-columns: auto minmax(0, 1fr) auto auto;
-      max-width: 720px;
-      margin: 18px 28px 0 8px;
     }
     .tlacidla {
       grid-column: 3;
@@ -277,6 +278,12 @@
     }
     .tl-ikona {
       grid-column: 4;
+    }
+  }
+  @media (min-width: 900px) {
+    .pruh {
+      max-width: 720px;
+      margin: 18px 28px 0 8px;
     }
   }
 </style>

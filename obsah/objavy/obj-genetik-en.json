@@ -1,0 +1,156 @@
+{
+ "karty": [
+  {
+   "id": "mendel",
+   "nazov": "Johann Gregor Mendel",
+   "text": "In the 19th century this monk from Brno spent years crossing peas and counting how many plants had purple flowers and how many white. He found that traits do not blend like paint in a jar but are passed on in separate pieces. His work was recognised only after his death."
+  },
+  {
+   "id": "gen",
+   "nazov": "Gene",
+   "text": "A gene is a piece of the instructions for building a body. You have one set from each parent, so you have almost every gene twice."
+  },
+  {
+   "id": "alela",
+   "nazov": "Allele",
+   "text": "Different versions of the same gene are called alleles. In the herd they are beads: a solid one is dominant, a dashed one waits to meet another like it."
+  },
+  {
+   "id": "dna",
+   "nazov": "DNA",
+   "text": "The instructions are written in four letters: A, T, C and G. Two strands are twisted like a rope ladder and held together in pairs."
+  },
+  {
+   "id": "sanca",
+   "nazov": "A chance is not a promise",
+   "text": "When one in four should turn up, there can be two or none. The rule shows only in large numbers, which is why Mendel counted thousands of plants."
+  },
+  {
+   "id": "clovek",
+   "nazov": "And people?",
+   "text": "Most of what we are like is not decided by one gene but by many together, and by our surroundings: food, movement, learning and the people around us."
+  }
+ ],
+ "kviz": [
+  {
+   "id": "q1",
+   "otazka": "How many alleles for each trait does a baby get from one parent?",
+   "moznosti": [
+    "One",
+    "Two",
+    "Four"
+   ],
+   "preco": "The other one comes from the other parent, so it has two."
+  },
+  {
+   "id": "q2",
+   "otazka": "What does it mean that a trait is dominant?",
+   "moznosti": [
+    "One allele is enough for it",
+    "It is healthier",
+    "It is more common in nature"
+   ],
+   "preco": "A dominant allele shows even when there is only one. It says nothing about health or how common it is."
+  },
+  {
+   "id": "q3",
+   "otazka": "Two parents without horns have a baby with horns. How?",
+   "moznosti": [
+    "Both carry a hidden allele",
+    "The horns grew by themselves",
+    "One parent is lying"
+   ],
+   "preco": "The hidden allele showed because the baby got one from each parent."
+  },
+  {
+   "id": "q4",
+   "otazka": "Which letter pairs with A in DNA?",
+   "moznosti": [
+    "T",
+    "C",
+    "G"
+   ],
+   "preco": "A always pairs with T, and C with G."
+  },
+  {
+   "id": "q5",
+   "otazka": "Which letter pairs with C in DNA?",
+   "moznosti": [
+    "G",
+    "A",
+    "T"
+   ],
+   "preco": "C and G are held by three little bridges, A and T by two."
+  },
+  {
+   "id": "q6",
+   "otazka": "Which plant did Mendel use to study heredity?",
+   "moznosti": [
+    "Peas",
+    "Roses",
+    "Wheat"
+   ],
+   "preco": "Peas grow fast and are easy to pollinate by hand."
+  },
+  {
+   "id": "q7",
+   "otazka": "In which city did Mendel work?",
+   "moznosti": [
+    "Brno",
+    "Prague",
+    "Vienna"
+   ],
+   "preco": "He was a monk in a Brno abbey and did his experiments in its garden."
+  },
+  {
+   "id": "q8",
+   "otazka": "The chance is one in four and there are four babies. How many will have the trait?",
+   "moznosti": [
+    "You cannot say for sure",
+    "Always exactly one",
+    "At least one"
+   ],
+   "preco": "Every baby is a new try. There can be none, one or more."
+  },
+  {
+   "id": "q9",
+   "otazka": "What does a DNA molecule look like?",
+   "moznosti": [
+    "A twisted ladder",
+    "A ball",
+    "A straight rod"
+   ],
+   "preco": "The rungs of the ladder are the pairs A–T and C–G."
+  },
+  {
+   "id": "q10",
+   "otazka": "What does a cell do with its DNA before it divides?",
+   "moznosti": [
+    "It copies it",
+    "It throws half away",
+    "It swaps it with the next cell"
+   ],
+   "preco": "Every new cell needs the whole set of instructions."
+  },
+  {
+   "id": "q11",
+   "otazka": "Which siblings have the same DNA?",
+   "moznosti": [
+    "Identical twins",
+    "All siblings",
+    "Siblings of the same sex"
+   ],
+   "preco": "They come from one fertilised egg. Other siblings share about half of what makes people differ."
+  },
+  {
+   "id": "q12",
+   "otazka": "What decides what a person will be like?",
+   "moznosti": [
+    "Genes and surroundings together",
+    "Genes only",
+    "Upbringing only"
+   ],
+   "preco": "Genes offer possibilities. What becomes of them also depends on the life around us."
+  }
+ ]
+}

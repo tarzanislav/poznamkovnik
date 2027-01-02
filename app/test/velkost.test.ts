@@ -14,7 +14,7 @@ describe('strop veľkosti zostavy', () => {
   it('bežná zostava prejde, prerastená povie, čo a o koľko', () => {
     expect(prekroceneStropy(velkosti(zostava(), vstupne))).toBeUndefined()
     const v = prekroceneStropy(velkosti(zostava({ 'assets/index-a.js': 170_000 }), vstupne))
-    expect(v).toContain('prvá obrazovka (kód a štýly) má 182 kB, strop je 95 kB')
+    expect(v).toContain('prvá obrazovka (kód a štýly) má 182 kB, strop je 96 kB')
     expect(v).not.toContain('písmo')
   })
   it('text sa počíta stlačený, písmo tak, ako je', () => {

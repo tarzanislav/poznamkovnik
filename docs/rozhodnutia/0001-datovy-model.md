@@ -48,7 +48,10 @@ Obmedzenia roly `dieta` nad rámec kľúča (nemazať zoznamy, nepozývať) vynu
 Kto je členom, s akou rolou a s akou kartou, **nie je v žiadnom dokumente Loro**. Určuje to **reťaz členstva**: číslovaný rad podpísaných záznamov, ktorý radí server a overuje každý klient (0003 §4). Dôvod: v dokumente, ktorý smie meniť každý člen, sa starý podpísaný záznam dá vrátiť späť (nález B2).
 
 - **Id člena** = prvých 16 bajtov `SHA-256("pn1-clen" | identita_pk)` ako text hex. Je rovnaké vo všetkých priestoroch účtu.
-- Dokument `clenovia` (okruh `vsetci`) drží len to, čo nie je bezpečnostné: mapa Id člena → `{ meno, farba }` a `nazov` rodiny. Meno môže prepísať ktorýkoľvek člen; je to kozmetika.
+- Dokument `clenovia` (okruh `vsetci`) drží len to, čo nie je bezpečnostné: mapa Id člena → `{ meno, farba, zviera }` a `nazov` rodiny. Meno môže prepísať ktorýkoľvek člen; je to kozmetika.
+- `zviera` (nepovinné, od 0.7.0) je Id obrázka, ktorý má člen pri mene namiesto začiatočného písmena. **Povedal vlastník** 31. 12. 2026: každý si vyberie svoje. Obrazovka ho dovolí meniť tomu, kto smie zmeniť aj meno. Obrázok je len ozdoba, meno je vždy napísané. „Žiadne“ pole vyprázdni. Je len v rodine, nie v profile účtu: kto prejde do inej rodiny, vyberie si znova.
+  - Verzia 0.5.0 pole nečíta, ukazuje písmeno a pri zmene mena či farby zapisuje len `meno` a `farba`, takže ho nestratí. Overené 31. 12. 2026 s jej skutočným kódom v jednej rodine s novým.
+  - Id, ktoré verzia nepozná, sa ukáže ako písmeno a v dátach ostane. O obrázku rozhoduje jedno miesto, `app/src/lib/zvierata.ts`: `clen-<id>.webp`, kým nie je, podobný symbol, inak písmeno.
 
 ### 2.4 Zariadenia
 
@@ -74,6 +77,8 @@ Každý dokument má koreňovú mapu `meta`: `druh`, `schema` (klient ju nikdy n
 | `ludia` | odvodené | osoby, príležitosti, darčeky, plány | (vo vlne 1 len súkromný) | M8 |
 | `napady` | odvodené | nápady | (len súkromný) | M9 |
 | `nastenka` | odvodené | nástenky a kartičky | `vsetci` | M16 |
+| `zahrada` | odvodené | rastlinky členov a ozdoby (0030) | `vsetci` | M17 |
+| `zahrada-kvapky` | odvodené, rozlíšenie = štvrťrok (`2027-1`) | vyliate kvapky | `vsetci` | M17 |
 | `recept` | náhodné | jeden vlastný recept | vsetci | M13 |
 | `kuchyna` | odvodené | hodnotenia, história varenia | vsetci | M13 |
 | `jedalnicek` | odvodené, rozlíšenie = rok | týždne a jedlá | vsetci | M13 |
@@ -205,11 +210,21 @@ Plán upozornení si dni odvodí z týchto záznamov; samostatné pripomienky z 
 Jeden dokument `nastenka` v každom priestore (0025), v rodine v okruhu `vsetci`:
 
 - koreň `nastenky`: Id → `nazov`, `symbol`, `farba`, `poradie`. Nástenka s Id `hlavna` je vždy, aj keď v dokumente nie je.
-- koreň `karticky`: Id → `nastenka`, `druh` (`odkaz`, `kod`, `oznam`, `vec`), `nazov`, `text`, `adresa`, `typ_kodu`, `vec_druh`, `vec_id`, `vec_kde`, `fotka`, `symbol`, `farba`, `poradie`, `do` (posledný deň).
+- koreň `karticky`: Id → `nastenka`, `druh` (`odkaz`, `kod`, `oznam`, `vec`, `pochvala`, `vyzva`), `nazov`, `text`, `adresa`, `typ_kodu`, `vec_druh`, `vec_id`, `vec_kde`, `fotka`, `komu`, `pochvala`, `vyzva`, `nalepky`, `vymenene`, `symbol`, `farba`, `poradie`, `do` (posledný deň).
 - `vec_druh`: `zoznam`, `poznamka`, `pripomienka`, `recept`, `osoba` (`vec_id` je Id človeka alebo príležitosti, len v súkromnom priestore), `jedalnicek` (`vec_id` je vždy `jedalnicek`) a zatiaľ nepoužitý `termin`.
 - Pripnutá vec sa neopisuje, len sa na ňu ukazuje. `vec_kde: rodina` má len kartička v súkromnom priestore; bez neho je vec v tom istom priestore ako kartička. Pri kópii priestoru sa `vec_id` zmení na Id skopírovanej veci.
 - `fotka` (nepovinné, od 0.6.0, len pri `vec_druh: poznamka`) je Id fotky z tej istej poznámky, ktorú kartička ukáže namiesto textu. Fotka patrí ďalej poznámke, kartička na ňu len ukazuje. Bez tohto poľa sa žiadna fotka neukáže, ani keď ju pripnutá poznámka má; keď ju z poznámky niekto odstráni, iná ju nenahradí. Staršia verzia pole nečíta a ukáže názov a text poznámky; pri úprave, presune ani odchode z rodiny ho nezmaže. V zálohe, ktorú urobí staršia verzia, pole nie je: po obnovení je z kartičky bežná pripnutá poznámka, fotka v nej ostane. Dovoz zo zálohy dá fotke nové Id a kartičke ho prepíše.
+- `pochvala` (druh od 0.7.0, len na spoločnej): `komu` je Id člena, `pochvala` Id obrázka, `text` pár slov. Vždy má aj `nazov` („Pochvala · Otec“ v jazyku toho, kto ju písal), `symbol` a `do`: z nich ju ukáže staršia verzia a z `nazov` aj kópia po odchode z rodiny, kde už `komu` nikto nepozná. Bez `komu` je to oznam.
+- `vyzva` (druh od 0.7.0): `vyzva` je Id výzvy alebo `vlastna`; vlastná má úlohy v `text`, čo riadok, to úloha, a jej Id úlohy je číslo riadku od 1. `nalepky` je mapa Id člena → mapa Id úlohy → Id nálepky, `vymenene` mapa Id člena → mapa Id pôvodnej úlohy → Id úlohy, ktorá je tam teraz. Mapy členov sú mergeable (§3 zásada 7.4), hodnota pod úlohou je jednoduchá a pri odlepení sa zmaže. Kľúč nálepky je vždy pôvodná úloha, výmena s ňou nehýbe. Vždy má aj `nazov`, `text` a `symbol` pre staršiu verziu. Mapy nemení `uprav`, len `nalep` a `vymenUlohu`. Pri kópii do iného priestoru a pri dovoze zo zálohy (pole `ja` priestoru) prejdú moje nálepky pod moje nové Id.
 - Druh, ktorý verzia nepozná, a odkaz s nebezpečnou adresou sa ukážu ako oznam s názvom; v dátach ostanú.
+
+### M17 Záhradka
+
+Od 0.7.0, v každom priestore (0030); staršia verzia dokumenty nečíta a nemení.
+
+- `zahrada.rastliny`: mapa Id člena → mapa poradové číslo → `<druh>|<deň zasadenia>|<deň obratia>` (posledné chýba, kým rastie). `zahrada.ozdoby`: Id → `<x>,<y>` v tisícinách trávnika.
+- `zahrada-kvapky.kvapky`: mapa Id člena → mapa `MMDD<odtlačok veci>` → číslo jeho rastlinky alebo `<prvých osem znakov Id člena>.<číslo>`. Do ktorého štvrťroka kvapka patrí, hovorí deň v kľúči.
+- Mapy členov sú mergeable. Koľko kvapiek rastlinka má a koľko ich má kto v krhle, sa počíta, neukladá.
 
 ### M14 Rozpočet
 
@@ -239,6 +254,7 @@ M15, M4, M11, M12, M6 nemajú vlastné synchronizované záznamy.
 | „upozorňovať na tomto zariadení“, skratky, spúšťanie s Windows | to isté |
 | stav upozornení (ktoré výskyty zazneli a na ktoré človek zareagoval) | mení sa samo; `miestne`, kľúč `zaznelo`, staršie než mesiac sa zabudne |
 | odškrtnuté suroviny, porcie a krok pri varení (`m13.varenie`, 12 hodín), bežiace časovače | každý varí na svojom zariadení (0012) |
+| či má Prehľad hovoriť o kvapke (`m17.zahradka-prehlad`) a z ktorých zoznamov bol v posledných dňoch nákup (`m17.nakupy`) | každý má svoj Prehľad; stopa nákupu je len pre vyprázdnený zoznam (0030) |
 | ktorý rozpočet je otvorený (`m14.rozpocet`) | na spoločne používanom počítači môže byť iný než v telefóne (0013) |
 | ktoré staršie nápady sa už pripomenuli (`m9.spomienky`), do kedy je odložené týždenné prezretie (`m9.prezretie`) | mení sa samo (0014) |
 | či je pri poli mikrofón a či človek návod už videl (`m3.diktovanie`, `m3.navod`) | každé zariadenie má inú klávesnicu (0014) |

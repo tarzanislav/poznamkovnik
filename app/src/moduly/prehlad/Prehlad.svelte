@@ -9,6 +9,7 @@
   import { nacitajUpravu } from './nacitaj'
   import Panely from './Panely.svelte'
   import { sledujRozlozenie } from './rozlozenie.svelte'
+  import ZnakCasti from '../../prvky/ZnakCasti.svelte'
 
   let { casti: _casti }: { casti: readonly string[] } = $props()
 
@@ -20,7 +21,7 @@
 
 <div class="posun">
   <header>
-    <h1>{txt().moduly.prehlad}</h1>
+    <ZnakCasti cast="prehlad" hlava /><h1>{txt().moduly.prehlad}</h1>
     <span class="len-telefon"><StavOdosielania /></span>
   </header>
   {#if rozlozenie.nacitane}

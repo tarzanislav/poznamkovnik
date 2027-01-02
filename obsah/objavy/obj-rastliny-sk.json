@@ -1,0 +1,400 @@
+{
+ "druhy": {
+  "snezienka": {
+   "nazov": "Snežienka jarná",
+   "znak": "Tri dlhé biele lístky a vnútri tri kratšie so zelenou škvrnou.",
+   "kedy": "február a marec",
+   "preco": "Kvitne aj vtedy, keď ešte leží sneh. Silu má uloženú v cibuľke pod zemou a tá je jedovatá.",
+   "jed": "jedovatá"
+  },
+  "plucnik": {
+   "nazov": "Pľúcnik lekársky",
+   "znak": "Listy majú biele škvrny a kvety sú ružové aj modré naraz.",
+   "kedy": "marec až máj",
+   "preco": "Jeho kvety menia farbu: mladé sú ružové, staršie zmodrejú."
+  },
+  "prvosienka": {
+   "nazov": "Prvosienka jarná",
+   "znak": "Žlté voňavé kvety ovísajú na jednu stranu, stonka je bez listov.",
+   "kedy": "apríl a máj",
+   "preco": "Meno má podľa toho, že kvitne medzi prvými na jar."
+  },
+  "pupava": {
+   "nazov": "Púpava lekárska",
+   "znak": "Vykrojené listy ležia pri zemi. Stonka je dutá a tečie z nej biele mlieko.",
+   "kedy": "najmä apríl a máj",
+   "preco": "Jedna hlávka je sto i viac drobných kvietkov. Z každého môže byť nažka s padáčikom."
+  },
+  "sedmokraska": {
+   "nazov": "Sedmokráska obyčajná",
+   "znak": "Nízka ružica listov pri zemi a na holej stonke jediná hlávka.",
+   "kedy": "od skorej jari do jesene",
+   "preco": "Na noc a pred dažďom sa zatvára."
+  },
+  "konvalinka": {
+   "nazov": "Konvalinka voňavá",
+   "znak": "Dva široké listy a voňavé biele zvončeky, ktoré visia na jednu stranu.",
+   "kedy": "máj",
+   "preco": "Jedovatá je celá, aj jej červené bobule. Listy si ľudia pletú s medvedím cesnakom.",
+   "jed": "jedovatá"
+  },
+  "prhlava": {
+   "nazov": "Pŕhľava dvojdomá",
+   "znak": "Zúbkaté listy rastú po dvoch oproti sebe a celá má pŕhlivé chĺpky.",
+   "kedy": "jún až september",
+   "preco": "Chĺpok sa pri dotyku zlomí a pichne. Húsenice babôčky pávookej sa pŕhľavou živia."
+  },
+  "margareta": {
+   "nazov": "Margaréta biela",
+   "znak": "Veľká biela hlávka so žltým stredom, úzke zúbkaté listy má aj na stonke.",
+   "kedy": "máj až august",
+   "preco": "Nie je to jeden kvet: biele jazýčky aj žltý stred sú z mnohých malých kvietkov."
+  },
+  "mak": {
+   "nazov": "Mak vlčí",
+   "znak": "Štyri červené lupienky, často s čiernou škvrnou, a chlpatá stonka.",
+   "kedy": "máj až august",
+   "preco": "Púčik visí hlavou dolu, kým nerozkvitne. Najviac jedu je v bielej šťave a zelenej makovici. Nič z neho nejedz a po trhaní si umy ruky.",
+   "jed": "jedovatý"
+  },
+  "rumancek": {
+   "nazov": "Rumanček kamilkový",
+   "znak": "Žltý stred je vypuklý a vnútri dutý, listy sú tenké ako nitky.",
+   "kedy": "máj až júl",
+   "preco": "Vonia a robí sa z neho čaj. Podobné rumany majú stred vnútri plný a môžu podráždiť kožu."
+  },
+  "datelina": {
+   "nazov": "Ďatelina lúčna",
+   "znak": "List má tri lístky so svetlým véčkom, kvety tvoria guľatú hlávku.",
+   "kedy": "máj až september",
+   "preco": "V hrčkách na koreňoch jej žijú baktérie. Berú zo vzduchu dusík a pôda je potom úrodnejšia."
+  },
+  "skorocel": {
+   "nazov": "Skorocel kopijovitý",
+   "znak": "Dlhé úzke listy so žilami vedľa seba a tmavý klas na holej stonke.",
+   "kedy": "máj až september",
+   "preco": "Peľ mu roznáša najmä vietor, preto má peľnice ďaleko vystrčené z klasu."
+  },
+  "dub": {
+   "nazov": "Dub letný",
+   "znak": "List má oblé laloky a krátku stopku, žalude visia na dlhej.",
+   "kedy": "apríl a máj",
+   "preco": "Dožije sa aj niekoľko sto rokov. Sojky zahrabú žalude do zeme a zo zabudnutých vyrastú nové duby."
+  },
+  "buk": {
+   "nazov": "Buk lesný",
+   "znak": "Hladká sivá kôra a vajcovité listy s jemne vlnitým okrajom.",
+   "kedy": "apríl a máj",
+   "preco": "V ostnatej čiaške má trojhranné bukvice. V slovenských lesoch je to najčastejší strom."
+  },
+  "lipa": {
+   "nazov": "Lipa malolistá",
+   "znak": "List v tvare srdca, guľôčky plodov visia zo svetlého krídelka.",
+   "kedy": "jún a júl",
+   "preco": "Kvety voňajú medom a včely z nich nosia lipový med. Krídelko potom roztočí plody vo vetre."
+  },
+  "breza": {
+   "nazov": "Breza previsnutá",
+   "znak": "Biela kôra s čiernymi škvrnami a tenké ovisnuté konáriky.",
+   "kedy": "apríl a máj",
+   "preco": "Holé miesta osídli medzi prvými, lebo jej ľahučké semená zanesie vietor ďaleko."
+  },
+  "javor": {
+   "nazov": "Javor mliečny",
+   "znak": "List má päť lalokov s ostrými špičkami, krídla nažiek stoja takmer v rovine.",
+   "kedy": "apríl a máj",
+   "preco": "Nažka sa pri páde točí ako vrtuľa. Padá pomaly a vietor ju stihne odniesť."
+  },
+  "pagastan": {
+   "nazov": "Pagaštan konský",
+   "znak": "List je z piatich až siedmich lístkov, ktoré rastú z jedného bodu.",
+   "kedy": "máj",
+   "preco": "Pochádza z Balkánu. Jeho gaštany sú jedovaté, na jesenné zvieratká sú však výborné.",
+   "jed": "jedovatý"
+  },
+  "smrek": {
+   "nazov": "Smrek obyčajný",
+   "znak": "Ihlice rastú po jednej a pichajú, dlhé šišky visia nadol.",
+   "kedy": "máj",
+   "preco": "Šišky padajú zo smreka celé. Jedľové stoja nahor a rozpadnú sa ešte na strome."
+  },
+  "borovica": {
+   "nazov": "Borovica lesná",
+   "znak": "Ihlice rastú vo dvojiciach, kôra je hore oranžová.",
+   "kedy": "máj",
+   "preco": "Šiška sa za sucha otvorí a za vlhka zavrie. Semená tak vypadnú, keď dobre letia."
+  },
+  "hrib": {
+   "nazov": "Hríb smrekový",
+   "znak": "Pod klobúkom má rúrky. Hore na hlúbiku je jemná biela sieťka.",
+   "kedy": "leto a jeseň, najmä pri smrekoch",
+   "preco": "S koreňmi stromu si vymieňa vodu a živiny za cukor. Volá sa to mykoríza."
+  },
+  "kozak": {
+   "nazov": "Kozák brezový",
+   "znak": "Štíhly hlúbik s tmavými šupinkami, pod klobúkom rúrky.",
+   "kedy": "leto a jeseň, pri brezách",
+   "preco": "Bez brezy by nevyrástol: jeho vlákna obopínajú jej korene."
+  },
+  "kuriatko": {
+   "nazov": "Kuriatko",
+   "znak": "Celé je žlté ako žĺtok a namiesto lupeňov má hrubé lišty, ktoré schádzajú na hlúbik.",
+   "kedy": "leto a jeseň, v lesoch",
+   "preco": "Vonia trochu ako marhule. Podobá sa mu jedovatá hliva olivová, ktorá rastie v trsoch na dreve."
+  },
+  "bedla": {
+   "nazov": "Bedľa vysoká",
+   "znak": "Veľký šupinatý klobúk, prsteň sa dá posúvať a hlúbik je vzorovaný ako hadia koža.",
+   "kedy": "leto a jeseň, lúky a okraje lesa",
+   "preco": "Klobúk môže byť široký aj 30 centimetrov. Podobajú sa jej menšie bedle a niektoré sú smrteľne jedovaté."
+  },
+  "peciarka": {
+   "nazov": "Pečiarka poľná",
+   "znak": "Lupene sú ružové a neskôr hnedé, na hlúbiku je prsteň. Pošvu nemá.",
+   "kedy": "leto a jeseň, lúky a pasienky",
+   "preco": "Niekedy rastie v kruhu, lebo tak sa šíri podhubie. Ľudia si ju pletú so smrteľne jedovatou muchotrávkou zelenou."
+  },
+  "plavka": {
+   "nazov": "Plávka",
+   "znak": "Krehké biele až žltkasté lupene a hlúbik, ktorý sa láme ako krieda. Prsteň ani pošvu nemá.",
+   "kedy": "leto a jeseň, v lesoch",
+   "preco": "Druhov je veľmi veľa a niektoré sú jedovaté. Zelené si ľudia pletú so smrteľnou muchotrávkou zelenou."
+  },
+  "cervena": {
+   "nazov": "Muchotrávka červená",
+   "znak": "Červený klobúk s bielymi bradavicami, biele lupene a prsteň.",
+   "kedy": "leto a jeseň, pri brezách a smrekoch",
+   "preco": "Bradavice sú zvyšky obalu, v ktorom bola ako mladá. Dážď ich vie zmyť.",
+   "jed": "jedovatá"
+  },
+  "zelena": {
+   "nazov": "Muchotrávka zelená",
+   "znak": "Zelenkastý, niekedy aj belavý klobúk, biele lupene, prsteň a pri zemi blanitá pošva.",
+   "kedy": "leto a jeseň, najmä pod dubmi",
+   "preco": "Je smrteľne jedovatá a otrava sa prejaví až po hodinách. Jed vtedy už ničí pečeň.",
+   "jed": "jedovatá"
+  },
+  "podhrib": {
+   "nazov": "Podhríb žlčový",
+   "znak": "Na hlúbiku má hrubú tmavú sieťku a jeho rúrky časom ružovejú.",
+   "kedy": "leto a jeseň, v ihličnatých lesoch",
+   "preco": "Je horký ako žlč, odtiaľ má meno. Ani medzi hríbmi nie je všetko bezpečné: hríb satanský je jedovatý."
+  },
+  "prachnovec": {
+   "nazov": "Práchnovec kopytovitý",
+   "znak": "Tvrdá huba v tvare konského kopyta priamo na kmeni.",
+   "kedy": "celý rok, na bukoch a brezách",
+   "preco": "Kedysi ním ľudia zakladali oheň. Mal ho pri sebe aj Ötzi, muž z ľadovca."
+  }
+ },
+ "casti": {
+  "klobuk": {
+   "nazov": "Klobúk",
+   "fakt": "Ako strecha chráni miesto, kde dozrievajú výtrusy."
+  },
+  "lupene": {
+   "nazov": "Lupene",
+   "fakt": "Dozrievajú na nich výtrusy. Roznesie ich vietor a vyrastie z nich nové podhubie."
+  },
+  "rurky": {
+   "nazov": "Rúrky",
+   "fakt": "Hríby majú namiesto lupeňov tenké rúrky. Výtrusy dozrievajú v nich."
+  },
+  "prsten": {
+   "nazov": "Prsteň",
+   "fakt": "Zvyšok blany, ktorá mladej hube zakrývala lupene."
+  },
+  "hlubik": {
+   "nazov": "Hlúbik",
+   "fakt": "Dvíha klobúk nad zem, aby výtrusy chytil vietor."
+  },
+  "posva": {
+   "nazov": "Pošva",
+   "fakt": "Zvyšok obalu mladej huby. Býva ukrytá v zemi, preto ju ľudia ľahko prehliadnu."
+  },
+  "podhubie": {
+   "nazov": "Podhubie",
+   "fakt": "Sieť vlákien v zemi je vlastné telo huby. Hore vidíš len jej plodnicu."
+  }
+ },
+ "dvojice": {
+  "plavka-zelena": {
+   "prsten": "Muchotrávka má na hlúbiku prsteň, plávka nie.",
+   "posva": "Muchotrávka rastie z blanitej pošvy, plávka nie."
+  },
+  "peciarka-zelena": {
+   "lupene": "Muchotrávka má lupene stále biele. Pečiarke ružovejú a hnednú.",
+   "posva": "Muchotrávka má dole pošvu, pečiarka nie."
+  },
+  "hrib-podhrib": {
+   "hlubik": "Podhríb má sieťku hrubú a tmavú, hríb jemnú a bielu.",
+   "rurky": "Podhríbu rúrky časom ružovejú, hríbu žltnú a zelenejú."
+  }
+ },
+ "zivot": {
+  "semienko": {
+   "uloha": "Semienko leží v suchej zemi. Polej ho.",
+   "fakt": "Semienko žije zo zásob, ktoré má v sebe. Vodu, teplo a vzduch potrebuje, svetlo ešte nie."
+  },
+  "klicok": {
+   "uloha": "Vyklíčilo! Potiahni slnko na oblohu.",
+   "fakt": "Prvé dva listy sú klíčne. Boli zložené už v semienku."
+  },
+  "rastie": {
+   "uloha": "Daj jej svetlo, vodu aj vzduch. Brzdí ju to, čoho je najmenej.",
+   "fakt": "Zo svetla, vody a oxidu uhličitého si listy vyrábajú cukor. Kyslík pri tom púšťajú von."
+  },
+  "kvet": {
+   "uloha": "Kvitne! Prenes včelou peľ zo susednej slnečnice.",
+   "fakt": "Hlava slnečnice je zo stoviek kvietkov. Peľ sa včele prilepí na chĺpky a prenesie ho ďalej."
+  },
+  "plod": {
+   "uloha": "Nažky dozrievajú. Ešte ju chvíľu opatruj.",
+   "fakt": "V každej nažke je semienko s klíčkom. Na jar sa všetko začne odznova."
+  }
+ },
+ "kviz": [
+  {
+   "id": "zvoncek",
+   "otazka": "Ktorá z týchto rastlín je jedovatá?",
+   "moznosti": [
+    "Konvalinka",
+    "Sedmokráska",
+    "Margaréta"
+   ],
+   "preco": "Konvalinka je jedovatá celá, aj jej červené bobule."
+  },
+  {
+   "id": "ihlice",
+   "otazka": "Ako spoznáš borovicu lesnú od smreka?",
+   "moznosti": [
+    "Ihlice má vo dvojiciach",
+    "Nemá šišky",
+    "Na zimu zhodí ihlice"
+   ],
+   "preco": "Borovici rastú ihlice po dvoch, smreku po jednej."
+  },
+  {
+   "id": "fotosynteza",
+   "otazka": "Z čoho si rastlina vyrába cukor?",
+   "moznosti": [
+    "Zo svetla, vody a oxidu uhličitého",
+    "Z kyslíka a soli",
+    "Z dažďoviek v pôde"
+   ],
+   "preco": "Volá sa to fotosyntéza a rastlina pri tom vypúšťa kyslík."
+  },
+  {
+   "id": "podhubie",
+   "otazka": "Čo je podhubie?",
+   "moznosti": [
+    "Sieť vlákien, vlastné telo huby",
+    "Korene stromu",
+    "Mladá huba pod lístím"
+   ],
+   "preco": "To, čo vidíš nad zemou, je len plodnica s výtrusmi."
+  },
+  {
+   "id": "noc",
+   "otazka": "Čo robí rastlina v noci bez svetla?",
+   "moznosti": [
+    "Dýcha, ale cukor nevyrába",
+    "Vyrába najviac cukru",
+    "Nerobí vôbec nič"
+   ],
+   "preco": "Dýcha stále, vo dne aj v noci. Na výrobu cukru potrebuje svetlo."
+  },
+  {
+   "id": "zelena",
+   "otazka": "Kedy sa prejaví otrava muchotrávkou zelenou?",
+   "moznosti": [
+    "Až po niekoľkých hodinách",
+    "Hneď po prvom súste",
+    "Nikdy, len ťa bolia zuby"
+   ],
+   "preco": "Práve preto je taká nebezpečná. Pri podozrení treba hneď volať pomoc."
+  },
+  {
+   "id": "posva",
+   "otazka": "Kde má huba pošvu, ak ju má?",
+   "moznosti": [
+    "Dole pri zemi",
+    "Na vrchu klobúka",
+    "Medzi lupeňmi"
+   ],
+   "preco": "Pošva je zvyšok obalu mladej huby a často ju zakrýva zem alebo lístie."
+  },
+  {
+   "id": "breza",
+   "otazka": "Ktorý strom má bielu kôru s čiernymi škvrnami?",
+   "moznosti": [
+    "Breza",
+    "Buk",
+    "Smrek"
+   ],
+   "preco": "Buk má kôru sivú a hladkú, smrek hrdzavohnedú so šupinami."
+  },
+  {
+   "id": "pupava",
+   "otazka": "Čím je každý padáčik na odkvitnutej púpave?",
+   "moznosti": [
+    "Plodom so semienkom",
+    "Peľom",
+    "Malým listom"
+   ],
+   "preco": "Je to nažka s páperím, ktorú odnesie vietor."
+  },
+  {
+   "id": "semienko",
+   "otazka": "Čo nepotrebuje semienko slnečnice, aby vyklíčilo?",
+   "moznosti": [
+    "Svetlo",
+    "Vodu",
+    "Teplo"
+   ],
+   "preco": "Klíči v tmavej zemi zo zásob, ktoré má v sebe. Svetlo potrebuje až potom.",
+   "obrazok": "slnecnica-4"
+  },
+  {
+   "id": "vcela",
+   "otazka": "Čo robí včela, keď lieta z kvetu na kvet?",
+   "moznosti": [
+    "Prenáša peľ",
+    "Sadí semienka",
+    "Polieva korene"
+   ],
+   "preco": "Zbiera nektár a peľ a časť peľu nechá na ďalšom kvete. Tomu sa hovorí opelenie."
+  },
+  {
+   "id": "bukvica",
+   "otazka": "Komu patrí trojhranný plod v ostnatej čiaške?",
+   "moznosti": [
+    "Buku",
+    "Dubu",
+    "Lipe"
+   ],
+   "preco": "Buk má bukvice. Dub má žalude a lipa malé guľôčky na krídelku."
+  },
+  {
+   "id": "rurky",
+   "otazka": "Čo má hríb smrekový pod klobúkom?",
+   "moznosti": [
+    "Rúrky",
+    "Lupene",
+    "Nič, je tam hladký"
+   ],
+   "preco": "Hríby majú rúrky, muchotrávky, pečiarky a plávky majú lupene.",
+   "obrazok": "titul-huby"
+  },
+  {
+   "id": "mak",
+   "otazka": "Koľko lupienkov má mak vlčí?",
+   "moznosti": [
+    "Štyri",
+    "Päť",
+    "Osem"
+   ],
+   "preco": "Dva sú vonku a dva vnútri, spolu štyri."
+  }
+ ]
+}

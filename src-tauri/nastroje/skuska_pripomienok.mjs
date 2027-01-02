@@ -152,8 +152,9 @@ export async function skuskaPripomienok({ adb, shell, over, skusaj, pockaj, prip
   over(odlozene && Math.abs(odlozene.kedy - teraz() - 60 * MINUTA) < 2 * MINUTA && oznamenia().length === 0, 'upozornenie zmizlo a príde o hodinu')
   shell('cmd statusbar collapse')
   await otvor()
+  // Budík odložil telefón sám, preto by sedel aj skôr, než jadro odloženie prevezme. Najprv sa čaká na prevzatie, až potom sa pozerá, či čas ostal.
+  over(await skusaj(async () => { if (((await s.volaj('plugin:obal|budiky_zaznelo')).ok?.udalosti ?? [1]).length) throw new Error('ešte nie') }, 20).then(() => true, () => false), 'jadro odloženie prevzalo')
   await jedenBudik(odlozene?.kedy, 'po otvorení aplikácie platí to isté odloženie')
-  over(((await s.volaj('plugin:obal|budiky_zaznelo')).ok?.udalosti ?? [1]).length === 0, 'jadro odloženie prevzalo')
 
   // ── reštart telefónu ──
   const poRestarte = minuta(25 * MINUTA)
@@ -185,7 +186,7 @@ export async function skuskaPripomienok({ adb, shell, over, skusaj, pockaj, prip
   const jeho = suhrn.find((o) => o.nadpis === 'Missed reminders')
   over(suhrn.filter((o) => o.nadpis !== kostym).length === 1 && jeho?.text === [zubar, rura, vlak].join(', '), `zmeškané prišli v jednom súhrne ${JSON.stringify(suhrn)}`)
   await otvor()
-  over(oznamenia().every((o) => o.nadpis !== 'Missed reminders'), 'po otvorení aplikácie súhrn zmizne')
+  over(await skusaj(async () => { if (oznamenia().some((o) => o.nadpis === 'Missed reminders')) throw new Error('súhrn ešte svieti') }, 15).then(() => true, () => false), 'po otvorení aplikácie súhrn zmizne')
 
   // ── odmietnuté povolenie ──
   shell(`pm revoke ${ID} ${POVOLENIE}`)

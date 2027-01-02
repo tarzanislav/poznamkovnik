@@ -1,0 +1,471 @@
+{
+ "pojmy": {
+  "postupnost": {
+   "nazov": "Abfolge",
+   "veta": "Die Befehle laufen der Reihe nach, von oben nach unten."
+  },
+  "cyklus": {
+   "nazov": "Schleife",
+   "veta": "Was sich wiederholt, schreibst du nur einmal."
+  },
+  "podmienka": {
+   "nazov": "Bedingung",
+   "veta": "Der Roboter schaut nach und entscheidet selbst."
+  },
+  "funkcia": {
+   "nazov": "Eigener Befehl",
+   "veta": "Bring dem Roboter ein neues Wort bei."
+  },
+  "premenna": {
+   "nazov": "Variable",
+   "veta": "Der Roboter merkt sich eine Zahl."
+  },
+  "spolu": {
+   "nazov": "Alles zusammen",
+   "veta": "Große Inseln, für die du alles brauchst."
+  },
+  "ladenie": {
+   "nazov": "Fehlersuche",
+   "veta": "Das Programm steht schon da, tut aber etwas anderes. Ändere so wenig wie möglich."
+  },
+  "text": {
+   "nazov": "Python",
+   "veta": "Programme, wie man sie wirklich schreibt. Tasten zum Antippen reichen auch."
+  }
+ },
+ "karty": {
+  "postupnost": "Ein Programm ist eine Abfolge von Befehlen. Der Computer führt sie genau in der Reihenfolge aus, in der sie dastehen.",
+  "cyklus": "Eine Schleife wiederholt die Befehle, die in ihr stehen. Das Programm wird kürzer, und eine Zahl änderst du nur an einer Stelle.",
+  "podmienka": "Eine Bedingung ist eine Frage mit der Antwort Ja oder Nein. Damit kommt ein Programm mit verschiedenen Lagen zurecht.",
+  "funkcia": "Eine Funktion ist dein eigener Befehl. Du schreibst sie einmal, gibst ihr einen Namen und rufst sie auf, wann du willst.",
+  "premenna": "Eine Variable ist ein Platz mit Namen für einen Wert. Das Programm kann ihn ändern und später benutzen.",
+  "ladenie": "Fehler macht jeder. Man geht Schritt für Schritt vor, findet die Stelle, an der es schiefgeht, und ändert nur sie."
+ },
+ "ulohy": {
+  "krok": {
+   "nazov": "Erste Schritte",
+   "co": "Bring den Roboter zur Flagge.",
+   "tip": "Zähle die Felder vom Roboter bis zur Flagge. So oft geht er vorwärts."
+  },
+  "zakruta": {
+   "nazov": "Um die Ecke",
+   "co": "Die Flagge steht um die Ecke. Geh, dreh dich und geh weiter.",
+   "tip": "Beim Drehen bleibt der Roboter stehen, nur seine Blickrichtung ändert sich."
+  },
+  "most": {
+   "nazov": "Über die Brücke",
+   "co": "Geh über die Brücke auf die andere Insel.",
+   "tip": "Stell dir vor, du gehst hinter dem Roboter. Sein Links und Rechts ändert sich mit seiner Blickrichtung."
+  },
+  "suciastka": {
+   "nazov": "Ein Teil",
+   "co": "Nimm das Teil und geh zur Flagge.",
+   "tip": "Nimm klappt nur, wenn der Roboter genau auf dem Teil steht."
+  },
+  "brana": {
+   "nazov": "Verschlossenes Tor",
+   "co": "Nimm den Schlüssel, öffne das Tor und geh zur Flagge.",
+   "tip": "Das Tor geht auf, wenn es direkt vor dem Roboter steht und er den Schlüssel hat."
+  },
+  "dlhy-most": {
+   "nazov": "Lange Brücke",
+   "co": "Geh über die ganze Brücke, aber nur 3 Bausteine passen hinein.",
+   "tip": "Leg Vorwärts in den Baustein Wiederhole und stell ein, wie oft."
+  },
+  "zber": {
+   "nazov": "Ernte",
+   "co": "Sammle alle Teile ein und geh zur Flagge.",
+   "tip": "In jedem Durchgang passieren zwei Dinge: ein Schritt und das Nehmen. Der letzte Schritt zur Flagge steht außerhalb der Schleife."
+  },
+  "schody": {
+   "nazov": "Treppe",
+   "co": "Nimm die Treppe bis zur Flagge.",
+   "tip": "Eine Stufe sind vier Befehle. Finde sie und wiederhole sie so oft, wie es Stufen gibt."
+  },
+  "rohy": {
+   "nazov": "Vier Ecken",
+   "co": "Geh um den Baum und nimm die Teile an den Ecken.",
+   "tip": "Jede Seite ist gleich: zwei Schritte, nehmen, drehen. Es gibt vier Seiten."
+  },
+  "okolo-jazera": {
+   "nazov": "Um den See",
+   "co": "Auf jedem Feld um den See liegt ein Teil.",
+   "tip": "Eine Schleife kann in einer Schleife stecken. Die innere geht eine Seite ab, die äußere macht das viermal."
+  },
+  "kym-volno": {
+   "nazov": "Solange es geht",
+   "co": "Die Inseln sind verschieden lang. Geh immer bis ganz ans Ende.",
+   "tip": "Die Zahl der Schritte kennst du vorher nicht. Nimm Wiederhole, solange vor mir frei ist."
+  },
+  "kym-ciel": {
+   "nazov": "Unbekannte Treppe",
+   "co": "Wie viele Stufen sind es? Jedes Mal eine andere Zahl.",
+   "tip": "Wiederhole eine Stufe, solange du nicht am Ziel bist. Zählen musst du nicht."
+  },
+  "mozno": {
+   "nazov": "Vielleicht liegt hier etwas",
+   "co": "Die Teile liegen jedes Mal woanders. Nimm alle.",
+   "tip": "Frag nach jedem Schritt: Liegt hier etwas? Nimm nur, wenn ja."
+  },
+  "kopy": {
+   "nazov": "Ganze Haufen",
+   "co": "Sammle die Haufen ein und leg alles in die Kiste.",
+   "tip": "Wie viele in einem Haufen sind, weißt du nicht. Nimm, solange hier etwas liegt, und leg am Ende ab, solange du Teile hast."
+  },
+  "do-stredu": {
+   "nazov": "In die Mitte",
+   "co": "Der Weg biegt immer nach rechts ab, bis zur Flagge.",
+   "tip": "Ist frei, dann geh. Sonst dreh dich. Dafür gibt es Wenn, sonst."
+  },
+  "kam": {
+   "nazov": "Links oder rechts",
+   "co": "Mal geht es nach links, mal nach rechts.",
+   "tip": "Frag unter Sonst noch einmal: Ist links frei? Wenn nicht, dreh dich nach rechts."
+  },
+  "bludisko": {
+   "nazov": "Labyrinth",
+   "co": "Finde das Ziel in zwei verschiedenen Labyrinthen.",
+   "tip": "Halte dich an die rechte Hand: Ist rechts frei, geh dorthin. Sonst versuch geradeaus, und erst dann dreh dich nach links."
+  },
+  "vrecka": {
+   "nazov": "Drei Abzweige",
+   "co": "Hol die Teile aus drei gleichen Abzweigen.",
+   "tip": "Bring dem Roboter den Abzweig einmal als Mein Befehl bei: hinein, nehmen, umdrehen, hinaus. Dann ruf ihn dreimal auf."
+  },
+  "kaluze": {
+   "nazov": "Um die Pfützen",
+   "co": "Geh um drei Pfützen herum und bleib trocken.",
+   "tip": "Der Umweg ist immer gleich. Mach daraus Mein Befehl. Am Ende schaut der Roboter wieder wie vorher."
+  },
+  "hlbky": {
+   "nazov": "Verschieden tief",
+   "co": "Die Abzweige sind verschieden lang, aber die Arbeit darin ist gleich.",
+   "tip": "Nimm in deinem Befehl Wiederhole, solange frei ist. Einmal auf dem Hinweg und einmal auf dem Rückweg."
+  },
+  "tam-a-spat": {
+   "nazov": "Hin und zurück",
+   "co": "Hol das Teil und komm genau zur Flagge zurück.",
+   "tip": "Erhöhe auf dem Hinweg bei jedem Schritt den Zähler um 1. Zurück geht es n-mal."
+  },
+  "spirala": {
+   "nazov": "Spirale",
+   "co": "Jede Seite ist einen Schritt länger.",
+   "tip": "Erhöhe am Anfang jeder Seite den Zähler um 1 und geh dann n-mal vorwärts."
+  },
+  "debna": {
+   "nazov": "Zählen und ablegen",
+   "co": "Nimm die Teile und leg genau so viele in die Kiste.",
+   "tip": "Erhöhe den Zähler um 1, sooft du ein Teil nimmst. Leg am Ende n-mal ab."
+  },
+  "strazena-cesta": {
+   "nazov": "Schlüssel und Tor",
+   "co": "Schlüssel und Tor sind jedes Mal woanders.",
+   "tip": "Vor jedem Schritt zwei Fragen: Liegt hier etwas? Ist vor mir ein Tor?"
+  },
+  "uroda": {
+   "nazov": "Ernte einbringen",
+   "co": "Geh alle Reihen ab und nimm, was dort liegt.",
+   "tip": "Eine Reihe: hineindrehen, bis ans Ende gehen, zurückkommen und ein Feld nach unten."
+  },
+  "velka-vyprava": {
+   "nazov": "Die große Reise",
+   "co": "Labyrinth, Schlüssel, Tor und Teile. Nimm alles, was du kannst.",
+   "tip": "Nimm die Rechte-Hand-Regel aus dem Labyrinth und stell vor jedem Schritt zwei Fragen: nach einem Ding und nach einem Tor."
+  },
+  "dopis": {
+   "nazov": "Schreib den Schluss",
+   "co": "Das Programm endet zu früh. Ergänze, was fehlt.",
+   "tip": "Es fehlen eine Drehung nach rechts und zwei Schritte. Jeder Befehl hat eine eigene Zeile und am Ende Klammern."
+  },
+  "oprav-cislo": {
+   "nazov": "Die richtige Zahl",
+   "co": "Die Brücke ist länger. Ändere nur eine Zahl.",
+   "tip": "In der Klammer hinter range steht, wie oft die Schleife läuft. Zähle die Felder bis zur Flagge."
+  },
+  "vlastny-cyklus": {
+   "nazov": "Deine erste Schleife",
+   "co": "Nimm alle fünf Teile. Du schreibst von Anfang an.",
+   "tip": "Beginne mit for i in range(5): und rücke darunter zwei Befehle ein."
+  },
+  "dva-cykly": {
+   "nazov": "Wie viele Kurven",
+   "co": "Die Länge der Seiten und die Zahl der Kurven ändern sich.",
+   "tip": "Pack den ganzen Anfang in eine weitere Schleife: while not at_goal():"
+  },
+  "dopln-inak": {
+   "nazov": "Ein Zweig fehlt",
+   "co": "In der Kurve weiß der Roboter nicht weiter. Ergänze es.",
+   "tip": "Schreib unter if noch elif path_left(): und else: mit der passenden Drehung."
+  },
+  "vlastna-funkcia": {
+   "nazov": "Die Funktion fertig schreiben",
+   "co": "Der Roboter nimmt das Teil, kommt aber nicht zurück.",
+   "tip": "In der Funktion fehlt der Rückweg: zweimal drehen, ein Schritt und noch einmal links."
+  },
+  "pocitaj": {
+   "nazov": "Der Zähler",
+   "co": "Die Kiste bleibt leer, weil sich n nie ändert.",
+   "tip": "Direkt unter take() gehört die Zeile n = n + 1, gleich weit eingerückt."
+  },
+  "parameter": {
+   "nazov": "Funktion mit Zahl",
+   "co": "go(3) geht drei Felder. Bring den Weg bis zur Flagge zu Ende.",
+   "tip": "Zwischen den Aufrufen musst du dich drehen. Für eine ganze Seite reicht eine Zahl in der Klammer."
+  },
+  "porovnaj": {
+   "nazov": "Mehr oder weniger",
+   "co": "Hat der Roboter mehr als 2 Teile, ist das Ziel links. Sonst ist es rechts.",
+   "tip": "Die Bedingung n > 0 stimmt immer, wenn der Roboter etwas genommen hat. Vergleiche mit einer anderen Zahl."
+  },
+  "od-nuly": {
+   "nazov": "Von null an",
+   "co": "Zwei Labyrinthe und ein leeres Blatt.",
+   "tip": "Die Rechte-Hand-Regel: if path_right(): …, elif path_ahead(): …, else: … und alles in einer while-Schleife."
+  },
+  "o-krok": {
+   "nazov": "Ein Schritt zu viel",
+   "co": "Der Roboter sollte bei der Flagge halten, fiel aber ins Wasser.",
+   "tip": "Zähle die Felder bis zur Flagge und vergleiche sie mit der Zahl in der Schleife."
+  },
+  "zla-strana": {
+   "nazov": "Falsche Seite",
+   "co": "Eine Drehung geht in die falsche Richtung.",
+   "tip": "Geh das Programm Schritt für Schritt durch und achte darauf, bei welchem Baustein er sich falsch dreht."
+  },
+  "poradie": {
+   "nazov": "Vertauschte Reihenfolge",
+   "co": "Die Befehle stimmen, nur die Reihenfolge nicht.",
+   "tip": "Am Start liegt nichts. Was kommt zuerst: nehmen oder gehen?"
+  },
+  "mimo-cyklu": {
+   "nazov": "Eine Drehung zu viel",
+   "co": "Der Roboter dreht sich zu früh. Ein Baustein steckt in der falschen Schleife.",
+   "tip": "Drehen soll er sich erst an der Ecke, also nach der ganzen inneren Schleife. Zieh die Drehung eine Stufe heraus."
+  },
+  "otocena": {
+   "nazov": "Verdrehte Bedingung",
+   "co": "Der Roboter rührt sich nicht. Warum?",
+   "tip": "Eine Schleife läuft nur, solange die Bedingung stimmt. Was stimmt am Start?"
+  },
+  "odsadenie": {
+   "nazov": "Falsch eingerückt",
+   "co": "Der Roboter steht da und denkt immer über dasselbe nach.",
+   "tip": "Den Schritt macht er nur, wenn hier etwas liegt. Rück ihn eine Stufe nach links, dann macht er ihn immer."
+  },
+  "hranica": {
+   "nazov": "Genau an der Grenze",
+   "co": "Es sieht gut aus und ist doch ein Schritt zu viel.",
+   "tip": "Schreib auf, welchen Wert n in jedem Durchgang hat. Bei <= 4 sind es fünf."
+  },
+  "nula-v-cykle": {
+   "nazov": "Der vergessliche Zähler",
+   "co": "Der Roboter nahm drei Teile, legte aber nur eins ab.",
+   "tip": "Die Zeile n = 0 läuft in jedem Durchgang neu. Wohin gehört sie, damit sie nur einmal läuft?"
+  },
+  "opacne-vetvy": {
+   "nazov": "Hin und her",
+   "co": "In der ersten Kurve dreht sich der Roboter nur hin und her.",
+   "tip": "Ist rechts frei, dreht er sich nach links. Bedingung und Befehl müssen zusammenpassen."
+  },
+  "dve-chyby": {
+   "nazov": "Zwei Fehler auf einmal",
+   "co": "Python startet das Programm gar nicht. Finde beide Fehler.",
+   "tip": "Lies die Meldung und die Zeilennummer. Ist der erste Fehler behoben, zeigt sich der zweite."
+  }
+ },
+ "kod": {
+  "znak": "Das Zeichen „{znak}“ gehört nicht hierher.",
+  "dvojbodka": "Am Ende fehlt der Doppelpunkt.",
+  "zatvorka": "Die Klammern passen nicht. Zu jeder offenen gehört eine geschlossene.",
+  "nerozumiem": "Bei „{slovo}“ kommt der Roboter nicht mit. Prüfe, ob etwas fehlt oder zu viel ist.",
+  "podpora": "Das Wort {meno} gibt es in Python, aber dieser Roboter kennt es nicht.",
+  "rovnaSa": "Ein einzelnes = speichert einen Wert. Zum Vergleichen nimmt man zwei: ==",
+  "chybaOdsadenie": "Die Zeile unter dem Doppelpunkt muss eingerückt sein.",
+  "odsadenieNavyse": "Diese Zeile ist ohne Grund eingerückt.",
+  "odsadenieNesedi": "Die Einrückung passt zu keiner Zeile darüber.",
+  "inakSamo": "{slovo} braucht darüber ein if mit gleicher Einrückung.",
+  "meno": "{meno} ist unbekannt. Meintest du {podobne}?",
+  "prazdnaPremenna": "{meno} hat noch keinen Wert. Gib zuerst einen an.",
+  "bezZatvoriek": "Hinter {meno} gehören Klammern: {meno}()",
+  "argumenty": "{meno}: In den Klammern soll die Zahl der Werte {kolko} sein.",
+  "cislo": "Hier muss eine Zahl stehen.",
+  "nula": "Durch null kann man nicht teilen, und die Schrittweite einer Schleife darf nicht null sein.",
+  "rekurzia": "{meno} ruft sich immer wieder selbst auf.",
+  "velke": "Diese Zahl ist zu groß.",
+  "mimoCyklu": "{slovo} ergibt nur in einer Schleife oder Funktion einen Sinn."
+ },
+ "jazyky": {
+  "uvod": "Abfolge, Schleife, Bedingung und Funktion gibt es in den meisten Sprachen ganz ähnlich. Anders sind die Schreibweise und wofür sich die Sprache eignet.",
+  "zoznam": [
+   {
+    "id": "python",
+    "naco": "Eine vielseitige Sprache mit kurzer Schreibweise. Man nutzt sie für Daten, zum Automatisieren und für Websites."
+   },
+   {
+    "id": "javascript",
+    "naco": "Bringt Leben in Webseiten: Es reagiert auf Klicks und ändert, was du siehst. TypeScript ist JavaScript mit Typen, die manche Fehler schon vor dem Start zeigen."
+   },
+   {
+    "id": "sql",
+    "naco": "Eine Sprache für Fragen an Datenbanken. Du sagst, welche Daten du willst, und die Datenbank findet sie in ihren Tabellen."
+   },
+   {
+    "id": "cpp",
+    "naco": "Für alles, wo es auf Tempo und jedes Stück Speicher ankommt: Spiele-Engines, Betriebssysteme und die Steuerung von Geräten."
+   }
+  ],
+  "zaver": "Fang mit irgendeiner an. Wer die Grundideen versteht, lernt die nächste Sprache leichter."
+ },
+ "kviz": [
+  {
+   "id": "program",
+   "otazka": "Was ist ein Programm?",
+   "moznosti": [
+    "Genaue Befehle in der Reihenfolge, in der sie laufen sollen",
+    "Das Kabel, mit dem der Roboter lädt",
+    "Ein Passwort für den Computer"
+   ],
+   "preco": "Der Computer tut nur, was im Programm steht, und genau in dieser Reihenfolge."
+  },
+  {
+   "id": "otocenie",
+   "otazka": "Der Roboter schaut nach rechts. Er macht turn_left() und dann forward(). Wohin geht er?",
+   "moznosti": [
+    "Nach oben, von dir weg",
+    "Nach links",
+    "Nach rechts"
+   ],
+   "preco": "Links gilt aus der Sicht des Roboters. Schaut er nach rechts, ist sein Links oben."
+  },
+  {
+   "id": "kolko",
+   "otazka": "In der Schleife for i in range(4): stehen zwei Befehle forward(). Wie viele Schritte macht der Roboter?",
+   "moznosti": [
+    "8",
+    "4",
+    "6"
+   ],
+   "preco": "Vier Durchgänge mit je zwei Schritten sind acht."
+  },
+  {
+   "id": "vnoreny",
+   "otazka": "Eine Schleife läuft 3-mal, und darin macht eine zweite 2-mal take(). Wie oft nimmt der Roboter etwas?",
+   "moznosti": [
+    "6-mal",
+    "5-mal",
+    "2-mal"
+   ],
+   "preco": "Die innere Schleife läuft in jedem Durchgang der äußeren ganz durch: 3 × 2."
+  },
+  {
+   "id": "dokedy",
+   "otazka": "Wie lange läuft eine while-Schleife?",
+   "moznosti": [
+    "Solange ihre Bedingung stimmt",
+    "Genau zehnmal",
+    "Bis du das Licht anmachst"
+   ],
+   "preco": "Die Bedingung wird vor jedem Durchgang geprüft. Stimmt sie nicht mehr, geht es unter der Schleife weiter."
+  },
+  {
+   "id": "dookola",
+   "otazka": "Was macht while True: mit dem einzigen Befehl turn_left()?",
+   "moznosti": [
+    "Der Roboter dreht sich immer weiter",
+    "Der Roboter dreht sich einmal",
+    "Nichts, so etwas kann man nicht schreiben"
+   ],
+   "preco": "True stimmt immer, darum endet die Schleife nicht von selbst. Das nennt man Endlosschleife."
+  },
+  {
+   "id": "inak",
+   "otazka": "Die Bedingung hinter if stimmt nicht, und es gibt ein else. Was läuft?",
+   "moznosti": [
+    "Die Befehle unter else",
+    "Die Befehle unter if",
+    "Beides zugleich"
+   ],
+   "preco": "Es läuft immer genau einer der beiden Zweige."
+  },
+  {
+   "id": "funkcia",
+   "otazka": "Warum lohnt sich eine eigene Funktion?",
+   "moznosti": [
+    "Du schreibst sie einmal und benutzt sie oft",
+    "Der Akku hält dann länger",
+    "Ohne sie startet kein Programm"
+   ],
+   "preco": "Und findest du darin einen Fehler, verbesserst du ihn an einer einzigen Stelle."
+  },
+  {
+   "id": "volanie",
+   "otazka": "Im Programm steht def wave(): mit drei Befehlen. Wann laufen sie?",
+   "moznosti": [
+    "Erst wenn du irgendwo wave() schreibst",
+    "Sofort, wenn das Programm zu def kommt",
+    "Nie, def ist nur eine Notiz"
+   ],
+   "preco": "Mit def lernt der Roboter die Funktion nur. Sie läuft erst, wenn du sie mit Namen und Klammern aufrufst."
+  },
+  {
+   "id": "premenna",
+   "otazka": "n = 2 und dann n = n + 3. Wie groß ist n?",
+   "moznosti": [
+    "5",
+    "23",
+    "3"
+   ],
+   "preco": "Zuerst wird die rechte Seite berechnet, 2 + 3, und das Ergebnis kommt in n."
+  },
+  {
+   "id": "range",
+   "otazka": "Welche Werte hat i nacheinander in for i in range(3)?",
+   "moznosti": [
+    "0, 1, 2",
+    "1, 2, 3",
+    "3, 3, 3"
+   ],
+   "preco": "Gezählt wird ab null, darum ist der letzte Wert um eins kleiner."
+  },
+  {
+   "id": "rovnasa",
+   "otazka": "Was macht == in der Bedingung n == 3?",
+   "moznosti": [
+    "Es fragt, ob n gleich drei ist",
+    "Es speichert drei in n",
+    "Es zählt drei zu n dazu"
+   ],
+   "preco": "Ein = speichert, zwei == vergleichen."
+  },
+  {
+   "id": "odsadenie",
+   "otazka": "Was sagt in Python die Einrückung einer Zeile?",
+   "moznosti": [
+    "Zu welcher Schleife oder Bedingung sie gehört",
+    "Welche Zeile wichtiger ist",
+    "Nichts, sie ist nur Schmuck"
+   ],
+   "preco": "Eingerückte Zeilen gehören zu der Zeile mit Doppelpunkt über ihnen."
+  },
+  {
+   "id": "ladenie",
+   "otazka": "Ein Programm tut etwas anderes, als es soll. Was hilft am meisten?",
+   "moznosti": [
+    "Es Schritt für Schritt durchgehen",
+    "Es zehnmal hintereinander starten",
+    "Es größer schreiben"
+   ],
+   "preco": "Schritt für Schritt siehst du genau die Zeile, ab der es anders läuft."
+  },
+  {
+   "id": "sql",
+   "otazka": "Welche Sprache ist für Fragen an Datenbanken da?",
+   "moznosti": [
+    "SQL",
+    "JavaScript",
+    "C++"
+   ],
+   "preco": "In SQL beschreibst du, welche Daten du willst, und die Datenbank findet sie."
+  }
+ ]
+}

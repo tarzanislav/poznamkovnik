@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { KATEGORIE_ROZPOCTU } from '@poznamkovnik/jadro'
 import { describe, expect, it } from 'vitest'
 import { obrazPlanu } from '../src/moduly/dni/logika'
+import { CASTI } from '../src/moduly/recepty/kategorie'
 import { ODDELENIA } from '../src/moduly/nakupy/slovnik'
 import { obrazKategorie } from '../src/moduly/rozpocet/logika'
 import { sk } from '../src/texty/pripomienky/sk'
@@ -26,6 +27,13 @@ describe('kresby', () => {
     expect(ziadane.length).toBeGreaterThan(8)
     expect([...new Set(ziadane)].sort()).toEqual(KRESBY.filter((k) => k.startsWith('prazdne-')).sort())
   })
+  it('kresbu, ktorú žiada obrazovka, máme a nakreslenú obrazovka používa', () => {
+    const zdroj = zdrojaky.map((s) => readFileSync(join(SRC, s), 'utf8')).join('\n')
+    const ziadane = [...[...zdroj.matchAll(/<Kresba meno="(zaciatok-[a-z]+)"/g)].map((m) => m[1]!), ...[...zdroj.matchAll(/<Nastroj meno="([a-z]+)"/g)].map((m) => `nastroj-${m[1]}`), 'nastroj-caka', 'nastroj-odoslane', ...[...zdroj.matchAll(/\bkresba: '([a-z]+)'/g)].map((m) => `zaciatok-${m[1]}`)]
+    expect([...new Set(ziadane)].sort()).toEqual(KRESBY.filter((k) => /^(zaciatok|nastroj)-/.test(k)).sort())
+    for (const c of [...CASTI.map((x) => x.replace('_', '-')), 'obed', 'vecera', 'olovrant', 'chladnicka']) expect(KRESBY).toContain(`cast-${c}`)
+    for (const p of ['rano', 'den', 'vecer', 'noc', 'sviatok', 'oslava']) expect(KRESBY).toContain(`pozdrav-${p}`)
+  })
   it('vlastná kategória má znak ostatných', () => {
     expect(obrazKategorie({ id: 'abc', druh: 'vydavok' })).toBe('rozpocet-ostatne')
     expect(obrazKategorie({ id: 'abc', druh: 'prijem' })).toBe('rozpocet-ine_prijmy')
@@ -35,6 +43,6 @@ describe('kresby', () => {
     expect(KRESBY).toContain(meno)
   })
   it('sú malé', () => {
-    for (const s of OBRAZKY) expect(statSync(join(SRC, 'obrazky', s)).size, s).toBeLessThanOrEqual(s.startsWith('kresba-prazdne-') ? 32_000 : 9_000)
+    for (const s of OBRAZKY) expect(statSync(join(SRC, 'obrazky', s)).size, s).toBeLessThanOrEqual(/^kresba-(prazdne|pozdrav|zaciatok)-/.test(s) ? 32_000 : 9_000)
   })
 })

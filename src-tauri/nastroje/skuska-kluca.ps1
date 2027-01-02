@@ -91,6 +91,60 @@ foreach ($s in $subor, $subor2) {
   Copy-Item $s $kopia -Force
 }
 
+# ── heslo len na papieri (-Papier) ──
+# Človek vidí, čo je práve v okne; heslo si prepíše a potom ho opíše späť s malými písmenami a medzerami.
+# Výpis, vyčistenie okna a klávesnicu nahradia na chvíľu funkcie nižšie, aby sa dalo overiť, že heslo v okne neostane.
+$global:Okno = ''
+$global:Papier = @{ heslo = ''; ukazane = 0; opisane = 0; github = New-Object System.Collections.ArrayList; schranka = ''; zostalo = $false; skryte = 0 }
+$staryClovek = ${function:global:Read-Host}
+function global:Write-Host {
+  param([Parameter(Position = 0)]$Object = '', [switch]$NoNewline)
+  $global:Okno += "$Object`n"
+  Microsoft.PowerShell.Utility\Write-Host $Object -NoNewline:$NoNewline
+}
+function global:Clear-Host { $global:Okno = '' }
+function global:Read-Host {
+  param([Parameter(Position = 0)][string]$Prompt, [switch]$AsSecureString)
+  $p = $global:Papier
+  if ($AsSecureString) { $p.skryte++; return (ConvertTo-SecureString 'nic' -AsPlainText -Force) }
+  if ($Prompt -like '*na papieri celé*') {
+    $p.ukazane++
+    $p.schranka += [System.Windows.Forms.Clipboard]::GetText()
+    $p.heslo = -join ([regex]::Matches($global:Okno, '(?m)^ +\d\.   (\S{4})$') | ForEach-Object { $_.Groups[1].Value })
+    return ''
+  }
+  if ($Prompt -like '*z papiera*') {
+    if ($p.heslo -and $global:Okno.Contains($p.heslo.Substring(0, 4))) { $p.zostalo = $true }
+    $p.opisane++
+    if ($p.opisane -eq 1) { return $p.heslo.Substring(0, 8) + '2222' + $p.heslo.Substring(12) }
+    if ($p.opisane -eq 2) { return 'ukaz' }
+    if ($p.opisane -eq 3) { return $p.heslo.Substring(0, 31) }
+    return (($p.heslo -replace '(.{4})', '$1 ').ToLowerInvariant())
+  }
+  if ($Prompt -like '*Add secret*') { [void]$p.github.Add([System.Windows.Forms.Clipboard]::GetText()) }
+  ''
+}
+$naPapier = Join-Path $Pracovny 'na papier'
+New-Item -ItemType Directory $naPapier | Out-Null
+$vypis = (& $skript -Priecinok $naPapier -Papier *>&1 | Out-String)
+$p = $global:Papier
+Over ($p.heslo -cmatch '^[A-HJ-NP-Z2-9]{32}$' -and $p.heslo -cne $heslo) 'na papier ide 32 veľkých písmen a číslic po štvoriciach'
+Over ($p.ukazane -eq 2 -and $p.opisane -eq 4) 'heslo sa ukáže znova len na slovo ukaz'
+Over ($vypis -like '*Nesedí štvorica: 3.*' -and $vypis -like '*napísali ste ich 31*') 'povie, ktorá štvorica nesedí a že chýba znak'
+Over (-not $p.zostalo -and -not $global:Okno.Contains(".   $($p.heslo.Substring(0, 4))") -and -not ($global:Okno -replace '\s', '').Contains($p.heslo)) 'po prepísaní heslo v okne neostane'
+Over ($p.schranka -eq '' -and $p.skryte -eq 0) 'heslo pri tom nebolo v schránke a na správcu hesiel sa nepýta'
+Over ($p.github.Count -eq 3 -and $p.github[2] -ceq $p.heslo) 'do GitHubu ide heslo z papiera'
+Over ((Schranka) -eq '') 'schránka je na konci prázdna'
+$riadkyP = [IO.File]::ReadAllLines((Join-Path $naPapier 'poznamkovnik-verejne.txt'))
+$p.opisane = 3
+$vypis = (& $skript -Over $naPapier -Papier *>&1 | Out-String)
+Over ($vypis -like '*V PORIADKU*' -and $vypis.Contains($riadkyP[0]) -and $vypis.Contains($riadkyP[1]) -and $riadkyP[0] -ne $riadky[0]) 'zálohu otvorí heslo opísané z papiera'
+$p.opisane = 0
+Over (Zlyha { & $skript -Over $naPapier -Papier }) 'zle opísané heslo zálohu neotvorí'
+Over ([Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $naPapier 'poznamkovnik-podpis.p12'))) -ceq $p.github[0]) 'do GitHubu ide presne súbor kľúča'
+Remove-Item function:global:Write-Host, function:global:Clear-Host
+Set-Item function:global:Read-Host $staryClovek
+
 # ── hodnoty z GitHubu podpíšu APK ──
 $zGithubu = Join-Path $Pracovny 'z-githubu.p12'
 [IO.File]::WriteAllBytes($zGithubu, [Convert]::FromBase64String($base64))

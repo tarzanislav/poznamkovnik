@@ -2,7 +2,8 @@
 import json, html, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
-from jedla import J
+from jedla import J, TRETIA_VARKA
+from menu import CASTI_A_RODINA, DOPLNKY, DOPLNKY_DRUHE, HRY, HRY_DRUHE, MENU, NAUCNE, OBDOBIA, OBJAVY, ODDYCH, POZADIA, SCENY_OBRAZOVIEK, STOLY, STROJE, VYZVY
 from symboly import BIELE, FAREBNE, SCENY
 R = Path(__file__).resolve().parents[3]
 z = json.load(open(R/'obsah/recepty/zbierka.json')); z = z.get('recepty', z)
@@ -108,6 +109,54 @@ ART DIRECTION (identical in every picture of the whole set)
 
 THE TWELVE PICTURES
 """
+PLASTICKE = """ART DIRECTION (identical in every picture of the whole set)
+- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book, but SCULPTURAL: every object is modelled with strong light and shade so that it looks solid, round and three-dimensional, as if you could pick it up. Opaque layers, soft visible brush marks. Not a photo, not a computer 3D render, not glass or plastic, not flat vector, not cartoon, no black outlines.
+- Colour: fresh, joyful and clearly saturated, but natural. Each object has the one main colour given below and at most two accent colours. Shadows are a deeper version of the same hue, never grey or black.
+- Light: soft daylight from the upper left with a bright highlight on the upper left edge, a deep soft shade on the lower right side of the object itself.
+- Shapes: simplified, plump, generous and rounded, with a clear silhouette."""
+MENU_IKONA = f"""{SYMBOL_ROZLOZENIE}
+{PLASTICKE}
+{SYMBOL_SPOLOCNE}
+- They are the main menu of the app and stand side by side, so together they must look like one small collection made by one artist: the same thickness, the same roundness, the same light, the same size.
+- They stand on pastel tiles, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.
+
+{NIE_SYMBOL}
+
+THE TWELVE PICTURES
+"""
+IKONA_PLASTICKA = MENU_IKONA.replace("- They are the main menu of the app and stand side by side, so together", "- They stand side by side, so together")
+#: Náučné hárky: smer pohľadu a skutočný tvar a farby majú prednosť pred jednotným vzhľadom zbierky.
+NAUCNA = IKONA_PLASTICKA
+for _pred, _po in (
+    ("- Slight three-quarter view, the same in all twelve. No ground,", "- View: exactly as written in each line; where nothing is written, a slight three-quarter view. A written viewing direction is more important than any other rule. No ground,"),
+    ("Each object has the one main colour given below and at most two accent colours.", "These pictures teach children, so every thing has its true shape, its true proportions and its true colours."),
+    ("- Shapes: simplified, plump, generous and rounded, with a clear silhouette.", "- Shapes: gently simplified and rounded, but correct, with a clear silhouette."),
+):
+    assert _pred in NAUCNA, _pred
+    NAUCNA = NAUCNA.replace(_pred, _po)
+_ROVNAKE = "- Every picture is one compact object or one tight little group; all twelve have the same visual size and weight.\n"
+assert _ROVNAKE in IKONA_PLASTICKA
+#: Vystrihuje sa celé políčko, nie len predmet, preto musí sedieť mierka aj výška spodku.
+FIGURA = IKONA_PLASTICKA.replace(_ROVNAKE, "- VERY IMPORTANT: all twelve are painted in ONE SCALE and the bottom of every piece stands at the same height in its cell, about 12% above the lower edge of the cell. A king is taller than a pawn. The six light pieces come first, then the six dark ones with exactly the same shapes.\n")
+RAST = IKONA_PLASTICKA.replace(_ROVNAKE, "- VERY IMPORTANT: every row shows ONE plant in four stages of growth, from left to right. The mound of brown soil has the same shape, the same size and stands at the same place in all twelve cells, its lower edge about 10% above the lower edge of the cell. Only the plant changes: it is tiny in the 1st column and fills the cell in the 4th.\n")
+_VELKOST = ', the same light, the same size.'
+assert _VELKOST in RAST and 'No ground,' in RAST
+FIGURA = FIGURA.replace(_VELKOST, ', the same light.')
+RAST = RAST.replace(_VELKOST, ', the same light.').replace('No ground,', 'No ground except the mound of soil,')
+SCENA_PLASTICKA = SCENA.replace(STYL, PLASTICKE).replace("on screens that are still empty", "beside a greeting or a short text")
+POZADIE = f"""TASK
+Create ONE landscape image, 3:2 (1536 x 1024 or larger), a single full painting that fills the whole image to its edges. It will be the quiet background of a family app; white cards with text will lie on top of it.
+
+ART DIRECTION
+- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book. Opaque layers, very soft brush marks. Not a photo, not 3D, not flat vector, no outlines.
+- Depth: three or four overlapping planes, the far ones paler and the near ones a little deeper, with a soft shade where one plane lies behind another. The eye should feel space and quiet air.
+- VERY LOW CONTRAST and very few details: neighbouring colours are close to each other, large soft shapes, no hard edges, nothing that attracts the eye. The middle of the picture is the calmest part.
+- It must still look good when only a narrow vertical strip or only the upper half is visible.
+
+{NIE}
+
+THE PICTURE
+"""
 harky = []
 def harok(skupina, druh_, nazov, polozky):
     """polozky: [(id, slovensky, anglicky)]"""
@@ -116,15 +165,17 @@ def harok(skupina, druh_, nazov, polozky):
         f = PORADIE[n % 3]; miesta = MIESTA6
         telo = '\n'.join(f'{miesta[i]}: {a}. Background: {f[i]}.' for i, (_, _, a) in enumerate(polozky)); uvod = JEDLO
     else:
-        miesta = {'ikona': MIESTA8, 'scena': MIESTA6}.get(druh_, MIESTA12); f = None
-        telo = '\n'.join(f'{miesta[i]}: {a}.' for i, (_, _, a) in enumerate(polozky)); uvod = {'ikona': IKONA, 'scena': SCENA, 'symbol': SYMBOL, 'symbol-biely': SYMBOL_BIELY}[druh_]
-    harky.append({'cislo': n, 'skupina': skupina, 'druh': druh_, 'nazov': nazov, 'policka': [{'id': i, 'nazov': s, **({'pozadie': FARBY[f[k]]} if f else {})} for k, (i, s, _) in enumerate(polozky)], 'prompt': uvod + telo})
+        miesta = {'ikona': MIESTA8, 'scena': MIESTA6, 'pozadie': ['Whole image']}.get('scena' if druh_ == 'scena-plasticka' else druh_, MIESTA12); f = None
+        telo = '\n'.join(f'{miesta[i]}: {a}.' for i, (_, _, a) in enumerate(polozky)); uvod = {'ikona': IKONA, 'scena': SCENA, 'symbol': SYMBOL, 'symbol-biely': SYMBOL_BIELY, 'menu': MENU_IKONA, 'ikona-plasticka': IKONA_PLASTICKA, 'naucna': NAUCNA, 'figura': FIGURA, 'rast': RAST, 'scena-plasticka': SCENA_PLASTICKA, 'pozadie': POZADIE}[druh_]
+    harky.append({'cislo': n, 'skupina': skupina, 'druh': {'scena-plasticka': 'scena', 'ikona-plasticka': 'menu', 'naucna': 'menu', 'figura': 'bunka', 'rast': 'bunka'}.get(druh_, druh_), 'nazov': nazov, 'policka': [{'id': i, 'nazov': s, **({'pozadie': FARBY[f[k]]} if f else {})} for k, (i, s, _) in enumerate(polozky)], 'prompt': uvod + telo})
 
 jedlo = lambda k: (k, sk[k]['nazov'], J[k])
 prvy = ['bryndzove-halusky','kuraci-vyvar','vyprazane-rezne','palacinky','chlieb-z-hrnca','grecky-salat']
 harok('Skúška štýlu', 'jedlo', 'Šesť rôznych jedál na skúšku', [jedlo(k) for k in prvy])
 for skupina, nazov, d in [('Recepty','Polievky','polievka'),('Recepty','Hlavné jedlá','hlavne'),('Recepty','Prílohy a šaláty','priloha'),('Recepty','Raňajky a nátierky','ranajky'),('Recepty','Chlieb a pečivo','pecivo'),('Recepty','Sladké','sladke')]: pass
-zvysok = [(k, d) for d in ['polievka','hlavne','priloha','ranajky','pecivo','sladke'] for k in sk if druh[k] == d and k not in prvy]
+#: Druhá várka receptov je v zbierke za prvými 104; má vlastné hárky na konci, aby sa čísla nakreslených neposunuli.
+DRUHA_VARKA = list(sk)[104:128]
+zvysok = [(k, d) for d in ['polievka','hlavne','priloha','ranajky','pecivo','sladke'] for k in sk if druh[k] == d and k not in prvy and k not in DRUHA_VARKA and k not in dict(TRETIA_VARKA)]
 MENA = {'polievka':'polievky','hlavne':'hlavné jedlá','priloha':'prílohy a šaláty','ranajky':'raňajky a nátierky','pecivo':'chlieb a pečivo','sladke':'sladké'}
 vseob = [('vlastny-hlavne','Vlastný recept: varené','a closed red enamel cooking pot with a little steam, a wooden spoon beside it'),('vlastny-sladke','Vlastný recept: sladké','a mixing bowl with whisk, eggs, flour and a few strawberries, ready for baking'),('vlastny-priloha','Vlastný recept: šalát','a wooden board with a knife, tomato, cucumber and fresh herbs'),('vlastny-pecivo','Vlastný recept: pečivo','a ball of bread dough in a floured bowl with a rolling pin')]
 for i in range(0, len(zvysok), 6):
@@ -188,8 +239,31 @@ harok('Pripomienky', 'ikona', 'Druhy termínov', [
 for nazov, polozky in BIELE: harok('Symboly na zafarbenie', 'symbol-biely', nazov, polozky)
 for nazov, polozky in FAREBNE: harok('Farebné symboly', 'symbol', nazov, polozky)
 for nazov, polozky in SCENY: harok('Kresby na lístok', 'scena', nazov, polozky)
+for nazov, polozky in MENU: harok('Ikony aplikácie', 'menu', nazov, polozky)
+for nazov, polozky in SCENY_OBRAZOVIEK: harok('Kresby obrazoviek', 'scena-plasticka', nazov, polozky)
+for nazov, id_, popis in POZADIA: harok('Pozadia', 'pozadie', nazov, [(id_, nazov, popis)])
+for nazov, polozky in CASTI_A_RODINA: harok('Farebné ikony', 'ikona-plasticka', nazov, polozky)
+for nazov, id_, popis in OBDOBIA: harok('Ročné obdobia', 'pozadie', nazov, [(id_, nazov, popis)])
+for i, nazov in enumerate(('Polievky a jedlá s mäsom', 'Jedlá bez mäsa a s rybou', 'Šaláty, prílohy a raňajky', 'Desiata a sladké')):
+    harok('Nové recepty', 'jedlo', nazov, [jedlo(k) for k in DRUHA_VARKA[i * 6:i * 6 + 6]])
+for nazov, polozky in VYZVY: harok('Farebné ikony', 'ikona-plasticka', nazov, polozky)
+for nazov, polozky in HRY: harok('Hry', 'figura' if 'figúrky' in nazov else 'rast' if 'Rastliny' in nazov else 'ikona-plasticka', nazov, polozky)
+for i, nazov in enumerate(('Rýchle hlavné jedlá', 'Z panvice a z rúry', 'Šaláty a desiata', 'Sladké a nápoje')):
+    harok('Moderné recepty', 'jedlo', nazov, [(k, n, J[k]) for k, n in TRETIA_VARKA[i * 6:i * 6 + 6]])
+for nazov, polozky in HRY_DRUHE: harok('Hry', 'ikona-plasticka', nazov, polozky)
+for nazov, id_, popis in STOLY: harok('Hry', 'pozadie', nazov, [(id_, nazov, popis)])
+for nazov, d, *co in STROJE: harok('Hry a rodina', d, nazov, co[0] if d != 'pozadie' else [(co[0], nazov, co[1])])
+for nazov, d, polozky in DOPLNKY: harok('Doplnky', d, nazov, polozky)
+for nazov, d, polozky in ODDYCH: harok('Oddych', d, nazov, polozky)
+for nazov, d, *co in OBJAVY: harok('Objavy', d, nazov, co[0] if d != 'pozadie' else [(co[0], nazov, co[1])])
+for nazov, d, polozky in NAUCNE: harok('Náučné', d, nazov, polozky)
+for nazov, d, polozky in DOPLNKY_DRUHE: harok('Oddych', d, nazov, polozky)
 
-json.dump(harky, open(Path(__file__).parents[1]/'harky.json','w'), ensure_ascii=False, indent=1)
+#: Hárky, ktoré sú už nakreslené, sa nikdy neprepisujú, ani keď sa zmení poradie receptov v zbierke.
+NAKRESLENE = 104
+SUBOR = Path(__file__).parents[1]/'harky.json'
+harky[:NAKRESLENE] = json.load(open(SUBOR))[:NAKRESLENE]
+json.dump(harky, open(SUBOR,'w'), ensure_ascii=False, indent=1)
 if __name__ == '__main__':
     print(len(harky)); [print(h['cislo'], h['skupina'], '|', h['nazov'], '|', len(h['policka']), len(h['prompt'])) for h in harky]
     ids=[p['id'] for h in harky if h['druh']=='jedlo' for p in h['policka']]; print(len(ids), len(set(ids)), set(J)-set(ids)); print(harky[0]['prompt'])

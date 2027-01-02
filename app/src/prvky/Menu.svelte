@@ -127,7 +127,7 @@
     background: var(--papier);
     box-shadow:
       0 0 0 1px var(--linka),
-      var(--tien-2);
+      var(--tien-3);
     transform-origin: top right;
     animation: rozbal var(--rychlo) var(--krivka);
   }

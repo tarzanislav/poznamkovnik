@@ -200,6 +200,27 @@ class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
     invoke.resolve(vysledok)
   }
 
+  /**
+   * Čo človek skopíroval. Webová časť to volá len po ťuknutí na „Vložiť skopírované“; vydá sa rovnako ako zdieľané, fotka
+   * ďalším volaním `vezmiZdielane`.
+   */
+  @Command
+  fun vezmiSchranku(invoke: Invoke) {
+    val vec = aktivita.getSystemService(ClipboardManager::class.java)?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)
+    // Odkaz niektoré aplikácie kopírujú ako adresu, nie ako text. Obsah cudzieho súboru sa ako text nečíta.
+    val text = (vec?.text?.toString() ?: vec?.uri?.takeIf { it.scheme == "https" || it.scheme == "http" }?.toString() ?: "").trim()
+    val fotky = if (text.isEmpty()) ZdielaneFotky.zoSchranky(vec?.uri, aktivita) else emptyList()
+    fotkyNaVydanie.clear()
+    fotkyNaVydanie.addAll(fotky)
+    invoke.resolve(JSObject().apply {
+      put("zdielane", JSObject().apply {
+        put("nazov", "")
+        put("text", text.take(NAJVIAC_ZDIELANE))
+        put("fotiek", fotky.size)
+      })
+    })
+  }
+
   /** Fotka, ktorá sa nedá prečítať, je prázdna; webová časť to povie tak ako pri každej inej. */
   private fun vydajFotku(invoke: Invoke, adresa: Uri) = praca(invoke, vlaknoFotiek) {
     val fotka = try {

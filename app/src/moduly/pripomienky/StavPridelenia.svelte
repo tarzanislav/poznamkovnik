@@ -2,10 +2,11 @@
 <!-- Komu vec patrí a čo o nej vie druhý. Ten, komu patrí, tu má „Beriem“ a „Hotovo“; kto ju pridelil, vidí, či ju druhý videl. -->
 <script lang="ts">
   import type { Clen } from '@poznamkovnik/jadro'
-  import { jadro } from '../../lib/app.svelte'
+  import { jadro, najdiClena } from '../../lib/app.svelte'
   import { kedy } from '../../lib/cas'
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
+  import Znak from '../../prvky/Znak.svelte'
   import { komuPatri, prijmi, type Uloha, vybav } from './ukony'
   import { meno } from './logika'
   import { ptxt } from './texty.svelte'
@@ -28,13 +29,15 @@
     if (cudzia) return t.pre(kto(uloha.komu))
     return uloha.videne === undefined ? t.nevidene(kto(uloha.komu)) : t.videne(kto(uloha.komu), kedy(uloha.videne, Date.now(), txt()))
   })
+  /** O kom veta hovorí. */
+  const osoba = $derived(najdiClena(clenovia, hotova ? uloha.hotovo_kto : moja && cudzia ? uloha.pridelil : uloha.komu))
   /** Prevziať sa dá spoločná vec aj tá, ktorú mi niekto pridelil a ešte o mne nevie. */
   const daSaPrijat = $derived(!hotova && uloha.prijate === undefined && (uloha.komu === undefined || (moja && cudzia)))
 </script>
 
 {#if rodinna}
   <div class="stav">
-    <p class="male"><Ikona meno={uloha.komu === undefined ? 'rodina' : 'clovek'} velkost={17} />{veta}</p>
+    <p class="male">{#if osoba?.zviera}<Znak {...osoba} velkost={20} />{:else}<Ikona meno={uloha.komu === undefined ? 'rodina' : 'clovek'} velkost={17} />{/if}{veta}</p>
     {#if daSaPrijat && clenovia.length > 1}
       <div class="tlacidla">
         <button class="tl" onclick={() => void prijmi(uloha)}>{ptxt().komu.beriem}</button>

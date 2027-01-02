@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { RECEPT_NAHLAS, skuskaHlasu } from './skuska_hlasu.mjs'
+import { skuskaOddychu } from './skuska_oddychu.mjs'
 import { skuskaPripomienok, TAJNE_NAZVY } from './skuska_pripomienok.mjs'
 import { cisloVerzie as cisloZVerzie } from '../../scripts/vydanie-android.mjs'
 
@@ -66,10 +67,13 @@ async function pripoj() {
     if (m.method === 'Runtime.exceptionThrown') konzola.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text)
   }
   const posli = (method, params = {}) =>
-    new Promise((h) => {
-      cakaju.set(++cislo, h)
+    new Promise((h, z) => {
+      if (ws.readyState !== WebSocket.OPEN) return z(new Error('stránka zanikla'))
+      cakaju.set(++cislo, (m) => (m ? h(m) : z(new Error('stránka zanikla'))))
       ws.send(JSON.stringify({ id: cislo, method, params }))
     })
+  // Keď aplikácia spadne, nesmie skúška ticho skončiť bez výsledku.
+  ws.onclose = () => cakaju.forEach((h) => h())
   await posli('Runtime.enable')
   await posli('Log.enable')
   const vyhodnot = async (expression) => {
@@ -153,6 +157,8 @@ over(await maUcet(), 'nový účet vznikol')
 const ulozene = shell(`run-as ${ID} ls no_backup/uschova`).split(/\s+/).filter(Boolean)
 over(ulozene.includes('zariadenie.bin') && ulozene.includes('zachranny-kod.bin'), `kľúče účtu sú v úschove (${ulozene.join(', ')})`)
 snimka('1a-ucet')
+await skuskaOddychu({ over, snimka, len: ['prvapomoc', 'sudoku', 'akonato'] }, s)
+await s.vyhodnot(`(location.hash = '#/poznamky', true)`)
 
 // ── úschova ──
 const TAJNE = 'VGFqbmUtdWRhamUtc2t1c2t5LTEyMzQ1Njc4OTA='
@@ -242,14 +248,24 @@ over(ulozeny && shell(`cat '${ulozeny}'`) === EXPORT, `súbor má správny obsah
 
 // ── zdieľanie do bežiacej aplikácie ──
 const ZDIELANE = 'Kúpiť-mlieko-zo-zdieľania'
-const prislo = async () => {
-  await pockaj(1500)
-  const { ok } = await s.volaj('plugin:obal|vezmi_zdielane')
-  return ok?.zdielane?.text === ZDIELANE || (await s.vyhodnot(`document.body.innerText.includes(${JSON.stringify(ZDIELANE)}) || [...document.querySelectorAll('input,textarea')].some((p) => p.value.includes(${JSON.stringify(ZDIELANE)}))`))
-}
+/** Na pomalom emulátore to po otvorení iných obrazoviek trvá dlhšie, preto sa čaká na obrazovku, nie pevný čas. */
+const prislo = () =>
+  skusaj(async () => {
+    if (!(await s.vyhodnot(`document.body.innerText.includes(${JSON.stringify(ZDIELANE)}) || [...document.querySelectorAll('input,textarea')].some((p) => p.value.includes(${JSON.stringify(ZDIELANE)}))`))) throw new Error('ešte nie')
+  }, 30).then(() => true, () => false)
 spusti('-a', 'android.intent.action.SEND', '-t', 'text/plain', '--es', 'android.intent.extra.TEXT', ZDIELANE)
 over(await prislo(), 'zdieľaný text prišiel do bežiacej aplikácie')
 snimka('2-zdielanie')
+/** Čo ukazuje okno „Kam to dáme?“ (docs/rozhodnutia/0025); prázdne, keď otvorené nie je. */
+const vOkne = () => s.vyhodnot(`document.querySelector('.kam .nahlad')?.innerText ?? ''`)
+const ulozDoPoznamky = (text) =>
+  skusaj(async () => {
+    if (!(await vOkne()).includes(text)) throw new Error('okno ešte neukazuje, čo prišlo')
+    await s.vyhodnot(`(() => { const d = document.querySelector('.kam [data-kam="poznamka"]'); if (!d || d.disabled) throw new Error('nie je dlaždica Poznámka'); d.click(); return true })()`)
+  }, 30)
+    .then(() => skusaj(async () => { if ((await vOkne()).includes(text)) throw new Error('okno sa nezavrelo') }, 30))
+    .then(() => true, () => false)
+over(await ulozDoPoznamky(ZDIELANE), 'dlaždica Poznámka ho uloží a okno sa zavrie')
 
 // ── zdieľanie fotiek do bežiacej aplikácie ──
 // Galériu zastupuje `am start` s povolením čítať práve túto fotku; povolenie na fotky v telefóne aplikácia nemá.
@@ -262,6 +278,14 @@ const fotka = await skusaj(async () => {
 }, 20)
 const PRI_FOTKE = 'Fotka-zo-zdieľania'
 spusti('-a', 'android.intent.action.SEND', '-d', fotka, '-t', 'image/png', '--grant-read-uri-permission', '--eu', 'android.intent.extra.STREAM', fotka, '--es', 'android.intent.extra.TEXT', PRI_FOTKE)
+over(await ulozDoPoznamky(PRI_FOTKE), 'zdieľaná fotka sa opýta, kam patrí')
+await skusaj(() => s.vyhodnot(`(() => {
+  if (!location.hash.startsWith('#/poznamky')) location.hash = '#/poznamky'
+  const p = [...document.querySelectorAll('.zoznam .harok li')].find((x) => x.innerText.includes(${JSON.stringify(PRI_FOTKE)}))
+  if (!p) throw new Error('poznámka nie je v zozname')
+  ;(p.querySelector('a, button') ?? p).click()
+  return true
+})()`), 30).catch(() => {})
 const vPoznamke = () => s.vyhodnot(`document.querySelector('.detail')?.innerText.includes(${JSON.stringify(PRI_FOTKE)}) && document.querySelectorAll('.detail .fotky li img').length`)
 over(await skusaj(async () => { if ((await vPoznamke()) !== 1) throw new Error('nie je') }, 30).then(() => true, () => false), 'zdieľaná fotka má vlastnú poznámku aj s textom')
 snimka('2b-zdielana-fotka')
@@ -295,9 +319,9 @@ shell(`am kill ${ID}`)
 over(await skusaj(async () => { if (shell(`pidof ${ID} || true`).trim()) throw new Error('ešte beží') }, 15).then(() => true, () => false), 'systém zavrel aplikáciu na pozadí')
 spusti('-a', 'android.intent.action.SEND', '-t', 'text/plain', '--es', 'android.intent.extra.TEXT', PO_ZAVRETI)
 s = await pripoj()
-const vPoli = () => s.vyhodnot(`[...document.querySelectorAll('textarea')].map((p) => p.value).find((x) => x.includes(${JSON.stringify(PO_ZAVRETI)})) ?? ''`)
-over(await skusaj(async () => { if (!(await vPoli())) throw new Error('nie je') }, 30).then(() => true, () => false), 'zdieľaný text prišiel aj do nej')
-over((await vPoli()).split(PO_ZAVRETI).length === 2, 'a je v nej raz')
+over(await skusaj(async () => { if (!(await vOkne()).includes(PO_ZAVRETI)) throw new Error('nie je') }, 30).then(() => true, () => false), 'zdieľaný text prišiel aj do nej')
+over((await vOkne()).split(PO_ZAVRETI).length === 2, 'a je v nej raz')
+over(await ulozDoPoznamky(PO_ZAVRETI), 'a uloží sa, nič ďalšie nečaká')
 
 // ── poškodená úschova nesmie vyzerať ako prázdna ──
 const subor = 'no_backup/uschova/skuska.bin'
@@ -598,6 +622,23 @@ const nase = pady.filter((p) => p.includes(`Process: ${ID}`) && !priVymene(p))
 const vymen = pady.filter(priVymene).length
 if (vymen) console.log(`            systém spadol pri spustení počas výmeny balíka: ${vymen}-krát`)
 over(nase.length === 0 && !/Fatal signal .*kovnik\.skuska\)|>>> app\.poznamkovnik\.skuska <<</.test(zaznam), `bez pádu ${nase.join('\n')}`)
+
+// ── celý Oddych naraz ──
+// Štyridsaťsedem aktivít za sebou bez prestávky zhodí niekedy celý emulátor (kreslí bez grafickej karty). To nie je chyba
+// aplikácie, preto je táto časť posledná a zastavený emulátor len vypíše; aktivitu, ktorá sa neotvorí, ráta ako chybu.
+try {
+  shell(`am force-stop ${ID}`)
+  spusti()
+  s = await pripoj()
+  await maUcet()
+  await skuskaOddychu({ over, snimka, priPade: (kde) => {
+    const zije = (() => { try { return shell('getprop sys.boot_completed').trim() === '1' } catch { return false } })()
+    if (zije) over(false, `aplikácia spadla pri aktivite ${kde}`)
+    else console.log(`            emulátor sa zastavil pri aktivite ${kde}\n${readFileSync(join(process.env.RUNNER_TEMP ?? '.', 'emulator.txt'), 'utf8').trim().split('\n').slice(-15).join('\n')}`)
+  } }, s)
+} catch (chyba) {
+  console.log(`            celý Oddych sa nedal prejsť: ${chyba.message.split('\n')[0]}`)
+}
 
 console.log(chyby ? `\n${chyby} chýb` : '\nVšetko prešlo')
 process.exit(chyby ? 1 : 0)

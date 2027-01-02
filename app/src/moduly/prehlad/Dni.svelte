@@ -8,12 +8,13 @@
   import { ptxt } from '../pripomienky/texty.svelte'
   import { vetaDna } from '../pripomienky/upozornenie'
   import type { ZdrojPanelu } from './zdroje.svelte'
+  import ZnakCasti from '../../prvky/ZnakCasti.svelte'
 
   let { zdroj, nazov }: { zdroj: ZdrojPanelu & { readonly dni: readonly VyskytDna[] }; nazov: string } = $props()
 </script>
 
 <section class="harok" aria-label={nazov}>
-  <h2>{nazov}</h2>
+  <h2><ZnakCasti cast="dni" velkost={30} />{nazov}</h2>
   <ul>
     {#each zdroj.dni as v (v.den.id)}
       <li>

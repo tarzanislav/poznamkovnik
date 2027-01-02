@@ -8,6 +8,17 @@
     --text-3: var(--text);
     --obrys: var(--text);
     --linka: color-mix(in oklch, var(--text) 45%, var(--papier));
+    /* Namiesto mäkkej hĺbky jasné čiary. */
+    --hrana: 0 0 #0000;
+    --tien-1: 0 0 0 1px var(--linka);
+    --tien-2: 0 0 0 1.5px currentColor;
+    --tien-3: 0 0 0 2px var(--text);
+    --vtlacene: 0 0 #0000;
+    --povrch: none;
+    --lesk: none;
+    --lesk-pera: none;
+    --ziara: transparent;
+    --stol-dole: var(--stol);
   }
   :root .tl:not(.tiche),
   :root [aria-pressed],
@@ -20,6 +31,18 @@
   :root .tl:disabled,
   :root .tl-ikona:disabled {
     opacity: 0.7;
+  }
+}
+
+/* Tlač nemá hĺbku. */
+@media print {
+  :root,
+  [data-rezim][data-farba] {
+    --hrana: 0 0 #0000;
+    --tien-1: 0 0 #0000;
+    --tien-2: 0 0 #0000;
+    --povrch: none;
+    --lesk: none;
   }
 }
 

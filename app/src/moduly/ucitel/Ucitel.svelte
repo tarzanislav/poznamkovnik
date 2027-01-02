@@ -25,6 +25,7 @@
   import Udalosti from './Udalosti.svelte'
   import { KLUC_SKRYTE } from './ukony'
   import { sledujOblast } from './zdroje.svelte'
+  import ZnakCasti from '../../prvky/ZnakCasti.svelte'
 
   let { casti }: { casti: readonly string[] } = $props()
 
@@ -58,7 +59,7 @@
 {:else}
   <div class="posun">
     <header>
-      <h1>{txt().moduly.ucitel}</h1>
+      <ZnakCasti cast="ucitel" hlava /><h1>{txt().moduly.ucitel}</h1>
       <span class="len-telefon"><StavOdosielania /></span>
     </header>
     <div class="sirka">

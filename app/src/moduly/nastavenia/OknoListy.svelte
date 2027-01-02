@@ -8,6 +8,7 @@
   import Okno from '../../prvky/Okno.svelte'
   import Prepinac from '../../prvky/Prepinac.svelte'
   import { MODULY } from '../register'
+  import ZnakCasti from '../../prvky/ZnakCasti.svelte'
 
   let { zavri }: { zavri: () => void } = $props()
 
@@ -31,7 +32,7 @@
       <li>
         {#if i === NA_LISTE}<h3>{t.podViac}</h3>{/if}
         <div class="cast">
-          <Ikona meno={m.ikona} />
+          <ZnakCasti cast={m.id} velkost={32} />
           <span class="nazov">{nazov}</span>
           <button class="tl-ikona" disabled={i === 0} aria-label={txt().nakupy.vyssie(nazov)} onclick={() => vymen(i, -1)}><Ikona meno="nahor" /></button>
           <button class="tl-ikona" disabled={i === lista.moduly.length - 1} aria-label={txt().nakupy.nizsie(nazov)} onclick={() => vymen(i, 1)}><Ikona meno="nadol" /></button>

@@ -1,0 +1,545 @@
+{
+ "obdobia": {
+  "kvarter": {
+   "nazov": "Quartär",
+   "kedy": "vor 2,6 Millionen Jahren bis heute",
+   "text": "Eiszeiten und wärmere Zeiten wechselten sich ab, Mammuts zogen durch die Steppe. Unsere Art breitete sich fast über die ganze Welt aus."
+  },
+  "neogen": {
+   "nazov": "Neogen",
+   "kedy": "vor 23 bis 2,6 Millionen Jahren",
+   "text": "Es wurde kühler, und viele Wälder wichen weitem Grasland. In Afrika begannen die Vorfahren der Menschen auf zwei Beinen zu gehen."
+  },
+  "paleogen": {
+   "nazov": "Paläogen",
+   "kedy": "vor 66 bis 23 Millionen Jahren",
+   "text": "Nach den Dinosauriern kam die Zeit der Säugetiere. Die ersten Wale, Fledermäuse und Vorfahren der Pferde tauchten auf."
+  },
+  "krieda": {
+   "nazov": "Kreide",
+   "kedy": "vor 143 bis 66 Millionen Jahren",
+   "text": "Blütenpflanzen breiteten sich aus und mit ihnen die Bienen. Am Ende schlug ein 10 bis 15 Kilometer großer Asteroid ein, und alle Dinosaurier außer den Vögeln starben aus."
+  },
+  "jura": {
+   "nazov": "Jura",
+   "kedy": "vor 201 bis 143 Millionen Jahren",
+   "text": "Der Riesenkontinent Pangäa zerbrach in zwei Teile, und es regnete öfter. Zwischen Farnen und Nadelbäumen weideten Dinosaurier mit langen Hälsen."
+  },
+  "trias": {
+   "nazov": "Trias",
+   "kedy": "vor 252 bis 201 Millionen Jahren",
+   "text": "Alles Land war ein einziger Kontinent, Pangäa, mit heißen Wüsten. In dieser Zeit erschienen die ersten Dinosaurier."
+  },
+  "perm": {
+   "nazov": "Perm",
+   "kedy": "vor 299 bis 252 Millionen Jahren",
+   "text": "Das Innere von Pangäa war eine riesige Wüste, in der sich Reptilien ausbreiteten. Am Ende kam das größte Massenaussterben der Geschichte."
+  },
+  "karbon": {
+   "nazov": "Karbon",
+   "kedy": "vor 359 bis 299 Millionen Jahren",
+   "text": "In warmen Sümpfen wuchsen riesige Wälder. Aus ihren Bäumen wurde Steinkohle."
+  },
+  "devon": {
+   "nazov": "Devon",
+   "kedy": "vor 420 bis 359 Millionen Jahren",
+   "text": "Die Meere waren voller Fische, und an Land wuchsen die ersten Wälder. Gegen Ende kamen die ersten vierbeinigen Tiere aus dem Wasser."
+  },
+  "silur": {
+   "nazov": "Silur",
+   "kedy": "vor 443 bis 420 Millionen Jahren",
+   "text": "Gletscher schmolzen, und das Meer stieg an. Die ersten großen Korallenriffe entstanden, und an Land wuchsen kleine Pflanzen."
+  },
+  "ordovik": {
+   "nazov": "Ordovizium",
+   "kedy": "vor 487 bis 443 Millionen Jahren",
+   "text": "Im Meer jagten Kopffüßer mit geradem Gehäuse, an Land wuchsen die ersten moosähnlichen Pflanzen. Am Ende kamen eine Eiszeit und ein großes Aussterben."
+  },
+  "kambrium": {
+   "nazov": "Kambrium",
+   "kedy": "vor 539 bis 487 Millionen Jahren",
+   "text": "Das Leben im Meer kam in Schwung. Die meisten Hauptgruppen der wirbellosen Tiere erschienen, und der Meeresboden war voller Trilobiten."
+  },
+  "proterozoikum": {
+   "nazov": "Proterozoikum",
+   "kedy": "vor 2,5 Milliarden bis 539 Millionen Jahren",
+   "text": "Winzige Cyanobakterien machten so viel Sauerstoff, dass er auch in die Luft gelangte. Gegen Ende lebten im Meer die ersten großen Tiere."
+  },
+  "archaikum": {
+   "nazov": "Archaikum",
+   "kedy": "vor 4 bis 2,5 Milliarden Jahren",
+   "text": "Die Erde kühlte ab, und die ersten Kontinente entstanden. Es lebten nur Bakterien, und die Luft wäre für uns giftig gewesen."
+  },
+  "hadaikum": {
+   "nazov": "Hadaikum",
+   "kedy": "vor 4,6 bis 4 Milliarden Jahren",
+   "text": "Brocken aus dem All trafen die junge Erde, und sie war geschmolzen. Nach einem gewaltigen Zusammenstoß entstand der Mond."
+  }
+ },
+ "nalezy": {
+  "nadoba": {
+   "nazov": "Tongefäß",
+   "vek": "etwa 20.000 Jahre",
+   "kde": "eine Höhle in Südchina",
+   "fakt": "So alt sind die ältesten bekannten Gefäße der Welt. Jäger und Sammler stellten sie her und kochten darin."
+  },
+  "venusa": {
+   "nazov": "Venus von Moravany",
+   "vek": "etwa 22.800 Jahre",
+   "velkost": "7,6 cm hoch",
+   "kde": "Moravany nad Váhom, Slowakei",
+   "fakt": "Jemand hat sie aus einem Mammutstoßzahn geschnitzt. Eine Kopie siehst du im Slowakischen Nationalmuseum auf der Burg Bratislava."
+  },
+  "mamut": {
+   "nazov": "Wollhaarmammut",
+   "vek": "Eiszeit",
+   "velkost": "3 bis 3,5 Meter Schulterhöhe",
+   "kde": "Europa, Asien und Nordamerika",
+   "fakt": "Kleine Ohren und dichtes Fell schützten es vor der Kälte. Die letzten Mammuts lebten noch vor 4.000 Jahren auf einer Insel in der Arktis."
+  },
+  "malba": {
+   "nazov": "Hand an der Felswand",
+   "vek": "etwa 67.800 Jahre",
+   "kde": "eine Höhle auf der Insel Muna, Indonesien",
+   "fakt": "Jemand legte die Hand an die Wand und sprühte mit dem Mund Farbe darum. Es ist die älteste bekannte Felskunst."
+  },
+  "ganovce": {
+   "nazov": "Neandertaler von Gánovce",
+   "vek": "etwa 105.000 Jahre",
+   "kde": "Gánovce bei Poprad, Slowakei",
+   "fakt": "Eine Mineralquelle füllte den Schädel mit Stein, so blieb ein genauer Abguss des Hirnraums. Er wurde 1926 gefunden, das Original ist im Nationalmuseum in Prag."
+  },
+  "sablozuby-tiger": {
+   "nazov": "Säbelzahnkatze",
+   "vek": "Eiszeit",
+   "velkost": "Eckzähne bis 18 cm",
+   "kde": "Nord- und Südamerika",
+   "fakt": "Smilodon hatte einen kurzen Schwanz und lauerte seiner Beute lieber auf, als sie zu jagen."
+  },
+  "klin": {
+   "nazov": "Faustkeil",
+   "vek": "etwa 1,6 Millionen Jahre",
+   "kde": "Afrika, Asien und Europa",
+   "fakt": "Mit dem tropfenförmigen Stein schnitt man Fleisch und bearbeitete Holz. Menschen stellten ihn über eine Million Jahre lang her."
+  },
+  "laetoli": {
+   "nazov": "Fußspuren von Laetoli",
+   "vek": "3,6 Millionen Jahre",
+   "velkost": "eine 27 Meter lange Spur",
+   "kde": "Laetoli, Tansania",
+   "fakt": "Drei Vorfahren des Menschen gingen über nasse Vulkanasche. Sie liefen auf zwei Beinen wie wir."
+  },
+  "zub-zraloka": {
+   "nazov": "Zahn eines Megalodons",
+   "vek": "3,6 bis 23 Millionen Jahre",
+   "velkost": "bis 18 cm",
+   "kde": "der Boden uralter Meere",
+   "fakt": "Der Zahn eines Weißen Hais misst etwa 5 cm. Das Skelett des Megalodons war aus Knorpel, darum blieben vor allem Zähne übrig."
+  },
+  "jantar": {
+   "nazov": "Bernstein mit Mücke",
+   "vek": "etwa 50 Millionen Jahre",
+   "kde": "die Küste der Ostsee",
+   "fakt": "Bernstein ist hart gewordenes Baumharz. Insekten, die daran kleben blieben, stecken bis heute darin."
+  },
+  "tyranosaurus": {
+   "nazov": "Tyrannosaurus",
+   "vek": "66 bis 68 Millionen Jahre",
+   "velkost": "12 Meter lang",
+   "kde": "USA und Kanada",
+   "fakt": "Er hatte 60 Zähne, die längsten bis 20 cm. Die Arme waren nur etwa einen Meter lang und hatten je zwei Finger."
+  },
+  "triceratops": {
+   "nazov": "Triceratops",
+   "vek": "66 bis 68 Millionen Jahre",
+   "velkost": "9 Meter lang",
+   "kde": "USA",
+   "fakt": "Ein Pflanzenfresser mit drei Hörnern, einem Nackenschild aus Knochen und einem Schnabel wie ein Papagei."
+  },
+  "pteranodon": {
+   "nazov": "Pteranodon",
+   "vek": "etwa 85 Millionen Jahre",
+   "velkost": "6 Meter Flügelspannweite",
+   "kde": "Kansas, USA",
+   "fakt": "Kein Dinosaurier, sondern ein Flugsaurier. Er hatte keine Zähne und fing Fische."
+  },
+  "stegosaurus": {
+   "nazov": "Stegosaurus",
+   "vek": "145 bis 152 Millionen Jahre",
+   "velkost": "9 Meter lang",
+   "kde": "USA",
+   "fakt": "Die Platten auf dem Rücken standen versetzt in zwei Reihen. Er hatte vier Stacheln am Schwanz und ein Gehirn, so groß wie eine Pflaume."
+  },
+  "brachiosaurus": {
+   "nazov": "Oberarmknochen eines Brachiosaurus",
+   "vek": "145 bis 152 Millionen Jahre",
+   "velkost": "Knochen 2 Meter, Tier 22 Meter",
+   "kde": "Colorado, USA",
+   "fakt": "Dieser eine Knochen ist länger als ein Erwachsener groß ist. Die Vorderbeine waren länger als die Hinterbeine."
+  },
+  "amonit": {
+   "nazov": "Ammonit",
+   "vek": "Jura",
+   "velkost": "von Millimetern bis 1,8 Meter",
+   "kde": "der Meeresboden",
+   "fakt": "Ein Verwandter von Krake und Kalmar in einem Gehäuse mit Kammern. Fast alle Ammoniten starben zusammen mit den Dinosauriern aus."
+  },
+  "stopa": {
+   "nazov": "Fußabdruck eines Dinosauriers",
+   "vek": "späte Trias",
+   "kde": "hart gewordener Schlamm am Ufer",
+   "fakt": "Der Schlamm trocknete in der Sonne, dann deckte ihn eine neue Schicht zu. Drei schmale Zehen hatten die Raubdinosaurier."
+  },
+  "plateosaurus": {
+   "nazov": "Plateosaurus",
+   "vek": "etwa 210 Millionen Jahre",
+   "velkost": "7 Meter lang",
+   "kde": "Deutschland, Frankreich und die Schweiz",
+   "fakt": "Einer der ersten großen Dinosaurier, er fraß Pflanzen. An der Hand hatte er fünf Finger und am Daumen eine große Kralle."
+  },
+  "dimetrodon": {
+   "nazov": "Dimetrodon",
+   "vek": "etwa 290 Millionen Jahre",
+   "velkost": "2 bis 4,5 Meter",
+   "kde": "Nordamerika und Europa",
+   "fakt": "Kein Dinosaurier, er ist uns näher als ihnen. Er lebte etwa 60 Millionen Jahre vor den ersten Dinosauriern."
+  },
+  "pravazka": {
+   "nazov": "Riesenlibelle Meganeura",
+   "vek": "etwa 300 Millionen Jahre",
+   "velkost": "70 cm Flügelspannweite",
+   "kde": "Commentry, Frankreich",
+   "fakt": "Sie jagte im Flug durch die Sumpfwälder. Die größte Libelle von heute bleibt unter 20 cm."
+  },
+  "akantostega": {
+   "nazov": "Fuß von Acanthostega",
+   "vek": "etwa 360 Millionen Jahre",
+   "kde": "Grönland",
+   "fakt": "Eines der ersten Tiere mit Beinen hatte acht Zehen an jedem Fuß. Es atmete mit Kiemen und Lungen und lebte meist im Wasser."
+  },
+  "pancierova-ryba": {
+   "nazov": "Panzerfisch",
+   "vek": "etwa 360 Millionen Jahre",
+   "velkost": "etwa 4 Meter",
+   "kde": "Cleveland, USA",
+   "fakt": "Dunkleosteus hatte keine Zähne, sondern scharfe Klingen aus Knochen. Ein Panzer schützte Kopf und Brust."
+  },
+  "morsky-skorpion": {
+   "nazov": "Seeskorpion",
+   "vek": "418 bis 432 Millionen Jahre",
+   "velkost": "13 bis 23 cm",
+   "kde": "USA, Kanada und Estland",
+   "fakt": "Eurypterus hatte vier Beinpaare und ein Paar breite Paddel zum Schwimmen."
+  },
+  "ortoceras": {
+   "nazov": "Kopffüßer mit geradem Gehäuse",
+   "vek": "443 bis 470 Millionen Jahre",
+   "velkost": "Gehäuse über 3 Meter",
+   "kde": "Nordamerika und Europa",
+   "fakt": "Endoceras war mit dem heutigen Perlboot verwandt. Er lauerte wohl am Meeresboden auf Beute."
+  },
+  "trilobit": {
+   "nazov": "Trilobit",
+   "vek": "die ältesten 520 Millionen Jahre",
+   "velkost": "1,5 mm bis 72 cm",
+   "kde": "der Boden uralter Meere",
+   "fakt": "Sein Name kommt von den drei Lappen des Körpers. Wir kennen über 20.000 Arten, und ihre Augen waren aus Kalzitkristallen."
+  },
+  "dickinsonia": {
+   "nazov": "Dickinsonia",
+   "vek": "etwa 558 Millionen Jahre",
+   "velkost": "bis 1,4 Meter",
+   "kde": "die Küste des Weißen Meeres, Russland",
+   "fakt": "Sie sah aus wie ein gestepptes Kissen. Spuren von Cholesterin in den Fossilien zeigten, dass sie ein Tier war."
+  },
+  "stromatolit": {
+   "nazov": "Stromatolith",
+   "vek": "3,48 Milliarden Jahre",
+   "kde": "Westaustralien",
+   "fakt": "Matten aus winzigen Mikroben bauten ihn Schicht für Schicht. Er gehört zu den ältesten Spuren des Lebens auf der Erde."
+  }
+ },
+ "kostry": {
+  "dimetrodon": {
+   "zije": "Er lebte im Perm, vor etwa 290 Millionen Jahren.",
+   "porovnanie": "Mit dem Segel auf dem Rücken war er ungefähr so hoch wie ein Erwachsener."
+  },
+  "stegosaurus": {
+   "zije": "Er lebte im Jura, vor 152 bis 145 Millionen Jahren.",
+   "porovnanie": "Von der Nase bis zum Schwanz maß er 9 Meter, wie zwei Autos hintereinander."
+  },
+  "triceratops": {
+   "zije": "Er lebte am Ende der Kreide, vor 68 bis 66 Millionen Jahren.",
+   "porovnanie": "Er war 9 Meter lang und wog etwa 10 Tonnen."
+  },
+  "tyranosaurus": {
+   "zije": "Er lebte am Ende der Kreide, vor 68 bis 66 Millionen Jahren.",
+   "porovnanie": "Er war 12 Meter lang, und seine Hüfte lag so hoch wie zwei Menschen übereinander."
+  },
+  "mamut": {
+   "zije": "Es lebte in der Eiszeit, die letzten noch vor 4.000 Jahren.",
+   "porovnanie": "Es hatte 3 bis 3,5 Meter Schulterhöhe. Im Rüssel sind keine Knochen, darum fehlt er am Skelett."
+  }
+ },
+ "ludia": {
+  "afarensis": {
+   "nazov": "Australopithecus",
+   "latinsky": "Australopithecus afarensis",
+   "kedy": "vor 3,7 bis 3 Millionen Jahren",
+   "text": "Er ging aufrecht, konnte aber noch auf Bäume klettern. Am bekanntesten ist Lucy aus Äthiopien, sie war etwa 105 cm groß."
+  },
+  "habilis": {
+   "nazov": "Geschickter Mensch",
+   "latinsky": "Homo habilis",
+   "kedy": "vor 2,4 bis 1,4 Millionen Jahren",
+   "text": "Den Namen hat er von den Steinwerkzeugen, die bei seinen Knochen lagen. Er war etwa 1,2 Meter groß."
+  },
+  "erectus": {
+   "nazov": "Aufrechter Mensch",
+   "latinsky": "Homo erectus",
+   "kedy": "vor 2 Millionen bis 110.000 Jahren",
+   "text": "Er hatte als Erster einen Körper wie wir. Von Afrika kam er bis nach Ostasien."
+  },
+  "neandertalec": {
+   "nazov": "Neandertaler",
+   "latinsky": "Homo neanderthalensis",
+   "kedy": "vor 400.000 bis 40.000 Jahren",
+   "text": "Er war stämmig, und sein Gehirn war mindestens so groß wie unseres. Er pflegte Kranke und begrub manche Tote."
+  },
+  "sapiens": {
+   "nazov": "Moderner Mensch",
+   "latinsky": "Homo sapiens",
+   "kedy": "vor 300.000 Jahren bis heute",
+   "text": "Er erschien in Afrika und besiedelte nach und nach fast die ganze Welt. Das sind wir, alle Menschen auf der Erde."
+  }
+ },
+ "milniky": {
+  "stopy": {
+   "nazov": "Erste Fußspuren",
+   "text": "Drei Vorfahren gingen über nasse Vulkanasche. Sie liefen auf zwei Beinen."
+  },
+  "klin": {
+   "nazov": "Faustkeil",
+   "text": "Ein Steinwerkzeug in Tropfenform. Noch eine Million Jahre später wurde es hergestellt."
+  },
+  "ohen": {
+   "nazov": "Feuer",
+   "text": "Die ältesten bekannten Feuerstellen sind etwa 790.000 Jahre alt. Dort traf man sich und bereitete Essen zu."
+  },
+  "malba": {
+   "nazov": "Bilder am Fels",
+   "text": "Eine Hand, umrandet mit Farbe, die jemand mit dem Mund versprüht hat."
+  },
+  "nadoba": {
+   "nazov": "Erste Gefäße",
+   "text": "Tontöpfe machten schon Jäger und Sammler, bevor jemand Getreide anbaute."
+  }
+ },
+ "slovensko": [
+  {
+   "id": "ganovce",
+   "nazov": "Gánovce bei Poprad",
+   "text": "Abguss des Hirnraums eines Neandertalers, etwa 105.000 Jahre alt. Das Original ist in Prag, eine genaue Kopie auf der Burg Bratislava, und auch das Museum in Poprad hat eine Ausstellung."
+  },
+  {
+   "id": "moravany",
+   "nazov": "Moravany nad Váhom",
+   "text": "Eine Frau, aus einem Mammutstoßzahn geschnitzt, 7,6 cm hoch. Ein Bauer fand sie beim Pflügen."
+  },
+  {
+   "id": "sandberg",
+   "nazov": "Sandberg, Devínska Nová Ves",
+   "text": "Der heutige Hügel war einst Meeresboden. Hier fand man Knochen und Zähne von Haien, Robben und Walen."
+  }
+ ],
+ "kviz": [
+  {
+   "id": "zem",
+   "otazka": "Wie alt ist die Erde?",
+   "moznosti": [
+    "Etwa 4,6 Milliarden Jahre",
+    "Etwa 4,6 Millionen Jahre",
+    "Etwa 66 Millionen Jahre"
+   ],
+   "preco": "Eine Milliarde sind tausend Millionen. Die Dinosaurier starben erst vor 66 Millionen Jahren aus."
+  },
+  {
+   "id": "den",
+   "otazka": "Wenn die Erdgeschichte ein Tag wäre, wann käme unsere Art?",
+   "moznosti": [
+    "Wenige Sekunden vor Mitternacht",
+    "Um sechs Uhr früh",
+    "Genau zu Mittag"
+   ],
+   "preco": "Den modernen Menschen gibt es seit etwa 300.000 Jahren. Von einem ganzen Tag sind das sechs Sekunden."
+  },
+  {
+   "id": "stromatolit",
+   "otazka": "Wer hat Stromatolithen gebaut?",
+   "moznosti": [
+    "Winzige Mikroben",
+    "Dinosaurier",
+    "Die ersten Menschen"
+   ],
+   "preco": "Ihre Matten wuchsen schon vor 3,48 Milliarden Jahren Schicht für Schicht."
+  },
+  {
+   "id": "trilobit",
+   "otazka": "Woher haben Trilobiten ihren Namen?",
+   "moznosti": [
+    "Von den drei Lappen des Körpers",
+    "Von ihren drei Augen",
+    "Von ihren drei Beinen"
+   ],
+   "preco": "Der Körper ist der Länge nach in drei Teile geteilt.",
+   "obrazok": "tvor-trilobit"
+  },
+  {
+   "id": "prsty",
+   "otazka": "Wie viele Zehen hatte Acanthostega an einem Fuß?",
+   "moznosti": [
+    "Acht",
+    "Fünf",
+    "Drei"
+   ],
+   "preco": "Die ersten vierbeinigen Tiere hatten mehr Zehen als wir."
+  },
+  {
+   "id": "uhlie",
+   "otazka": "Woraus ist Steinkohle entstanden?",
+   "moznosti": [
+    "Aus Wäldern in Sümpfen",
+    "Aus Dinosaurierknochen",
+    "Aus Lava"
+   ],
+   "preco": "Der größte Teil stammt aus Wäldern, die im Karbon wuchsen."
+  },
+  {
+   "id": "vazka",
+   "otazka": "Wie groß war die Flügelspannweite der Riesenlibelle?",
+   "moznosti": [
+    "Etwa 70 cm",
+    "Etwa 7 cm",
+    "Etwa 7 Meter"
+   ],
+   "preco": "Das ist mehr als dreimal so viel wie bei der größten Libelle von heute."
+  },
+  {
+   "id": "dimetrodon",
+   "otazka": "War Dimetrodon ein Dinosaurier?",
+   "moznosti": [
+    "Nein, er ist den Säugetieren näher",
+    "Ja, der größte von allen",
+    "Ja, aber er konnte fliegen"
+   ],
+   "preco": "Er lebte etwa 60 Millionen Jahre vor den ersten Dinosauriern.",
+   "obrazok": "tvor-dimetrodon"
+  },
+  {
+   "id": "pangea",
+   "otazka": "Wie hieß der Kontinent, in dem alles Land vereint war?",
+   "moznosti": [
+    "Pangäa",
+    "Australien",
+    "Grönland"
+   ],
+   "preco": "Gegen Ende der Trias begann er zu zerbrechen."
+  },
+  {
+   "id": "rohy",
+   "otazka": "Wie viele Hörner hatte Triceratops?",
+   "moznosti": [
+    "Drei",
+    "Eins",
+    "Fünf"
+   ],
+   "preco": "Zwei lange über den Augen und ein kurzes auf der Nase.",
+   "obrazok": "tvor-triceratops"
+  },
+  {
+   "id": "ostne",
+   "otazka": "Wo hatte Stegosaurus seine Stacheln?",
+   "moznosti": [
+    "Am Schwanz",
+    "Auf der Nase",
+    "An den Knien"
+   ],
+   "preco": "Vier Stacheln am Schwanzende und zwei Reihen Platten auf dem Rücken.",
+   "obrazok": "tvor-stegosaurus"
+  },
+  {
+   "id": "rex",
+   "otazka": "Wie viele Finger hatte Tyrannosaurus an einer Hand?",
+   "moznosti": [
+    "Zwei",
+    "Fünf",
+    "Acht"
+   ],
+   "preco": "Und der ganze Arm war nur etwa einen Meter lang.",
+   "obrazok": "tvor-tyranosaurus"
+  },
+  {
+   "id": "pteranodon",
+   "otazka": "Was war Pteranodon?",
+   "moznosti": [
+    "Ein Flugsaurier",
+    "Ein Vogel",
+    "Ein Dinosaurier"
+   ],
+   "preco": "Mit den Dinosauriern hatte er nur ferne Vorfahren gemeinsam.",
+   "obrazok": "tvor-pteranodon"
+  },
+  {
+   "id": "koniec",
+   "otazka": "Was geschah vor 66 Millionen Jahren?",
+   "moznosti": [
+    "Ein großer Asteroid schlug ein",
+    "Eine Eiszeit begann",
+    "Die Menschen erschienen"
+   ],
+   "preco": "Der Einschlag verdunkelte die Sonne, Pflanzen wuchsen nicht mehr, und drei Viertel der Tierarten starben aus."
+  },
+  {
+   "id": "jantar",
+   "otazka": "Was ist Bernstein?",
+   "moznosti": [
+    "Hart gewordenes Baumharz",
+    "Stein aus einem Vulkan",
+    "Ein Haizahn"
+   ],
+   "preco": "Darum findet man darin auch Insekten, die kleben blieben.",
+   "obrazok": "nalez-jantar"
+  },
+  {
+   "id": "megalodon",
+   "otazka": "Warum findet man vom Megalodon vor allem Zähne?",
+   "moznosti": [
+    "Sein Skelett war aus Knorpel",
+    "Seine Zähne waren aus Gold",
+    "Fische fraßen seine Knochen"
+   ],
+   "preco": "Knorpel zerfällt, der Zahn ist am härtesten und bleibt."
+  },
+  {
+   "id": "mamut",
+   "otazka": "Wann lebten die letzten Mammuts?",
+   "moznosti": [
+    "Vor etwa 4.000 Jahren",
+    "Vor 66 Millionen Jahren",
+    "Vor 100 Jahren"
+   ],
+   "preco": "Sie hielten sich auf einer Insel in der Arktis.",
+   "obrazok": "tvor-mamut"
+  },
+  {
+   "id": "gano",
+   "otazka": "Was wurde in Gánovce bei Poprad gefunden?",
+   "moznosti": [
+    "Abguss des Hirnraums eines Neandertalers",
+    "Skelett eines Tyrannosaurus",
+    "Zahn eines Megalodons"
+   ],
+   "preco": "Stein aus einer Mineralquelle füllte den Schädel."
+  }
+ ]
+}

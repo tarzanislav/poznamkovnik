@@ -1,0 +1,801 @@
+{
+ "skupiny": [
+  {
+   "id": "obliekanie",
+   "nazov": "Obliekanie"
+  },
+  {
+   "id": "oblecenie",
+   "nazov": "Oblečenie"
+  },
+  {
+   "id": "domacnost",
+   "nazov": "Domácnosť"
+  },
+  {
+   "id": "cesty",
+   "nazov": "Na cesty"
+  },
+  {
+   "id": "praca",
+   "nazov": "Do práce"
+  }
+ ],
+ "rady": [
+  {
+   "id": "kravata",
+   "nazov": "Kravata: štvorka",
+   "veta": "Jednoduchý uzol, hodí sa ku všetkému",
+   "kroky": [
+    {
+     "text": "Zdvihni golier a prehoď si kravatu okolo krku. Široký koniec maj vpravo a nechaj ho dlhší.",
+     "pozn": "Asi o 30 centimetrov nižšie než úzky."
+    },
+    {
+     "text": "Široký koniec prelož krížom ponad úzky, doľava."
+    },
+    {
+     "text": "Podstrč ho popod úzky koniec späť doprava."
+    },
+    {
+     "text": "Ešte raz ho prelož vpredu, ponad všetko doľava.",
+     "pozn": "Vznikne predný pás. Cez ten koniec nakoniec prevlečieš."
+    },
+    {
+     "text": "Prevleč ho zospodu hore cez slučku pri krku."
+    },
+    {
+     "text": "Spusti ho dolu cez predný pás."
+    },
+    {
+     "text": "Potiahni široký koniec dolu a uzol jemne posuň hore ku golieru. Golier sklop.",
+     "pozn": "Špička má siahať približne po opasok."
+    }
+   ]
+  },
+  {
+   "id": "windsor",
+   "nazov": "Kravata: polovičný Windsor",
+   "veta": "Širší a súmerný uzol na slávnosť",
+   "kroky": [
+    {
+     "text": "Zdvihni golier. Široký koniec maj vpravo a nechaj ho dlhší."
+    },
+    {
+     "text": "Široký koniec prelož krížom ponad úzky, doľava."
+    },
+    {
+     "text": "Podstrč ho popod úzky koniec doprava."
+    },
+    {
+     "text": "Zdvihni ho hore pred slučku pri krku."
+    },
+    {
+     "text": "Prestrč ho slučkou zhora dolu a vytiahni vľavo.",
+     "pozn": "Jedna strana uzla je už obtočená, preto bude uzol širší."
+    },
+    {
+     "text": "Prelož ho vpredu krížom doprava, ponad všetko."
+    },
+    {
+     "text": "Prevleč ho zospodu hore cez slučku pri krku."
+    },
+    {
+     "text": "Spusti ho dolu cez predný pás."
+    },
+    {
+     "text": "Utiahni uzol, posuň ho ku golieru a golier sklop."
+    }
+   ]
+  },
+  {
+   "id": "motylik",
+   "nazov": "Motýlik",
+   "veta": "Viaže sa skoro ako šnúrka na topánke",
+   "kroky": [
+    {
+     "text": "Prehoď si motýlik okolo krku. Červený koniec vpravo nechaj o kúsok dlhší."
+    },
+    {
+     "text": "Dlhší koniec prelož krížom ponad kratší."
+    },
+    {
+     "text": "Prevleč ho zospodu hore popri krku."
+    },
+    {
+     "text": "Kratší koniec polož naprieč a zlož ho do mašličky."
+    },
+    {
+     "text": "Dlhší koniec spusti dopredu cez jej stred."
+    },
+    {
+     "text": "Aj dlhší koniec zlož a zastrč ho slučkou za prednú mašličku.",
+     "pozn": "Prestrč ho len do polovice, aby vzniklo druhé krídlo."
+    },
+    {
+     "text": "Ťahaj za obe krídla a mašličku vyrovnaj."
+    }
+   ]
+  },
+  {
+   "id": "satka-pariz",
+   "nazov": "Šatka: parížsky uzol",
+   "veta": "Hotová za desať sekúnd a drží",
+   "kroky": [
+    {
+     "text": "Šatku zlož po dĺžke na polovicu. Na jednom konci je slučka, na druhom dva cípy."
+    },
+    {
+     "text": "Prehoď si ju okolo krku. Slučka je na jednej strane, cípy na druhej."
+    },
+    {
+     "text": "Oba cípy prevleč cez slučku."
+    },
+    {
+     "text": "Jemne utiahni a uprav."
+    }
+   ]
+  },
+  {
+   "id": "satka-dookola",
+   "nazov": "Šatka: raz dookola",
+   "veta": "Najteplejšia, keď fúka",
+   "kroky": [
+    {
+     "text": "Prehoď si šatku okolo krku. Jeden koniec nechaj oveľa dlhší."
+    },
+    {
+     "text": "Dlhší koniec obtoč raz okolo krku."
+    },
+    {
+     "text": "Oba konce nechaj visieť vpredu a slučku povoľ."
+    }
+   ]
+  },
+  {
+   "id": "satka-uzol",
+   "nazov": "Šatka: vpredu cez uzol",
+   "veta": "Pekne vyplní výstrih kabáta",
+   "kroky": [
+    {
+     "text": "Prehoď si šatku okolo krku, jeden koniec nechaj dlhší."
+    },
+    {
+     "text": "Dlhší koniec prelož krížom ponad kratší."
+    },
+    {
+     "text": "Podvleč ho zospodu hore popri krku."
+    },
+    {
+     "text": "Prehoď ho dopredu a rozprestri, aby zakryl kratší."
+    }
+   ]
+  },
+  {
+   "id": "vreckovka",
+   "nazov": "Vreckovka do saka",
+   "veta": "Rovný okraj alebo jeden cíp",
+   "kroky": [
+    {
+     "text": "Vreckovku polož rubom hore a prehni ju na polovicu, sprava doľava.",
+     "pozn": "Vyžehlená sa skladá najlepšie."
+    },
+    {
+     "text": "Ešte raz na polovicu, zhora nadol. Vznikne štvorec."
+    },
+    {
+     "text": "Rovný okraj: oba boky zahni dozadu, aby bola široká ako vrecko.",
+     "pozn": "Keď je pridlhá, zahni dozadu aj spodok."
+    },
+    {
+     "text": "Zasuň ju do vrecka. Nech vykúka rovný prúžok, asi centimeter."
+    },
+    {
+     "text": "Jeden cíp: zlož ju na štvorec ako predtým a otoč rohom hore.",
+     "pozn": "Navrch patrí roh, na ktorom nie sú voľné okraje."
+    },
+    {
+     "text": "Ľavý aj pravý roh zahni dozadu."
+    },
+    {
+     "text": "Zasuň ju do vrecka tak, aby vykúkal jeden cíp.",
+     "pozn": "S kravatou nemusí byť rovnaká. Stačí, keď farby ladia."
+    }
+   ]
+  },
+  {
+   "id": "gombik",
+   "nazov": "Prišiť gombík",
+   "veta": "Päť minút a košeľa je zachránená",
+   "kroky": [
+    {
+     "text": "Navleč niť, zlož ju na dvojitú a na konci urob uzlík.",
+     "pozn": "Vezmi asi toľko nite, koľko máš po lakeť a späť."
+    },
+    {
+     "text": "Pichni zospodu hore tam, kde má gombík byť."
+    },
+    {
+     "text": "Prilož gombík a navrch polož zápalku alebo špáradlo.",
+     "pozn": "Vďaka nej ostane pod gombíkom miesto na látku."
+    },
+    {
+     "text": "Prešívaj hore a dolu cez dierky, asi päťkrát na každú stranu."
+    },
+    {
+     "text": "Zápalku vytiahni, gombík nadvihni a niť pod ním pevne obtoč dookola."
+    },
+    {
+     "text": "Pichni dolu a na rube urob uzlík. Niť odstrihni."
+    }
+   ]
+  },
+  {
+   "id": "tricko",
+   "nazov": "Zložiť tričko",
+   "veta": "Rovnaké kôpky v celej skrini",
+   "kroky": [
+    {
+     "text": "Polož tričko chrbtom hore a vyhlaď ho."
+    },
+    {
+     "text": "Jeden bok prehni do stredu. Rukáv, ktorý trčí, zahni späť."
+    },
+    {
+     "text": "To isté urob s druhým bokom."
+    },
+    {
+     "text": "Spodok prehni hore ku golieru."
+    },
+    {
+     "text": "A ešte raz na polovicu."
+    },
+    {
+     "text": "Otoč ho. Hotovo, vpredu je pekne rovný."
+    }
+   ]
+  },
+  {
+   "id": "kosela",
+   "nazov": "Vyžehliť košeľu",
+   "veta": "V tomto poradí sa nič nepokrčí znova",
+   "kroky": [
+    {
+     "text": "Golier: od krajov do stredu, najprv z rubu, potom z líca.",
+     "pozn": "Teplotu nastav podľa štítku. Mierne vlhká košeľa sa žehlí ľahšie."
+    },
+    {
+     "text": "Plecia: natiahni ich cez špičku dosky."
+    },
+    {
+     "text": "Manžety: rozopni ich a vyžehli z oboch strán."
+    },
+    {
+     "text": "Rukávy: vyrovnaj ich podľa švu a žehli od pleca k manžete."
+    },
+    {
+     "text": "Predné diely: okolo gombíkov len špičkou žehličky."
+    },
+    {
+     "text": "Chrbát nakoniec, dlhými ťahmi zhora nadol."
+    },
+    {
+     "text": "Zaves ju na vešiak a nechaj vychladnúť. Žehličku vypni."
+    }
+   ]
+  },
+  {
+   "id": "znacky",
+   "nazov": "Značky na štítku",
+   "veta": "Čo znesie tvoje oblečenie",
+   "kroky": [
+    {
+     "text": "Vanička je pranie. Číslo je najvyššia teplota vody."
+    },
+    {
+     "text": "Ruka vo vaničke: perie sa len v rukách."
+    },
+    {
+     "text": "Trojuholník je bielenie.",
+     "pozn": "Prečiarknutý znamená: nebieliť."
+    },
+    {
+     "text": "Kruh vo štvorci je bubnová sušička.",
+     "pozn": "Viac bodiek znamená vyššiu teplotu."
+    },
+    {
+     "text": "Žehlička je žehlenie. Aj tu platí: viac bodiek, viac tepla."
+    },
+    {
+     "text": "Kruh s písmenom je pre čistiareň."
+    },
+    {
+     "text": "Čiarka pod značkou žiada šetrnejší program, dve čiarky veľmi šetrný."
+    },
+    {
+     "text": "Krížik cez značku znamená: toto nerob."
+    }
+   ]
+  },
+  {
+   "id": "flaky",
+   "nazov": "Čím na ktorý fľak",
+   "veta": "Kým je čerstvý, pustí najľahšie",
+   "kroky": [
+    {
+     "text": "Každý prostriedok najprv vyskúšaj na mieste, ktoré nevidno.",
+     "pozn": "Fľak nerozotieraj, postupuj od kraja do stredu."
+    },
+    {
+     "text": "Krv: studená voda a mydlo. Nikdy nie horúca voda."
+    },
+    {
+     "text": "Mastnota: kvapka prostriedku na riad, nechaj pôsobiť a vypláchni."
+    },
+    {
+     "text": "Káva a čaj: prepláchni studenou vodou, potom prostriedok na riad."
+    },
+    {
+     "text": "Červené víno a šťava: hneď odsaj utierkou a prepláchni studenou vodou."
+    },
+    {
+     "text": "Tráva: prostriedok na pranie alebo riad a mäkká kefka."
+    },
+    {
+     "text": "Žuvačka: prilož ľad alebo daj vec do mrazničky. Stvrdnutú ju odlúp."
+    },
+    {
+     "text": "Čistiace prostriedky nikdy nemiešaj. Najmä nie chlórové s octom ani s iným kyslým.",
+     "pozn": "Vznikol by jedovatý plyn."
+    }
+   ]
+  },
+  {
+   "id": "dierka",
+   "nazov": "Zašiť dierku na ponožke",
+   "veta": "Štopkanie: z nite utkáš malú záplatu",
+   "kroky": [
+    {
+     "text": "Do ponožky vlož drevený hríbik, rovno pod dierku.",
+     "pozn": "Poslúži aj tenisová loptička. Niť vyber podobne hrubú ako ponožka."
+    },
+    {
+     "text": "Okolo dierky urob drobné stehy, kúsok od okraja.",
+     "pozn": "Niť neuťahuj, ponožka by sa stiahla."
+    },
+    {
+     "text": "Cez dierku naťahuj nitky vedľa seba, hore a dolu."
+    },
+    {
+     "text": "Potom choď ihlou naprieč: jednu nitku ponad, druhú popod."
+    },
+    {
+     "text": "Späť to urob naopak. Kde išla niť ponad, ide teraz popod."
+    },
+    {
+     "text": "Pokračuj, kým nie je dierka plná. Koniec prevleč látkou a odstrihni.",
+     "pozn": "Uzlík nerob, v topánke by tlačil."
+    }
+   ]
+  },
+  {
+   "id": "topanky",
+   "nazov": "Vyčistiť kožené topánky",
+   "veta": "Krém kožu chráni a vráti jej lesk",
+   "kroky": [
+    {
+     "text": "Topánky postav na noviny a vytiahni z nich šnúrky."
+    },
+    {
+     "text": "Tvrdšou kefou zmeť prach a suché blato."
+    },
+    {
+     "text": "Zvyšok utri vlhkou handričkou a nechaj vyschnúť.",
+     "pozn": "Na radiátor ich nedávaj, koža by tam stvrdla a popraskala."
+    },
+    {
+     "text": "Handričkou vtri tenkú vrstvu krému.",
+     "pozn": "Farba má sedieť s topánkou, inak vezmi bezfarebný. Semiš sa krémom nenatiera."
+    },
+    {
+     "text": "Počkaj desať minút, nech krém vsiakne."
+    },
+    {
+     "text": "Mäkkou kefou lešti krátkymi ťahmi, kým sa koža nezačne lesknúť."
+    },
+    {
+     "text": "Navleč šnúrky. Do topánok daj pokrčené noviny, udržia im tvar."
+    }
+   ]
+  },
+  {
+   "id": "stol",
+   "nazov": "Prestrieť stôl",
+   "veta": "Ako v reštaurácii, aj doma",
+   "kroky": [
+    {
+     "text": "Tanier daj do stredu, kúsok od okraja stola."
+    },
+    {
+     "text": "Vidlička patrí vľavo."
+    },
+    {
+     "text": "Nôž vpravo, ostrím k tanieru."
+    },
+    {
+     "text": "Lyžica na polievku vpravo od noža.",
+     "pozn": "Berie sa zvonka dovnútra, podľa toho, čo príde na stôl skôr."
+    },
+    {
+     "text": "Pohár postav nad nôž."
+    },
+    {
+     "text": "Obrúsok polož vedľa vidličky alebo na tanier."
+    }
+   ]
+  },
+  {
+   "id": "obrusok",
+   "nazov": "Vrecko z obrúska",
+   "veta": "Príbor sa dá zastrčiť dovnútra",
+   "kroky": [
+    {
+     "text": "Obrúsok polož rubom hore a prehni ho na polovicu, zdola nahor."
+    },
+    {
+     "text": "Ešte raz na polovicu, zľava doprava. Vznikne štvorec."
+    },
+    {
+     "text": "Voľné rohy sú vpravo hore. Len vrchný prehni uhlopriečne do protiľahlého rohu."
+    },
+    {
+     "text": "Oba boky zahni dozadu."
+    },
+    {
+     "text": "Do vrecka zastrč príbor."
+    }
+   ]
+  },
+  {
+   "id": "darcek",
+   "nazov": "Zabaliť darček",
+   "veta": "Rovné rohy a mašľa navrch",
+   "kroky": [
+    {
+     "text": "Papier polož vzorom dolu a krabicu do stredu. Papier musí krabicu obísť celú.",
+     "pozn": "Na bokoch nechaj o kúsok viac, než je polovica výšky krabice."
+    },
+    {
+     "text": "Obe dlhé strany prehni cez krabicu, napni a prilep."
+    },
+    {
+     "text": "Na kratších stranách zatlač papier z bokov dovnútra."
+    },
+    {
+     "text": "Horný a dolný trojuholník prehni na seba a prilep."
+    },
+    {
+     "text": "Previaž ho stuhou a navrchu urob mašľu."
+    }
+   ]
+  },
+  {
+   "id": "kanvica",
+   "nazov": "Odvápniť kanvicu",
+   "veta": "Kyselina citrónová spraví všetko sama",
+   "kroky": [
+    {
+     "text": "Kanvicu odpoj zo zásuvky a nechaj vychladnúť.",
+     "pozn": "Pozri aj návod ku kanvici, niektoré majú vlastný postup."
+    },
+    {
+     "text": "Nalej vodu tak, aby bol vodný kameň pod ňou."
+    },
+    {
+     "text": "Na liter vody nasyp polievkovú lyžicu kyseliny citrónovej a nechaj rozpustiť."
+    },
+    {
+     "text": "Vodu zohrej, kanvicu vypni a nechaj 20 minút pôsobiť.",
+     "pozn": "Povedz doma, že v nej nie je voda na čaj."
+    },
+    {
+     "text": "Voda je ešte horúca, vylej ju opatrne. Kanvicu dobre vypláchni."
+    },
+    {
+     "text": "Prevar v nej raz čistú vodu a tú vylej. Hotovo."
+    }
+   ]
+  },
+  {
+   "id": "odpad",
+   "nazov": "Triediť odpad na Slovensku",
+   "veta": "Ktorá farba je na čo",
+   "kroky": [
+    {
+     "text": "Modrá: papier. Noviny, zošity a rozložené škatule."
+    },
+    {
+     "text": "Žltá: plasty. Fľaše, tégliky a fólie."
+    },
+    {
+     "text": "Zelená: sklo. Fľaše a zaváracie poháre bez viečok."
+    },
+    {
+     "text": "Červená: kovy. Konzervy, plechovky a viečka."
+    },
+    {
+     "text": "Oranžová: nápojové kartóny od mlieka a džúsu.",
+     "pozn": "V mnohých obciach idú kovy a kartóny spolu s plastmi. Rozhoduje nálepka na nádobe."
+    },
+    {
+     "text": "Hnedá: bioodpad. Ohryzky, šupky, lístie a tráva."
+    },
+    {
+     "text": "Obaly vyprázdni, fľaše stlač, škatule rozlož. Zmestí sa ich oveľa viac.",
+     "pozn": "Zálohované fľaše a plechovky nestláčaj, vráť ich do obchodu."
+    }
+   ]
+  },
+  {
+   "id": "okna",
+   "nazov": "Umyť okno bez šmúh",
+   "veta": "Stierka, málo peny a suchá guma",
+   "kroky": [
+    {
+     "text": "Najprv utri rám a parapet, aby sa prach nedostal na sklo.",
+     "pozn": "Nevykláňaj sa z okna a nestúpaj na parapet. Vysoké okná umýva dospelý."
+    },
+    {
+     "text": "Do vedra s vlažnou vodou daj pár kvapiek prostriedku na riad.",
+     "pozn": "Viac netreba. Šmuhy robí práve prebytočná pena."
+    },
+    {
+     "text": "Špongiou umy celé sklo aj rohy.",
+     "pozn": "Nie na priamom slnku, voda by uschla skôr, než ju stiahneš."
+    },
+    {
+     "text": "Stierku prilož hore ku kraju a ťahaj rovno dolu."
+    },
+    {
+     "text": "Po každom ťahu utri gumu dosucha. Ďalší pás nech kúsok prekryje predošlý."
+    },
+    {
+     "text": "Kraje a spodok dotri suchou handričkou."
+    }
+   ]
+  },
+  {
+   "id": "kufor",
+   "nazov": "Zbaliť kufor",
+   "veta": "Zmestí sa viac a nič sa nepokrčí",
+   "kroky": [
+    {
+     "text": "Ťažké veci a topánky daj dolu ku kolieskam.",
+     "pozn": "Kufor sa potom neprevracia."
+    },
+    {
+     "text": "Tričká a nohavice zroluj a naukladaj vedľa seba."
+    },
+    {
+     "text": "Ponožkami vyplň medzery a topánky."
+    },
+    {
+     "text": "Košeľu a veci, čo sa krčia, polož navrch."
+    },
+    {
+     "text": "Kozmetiku daj do uzavretého vrecka, aby nič nevytieklo."
+    },
+    {
+     "text": "Doklady, lieky a nabíjačku maj pri sebe v malom batohu."
+    }
+   ]
+  },
+  {
+   "id": "osmicka",
+   "nazov": "Uzol osmička",
+   "veta": "Zarážka, ktorá neprekĺzne okom",
+   "kroky": [
+    {
+     "text": "Koniec lana prelož ponad seba, vznikne slučka."
+    },
+    {
+     "text": "Obtoč ho odzadu okolo lana."
+    },
+    {
+     "text": "Prestrč ho zhora cez slučku. Vidíš ležatú osmičku?"
+    },
+    {
+     "text": "Utiahni za oba konce.",
+     "pozn": "Takto sa robí koniec lana, aby sa nevyvliekol. Na lezenie sa treba učiť s inštruktorom."
+    }
+   ]
+  },
+  {
+   "id": "lodny",
+   "nazov": "Lodný uzol",
+   "veta": "Rýchlo priviaže lano k tyči",
+   "kroky": [
+    {
+     "text": "Prehoď lano cez tyč a obtoč ho okolo nej."
+    },
+    {
+     "text": "Koniec veď šikmo ponad prvý závit."
+    },
+    {
+     "text": "Obtoč ho ešte raz tým istým smerom a zastrč pod krížnu časť."
+    },
+    {
+     "text": "Závity stlač k sebe a utiahni.",
+     "pozn": "Drží, kým je lano napnuté. Sám od seba môže povoliť."
+    }
+   ]
+  },
+  {
+   "id": "dracia",
+   "nazov": "Dračia slučka",
+   "veta": "Pevné oko, ktoré sa nestiahne",
+   "kroky": [
+    {
+     "text": "Na lane urob malé očko. Koniec ide ponad hlavné lano.",
+     "pozn": "Hlavné lano je to, ktoré vedie preč, tu hore."
+    },
+    {
+     "text": "Koniec vráť dookola a prestrč ho očkom zospodu hore.",
+     "pozn": "Zajac vyjde z nory…"
+    },
+    {
+     "text": "Obíď s ním zozadu hlavné lano a vráť ho tým istým očkom dolu.",
+     "pozn": "…obehne strom a skočí späť."
+    }
+   ]
+  },
+  {
+   "id": "ambulancny",
+   "nazov": "Ambulančný uzol",
+   "veta": "Plochý uzol na obväz a šatku",
+   "kroky": [
+    {
+     "text": "Červený koniec prelož ponad modrý, obtoč ho a vytiahni hore."
+    },
+    {
+     "text": "Teraz opačným smerom: červený znova ponad modrý a znova obtočiť.",
+     "pozn": "Navrchu ide vždy ten istý koniec."
+    },
+    {
+     "text": "Utiahni. Oba kusy jednej farby ležia vedľa seba, uzol je plochý.",
+     "pozn": "Nesedí to a uzol je krivý? Druhú polovicu uviaž opačne. Na bremená sa nehodí."
+    }
+   ]
+  },
+  {
+   "id": "balik",
+   "nazov": "Previazať balík",
+   "veta": "Špagát krížom drží zo všetkých strán",
+   "kroky": [
+    {
+     "text": "Špagát polož stredom cez balík, po dĺžke. Oba konce nechaj visieť.",
+     "pozn": "Odmeraj ho radšej dlhší: obíde balík po dĺžke aj po šírke a ešte ostane na uzol."
+    },
+    {
+     "text": "Balík otoč naopak. Konce zahákni o seba a každý veď na inú stranu."
+    },
+    {
+     "text": "Balík otoč späť. Oba konce vytiahni zo strán hore do stredu."
+    },
+    {
+     "text": "Jeden koniec obtoč okolo špagátu, ktorý už na balíku leží.",
+     "pozn": "Tak sa kríž neposunie."
+    },
+    {
+     "text": "Konce pevne utiahni a uviaž dva uzly na seba.",
+     "pozn": "Prvý uzol ti môže niekto pridržať prstom, kým uviažeš druhý."
+    },
+    {
+     "text": "Zvyšok uviaž na mašľu. Balík drží.",
+     "pozn": "Posielaš ho poštou? Opýtaj sa vopred, či môže byť so špagátom."
+    }
+   ]
+  },
+  {
+   "id": "adresa",
+   "nazov": "Napísať adresu",
+   "veta": "Kam patrí príjemca, odosielateľ a PSČ",
+   "vzor": [
+    "Jana Vzorová",
+    "Príkladná 12",
+    "000 00 Vzorovo",
+    "Peter Ukážka",
+    "Ukážková 5",
+    "000 00 Ukážkovo"
+   ],
+   "kroky": [
+    {
+     "text": "Vpravo dole napíš, komu to posielaš: meno a priezvisko."
+    },
+    {
+     "text": "Pod meno patrí ulica a číslo domu.",
+     "pozn": "Keď obec nemá ulice, napíš názov obce a číslo domu."
+    },
+    {
+     "text": "Do posledného riadku daj PSČ a za ním obec.",
+     "pozn": "PSČ má päť číslic a po tretej je medzera, napríklad 000 00 Vzorovo. Nájdeš ho na stránke pošty."
+    },
+    {
+     "text": "Vľavo hore napíš menším písmom svoje meno a adresu. To je odosielateľ.",
+     "pozn": "Ak zásielku nedoručia, vráti sa k tebe."
+    },
+    {
+     "text": "Do pravého horného rohu nalep známku.",
+     "pozn": "Do zahraničia pridaj pod adresu príjemcu názov krajiny veľkými písmenami."
+    },
+    {
+     "text": "Na balíku je to rovnaké. Štítok nalep na najväčšiu stenu, nie cez hranu.",
+     "pozn": "Staré štítky zo škatule odlep alebo prečiarkni. Pridaj aj telefón príjemcu."
+    }
+   ]
+  },
+  {
+   "id": "pohovor",
+   "nazov": "Pripraviť sa na pohovor",
+   "veta": "S prípravou je tréma menšia",
+   "kroky": [
+    {
+     "text": "Termín si hneď zapíš: deň, hodinu, miesto a meno, za kým ideš."
+    },
+    {
+     "text": "Pozri si, čo firma robí a koho hľadá.",
+     "pozn": "Stačí jej stránka a text ponuky."
+    },
+    {
+     "text": "Priprav si tri príklady toho, čo vieš.",
+     "pozn": "Ráta sa aj škola, krúžok, brigáda a pomoc doma. Povedz si ich nahlas."
+    },
+    {
+     "text": "Napíš si dve otázky, ktoré položíš ty.",
+     "pozn": "Napríklad: Ako vyzerá bežný deň? Kto ma bude zaúčať?"
+    },
+    {
+     "text": "Večer vopred si nachystaj čisté oblečenie, životopis a pero."
+    },
+    {
+     "text": "Cestu si pozri dopredu a príď o desať minút skôr."
+    },
+    {
+     "text": "Stíš telefón, pozdrav a predstav sa. Odpovedaj pokojne a pravdivo.",
+     "pozn": "Keď otázke nerozumieš, opýtaj sa. Na konci poďakuj."
+    }
+   ]
+  },
+  {
+   "id": "ziadost",
+   "nazov": "Napísať žiadosť",
+   "veta": "Platí aj pre motivačný list",
+   "kroky": [
+    {
+     "text": "Hore napíš svoje meno, adresu, telefón a e-mail."
+    },
+    {
+     "text": "Pod to, komu píšeš: názov firmy alebo školy a jej adresu."
+    },
+    {
+     "text": "Pridaj dátum a jednou vetou, o čo žiadaš.",
+     "pozn": "Napríklad: Žiadosť o brigádu v kníhkupectve."
+    },
+    {
+     "text": "Začni oslovením. Ak poznáš meno, použi ho.",
+     "pozn": "Inak stačí: Vážená pani, vážený pán."
+    },
+    {
+     "text": "Prvý odsek: prečo píšeš práve im. Druhý: čo vieš a čím pomôžeš."
+    },
+    {
+     "text": "Na koniec poďakuj, pozdrav a podpíš sa."
+    },
+    {
+     "text": "Zmesti sa na jednu stranu a daj text niekomu prečítať.",
+     "pozn": "Cudzie oči nájdu chyby, ktoré vlastné prehliadnu. Potom ho ulož ako PDF."
+    }
+   ]
+  }
+ ]
+}

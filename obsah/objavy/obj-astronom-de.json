@@ -1,0 +1,356 @@
+{
+ "suhvezdia": {
+  "velkyvoz": {
+   "nazov": "Großer Wagen",
+   "text": "Sieben helle Sterne, die bei uns nie untergehen. Verlängere die Rückwand des Wagens fünfmal und du bist beim Polarstern."
+  },
+  "malyvoz": {
+   "nazov": "Kleiner Wagen",
+   "text": "Am Ende seiner Deichsel leuchtet der Polarstern. Er steht fast genau über dem Nordpol, darum zeigt er nach Norden."
+  },
+  "kasiopeja": {
+   "nazov": "Kassiopeia",
+   "text": "Fünf Sterne in Form eines W. Sie steht immer auf der anderen Seite des Polarsterns als der Große Wagen."
+  },
+  "orion": {
+   "nazov": "Orion",
+   "text": "Der Jäger am Winterhimmel. Drei Sterne in einer Reihe sind sein Gürtel, darunter liegt ein Nebel, in dem neue Sterne entstehen."
+  },
+  "labut": {
+   "nazov": "Schwan",
+   "text": "Er fliegt an der Milchstraße entlang. Deneb in seinem Schwanz ist eine der drei Ecken des Sommerdreiecks."
+  },
+  "lyra": {
+   "nazov": "Leier",
+   "text": "Ein kleines Sternbild mit der hellen Wega. Ihr Licht ist etwa 25 Jahre zu uns unterwegs."
+  },
+  "orol": {
+   "nazov": "Adler",
+   "text": "Altair ist die südliche Ecke des Sommerdreiecks. Sein Licht ist etwa 17 Jahre zu uns unterwegs."
+  },
+  "blizenci": {
+   "nazov": "Zwillinge",
+   "text": "Kastor und Pollux sind die Köpfe zweier Brüder aus der griechischen Sage. Mitte Dezember kommen von hier die Geminiden geflogen."
+  },
+  "lev": {
+   "nazov": "Löwe",
+   "text": "Der Kopf des Löwen sieht aus wie ein Fragezeichen im Spiegel. Der helle Regulus ist sein Herz."
+  },
+  "pastier": {
+   "nazov": "Bärenhüter",
+   "text": "Er erinnert an einen Drachen an der Schnur. Folge dem Bogen der Wagendeichsel bis zum orangefarbenen Arktur."
+  },
+  "koruna": {
+   "nazov": "Nördliche Krone",
+   "text": "Ein Halbkreis aus Sternen neben dem Bärenhüter. Der hellste heißt Gemma, Edelstein."
+  },
+  "pegas": {
+   "nazov": "Pegasus und Andromeda",
+   "text": "Das große Viereck ist der Körper eines geflügelten Pferdes. In der Andromeda sieht man in dunkler Nacht mit bloßem Auge eine Nachbargalaxie."
+  },
+  "byk": {
+   "nazov": "Stier",
+   "text": "Der orangefarbene Aldebaran ist sein Auge. Gleich daneben stehen die Plejaden, ein Häufchen junger Sterne."
+  },
+  "povoznik": {
+   "nazov": "Fuhrmann",
+   "text": "Ein Fünfeck mit der hellen Kapella. Im Winter steht er fast über dem Kopf."
+  },
+  "perzeus": {
+   "nazov": "Perseus",
+   "text": "Algol wird alle drei Tage für ein paar Stunden schwächer, weil ein zweiter Stern ihn verdeckt. Im August fliegen von hier die Perseiden."
+  },
+  "skorpion": {
+   "nazov": "Skorpion",
+   "text": "Such ihn im Sommer tief im Süden. Sein Herz, der rote Antares, ist größer als die ganze Bahn des Mars."
+  }
+ },
+ "hviezdy": {
+  "polarka": {
+   "nazov": "Polarstern",
+   "text": "Er zeigt nach Norden. Der ganze Himmel dreht sich um ihn."
+  },
+  "vega": {
+   "nazov": "Wega",
+   "text": "Einer der hellsten Sterne. Im Sommer steht sie fast über dem Kopf."
+  },
+  "deneb": {
+   "nazov": "Deneb",
+   "text": "Einer der fernsten Sterne, die man so hell mit bloßem Auge sieht."
+  },
+  "altair": {
+   "nazov": "Altair",
+   "text": "Er dreht sich in etwa neun Stunden einmal um sich selbst. Die Sonne braucht fast einen Monat."
+  },
+  "arktur": {
+   "nazov": "Arktur",
+   "text": "Der hellste Stern des Nordhimmels. Er ist orange, weil er kühler ist als die Sonne."
+  },
+  "sirius": {
+   "nazov": "Sirius",
+   "text": "Der hellste Stern am Nachthimmel. Tief am Horizont funkelt er in allen Farben."
+  },
+  "betelgeuze": {
+   "nazov": "Beteigeuze",
+   "text": "Ein roter Überriese. Irgendwann explodiert er als Supernova, aber das kann noch hunderttausend Jahre dauern."
+  },
+  "rigel": {
+   "nazov": "Rigel",
+   "text": "Ein blauweißer Stern, viel heißer als die Sonne. Er ist Orions Fuß."
+  },
+  "aldebaran": {
+   "nazov": "Aldebaran",
+   "text": "Ein orangefarbener Riese, etwa vierzigmal so breit wie die Sonne."
+  },
+  "capella": {
+   "nazov": "Kapella",
+   "text": "Sie sieht aus wie ein Stern, es sind aber vier."
+  },
+  "pollux": {
+   "nazov": "Pollux",
+   "text": "Der hellere der beiden. Er ist orange, sein Bruder Kastor ist weiß."
+  },
+  "kastor": {
+   "nazov": "Kastor",
+   "text": "Mit bloßem Auge ein Stern, in Wirklichkeit sechs, die umeinander kreisen."
+  },
+  "regulus": {
+   "nazov": "Regulus",
+   "text": "Sein Name bedeutet kleiner König. Der Mond verdeckt ihn ab und zu."
+  },
+  "spica": {
+   "nazov": "Spica",
+   "text": "Die Ähre in der Hand der Jungfrau. Folge dem Bogen vom Großen Wagen über Arktur und du bist bei ihr."
+  },
+  "antares": {
+   "nazov": "Antares",
+   "text": "Der Name bedeutet Gegner des Mars: Beide leuchten rötlich."
+  },
+  "prokyon": {
+   "nazov": "Prokyon",
+   "text": "Er geht kurz vor Sirius auf, darum bedeutet sein Name vor dem Hund."
+  },
+  "fomalhaut": {
+   "nazov": "Fomalhaut",
+   "text": "Ein einsamer heller Stern tief im herbstlichen Süden."
+  },
+  "mizar": {
+   "nazov": "Mizar",
+   "text": "Schau genau hin: Gleich daneben steht der schwächere Alkor. Früher prüfte man daran die Augen."
+  }
+ },
+ "planety": {
+  "merkur": {
+   "nazov": "Merkur",
+   "text": "Der kleinste und schnellste Planet. Am Tag sind es dort über 400 °C, in der Nacht etwa minus 180.",
+   "rok": "88 Tage",
+   "den": "59 Tage"
+  },
+  "venusa": {
+   "nazov": "Venus",
+   "text": "Der heißeste Planet, etwa 465 °C. Die dichte Luft hält die Wärme wie ein Gewächshaus. Sie dreht sich andersherum als die Erde.",
+   "rok": "225 Tage",
+   "den": "243 Tage"
+  },
+  "zem": {
+   "nazov": "Erde",
+   "text": "Der einzige Ort, von dem wir wissen, dass es dort Leben gibt. Wasser bedeckt den größten Teil.",
+   "rok": "365 Tage",
+   "den": "24 Stunden"
+  },
+  "mars": {
+   "nazov": "Mars",
+   "text": "Rot ist er vom Rost. Dort steht der höchste Vulkan, den wir kennen, Olympus Mons.",
+   "rok": "687 Tage",
+   "den": "24 und eine halbe Stunde"
+  },
+  "jupiter": {
+   "nazov": "Jupiter",
+   "text": "Der größte Planet. Der rote Fleck ist ein Sturm, größer als die Erde, und dauert schon sehr lange.",
+   "rok": "12 Jahre",
+   "den": "10 Stunden"
+  },
+  "saturn": {
+   "nazov": "Saturn",
+   "text": "Seine Ringe bestehen aus Stücken von Eis und Gestein. Er ist so leicht, dass er auf Wasser schwimmen würde.",
+   "rok": "29 Jahre",
+   "den": "11 Stunden"
+  },
+  "uran": {
+   "nazov": "Uranus",
+   "text": "Er zieht seine Bahn liegend, als würde er rollen. Am Pol ist es 42 Jahre hell und dann 42 Jahre dunkel.",
+   "rok": "84 Jahre",
+   "den": "17 Stunden"
+  },
+  "neptun": {
+   "nazov": "Neptun",
+   "text": "Der fernste Planet. Man fand ihn erst durch Rechnen und dann mit dem Fernrohr.",
+   "rok": "165 Jahre",
+   "den": "16 Stunden"
+  }
+ },
+ "mesiac": {
+  "nazov": "Mond",
+  "text": "Er zeigt uns immer dieselbe Seite. Von Vollmond zu Vollmond vergehen etwa 29 und ein halber Tag."
+ },
+ "slnko": {
+  "nazov": "Sonne",
+  "text": "Ein Stern wie die in der Nacht, nur ganz nah. Ihr Licht ist über acht Minuten zu uns unterwegs."
+ },
+ "fazy": {
+  "nov": {
+   "nazov": "Neumond",
+   "text": "Die Sonne beleuchtet die abgewandte Seite, darum sieht man ihn nicht."
+  },
+  "dorasta": {
+   "nazov": "Zunehmende Sichel",
+   "text": "Man sieht sie abends im Westen. Ihr Bauch zeigt nach rechts."
+  },
+  "prva": {
+   "nazov": "Erstes Viertel",
+   "text": "Die rechte Hälfte leuchtet. Er geht gegen Mittag auf und gegen Mitternacht unter."
+  },
+  "dorastaViac": {
+   "nazov": "Zunehmender Mond",
+   "text": "Bis zum Vollmond fehlt nur noch ein Stück."
+  },
+  "spln": {
+   "nazov": "Vollmond",
+   "text": "Er geht auf, wenn die Sonne untergeht, und scheint die ganze Nacht."
+  },
+  "cuva": {
+   "nazov": "Abnehmender Mond",
+   "text": "Jede Nacht geht er später auf und wird von rechts her kleiner."
+  },
+  "posledna": {
+   "nazov": "Letztes Viertel",
+   "text": "Die linke Hälfte leuchtet. Er geht gegen Mitternacht auf."
+  },
+  "cuvaViac": {
+   "nazov": "Abnehmende Sichel",
+   "text": "Man sieht sie morgens im Osten. Ihr Bauch zeigt nach links."
+  }
+ },
+ "kviz": [
+  {
+   "id": "q1",
+   "otazka": "Warum hat der Mond Phasen?",
+   "moznosti": [
+    "Wir sehen verschiedene Teile seiner hellen Hälfte",
+    "Der Schatten der Erde verdeckt ihn",
+    "Er ändert seine Form"
+   ],
+   "preco": "Die Sonne beleuchtet immer eine Hälfte des Mondes. Es kommt darauf an, von wo wir schauen."
+  },
+  {
+   "id": "q2",
+   "otazka": "Welcher Stern zeigt nach Norden?",
+   "moznosti": [
+    "Der Polarstern",
+    "Sirius",
+    "Wega"
+   ],
+   "preco": "Er steht fast genau über dem Nordpol. Der hellste am Himmel ist er aber nicht."
+  },
+  {
+   "id": "q3",
+   "otazka": "Warum ist es im Sommer wärmer als im Winter?",
+   "moznosti": [
+    "Weil die Erdachse geneigt ist",
+    "Weil wir näher an der Sonne sind",
+    "Weil die Sonne stärker brennt"
+   ],
+   "preco": "Im Sommer scheint die Sonne steiler und länger. Am nächsten sind wir ihr Anfang Januar."
+  },
+  {
+   "id": "q4",
+   "otazka": "Welcher Planet ist der heißeste?",
+   "moznosti": [
+    "Die Venus",
+    "Der Merkur",
+    "Der Mars"
+   ],
+   "preco": "Merkur ist zwar näher an der Sonne, aber die Venus hat dichte Luft, die die Wärme hält."
+  },
+  {
+   "id": "q5",
+   "otazka": "Woraus bestehen die Ringe des Saturn?",
+   "moznosti": [
+    "Aus Stücken von Eis und Gestein",
+    "Aus einer festen Scheibe",
+    "Aus Wolken"
+   ],
+   "preco": "Die Stücke sind so klein wie ein Sandkorn oder so groß wie ein Haus, und jedes kreist für sich."
+  },
+  {
+   "id": "q6",
+   "otazka": "Was ist eine Sternschnuppe?",
+   "moznosti": [
+    "Ein Staubkorn, das in der Luft verglüht",
+    "Ein Stern, der heruntergefallen ist",
+    "Ein Komet nahe der Erde"
+   ],
+   "preco": "Man nennt sie Meteor. Meist ist sie kleiner als eine Erbse, nur sehr schnell."
+  },
+  {
+   "id": "q7",
+   "otazka": "Wie lange braucht das Sonnenlicht zu uns?",
+   "moznosti": [
+    "Etwa acht Minuten",
+    "Gar keine Zeit",
+    "Einen ganzen Tag"
+   ],
+   "preco": "Licht legt in einer Sekunde etwa 300 000 Kilometer zurück."
+  },
+  {
+   "id": "q8",
+   "otazka": "Welche Farbe haben die heißesten Sterne?",
+   "moznosti": [
+    "Blauweiß",
+    "Rot",
+    "Orange"
+   ],
+   "preco": "Wie bei glühendem Eisen: Rot ist kühler, Weiß und Blau sind heißer."
+  },
+  {
+   "id": "q9",
+   "otazka": "Warum sieht man am Tag keine Sterne?",
+   "moznosti": [
+    "Der helle Himmel überstrahlt sie",
+    "Sie leuchten am Tag nicht",
+    "Sie sind auf der anderen Seite der Erde"
+   ],
+   "preco": "Sie sind immer da. Auf dem Mond, wo es keine Luft gibt, ist der Himmel auch am Tag schwarz."
+  },
+  {
+   "id": "q10",
+   "otazka": "Welcher Planet ist der größte?",
+   "moznosti": [
+    "Der Jupiter",
+    "Der Saturn",
+    "Die Erde"
+   ],
+   "preco": "Die Erde würde mehr als tausendmal hineinpassen."
+  },
+  {
+   "id": "q11",
+   "otazka": "Was ist die Milchstraße?",
+   "moznosti": [
+    "Unsere Galaxie, in der wir leben",
+    "Ein Wolkenband hoch über uns",
+    "Der Weg, den der Mond nimmt"
+   ],
+   "preco": "Das helle Band sind so viele und so ferne Sterne, dass sie verschwimmen."
+  },
+  {
+   "id": "q12",
+   "otazka": "Wann gibt es eine Sonnenfinsternis?",
+   "moznosti": [
+    "Wenn der Mond zwischen Sonne und Erde steht",
+    "Wenn die Erde zwischen Sonne und Mond steht",
+    "Wenn Vollmond ist"
+   ],
+   "preco": "Schau nie ohne Finsternisbrille in die Sonne, auch nicht kurz."
+  }
+ ]
+}

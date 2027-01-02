@@ -52,6 +52,7 @@ export const de: Texty = {
     dni: 'Wichtige Tage',
     rozpocet: 'Budget',
     napady: 'Ideen',
+    hry: 'Freizeit',
     ucitel: 'Für Lehrer',
     nastavenia: 'Einstellungen',
     viac: 'Mehr',
@@ -67,6 +68,7 @@ export const de: Texty = {
 
   zapis: {
     tlacidlo: 'Schreiben',
+    kam: 'Wohin damit?',
     nadpis: 'Schnellnotiz',
     pole: 'Was möchtest du aufschreiben?',
     doPoznamok: 'Als Notiz speichern',
@@ -578,7 +580,7 @@ export const de: Texty = {
     rezim: 'Tag und Nacht',
     rezimy: { auto: 'Automatik', den: 'Tag', noc: 'Nacht' },
     farba: 'Farbe',
-    farby: { salvia: 'Salbei', 'salvia-tmava': 'Salbei, dunklere Nacht', pastel: 'Abstrakt', vychod: 'Sonnenaufgang', 'vychod-kresba': 'Sonnenaufgang, gezeichnet', klasik: 'Schwarz-Weiß', grafit: 'Graphit', slivka: 'Pflaume' },
+    farby: { salvia: 'Salbei', 'salvia-tmava': 'Salbei, dunklere Nacht', krajina: 'Landschaft', pastel: 'Abstrakt', vychod: 'Sonnenaufgang', 'vychod-kresba': 'Sonnenaufgang, gezeichnet', klasik: 'Schwarz-Weiß', grafit: 'Graphit', slivka: 'Pflaume' },
     pismo: 'Schriftgröße',
     pisma: { bezne: 'Normal', vacsie: 'Größer', najvacsie: 'Am größten' },
     riadky: 'Zeilenhöhe',

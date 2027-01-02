@@ -28,6 +28,12 @@
   } = $props()
 
   let ukazat = $state<'uvod' | 'pripojenie'>('uvod')
+  // „Už Poznámkovník používam“ je naspodku; ďalšia obrazovka sa má začať hore, nie tam, kde sa ťuklo.
+  let plocha = $state<HTMLElement>()
+  $effect(() => {
+    void ukazat
+    if (plocha) plocha.scrollTop = 0
+  })
   let instalacia = $state(platforma.instalacia())
   $effect(() => platforma.priInstalacii(() => {
     instalacia = platforma.instalacia()
@@ -66,7 +72,7 @@
   }
 </script>
 
-<main>
+<main bind:this={plocha}>
   <div class="harok">
     <div class="hlava">
       {#if ukazat === 'pripojenie'}
@@ -120,6 +126,7 @@
           <p role="alert" class="chyba">{txt().pripojenie.netrebaSiet}</p>
         {/await}
       {:else}
+        <div class="vitaj" aria-hidden="true">{#await import('../prvky/Kresba.svelte') then { default: Kresba }}<Kresba meno="zaciatok-vitaj" velkost={128} scena />{:catch}{/await}</div>
         <h1 use:nadpisKroku>{txt().start.nadpis}</h1>
         <p>{txt().start.text}</p>
         <p>{txt().start.kod}</p>
@@ -187,6 +194,16 @@
   .obsah.vyssie {
     padding-top: var(--m-5);
   }
+  /* Miesto je dané vopred, aby text neposkočil. Na nízkej obrazovke obrázok ustúpi textu. */
+  .vitaj {
+    height: 128px;
+    margin-top: -44px;
+  }
+  @media (max-height: 740px) {
+    .vitaj {
+      display: none;
+    }
+  }
   .obsah h1 {
     font-size: min(2.7rem, max(9.5vw, 1.25rem));
   }
@@ -218,6 +235,31 @@
     min-height: 58px;
     font-size: 1.2rem;
   }
+  /* Malý telefón: jazyk ostane vedľa názvu a „Začať písať“ sa zmestí na obrazovku aj s dlhšími slovami. */
+  @media (max-width: 359px) {
+    .meno {
+      padding-left: 8px;
+      font-size: min(1.05rem, 6vw);
+    }
+    .jazyky {
+      padding-right: 0;
+    }
+  }
+  @media (max-width: 420px) and (max-height: 680px) {
+    .obsah {
+      gap: 12px;
+      padding-top: 16px;
+    }
+    p {
+      font-size: 1rem;
+    }
+    .tlacidla {
+      padding-top: 0;
+    }
+    .velke {
+      min-height: 52px;
+    }
+  }
   @media (min-width: 700px) {
     main {
       padding: 40px 0;
@@ -227,7 +269,7 @@
       min-height: 600px;
       padding: 32px 0 40px;
       border-radius: var(--r-harok);
-      box-shadow: var(--tien-2);
+      box-shadow: var(--hrana), var(--tien-3);
     }
     .hlava {
       padding: 0 40px 0 48px;

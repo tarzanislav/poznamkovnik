@@ -1,0 +1,801 @@
+{
+ "skupiny": [
+  {
+   "id": "obliekanie",
+   "nazov": "Dressing up"
+  },
+  {
+   "id": "oblecenie",
+   "nazov": "Clothes"
+  },
+  {
+   "id": "domacnost",
+   "nazov": "At home"
+  },
+  {
+   "id": "cesty",
+   "nazov": "On the road"
+  },
+  {
+   "id": "praca",
+   "nazov": "Getting a job"
+  }
+ ],
+ "rady": [
+  {
+   "id": "kravata",
+   "nazov": "Tie: four-in-hand",
+   "veta": "An easy knot, goes with everything",
+   "kroky": [
+    {
+     "text": "Turn up your collar and drape the tie around your neck. Keep the wide end on your right and longer.",
+     "pozn": "It should hang about 30 centimetres lower than the narrow one."
+    },
+    {
+     "text": "Cross the wide end over the narrow end, to your left."
+    },
+    {
+     "text": "Bring it under the narrow end, back to your right."
+    },
+    {
+     "text": "Take it across the front once more, over everything to your left.",
+     "pozn": "This makes the front band. You will pull the end through it later."
+    },
+    {
+     "text": "Push it up from underneath through the loop at your neck."
+    },
+    {
+     "text": "Bring it down through the front band."
+    },
+    {
+     "text": "Pull the wide end down and gently slide the knot up to the collar. Turn the collar down.",
+     "pozn": "The tip should reach about to your belt."
+    }
+   ]
+  },
+  {
+   "id": "windsor",
+   "nazov": "Tie: half Windsor",
+   "veta": "A wider, even knot for special days",
+   "kroky": [
+    {
+     "text": "Turn up your collar. Keep the wide end on your right and longer."
+    },
+    {
+     "text": "Cross the wide end over the narrow end, to your left."
+    },
+    {
+     "text": "Bring it under the narrow end to your right."
+    },
+    {
+     "text": "Lift it up in front of the loop at your neck."
+    },
+    {
+     "text": "Push it down through the loop and out to your left.",
+     "pozn": "One side of the knot is wrapped now, which makes it wider."
+    },
+    {
+     "text": "Take it across the front to your right, over everything."
+    },
+    {
+     "text": "Push it up from underneath through the loop at your neck."
+    },
+    {
+     "text": "Bring it down through the front band."
+    },
+    {
+     "text": "Tighten the knot, slide it up to the collar and turn the collar down."
+    }
+   ]
+  },
+  {
+   "id": "motylik",
+   "nazov": "Bow tie",
+   "veta": "Tied almost like a shoelace",
+   "kroky": [
+    {
+     "text": "Put the bow tie around your neck. Leave the red end, on your right, a little longer."
+    },
+    {
+     "text": "Cross the longer end over the shorter one."
+    },
+    {
+     "text": "Bring it up from underneath, close to your neck."
+    },
+    {
+     "text": "Fold the shorter end sideways into a bow shape."
+    },
+    {
+     "text": "Let the longer end hang down over its middle."
+    },
+    {
+     "text": "Fold the longer end too and push it through the loop behind the front bow.",
+     "pozn": "Only halfway, so that it makes the second wing."
+    },
+    {
+     "text": "Pull on both wings and straighten the bow."
+    }
+   ]
+  },
+  {
+   "id": "satka-pariz",
+   "nazov": "Scarf: Paris knot",
+   "veta": "Ten seconds and it stays put",
+   "kroky": [
+    {
+     "text": "Fold the scarf in half end to end. One side is a loop, the other has two ends."
+    },
+    {
+     "text": "Put it around your neck, loop on one side, ends on the other."
+    },
+    {
+     "text": "Pull both ends through the loop."
+    },
+    {
+     "text": "Tighten gently and tidy it up."
+    }
+   ]
+  },
+  {
+   "id": "satka-dookola",
+   "nazov": "Scarf: once around",
+   "veta": "The warmest one on a windy day",
+   "kroky": [
+    {
+     "text": "Drape the scarf around your neck with one end much longer."
+    },
+    {
+     "text": "Wrap the longer end once around your neck."
+    },
+    {
+     "text": "Let both ends hang in front and loosen the wrap."
+    }
+   ]
+  },
+  {
+   "id": "satka-uzol",
+   "nazov": "Scarf: over the front",
+   "veta": "Fills the opening of a coat nicely",
+   "kroky": [
+    {
+     "text": "Drape the scarf around your neck with one end longer."
+    },
+    {
+     "text": "Cross the longer end over the shorter one."
+    },
+    {
+     "text": "Bring it up from underneath, close to your neck."
+    },
+    {
+     "text": "Drop it over the front and spread it to cover the shorter end."
+    }
+   ]
+  },
+  {
+   "id": "vreckovka",
+   "nazov": "Pocket square",
+   "veta": "A straight edge or a single point",
+   "kroky": [
+    {
+     "text": "Lay the square face down and fold it in half, right to left.",
+     "pozn": "It folds best when ironed."
+    },
+    {
+     "text": "Fold it in half again, top to bottom. You get a smaller square."
+    },
+    {
+     "text": "Straight edge: fold both sides back until it is as wide as the pocket.",
+     "pozn": "If it is too long, fold the bottom back too."
+    },
+    {
+     "text": "Slide it into the pocket. Let a straight strip show, about a centimetre."
+    },
+    {
+     "text": "Single point: fold the small square as before and turn a corner up.",
+     "pozn": "Point up the corner that has no loose edges."
+    },
+    {
+     "text": "Fold the left and right corners back."
+    },
+    {
+     "text": "Slide it into the pocket so that one point shows.",
+     "pozn": "It need not match the tie exactly. Colours that go together are enough."
+    }
+   ]
+  },
+  {
+   "id": "gombik",
+   "nazov": "Sew on a button",
+   "veta": "Five minutes and the shirt is saved",
+   "kroky": [
+    {
+     "text": "Thread the needle, double the thread and tie a knot at the end.",
+     "pozn": "Take about as much thread as to your elbow and back."
+    },
+    {
+     "text": "Push the needle up from below where the button belongs."
+    },
+    {
+     "text": "Put the button in place and lay a match or toothpick on top.",
+     "pozn": "It leaves room for the fabric under the button."
+    },
+    {
+     "text": "Sew up and down through the holes, about five times each way."
+    },
+    {
+     "text": "Take out the match, lift the button and wind the thread tightly underneath."
+    },
+    {
+     "text": "Push the needle down, tie a knot on the back and cut the thread."
+    }
+   ]
+  },
+  {
+   "id": "tricko",
+   "nazov": "Fold a T-shirt",
+   "veta": "Neat piles all over the wardrobe",
+   "kroky": [
+    {
+     "text": "Lay the T-shirt face down and smooth it out."
+    },
+    {
+     "text": "Fold one side to the middle. Turn back the sleeve that sticks out."
+    },
+    {
+     "text": "Do the same with the other side."
+    },
+    {
+     "text": "Fold the bottom up to the collar."
+    },
+    {
+     "text": "And fold in half once more."
+    },
+    {
+     "text": "Turn it over. Done, with a smooth front."
+    }
+   ]
+  },
+  {
+   "id": "kosela",
+   "nazov": "Iron a shirt",
+   "veta": "In this order nothing creases again",
+   "kroky": [
+    {
+     "text": "Collar: from the tips to the middle, first the back, then the front.",
+     "pozn": "Set the heat by the label. A slightly damp shirt is easier to iron."
+    },
+    {
+     "text": "Shoulders: pull them over the narrow end of the board."
+    },
+    {
+     "text": "Cuffs: unbutton them and iron both sides."
+    },
+    {
+     "text": "Sleeves: lay them flat along the seam and iron from shoulder to cuff."
+    },
+    {
+     "text": "Fronts: use only the tip of the iron around the buttons."
+    },
+    {
+     "text": "The back comes last, in long strokes from top to bottom."
+    },
+    {
+     "text": "Hang it up and let it cool. Switch the iron off."
+    }
+   ]
+  },
+  {
+   "id": "znacky",
+   "nazov": "Care labels",
+   "veta": "What your clothes can take",
+   "kroky": [
+    {
+     "text": "The tub means washing. The number is the highest water temperature."
+    },
+    {
+     "text": "A hand in the tub: wash by hand only."
+    },
+    {
+     "text": "The triangle is about bleaching.",
+     "pozn": "Crossed out means: do not bleach."
+    },
+    {
+     "text": "A circle in a square is the tumble dryer.",
+     "pozn": "More dots mean more heat."
+    },
+    {
+     "text": "The iron means ironing. Here too: more dots, more heat."
+    },
+    {
+     "text": "A circle with a letter is for the dry cleaner."
+    },
+    {
+     "text": "One bar under a symbol asks for a gentler cycle, two bars for a very gentle one."
+    },
+    {
+     "text": "A cross over a symbol means: do not do this."
+    }
+   ]
+  },
+  {
+   "id": "flaky",
+   "nazov": "Which stain, what remedy",
+   "veta": "Fresh stains come out most easily",
+   "kroky": [
+    {
+     "text": "Always test on a hidden spot first.",
+     "pozn": "Do not rub it wider. Work from the edge to the middle."
+    },
+    {
+     "text": "Blood: cold water and soap. Never hot water."
+    },
+    {
+     "text": "Grease: a drop of washing-up liquid, leave it a while and rinse."
+    },
+    {
+     "text": "Coffee and tea: rinse with cold water, then washing-up liquid."
+    },
+    {
+     "text": "Red wine and juice: blot with a cloth at once and rinse with cold water."
+    },
+    {
+     "text": "Grass: laundry or washing-up liquid and a soft brush."
+    },
+    {
+     "text": "Chewing gum: use ice or put the item in the freezer. Peel it off once it is hard."
+    },
+    {
+     "text": "Never mix cleaning products. Above all, not bleach with vinegar or anything else acidic.",
+     "pozn": "That creates a toxic gas."
+    }
+   ]
+  },
+  {
+   "id": "dierka",
+   "nazov": "Darn a sock",
+   "veta": "Weave a small patch out of yarn",
+   "kroky": [
+    {
+     "text": "Put a darning mushroom inside the sock, right under the hole.",
+     "pozn": "A tennis ball works too. Pick yarn about as thick as the sock."
+    },
+    {
+     "text": "Sew small stitches around the hole, a little way from the edge.",
+     "pozn": "Do not pull the yarn tight or the sock will pucker."
+    },
+    {
+     "text": "Lay threads across the hole side by side, up and down."
+    },
+    {
+     "text": "Now go across with the needle: over one thread, under the next."
+    },
+    {
+     "text": "On the way back do the opposite. Where you went over, now go under."
+    },
+    {
+     "text": "Carry on until the hole is filled. Weave the end into the sock and cut it.",
+     "pozn": "Do not tie a knot, it would press inside your shoe."
+    }
+   ]
+  },
+  {
+   "id": "topanky",
+   "nazov": "Clean leather shoes",
+   "veta": "Polish protects leather and brings back the shine",
+   "kroky": [
+    {
+     "text": "Stand the shoes on newspaper and take out the laces."
+    },
+    {
+     "text": "Sweep off dust and dry mud with a stiff brush."
+    },
+    {
+     "text": "Wipe off the rest with a damp cloth and let the shoes dry.",
+     "pozn": "Not on a radiator. The leather would go hard and crack."
+    },
+    {
+     "text": "Rub in a thin layer of shoe polish with a cloth.",
+     "pozn": "Match the colour or use a clear one. Never put polish on suede."
+    },
+    {
+     "text": "Wait ten minutes for it to soak in."
+    },
+    {
+     "text": "Buff with a soft brush in short strokes until the leather shines."
+    },
+    {
+     "text": "Put the laces back. Stuff the shoes with crumpled newspaper to keep their shape."
+    }
+   ]
+  },
+  {
+   "id": "stol",
+   "nazov": "Set the table",
+   "veta": "Like in a restaurant, but at home",
+   "kroky": [
+    {
+     "text": "Put the plate in the middle, a little in from the edge."
+    },
+    {
+     "text": "The fork goes on the left."
+    },
+    {
+     "text": "The knife goes on the right, blade towards the plate."
+    },
+    {
+     "text": "The soup spoon goes to the right of the knife.",
+     "pozn": "You use them from the outside in, in the order the food comes."
+    },
+    {
+     "text": "The glass stands above the knife."
+    },
+    {
+     "text": "Put the napkin next to the fork or on the plate."
+    }
+   ]
+  },
+  {
+   "id": "obrusok",
+   "nazov": "Napkin pocket",
+   "veta": "Cutlery tucks right in",
+   "kroky": [
+    {
+     "text": "Lay the napkin face down and fold it in half, bottom to top."
+    },
+    {
+     "text": "Fold in half again, left to right. You get a square."
+    },
+    {
+     "text": "The open corners are at the top right. Fold only the top one diagonally to the opposite corner."
+    },
+    {
+     "text": "Fold both sides to the back."
+    },
+    {
+     "text": "Slide the cutlery into the pocket."
+    }
+   ]
+  },
+  {
+   "id": "darcek",
+   "nazov": "Wrap a present",
+   "veta": "Crisp corners and a bow on top",
+   "kroky": [
+    {
+     "text": "Lay the paper pattern side down with the box in the middle. It must reach all the way round.",
+     "pozn": "At the ends leave a bit more than half the height of the box."
+    },
+    {
+     "text": "Bring both long sides over the box, pull tight and tape."
+    },
+    {
+     "text": "At the short ends, push the paper in from the sides."
+    },
+    {
+     "text": "Fold the top and bottom triangles over each other and tape."
+    },
+    {
+     "text": "Tie a ribbon around it with a bow on top."
+    }
+   ]
+  },
+  {
+   "id": "kanvica",
+   "nazov": "Descale a kettle",
+   "veta": "Citric acid does the work for you",
+   "kroky": [
+    {
+     "text": "Unplug the kettle and let it cool down.",
+     "pozn": "Check the manual too, some kettles need their own method."
+    },
+    {
+     "text": "Pour in enough water to cover the limescale."
+    },
+    {
+     "text": "Add a tablespoon of citric acid per litre of water and let it dissolve."
+    },
+    {
+     "text": "Heat the water, switch off and leave it for 20 minutes.",
+     "pozn": "Tell everyone it is not water for tea."
+    },
+    {
+     "text": "The water is still hot, so pour it out carefully. Rinse the kettle well."
+    },
+    {
+     "text": "Boil clean water once and pour it away. Done."
+    }
+   ]
+  },
+  {
+   "id": "odpad",
+   "nazov": "Sorting waste in Slovakia",
+   "veta": "Which colour is for what",
+   "kroky": [
+    {
+     "text": "Blue: paper. Newspapers, notebooks and flattened boxes."
+    },
+    {
+     "text": "Yellow: plastics. Bottles, cups and film."
+    },
+    {
+     "text": "Green: glass. Bottles and jars without lids."
+    },
+    {
+     "text": "Red: metal. Tins, cans and lids."
+    },
+    {
+     "text": "Orange: milk and juice cartons.",
+     "pozn": "In many towns metal and cartons go in with plastics. The label on the bin decides."
+    },
+    {
+     "text": "Brown: organic waste. Cores, peels, leaves and grass."
+    },
+    {
+     "text": "Empty the packaging, squash bottles and flatten boxes. Much more fits in.",
+     "pozn": "Do not squash deposit bottles and cans, return them to the shop."
+    }
+   ]
+  },
+  {
+   "id": "okna",
+   "nazov": "Wash a window without streaks",
+   "veta": "A squeegee, little foam and a dry blade",
+   "kroky": [
+    {
+     "text": "First wipe the frame and the sill so the dust stays off the glass.",
+     "pozn": "Do not lean out and never climb on the sill. High windows are a job for an adult."
+    },
+    {
+     "text": "Add a few drops of washing-up liquid to a bucket of lukewarm water.",
+     "pozn": "No more than that. Too much foam is what leaves streaks."
+    },
+    {
+     "text": "Wash the whole pane with a sponge, corners too.",
+     "pozn": "Not in direct sun, the water would dry before you wipe it off."
+    },
+    {
+     "text": "Place the squeegee at the top by the edge and pull straight down."
+    },
+    {
+     "text": "Wipe the blade dry after each stroke. Let the next strip overlap the last one a little."
+    },
+    {
+     "text": "Finish the edges and the bottom with a dry cloth."
+    }
+   ]
+  },
+  {
+   "id": "kufor",
+   "nazov": "Pack a suitcase",
+   "veta": "More fits in and nothing creases",
+   "kroky": [
+    {
+     "text": "Put heavy things and shoes at the bottom by the wheels.",
+     "pozn": "Then the suitcase will not tip over."
+    },
+    {
+     "text": "Roll up T-shirts and trousers and line them up."
+    },
+    {
+     "text": "Use socks to fill the gaps and the shoes."
+    },
+    {
+     "text": "Lay your shirt and anything that creases on top."
+    },
+    {
+     "text": "Keep toiletries in a sealed bag so nothing leaks."
+    },
+    {
+     "text": "Keep documents, medicine and your charger with you in a small bag."
+    }
+   ]
+  },
+  {
+   "id": "osmicka",
+   "nazov": "Figure-eight knot",
+   "veta": "A stopper that will not slip through",
+   "kroky": [
+    {
+     "text": "Cross the end over the rope to make a loop."
+    },
+    {
+     "text": "Take it around behind the rope."
+    },
+    {
+     "text": "Pass it down through the loop. Can you see the eight on its side?"
+    },
+    {
+     "text": "Pull both ends tight.",
+     "pozn": "It stops a rope end from pulling out. For climbing, learn with an instructor."
+    }
+   ]
+  },
+  {
+   "id": "lodny",
+   "nazov": "Clove hitch",
+   "veta": "Ties a rope to a pole in seconds",
+   "kroky": [
+    {
+     "text": "Put the rope over the pole and around it."
+    },
+    {
+     "text": "Take the end diagonally over the first turn."
+    },
+    {
+     "text": "Go round again in the same direction and tuck it under the diagonal."
+    },
+    {
+     "text": "Push the turns together and pull tight.",
+     "pozn": "It holds while the rope is under load. It can work loose on its own."
+    }
+   ]
+  },
+  {
+   "id": "dracia",
+   "nazov": "Bowline",
+   "veta": "A fixed loop that never tightens",
+   "kroky": [
+    {
+     "text": "Make a small loop in the rope. The end side lies on top.",
+     "pozn": "The main rope is the part that leads away, here upwards."
+    },
+    {
+     "text": "Bring the end round and up through the small loop from below.",
+     "pozn": "The rabbit comes out of its hole…"
+    },
+    {
+     "text": "Take it behind the main rope and back down through the same loop.",
+     "pozn": "…runs round the tree and jumps back in."
+    }
+   ]
+  },
+  {
+   "id": "ambulancny",
+   "nazov": "Reef knot",
+   "veta": "A flat knot for bandages and scarves",
+   "kroky": [
+    {
+     "text": "Cross the red end over the blue one, wrap it round and bring it up."
+    },
+    {
+     "text": "Now the other way: red over blue again and wrap it again.",
+     "pozn": "The same end always goes on top."
+    },
+    {
+     "text": "Pull tight. Both parts of each colour lie side by side and the knot is flat.",
+     "pozn": "Is it lopsided? Tie the second half the other way. Not for holding loads."
+    }
+   ]
+  },
+  {
+   "id": "balik",
+   "nazov": "Tie up a parcel",
+   "veta": "String in a cross holds it from every side",
+   "kroky": [
+    {
+     "text": "Lay the string lengthwise over the middle of the parcel. Let both ends hang down.",
+     "pozn": "Take plenty: it goes around the length and the width, and you need some for the knot."
+    },
+    {
+     "text": "Turn the parcel over. Hook the ends around each other and lead them to opposite sides."
+    },
+    {
+     "text": "Turn it back. Bring both ends up from the sides to the middle."
+    },
+    {
+     "text": "Wind one end around the string that is already there.",
+     "pozn": "That keeps the cross in place."
+    },
+    {
+     "text": "Pull tight and tie two knots, one on top of the other.",
+     "pozn": "Someone can hold the first knot with a finger while you tie the second."
+    },
+    {
+     "text": "Tie the rest into a bow. The parcel will hold.",
+     "pozn": "Posting it? Ask first whether string is allowed."
+    }
+   ]
+  },
+  {
+   "id": "adresa",
+   "nazov": "Write an address",
+   "veta": "Where the recipient, sender and postcode go",
+   "vzor": [
+    "Alex Example",
+    "12 Example Street",
+    "Exampletown 00000",
+    "Sam Sample",
+    "5 Sample Road",
+    "Sampleton 00000"
+   ],
+   "kroky": [
+    {
+     "text": "At the bottom right, write who it is for: first name and surname."
+    },
+    {
+     "text": "Below the name come the house number and the street.",
+     "pozn": "Some countries put the street first. Copy the address the way you got it."
+    },
+    {
+     "text": "On the last line write the town and the postcode, for example Exampletown 00000.",
+     "pozn": "The order differs from country to country. You will find the postcode on the post office website."
+    },
+    {
+     "text": "At the top left, write your own name and address, smaller. That is the sender.",
+     "pozn": "If it cannot be delivered, it comes back to you. In some countries the sender goes on the back."
+    },
+    {
+     "text": "Stick the stamp in the top right corner.",
+     "pozn": "Sending it abroad? Add the country in capitals below the recipient’s address."
+    },
+    {
+     "text": "A parcel works the same way. Stick the label on the largest side, not over an edge.",
+     "pozn": "Peel off or cross out old labels. Add the recipient’s phone number too."
+    }
+   ]
+  },
+  {
+   "id": "pohovor",
+   "nazov": "Get ready for an interview",
+   "veta": "Being prepared calms the nerves",
+   "kroky": [
+    {
+     "text": "Write down the appointment at once: day, time, place and who to ask for."
+    },
+    {
+     "text": "Look up what the company does and who they want.",
+     "pozn": "Their website and the job ad are enough."
+    },
+    {
+     "text": "Prepare three examples of what you can do.",
+     "pozn": "School, clubs, summer jobs and helping at home all count. Say them out loud."
+    },
+    {
+     "text": "Write down two questions you will ask.",
+     "pozn": "For example: What is a normal day like? Who will train me?"
+    },
+    {
+     "text": "The evening before, get clean clothes, your CV and a pen ready."
+    },
+    {
+     "text": "Check the route in advance and arrive ten minutes early."
+    },
+    {
+     "text": "Silence your phone, say hello and introduce yourself. Answer calmly and honestly.",
+     "pozn": "If you do not understand a question, ask. Say thank you at the end."
+    }
+   ]
+  },
+  {
+   "id": "ziadost",
+   "nazov": "Write an application",
+   "veta": "Works for a cover letter too",
+   "kroky": [
+    {
+     "text": "At the top, write your name, address, phone number and e-mail."
+    },
+    {
+     "text": "Below that, who you are writing to: the company or school and its address."
+    },
+    {
+     "text": "Add the date and say in one line what you are applying for.",
+     "pozn": "For example: Application for a summer job in a bookshop."
+    },
+    {
+     "text": "Start with a greeting. If you know the name, use it.",
+     "pozn": "Otherwise write: Dear Sir or Madam."
+    },
+    {
+     "text": "First paragraph: why you are writing to them. Second: what you can do and how you will help."
+    },
+    {
+     "text": "At the end say thank you, sign off and add your signature."
+    },
+    {
+     "text": "Keep it to one page and let someone else read it.",
+     "pozn": "Another pair of eyes finds mistakes you miss. Then save it as a PDF."
+    }
+   ]
+  }
+ ]
+}

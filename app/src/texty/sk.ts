@@ -51,6 +51,7 @@ export const sk = {
     dni: 'Dôležité dni',
     rozpocet: 'Rozpočet',
     napady: 'Nápady',
+    hry: 'Oddych',
     ucitel: 'Pre učiteľov',
     nastavenia: 'Nastavenia',
     /** Zvyšok častí, ktoré sa na lištu telefónu nezmestia. */
@@ -69,6 +70,7 @@ export const sk = {
 
   zapis: {
     tlacidlo: 'Zapísať',
+    kam: 'Kam to dáme?',
     nadpis: 'Rýchly zápis',
     pole: 'Čo si chceš zapísať?',
     doPoznamok: 'Uložiť ako poznámku',
@@ -585,7 +587,7 @@ export const sk = {
     rezim: 'Deň a noc',
     rezimy: { auto: 'Automaticky', den: 'Deň', noc: 'Noc' },
     farba: 'Farba',
-    farby: { salvia: 'Šalvia', 'salvia-tmava': 'Šalvia, tmavšia noc', pastel: 'Abstrakcia', vychod: 'Východ slnka', 'vychod-kresba': 'Východ slnka, kreslený', klasik: 'Čiernobiela', grafit: 'Grafit', slivka: 'Slivka' },
+    farby: { salvia: 'Šalvia', 'salvia-tmava': 'Šalvia, tmavšia noc', krajina: 'Krajina', pastel: 'Abstrakcia', vychod: 'Východ slnka', 'vychod-kresba': 'Východ slnka, kreslený', klasik: 'Čiernobiela', grafit: 'Grafit', slivka: 'Slivka' },
     pismo: 'Veľkosť písma',
     pisma: { bezne: 'Bežné', vacsie: 'Väčšie', najvacsie: 'Najväčšie' },
     riadky: 'Výška riadkov',

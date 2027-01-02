@@ -14,6 +14,7 @@
   import { nazovZoznamu } from '../nakupy/veci'
   import { htxt } from './texty.svelte'
   import type { sledujNakupy, Spolocne } from './zdroje.svelte'
+  import ZnakCasti from '../../prvky/ZnakCasti.svelte'
 
   let { zdroj, spolocne, nazov }: { zdroj: ReturnType<typeof sledujNakupy>; spolocne: Spolocne; nazov: string } = $props()
 
@@ -42,7 +43,7 @@
 </script>
 
 <section class="harok" aria-label={nazov} bind:this={sekcia}>
-  <h2>{nazov}</h2>
+  <h2><ZnakCasti cast="nakupy" velkost={30} />{nazov}</h2>
   {#each zdroj.zoznamy as z, i (z.id)}
     <button class="zoznam" onclick={() => chod('nakupy', z.id)}>
       <Ikona meno={zdroj.rodina ? (z.priestor === zdroj.rodina.info.hodnota().id ? 'rodina' : 'clovek') : 'nakupy'} velkost={22} />

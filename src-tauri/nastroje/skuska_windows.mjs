@@ -10,6 +10,7 @@ import { execFileSync, spawn } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { join } from 'node:path'
+import { skuskaOddychu } from './skuska_oddychu.mjs'
 
 const [instalator, skusobne, snimky, kto] = process.argv.slice(2)
 const novsi = join(skusobne, 'nova.exe')
@@ -348,6 +349,8 @@ if (server.ide) throw new Error(`${server.adresa} je z tohto stroja dostupná, �
 over(true, `${server.adresa} z aplikácie dostupná nie je`)
 await s.vyhodnot(`(document.querySelector('button.hlavne.velke').click(), true)`)
 over(await maUcet(), 'nový účet vznikol')
+await skuskaOddychu({ over, snimka }, s)
+await chod('poznamky')
 // Server synchronizácie skúška nemá, nedostupná adresa preto nie je chyba obalu.
 const chybyKonzoly = s.konzola.filter((r) => !/net::ERR_|WebSocket connection/.test(r))
 over(chybyKonzoly.length === 0, `konzola bez chýb ${JSON.stringify(chybyKonzoly)}`)

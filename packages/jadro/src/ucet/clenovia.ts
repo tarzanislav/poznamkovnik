@@ -5,10 +5,12 @@
 
 import { type IdHex, naB64, rovnakeBajty, zB64 } from '@poznamkovnik/protokol'
 import type { LoroMap } from 'loro-crdt'
+import { Chyba } from '../chyby'
 import { textAleboNic } from '../dokumenty/hodnoty'
-import { cislo, objekt, text } from '../dokumenty/polia'
+import { cislo, nastavPole, objekt, text } from '../dokumenty/polia'
 import type { Dok, SpravcaDokumentov } from '../dokumenty/spravca'
-import type { Clen, Profil, Rola } from '../rozhranie'
+import { jeMenoSymbolu } from '../nastenka/zaznamy'
+import type { Clen, Profil, Rola, ZmenaClena } from '../rozhranie'
 import { overKartu2, type OverenaKarta2 } from '../sifrovanie/karta'
 import type { StavRodiny } from './stav-rodiny'
 
@@ -40,6 +42,7 @@ export class ClenoviaRodiny {
         id,
         meno: text(m['meno']),
         farba: cislo(m['farba']),
+        ...(jeMenoSymbolu(m['zviera']) ? { zviera: m['zviera'] } : {}),
         rola: c.rola,
         pridany: c.pridany,
         ...(c.odobrany === undefined ? {} : { odobrany: c.odobrany }),
@@ -48,12 +51,15 @@ export class ClenoviaRodiny {
     })
   }
 
-  zapis(id: IdHex, zmena: Partial<Profil>, nazov?: string): Promise<void> {
+  zapis(id: IdHex, zmena: ZmenaClena, nazov?: string): Promise<void> {
+    if (zmena.zviera !== undefined && zmena.zviera !== null && !jeMenoSymbolu(zmena.zviera)) throw new Chyba('neplatne', 'zviera')
     return this.spravca.zmen(this.d, 'clenovia', (doc) => {
       if (nazov !== undefined) doc.getMap('rodina').set('nazov', nazov)
       const m = doc.getMap('clenovia').ensureMergeableMap(id) as LoroMap
       if (zmena.meno !== undefined && m.get('meno') !== zmena.meno) m.set('meno', zmena.meno)
       if (zmena.farba !== undefined && m.get('farba') !== zmena.farba) m.set('farba', zmena.farba)
+      // Id nepozná každá verzia; tá, ktorá nie, ho nechá tak a ukáže začiatočné písmeno (0001 §7).
+      if (zmena.zviera !== undefined && m.get('zviera') !== zmena.zviera) nastavPole(m, 'zviera', zmena.zviera)
     })
   }
 

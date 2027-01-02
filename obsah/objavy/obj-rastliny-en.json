@@ -1,0 +1,400 @@
+{
+ "druhy": {
+  "snezienka": {
+   "nazov": "Snowdrop",
+   "znak": "Three long white petals, and inside them three shorter ones with a green mark.",
+   "kedy": "February and March",
+   "preco": "It flowers even while snow is lying. Its strength is stored in a bulb underground, and the bulb is poisonous.",
+   "jed": "poisonous"
+  },
+  "plucnik": {
+   "nazov": "Lungwort",
+   "znak": "The leaves have white spots, and the flowers are pink and blue at the same time.",
+   "kedy": "March to May",
+   "preco": "Its flowers change colour: young ones are pink, older ones turn blue."
+  },
+  "prvosienka": {
+   "nazov": "Cowslip",
+   "znak": "Scented yellow flowers nod to one side on a stalk without leaves.",
+   "kedy": "April and May",
+   "preco": "Its Latin name, Primula, means “little first one”: it is among the first flowers of spring."
+  },
+  "pupava": {
+   "nazov": "Dandelion",
+   "znak": "Jagged leaves lie on the ground. The stalk is hollow and leaks white milk.",
+   "kedy": "mainly April and May",
+   "preco": "One head is a hundred or more tiny flowers. Each can become a seed with a parachute."
+  },
+  "sedmokraska": {
+   "nazov": "Daisy",
+   "znak": "A low ring of leaves on the ground and a single head on a bare stalk.",
+   "kedy": "early spring to autumn",
+   "preco": "It closes at night and before rain."
+  },
+  "konvalinka": {
+   "nazov": "Lily of the valley",
+   "znak": "Two broad leaves and scented white bells that all hang to one side.",
+   "kedy": "May",
+   "preco": "All of it is poisonous, even the red berries. People mistake its leaves for wild garlic.",
+   "jed": "poisonous"
+  },
+  "prhlava": {
+   "nazov": "Stinging nettle",
+   "znak": "Toothed leaves grow in opposite pairs, and stinging hairs cover the whole plant.",
+   "kedy": "June to September",
+   "preco": "When you touch a hair, it snaps and pricks. Peacock butterfly caterpillars feed on nettles."
+  },
+  "margareta": {
+   "nazov": "Oxeye daisy",
+   "znak": "A large white head with a yellow centre, and narrow toothed leaves on the stalk too.",
+   "kedy": "May to August",
+   "preco": "It is not one flower: the white rays and the yellow centre are many small flowers."
+  },
+  "mak": {
+   "nazov": "Common poppy",
+   "znak": "Four red petals, often with a black blotch, and a hairy stalk.",
+   "kedy": "May to August",
+   "preco": "The bud hangs upside down until it opens. Most poison is in the white sap and the green seed head. Do not eat any of it and wash your hands after picking.",
+   "jed": "poisonous"
+  },
+  "rumancek": {
+   "nazov": "Chamomile",
+   "znak": "The yellow centre is domed and hollow inside, the leaves are as fine as threads.",
+   "kedy": "May to July",
+   "preco": "It smells lovely, and tea is made from it. Similar mayweeds are solid inside and can irritate your skin."
+  },
+  "datelina": {
+   "nazov": "Red clover",
+   "znak": "Each leaf has three leaflets with a pale V, and the flowers form a round head.",
+   "kedy": "May to September",
+   "preco": "Bacteria live in little lumps on its roots. They take nitrogen from the air and make the soil richer."
+  },
+  "skorocel": {
+   "nazov": "Ribwort plantain",
+   "znak": "Long narrow leaves with veins side by side, and a dark spike on a bare stalk.",
+   "kedy": "May to September",
+   "preco": "The wind carries most of its pollen, so its anthers stick far out of the spike."
+  },
+  "dub": {
+   "nazov": "English oak",
+   "znak": "The leaf has rounded lobes and a short stalk; the acorns hang on a long one.",
+   "kedy": "April and May",
+   "preco": "It can live for several hundred years. Jays bury acorns, and the forgotten ones grow into new oaks."
+  },
+  "buk": {
+   "nazov": "Beech",
+   "znak": "Smooth grey bark and oval leaves with a slightly wavy edge.",
+   "kedy": "April and May",
+   "preco": "Its prickly husk holds three-sided beechnuts. It is the most common tree in Slovak forests."
+  },
+  "lipa": {
+   "nazov": "Small-leaved lime",
+   "znak": "A heart-shaped leaf; the round fruits hang from a pale wing.",
+   "kedy": "June and July",
+   "preco": "The flowers smell of honey, and bees make lime honey from them. Later the wing spins the fruits in the wind."
+  },
+  "breza": {
+   "nazov": "Silver birch",
+   "znak": "White bark with black marks and thin drooping twigs.",
+   "kedy": "April and May",
+   "preco": "It is among the first trees on bare ground, because the wind carries its tiny seeds far away."
+  },
+  "javor": {
+   "nazov": "Norway maple",
+   "znak": "The leaf has five lobes with sharp tips; the wings of the fruit are almost in one line.",
+   "kedy": "April and May",
+   "preco": "The fruit spins like a propeller as it falls. It drops slowly, so the wind has time to carry it."
+  },
+  "pagastan": {
+   "nazov": "Horse chestnut",
+   "znak": "The leaf is made of five to seven leaflets that grow from one point.",
+   "kedy": "May",
+   "preco": "It comes from the Balkans. Its conkers are poisonous, but they are great for making little animals.",
+   "jed": "poisonous"
+  },
+  "smrek": {
+   "nazov": "Norway spruce",
+   "znak": "The needles grow one by one and prick; the long cones hang down.",
+   "kedy": "May",
+   "preco": "Spruce cones fall in one piece. Fir cones stand upright and fall apart while still on the tree."
+  },
+  "borovica": {
+   "nazov": "Scots pine",
+   "znak": "The needles grow in pairs, and the bark is orange higher up.",
+   "kedy": "May",
+   "preco": "The cone opens in dry weather and closes in damp. So the seeds drop when they fly well."
+  },
+  "hrib": {
+   "nazov": "Penny bun",
+   "znak": "It has tubes under the cap. At the top of the stem there is a fine white net.",
+   "kedy": "summer and autumn, mostly near spruces",
+   "preco": "It trades water and nutrients with tree roots for sugar. This is called mycorrhiza."
+  },
+  "kozak": {
+   "nazov": "Brown birch bolete",
+   "znak": "A slim stem with dark little scales, and tubes under the cap.",
+   "kedy": "summer and autumn, near birches",
+   "preco": "It would not grow without a birch: its threads wrap around the roots."
+  },
+  "kuriatko": {
+   "nazov": "Chanterelle",
+   "znak": "It is yellow all over like an egg yolk, with thick ridges instead of gills running down the stem.",
+   "kedy": "summer and autumn, in woods",
+   "preco": "It smells a little of apricots. The poisonous jack-o’-lantern looks similar and grows in clumps on wood."
+  },
+  "bedla": {
+   "nazov": "Parasol mushroom",
+   "znak": "A large scaly cap, a ring that slides, and a stem patterned like snakeskin.",
+   "kedy": "summer and autumn, meadows and woodland edges",
+   "preco": "The cap can be as wide as 30 centimetres. Smaller relatives look similar, and some of them are deadly poisonous."
+  },
+  "peciarka": {
+   "nazov": "Field mushroom",
+   "znak": "The gills are pink and later brown, and the stem has a ring. There is no volva.",
+   "kedy": "summer and autumn, meadows and pastures",
+   "preco": "It sometimes grows in a ring, because that is how the mycelium spreads. People confuse it with the deadly poisonous death cap."
+  },
+  "plavka": {
+   "nazov": "Brittlegill",
+   "znak": "Brittle white to yellowish gills and a stem that snaps like chalk. It has no ring and no volva.",
+   "kedy": "summer and autumn, in woods",
+   "preco": "There are very many kinds, and some are poisonous. People confuse the green ones with the deadly death cap."
+  },
+  "cervena": {
+   "nazov": "Fly agaric",
+   "znak": "A red cap with white warts, white gills and a ring.",
+   "kedy": "summer and autumn, near birches and spruces",
+   "preco": "The warts are scraps of the veil that wrapped it when it was young. Rain can wash them off.",
+   "jed": "poisonous"
+  },
+  "zelena": {
+   "nazov": "Death cap",
+   "znak": "A greenish, sometimes whitish cap, white gills, a ring, and a skin-like volva at ground level.",
+   "kedy": "summer and autumn, mostly under oaks",
+   "preco": "It is deadly poisonous, and the poisoning only shows after hours. By then the poison is already destroying the liver.",
+   "jed": "poisonous"
+  },
+  "podhrib": {
+   "nazov": "Bitter bolete",
+   "znak": "The stem has a coarse dark net, and its tubes turn pink with time.",
+   "kedy": "summer and autumn, in conifer woods",
+   "preco": "It is as bitter as bile, and its Latin name says so too. Not every bolete is safe: the Devil’s bolete is poisonous."
+  },
+  "prachnovec": {
+   "nazov": "Tinder fungus",
+   "znak": "A hard fungus shaped like a horse’s hoof, growing right on the trunk.",
+   "kedy": "all year, on beeches and birches",
+   "preco": "People once used it to light fires. Ötzi, the man from the glacier, was carrying some too."
+  }
+ },
+ "casti": {
+  "klobuk": {
+   "nazov": "Cap",
+   "fakt": "Like a roof, it shelters the place where the spores ripen."
+  },
+  "lupene": {
+   "nazov": "Gills",
+   "fakt": "Spores ripen on them. The wind carries them away and they grow into new mycelium."
+  },
+  "rurky": {
+   "nazov": "Tubes",
+   "fakt": "Boletes have thin tubes instead of gills. Their spores ripen inside."
+  },
+  "prsten": {
+   "nazov": "Ring",
+   "fakt": "What is left of the skin that covered the gills of the young mushroom."
+  },
+  "hlubik": {
+   "nazov": "Stem",
+   "fakt": "It lifts the cap off the ground so that the wind can catch the spores."
+  },
+  "posva": {
+   "nazov": "Volva",
+   "fakt": "What is left of the young mushroom’s wrapper. It is often hidden in the soil, so people easily miss it."
+  },
+  "podhubie": {
+   "nazov": "Mycelium",
+   "fakt": "The web of threads in the soil is the real body of the fungus. Above it you only see its fruit."
+  }
+ },
+ "dvojice": {
+  "plavka-zelena": {
+   "prsten": "The death cap has a ring on its stem, the brittlegill does not.",
+   "posva": "The death cap grows out of a skin-like volva, the brittlegill does not."
+  },
+  "peciarka-zelena": {
+   "lupene": "The gills of the death cap stay white. Those of the field mushroom turn pink and brown.",
+   "posva": "The death cap has a volva at the bottom, the field mushroom does not."
+  },
+  "hrib-podhrib": {
+   "hlubik": "The net on the bitter bolete is coarse and dark, on the penny bun fine and white.",
+   "rurky": "The bitter bolete’s tubes turn pink with time, the penny bun’s turn yellow and green."
+  }
+ },
+ "zivot": {
+  "semienko": {
+   "uloha": "The seed is lying in dry soil. Water it.",
+   "fakt": "A seed lives on the supplies inside it. It needs water, warmth and air, but no light yet."
+  },
+  "klicok": {
+   "uloha": "It has sprouted! Drag the sun into the sky.",
+   "fakt": "The first two leaves are seed leaves. They were already folded up inside the seed."
+  },
+  "rastie": {
+   "uloha": "Give it light, water and air. Whatever it has least of holds it back.",
+   "fakt": "Leaves make sugar from light, water and carbon dioxide. They let oxygen out as they do it."
+  },
+  "kvet": {
+   "uloha": "It is in flower! Use the bee to bring pollen from the sunflower next door.",
+   "fakt": "A sunflower head is hundreds of small flowers. Pollen sticks to the bee’s hairs and travels on."
+  },
+  "plod": {
+   "uloha": "The seeds are ripening. Look after it a little longer.",
+   "fakt": "Every seed holds a tiny plant. In spring it all starts again."
+  }
+ },
+ "kviz": [
+  {
+   "id": "zvoncek",
+   "otazka": "Which of these plants is poisonous?",
+   "moznosti": [
+    "Lily of the valley",
+    "Daisy",
+    "Oxeye daisy"
+   ],
+   "preco": "All of lily of the valley is poisonous, even its red berries."
+  },
+  {
+   "id": "ihlice",
+   "otazka": "How do you tell a Scots pine from a spruce?",
+   "moznosti": [
+    "Its needles grow in pairs",
+    "It has no cones",
+    "It drops its needles for winter"
+   ],
+   "preco": "Pine needles grow in twos, spruce needles one by one."
+  },
+  {
+   "id": "fotosynteza",
+   "otazka": "What does a plant make sugar from?",
+   "moznosti": [
+    "Light, water and carbon dioxide",
+    "Oxygen and salt",
+    "Earthworms in the soil"
+   ],
+   "preco": "It is called photosynthesis, and the plant lets out oxygen as it works."
+  },
+  {
+   "id": "podhubie",
+   "otazka": "What is mycelium?",
+   "moznosti": [
+    "A web of threads, the real body of a fungus",
+    "The roots of a tree",
+    "A young mushroom under the leaves"
+   ],
+   "preco": "What you see above ground is only the part that carries spores."
+  },
+  {
+   "id": "noc",
+   "otazka": "What does a plant do at night without light?",
+   "moznosti": [
+    "It breathes but makes no sugar",
+    "It makes the most sugar",
+    "Nothing at all"
+   ],
+   "preco": "It breathes all the time, day and night. To make sugar it needs light."
+  },
+  {
+   "id": "zelena",
+   "otazka": "When does death cap poisoning show?",
+   "moznosti": [
+    "Only after several hours",
+    "Right after the first bite",
+    "Never, your teeth just hurt"
+   ],
+   "preco": "That is exactly why it is so dangerous. If you suspect it, call for help at once."
+  },
+  {
+   "id": "posva",
+   "otazka": "Where is the volva, if a mushroom has one?",
+   "moznosti": [
+    "At the bottom, by the ground",
+    "On top of the cap",
+    "Between the gills"
+   ],
+   "preco": "The volva is what is left of the young mushroom’s wrapper, often hidden by soil or leaves."
+  },
+  {
+   "id": "breza",
+   "otazka": "Which tree has white bark with black marks?",
+   "moznosti": [
+    "Birch",
+    "Beech",
+    "Spruce"
+   ],
+   "preco": "Beech bark is grey and smooth, spruce bark is reddish brown and scaly."
+  },
+  {
+   "id": "pupava",
+   "otazka": "What is each little parachute on a dandelion clock?",
+   "moznosti": [
+    "A fruit with a seed",
+    "Pollen",
+    "A small leaf"
+   ],
+   "preco": "It is a tiny fruit with fluff that the wind carries away."
+  },
+  {
+   "id": "semienko",
+   "otazka": "What does a sunflower seed not need in order to sprout?",
+   "moznosti": [
+    "Light",
+    "Water",
+    "Warmth"
+   ],
+   "preco": "It sprouts in dark soil from the supplies inside it. It needs light only later.",
+   "obrazok": "slnecnica-4"
+  },
+  {
+   "id": "vcela",
+   "otazka": "What does a bee do as it flies from flower to flower?",
+   "moznosti": [
+    "It carries pollen",
+    "It plants seeds",
+    "It waters the roots"
+   ],
+   "preco": "It collects nectar and pollen and leaves some pollen on the next flower. That is pollination."
+  },
+  {
+   "id": "bukvica",
+   "otazka": "Which tree has three-sided nuts in a prickly husk?",
+   "moznosti": [
+    "Beech",
+    "Oak",
+    "Lime"
+   ],
+   "preco": "Beech has beechnuts, oak has acorns and lime has small balls on a wing."
+  },
+  {
+   "id": "rurky",
+   "otazka": "What does a penny bun have under its cap?",
+   "moznosti": [
+    "Tubes",
+    "Gills",
+    "Nothing, it is smooth"
+   ],
+   "preco": "Boletes have tubes; fly agarics, field mushrooms and brittlegills have gills.",
+   "obrazok": "titul-huby"
+  },
+  {
+   "id": "mak",
+   "otazka": "How many petals does a common poppy have?",
+   "moznosti": [
+    "Four",
+    "Five",
+    "Eight"
+   ],
+   "preco": "Two on the outside and two on the inside make four."
+  }
+ ]
+}

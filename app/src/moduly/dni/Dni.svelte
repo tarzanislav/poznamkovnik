@@ -28,6 +28,7 @@
   import { mojaKrajina } from './ukony'
   import Zapis from './Zapis.svelte'
   import { sledujLudi } from './zdroje.svelte'
+  import ZnakCasti from '../../prvky/ZnakCasti.svelte'
 
   let { casti }: { casti: readonly string[] } = $props()
 
@@ -81,7 +82,7 @@
   <div class="dni">
     <div class="posun">
       <header>
-        <h1>{txt().moduly.dni}</h1>
+        <ZnakCasti cast="dni" hlava /><h1>{txt().moduly.dni}</h1>
         <span class="len-telefon"><StavOdosielania /></span>
         <Menu popis={txt().spolocne.viac} polozky={[...(listky ? [listky.polozkaMenu('dni', listky.VSETKO)] : []), { text: dtxt().kroky.preVsetkych, ikona: 'pripomienky', akcia: () => (okno = { co: 'kroky' }) }, { text: txt().poznamky.kos, ikona: 'obnovit', akcia: () => chod('poznamky', 'kos') }]} />
       </header>
@@ -242,7 +243,7 @@
   }
   .uzke {
     padding: 8px calc(12px + var(--vpravo)) 8px calc(12px + var(--vlavo));
-    background: var(--stol);
+    background: var(--stol-dole);
   }
   @media (min-width: 900px) {
     .len-telefon,

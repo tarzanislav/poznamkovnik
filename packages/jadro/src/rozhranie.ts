@@ -1004,9 +1004,17 @@ export interface Nastenka extends Zaznam {
   readonly poradie: string;
 }
 
-/** `vec` je pripnutá vec z aplikácie: kartička na ňu len ukazuje, nič z nej neopisuje. */
-export type DruhKarticky = 'odkaz' | 'kod' | 'oznam' | 'vec';
-export const DRUHY_KARTICIEK: readonly DruhKarticky[] = ['odkaz', 'kod', 'oznam', 'vec'];
+/**
+ * `vec` je pripnutá vec z aplikácie: kartička na ňu len ukazuje, nič z nej neopisuje. `pochvala` je pre jedného člena rodiny;
+ * verzia, ktorá ju nepozná, ju ukáže ako oznam, preto má vždy aj `nazov` a `symbol`. To isté platí o `vyzva`: úlohy na pár dní,
+ * za každú nálepka.
+ */
+export type DruhKarticky = 'odkaz' | 'kod' | 'oznam' | 'vec' | 'pochvala' | 'vyzva';
+export const DRUHY_KARTICIEK: readonly DruhKarticky[] = ['odkaz', 'kod', 'oznam', 'vec', 'pochvala', 'vyzva'];
+/** `vyzva` pri vlastnej výzve: jej úlohy sú riadky v `text` a Id úlohy je číslo riadku od 1. */
+export const VLASTNA_VYZVA = 'vlastna';
+/** Člen → miesto na cestičke (Id úlohy, ktorá tam bola na začiatku) → Id nálepky alebo inej úlohy. */
+export type PriebehVyzvy = Readonly<Record<IdClena, Readonly<Record<Id, string>>>>;
 export type DruhPripnutej = 'zoznam' | 'poznamka' | 'pripomienka' | 'termin' | 'osoba' | 'recept' | 'jedalnicek';
 export const DRUHY_PRIPNUTYCH: readonly DruhPripnutej[] = ['zoznam', 'poznamka', 'pripomienka', 'termin', 'osoba', 'recept', 'jedalnicek'];
 /** `vec_id` pripnutého jedálnička. Priestor má práve jeden a vlastné Id nemá (0025). */
@@ -1019,7 +1027,7 @@ export interface Karticka extends Zaznam {
   readonly druh: DruhKarticky;
   /** Pri pripnutej veci smie byť prázdny: ukáže sa jej vlastný. */
   readonly nazov: string;
-  /** Text oznamu alebo obsah kódu. */
+  /** Text oznamu, obsah kódu alebo úlohy vlastnej výzvy po riadkoch. */
   readonly text?: string;
   /** Len pri `odkaz`. */
   readonly adresa?: string;
@@ -1032,6 +1040,16 @@ export interface Karticka extends Zaznam {
   readonly vec_kde?: 'rodina';
   /** Len pri `vec_druh: poznamka`: fotka z tej poznámky, ktorú kartička ukáže namiesto textu. Bez neho sa fotka neukáže. */
   readonly fotka?: IdPrilohy;
+  /** Len pri `pochvala`: koho chváli. Po odchode z rodiny s kópiou ho už nikto nepozná, vtedy ostáva `nazov`. */
+  readonly komu?: IdClena;
+  /** Len pri `pochvala`: Id obrázka. Môže ho poznať len novšia verzia. */
+  readonly pochvala?: string;
+  /** Len pri `vyzva`: Id výzvy alebo `VLASTNA_VYZVA`. Môže ho poznať len novšia verzia. */
+  readonly vyzva?: string;
+  /** Len pri `vyzva`: čo je hotové. Mení sa cez `Nastenky.nalep`, `uprav` ho nemení. */
+  readonly nalepky?: PriebehVyzvy;
+  /** Len pri `vyzva`: ktorú úlohu si kto vymenil za inú. Mení sa cez `Nastenky.vymenUlohu`. */
+  readonly vymenene?: PriebehVyzvy;
   readonly symbol?: string;
   readonly farba?: number;
   readonly poradie: string;
@@ -1042,6 +1060,63 @@ export interface Karticka extends Zaznam {
 export interface Nastenky {
   readonly nastenky: Kolekcia<Nastenka>;
   readonly karticky: Kolekcia<Karticka>;
+  /** Moje Id v tomto priestore; pod ním sú moje nálepky. */
+  readonly ja: IdClena;
+  /** Úloha výzvy je hotová a má nálepku; `null` ju odlepí. Každý člen a každá úloha je samostatný zápis, preto sa súbežné spoja. */
+  nalep(karticka: Id, clen: IdClena, miesto: Id, nalepka: string | null): Promise<void>;
+  /** Namiesto úlohy na tomto mieste bude iná; `null` vráti pôvodnú. */
+  vymenUlohu(karticka: Id, clen: IdClena, miesto: Id, uloha: Id | null): Promise<void>;
+}
+
+// ───────────────────────── M17 Záhradka ─────────────────────────
+
+/** Rastlinka na záhone člena; jeho rastlinky majú čísla od 1 a rastie vždy len posledná. */
+export interface ZasadenaRastlina {
+  readonly clen: IdClena;
+  readonly cislo: number;
+  /** Id rastliny; môže ho poznať len novšia verzia. */
+  readonly druh: string;
+  readonly zasadene: Datum;
+  /** Obratá je v albume. */
+  readonly obrate?: Datum;
+}
+
+/** Vyliata kvapka. `kluc` je `<deň>|<odtlačok veci>`: tá istá vec ju dá len raz, nech sa polieva z ktoréhokoľvek zariadenia. */
+export interface VyliataKvapka {
+  readonly kto: IdClena;
+  readonly kluc: string;
+  /** Rastlinka, na ktorú sa vyliala. */
+  readonly clen: IdClena;
+  readonly cislo: number;
+}
+
+/** Podiel šírky a hĺbky trávnika, 0 až 1; `y` 0 je pri plote. */
+export interface MiestoOzdoby {
+  readonly x: number;
+  readonly y: number;
+}
+
+export interface StavZahrady {
+  readonly rastliny: readonly ZasadenaRastlina[];
+  /** Kvapky rastliniek, ktoré ešte rastú, a všetky z posledných dní; staršie jadro nečíta. */
+  readonly kvapky: readonly VyliataKvapka[];
+  readonly ozdoby: Readonly<Record<string, MiestoOzdoby>>;
+}
+
+/** V rodine spoločná záhrada, v súkromnom priestore vlastná. Koľko kvapiek kto má a v akom je rastlinka štádiu, počíta modul. */
+export interface Zahrada {
+  readonly ja: IdClena;
+  readonly stav: Sledovane<StavZahrady>;
+  /** Na môj záhon. Kým predošlá nie je obratá, `neplatne`. */
+  zasad(druh: string): Promise<void>;
+  /** Moju rastlinku do albumu. */
+  ober(cislo: number): Promise<void>;
+  /** `false`: kvapka z tejto veci už vyliata je. */
+  vylej(kluc: string, rastlinka: Pick<ZasadenaRastlina, 'clen' | 'cislo'>): Promise<boolean>;
+  /** `null` ozdobu odloží. */
+  postav(ozdoba: string, miesto: MiestoOzdoby | null): Promise<void>;
+  /** Moje rastlinky z inej záhrady (kto záhradku mal, kým bol sám). Čo je tu ďalej, ostáva. Vráti, koľko ich pribudlo. */
+  prenesZo(zdroj: Zahrada): Promise<number>;
 }
 
 // ───────────────────────── M13 Recepty a jedálniček ─────────────────────────
@@ -1374,7 +1449,7 @@ export interface InfoPriestoru {
 /**
  * Všetky dáta jedného priestoru. Kolekcie sa načítajú až pri prvom sledovaní.
  * Táto verzia má `poznamky`, `zoznamy`, `pripomienky`, `terminy`, `recepty` (bez hodnotenia a histórie varenia), `rozpocty`
- * `nastenky` a v súkromnom priestore `ludia` a `napady`. Prístup k ostatným vyhodí chybu s kódom `este_nie_je`; tvar ich rozhrania ostáva.
+ * `nastenky`, `zahrada` a v súkromnom priestore `ludia` a `napady`. Prístup k ostatným vyhodí chybu s kódom `este_nie_je`; tvar ich rozhrania ostáva.
  */
 export interface Priestor {
   readonly info: Sledovane<InfoPriestoru>;
@@ -1389,6 +1464,7 @@ export interface Priestor {
   readonly recepty: Recepty;
   readonly rozpocty: Rozpocty;
   readonly nastenky: Nastenky;
+  readonly zahrada: Zahrada;
   /** Len v priestore `rodina`; inde `undefined`. */
   readonly zdravie: Zdravie | undefined;
 }
@@ -1400,6 +1476,8 @@ export interface Clen {
   readonly meno: string;
   /** 0–7 */
   readonly farba: number;
+  /** Id obrázka, ktorý si člen vybral; chýba, keď žiadny nemá. Môže ho poznať len novšia verzia. */
+  readonly zviera?: string;
   readonly rola: Rola;
   readonly pridany: Cas;
   readonly odobrany?: Cas;
@@ -1433,6 +1511,8 @@ export interface Profil {
   readonly meno: string;
   readonly farba: number;
 }
+
+export type ZmenaClena = Partial<Profil> & { readonly zviera?: string | null };
 
 export type UcelParovania = 'zariadenie' | 'clen';
 
@@ -1533,7 +1613,8 @@ export interface Rodina {
   readonly ja: Sledovane<Clen | undefined>;
   zaloz(nazov: string): Promise<Priestor>;
   premenuj(nazov: string): Promise<void>;
-  upravClena(id: IdClena, zmena: { readonly meno?: string; readonly farba?: number }): Promise<void>;
+  /** `zviera: null` obrázok odoberie. */
+  upravClena(id: IdClena, zmena: ZmenaClena): Promise<void>;
   /**
    * Len hlavný účet. Zmena NA `dieta` vymení kľúč okruhu `dospeli`; zmena Z `dieta` kľúč
    * nemení, člen dostane celý okruh aj so starými dátami. Posledný hlavný účet sa znížiť nedá.

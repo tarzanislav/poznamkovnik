@@ -5,6 +5,8 @@
 
 ## Čo na ňom je
 
+Kto dostal pochvalu (0025), má ju hneď pod „Dnes“, kým si ju nezavrie. Nie je to panel: v úprave Prehľadu nie je a kto ju nedostal, o nej nevie.
+
 | Panel | Čo ukáže | Kedy nie je |
 | --- | --- | --- |
 | Dnes | pozdrav, dátum, sviatok, meniny dnes a zajtra | nikdy, len keď ho človek vypne |

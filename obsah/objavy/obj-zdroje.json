@@ -1,0 +1,1891 @@
+{
+  "genetik": [
+    {
+      "nazov": "Mendelovo muzeum: Gregor Johann Mendel",
+      "kto": "Masarykova univerzita",
+      "odkaz": "https://mendelmuseum.muni.cz/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Deoxyribonucleic Acid (DNA) Fact Sheet",
+      "kto": "National Human Genome Research Institute",
+      "odkaz": "https://www.genome.gov/about-genomics/fact-sheets/Deoxyribonucleic-Acid-Fact-Sheet",
+      "overene": "neoverene"
+    }
+  ],
+  "astronom": [
+    {
+      "nazov": "Planetary Fact Sheet",
+      "kto": "NASA",
+      "odkaz": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/index.html",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Approximate Positions of the Planets",
+      "kto": "NASA Jet Propulsion Laboratory",
+      "odkaz": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "The Constellations",
+      "kto": "International Astronomical Union",
+      "odkaz": "https://www.iau.org/public/themes/constellations/",
+      "overene": "neoverene"
+    }
+  ],
+  "prvapomoc": [
+    {
+      "nazov": "European Resuscitation Council Guidelines 2025 First Aid",
+      "kto": "European Resuscitation Council",
+      "citacia": "Djärv T, Rogers J, Semeraro F, et al. European Resuscitation Council Guidelines 2025 First Aid. Resuscitation. 2025;215(Suppl 1):110752. doi:10.1016/j.resuscitation.2025.110752",
+      "odkaz": "https://doi.org/10.1016/j.resuscitation.2025.110752",
+      "overene": "2027-01-02",
+      "hlavny": true
+    },
+    {
+      "nazov": "European Resuscitation Council Guidelines 2025 Adult Basic Life Support",
+      "kto": "European Resuscitation Council",
+      "citacia": "Smyth MA, van Goor S, Hansen CM, et al. European Resuscitation Council Guidelines 2025 Adult Basic Life Support. Resuscitation. 2025;215(Suppl 1):110771. doi:10.1016/j.resuscitation.2025.110771",
+      "odkaz": "https://doi.org/10.1016/j.resuscitation.2025.110771",
+      "overene": "2027-01-02",
+      "hlavny": true
+    },
+    {
+      "nazov": "European Resuscitation Council Guidelines 2025 Paediatric Life Support",
+      "kto": "European Resuscitation Council",
+      "citacia": "Djakow J, Turner NM, Skellett S, et al. European Resuscitation Council Guidelines 2025 Paediatric Life Support. Resuscitation. 2025;215(Suppl 1):110767. doi:10.1016/j.resuscitation.2025.110767",
+      "odkaz": "https://doi.org/10.1016/j.resuscitation.2025.110767",
+      "overene": "2027-01-02",
+      "hlavny": true
+    },
+    {
+      "nazov": "Odporúčania ERC 2025, slovenské zhrnutie",
+      "kto": "Slovenská resuscitačná rada",
+      "odkaz": "https://app.sendio.cz/data/customer/185/web_srr/na-stiahnutie/ERCSRR_Odporucania_2025_Zhrnutie2.pdf",
+      "overene": "2027-01-02",
+      "hlavny": true
+    },
+    {
+      "nazov": "Erste Hilfe: Leitlinien des European Resuscitation Council 2021",
+      "kto": "European Resuscitation Council, Notfall + Rettungsmedizin",
+      "odkaz": "https://link.springer.com/content/pdf/10.1007/s10049-021-00886-w.pdf",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Vlastná bezpečnosť",
+      "kto": "Slovenský Červený kríž",
+      "odkaz": "https://redcross.sk/online-prva-pomoc/chcem-sa-naucit/lekcia-1/",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Dusenie sa u detí",
+      "kto": "Slovenský Červený kríž",
+      "odkaz": "https://redcross.sk/online-prva-pomoc/chcem-sa-naucit/prva-pomoc-pri-duseni-sa-dieta/",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Stabilizovaná poloha",
+      "kto": "Slovenský Červený kríž",
+      "odkaz": "https://redcross.sk/online-prva-pomoc/chcem-sa-naucit/10-stabilizovana-poloha/",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Veľké vonkajšie krvácanie",
+      "kto": "Slovenský Červený kríž",
+      "odkaz": "https://redcross.sk/online-prva-pomoc/chcem-sa-naucit/11-velke-vonkajsie-krvacanie/",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Popáleniny",
+      "kto": "Slovenský Červený kríž",
+      "odkaz": "https://redcross.sk/online-prva-pomoc/chcem-sa-naucit/13-popaleniny/",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Bezvedomie a kolapsový stav",
+      "kto": "Slovenský Červený kríž",
+      "odkaz": "https://redcross.sk/online-prva-pomoc/chcem-sa-naucit/9-bezvedomie-a-kolapsovy-stav/",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Krvácanie z nosa",
+      "kto": "Slovenský Červený kríž",
+      "odkaz": "https://redcross.sk/online-prva-pomoc/chcem-sa-naucit/14-krvacanie-z-nosa/",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Náhla cievna mozgová príhoda",
+      "kto": "Slovenský Červený kríž",
+      "odkaz": "https://redcross.sk/online-prva-pomoc/chcem-sa-naucit/15-nahla-cievna-mozgova-prihoda/",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Srdcový infarkt",
+      "kto": "Slovenský Červený kríž",
+      "odkaz": "https://redcross.sk/online-prva-pomoc/chcem-sa-naucit/16-podozrenie-na-srdcovy-infarkt/",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Kedy volať 155",
+      "kto": "Operačné stredisko záchrannej zdravotnej služby SR",
+      "odkaz": "https://155.sk/2017/05/18/kedy-volat-155/",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Na infarkt upozorní bolesť na hrudníku, prvou pomocou je záchranka",
+      "kto": "Operačné stredisko záchrannej zdravotnej služby SR, TASR",
+      "odkaz": "https://www.teraz.sk/slovensko/oszzs-na-infarkt-upozorni-bolest-na-h/569674-clanok.html",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Pri náleze človeka v bezvedomí treba ihneď volať záchranku",
+      "kto": "Slovenská resuscitačná rada a Operačné stredisko ZZS SR, TASR",
+      "odkaz": "https://www.teraz.sk/zdravie/pri-naleze-cloveka-v-bezvedomi-je-pot/1000287-clanok.html",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Burns and scalds",
+      "kto": "NHS, Spojené kráľovstvo",
+      "odkaz": "https://www.nhs.uk/conditions/burns-and-scalds/",
+      "overene": "2027-01-02"
+    },
+    {
+      "nazov": "Nosebleed",
+      "kto": "NHS, Spojené kráľovstvo",
+      "odkaz": "https://www.nhs.uk/conditions/nosebleed/",
+      "overene": "2027-01-02"
+    },
+    {
+      "nazov": "Fainting",
+      "kto": "NHS, Spojené kráľovstvo",
+      "odkaz": "https://www.nhs.uk/symptoms/fainting/",
+      "overene": "2027-01-02"
+    },
+    {
+      "nazov": "Heat exhaustion and heatstroke",
+      "kto": "NHS, Spojené kráľovstvo",
+      "odkaz": "https://www.nhs.uk/conditions/heat-exhaustion-heatstroke/",
+      "overene": "2027-01-02"
+    },
+    {
+      "nazov": "Symptoms of a stroke",
+      "kto": "NHS, Spojené kráľovstvo",
+      "odkaz": "https://www.nhs.uk/conditions/stroke/symptoms",
+      "overene": "2027-01-02"
+    },
+    {
+      "nazov": "How To Do Abdominal Thrusts and Back Blows in the Conscious Adult or Child Who Is Choking",
+      "kto": "Merck Manual",
+      "odkaz": "https://www.merckmanuals.com/professional/critical-care-medicine/how-to-do-basic-airway-procedures/how-to-do-the-heimlich-maneuver-in-the-conscious-adult-or-child",
+      "overene": "2027-01-02"
+    },
+    {
+      "nazov": "Stroke, fact sheet",
+      "kto": "Svetová zdravotnícka organizácia",
+      "odkaz": "https://www.who.int/news-room/fact-sheets/detail/stroke",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Heart attack, fact sheet",
+      "kto": "Svetová zdravotnícka organizácia",
+      "odkaz": "https://www.who.int/news-room/fact-sheets/detail/heart-attack",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Tísňové volání",
+      "kto": "Portál veřejné správy, Česko",
+      "odkaz": "https://portal.gov.cz/sluzby-vs/tisnova-volani-S2824",
+      "overene": "2027-01-01"
+    }
+  ],
+  "akonato": [
+    {
+      "nazov": "How to Tie a Four-In-Hand Knot",
+      "kto": "generalknot.com",
+      "odkaz": "https://www.generalknot.com/pages/how-to-tie-a-four-in-hand-knot",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "How to Tie a Four in Hand Knot",
+      "kto": "hewore.com",
+      "odkaz": "https://www.hewore.com/how-to-tie-four-in-hand/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "How to Tie a Half Windsor Knot",
+      "kto": "Eton",
+      "odkaz": "https://www.etonshirts.com/ca/en/journal/guides/how-to-tie-a-half-windsor-knot",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "How to Tie A Half Windsor Knot",
+      "kto": "gentlemansgazette.com",
+      "odkaz": "https://www.gentlemansgazette.com/half-windsor-knot-how-to-tie/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "How To Tie A Bow Tie",
+      "kto": "gentlemansgazette.com",
+      "odkaz": "https://www.gentlemansgazette.com/how-to-tie-a-bow-tie/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "How to tie a bow tie",
+      "kto": "tomsguide.com",
+      "odkaz": "https://www.tomsguide.com/how-to/how-to-tie-a-bow-tie",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "How To Tie A Scarf",
+      "kto": "MR PORTER",
+      "odkaz": "https://www.mrporter.com/en-de/journal/fashion/how-to-tie-a-scarf-691732",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Jak uvázat šátek",
+      "kto": "skrblik.cz",
+      "odkaz": "https://www.skrblik.cz/navod/jak-uvazat-satek",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "The best ways to tie a scarf",
+      "kto": "The Manual",
+      "odkaz": "https://www.themanual.com/fashion/best-ways-to-tie-a-scarf/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Sew a Button",
+      "kto": "iFixit",
+      "odkaz": "https://www.ifixit.com/Guide/Sew+a+Button/19501",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "How to replace a button",
+      "kto": "iFixit",
+      "odkaz": "https://www.ifixit.com/Guide/How+to+replace+a+button/169524",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "How to fold a shirt",
+      "kto": "bobvila.com",
+      "odkaz": "https://www.bobvila.com/articles/how-to-fold-a-shirt/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "How to Fold a Shirt (the Liberty Laundry Way)",
+      "kto": "Instructables",
+      "odkaz": "https://www.instructables.com/How-to-Fold-a-Shirt-the-Liberty-Laundry-way/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "How to Iron a Shirt Properly",
+      "kto": "fashionbeans.com",
+      "odkaz": "https://www.fashionbeans.com/article/how-to-iron-a-shirt/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "How to Iron a Button-up Shirt",
+      "kto": "Instructables",
+      "odkaz": "https://www.instructables.com/How-to-Iron-a-Button-up-Shirt/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Textile Care Symbols",
+      "kto": "GINETEX",
+      "odkaz": "https://www.ginetex.net/userfiles/files/Textile_care_symbols_en.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Laundry symbol",
+      "kto": "en.wikipedia.org",
+      "odkaz": "https://en.wikipedia.org/wiki/Laundry_symbol",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Ako na najbežnejšie škvrny",
+      "kto": "bosch-home.com",
+      "odkaz": "https://www.bosch-home.com/sk/novinky/pracky-bosch/ako-na-najbeznejsie-skvrny",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Improper mixing of common household cleaning products",
+      "kto": "Transport Canada, CANUTEC",
+      "odkaz": "https://tc.canada.ca/en/dangerous-goods/canutec/articles/improper-mixing-common-household-cleaning-products",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Pravidla pro slavnostní stolování",
+      "kto": "novinky.cz",
+      "odkaz": "https://www.novinky.cz/clanek/bydleni-tipy-a-trendy-pravidla-pro-slavnostni-stolovani-138659",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Víte, jak správně stolovat?",
+      "kto": "Perdona Home",
+      "odkaz": "https://perdonahome.cz/blogs/inspirace-a-novinky-ze-sveta-designu/vite-jak-spravne-stolovat",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Folding napkins: Making cutlery pockets",
+      "kto": "tutkit.com",
+      "odkaz": "https://www.tutkit.com/en/diy-decor-crafting/909-folding-napkins-cutlery-pocket-variation-no-1",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "How to Fold a Napkin 8 Easy Ways",
+      "kto": "tasteofhome.com",
+      "odkaz": "https://www.tasteofhome.com/article/how-to-fold-a-napkin/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Ako vyčistiť kanvicu od vodného kameňa",
+      "kto": "hg.eu",
+      "odkaz": "https://hg.eu/sk/tipy/ako-vycistit-kanvicu",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Ako efektívne vyčistiť rýchlovarnú kanvicu od vodného kameňa",
+      "kto": "haier-europe.com",
+      "odkaz": "https://www.haier-europe.com/sk_SK/blogs/news/ako-vycistit-rychlovarnu-kanvicu",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Recyklácia a odpadové hospodárstvo",
+      "kto": "slovensko.sk",
+      "odkaz": "https://www.slovensko.sk/sk/zivotne-situacie/zivotna-situacia/_recyklacia-a-odpadove-hospodar1/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Farebné rozdelenie kontajnerov a spresnenie druhu odpadu, ktorý do nich patrí",
+      "kto": "ENVI-PAK",
+      "odkaz": "https://cms.envipak.sk/media/files/na-stiahnutie/vseobecne-informacie/envi_pak_vseobecne_informacie_co_patri_do_triedeneho_zberu.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "15 suitcase packing tips to maximise space",
+      "kto": "Skyscanner",
+      "odkaz": "https://www.skyscanner.net/flights/advice/15-best-ever-packing-tips",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "How to pack a suitcase efficiently: 13 smart tips",
+      "kto": "KAYAK",
+      "odkaz": "https://www.kayak.co.uk/news/suitcase-packing-tips/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Clove Hitch",
+      "kto": "Animated Knots",
+      "odkaz": "https://www.animatedknots.com/clove-hitch-knot-using-loops",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "How to Tie Knots in Rope",
+      "kto": "The Old Farmer’s Almanac",
+      "odkaz": "https://www.almanac.com/how-tie-knots-rope",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Knots",
+      "kto": "nsw.gov.au",
+      "odkaz": "https://www.nsw.gov.au/employment/dogging-and-rigging/guide/part-1-general-rigging-principles/lifting-equipment/fibre-rope-and-slings/knots",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Bowline knot",
+      "kto": "animatedknots.com",
+      "odkaz": "https://www.animatedknots.com/bowline-knot",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Knots",
+      "kto": "csuchico.edu",
+      "odkaz": "https://www.csuchico.edu/gateway/_assets/documents/knots.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Learning the Ropes",
+      "kto": "mindef.gov.sg",
+      "odkaz": "https://www.mindef.gov.sg/navy/life-in-the-navy/naval-traditions/learning-the-ropes",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Jak zabalit dárek: krabice se dá zabalit velice snadno",
+      "kto": "Deník.cz",
+      "odkaz": "https://www.denik.cz/bydleni/video-jak-zabalit-darek/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Rozdelenie adresnej strany listovej zásielky",
+      "kto": "Slovenská pošta",
+      "odkaz": "https://www.posta.sk/subory/1299/rozdelenie-adresnej-strany-listovej-zasielky.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Jak správně nadepsat zásilku",
+      "kto": "Česká pošta",
+      "odkaz": "https://www.ceskaposta.cz/rady-a-navody/jak-spravne-nadepsat-zasilku",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Briefumschlag richtig adressieren",
+      "kto": "Deutsche Post",
+      "odkaz": "https://www.deutschepost.de/de/b/briefumschlag-richtig-beschriften.html",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Как правильно подписать почтовый конверт",
+      "kto": "РБК",
+      "odkaz": "https://www.rbc.ru/life/news/6a6b7e379a7947b9de3673ba",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "How to Darn a Sock",
+      "kto": "iFixit",
+      "odkaz": "https://www.ifixit.com/Guide/How+to+Darn+a+Sock/168231",
+      "overene": "neoverene"
+    }
+  ],
+  "vykopavky": [
+    {
+      "nazov": "International Chronostratigraphic Chart 2026-06",
+      "kto": "International Commission on Stratigraphy",
+      "odkaz": "https://www2.sgc.gov.co/MGC/Documents/TCI2026-06/ChronostratChart2026-06SpanishAmer.pdf",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Zmeny medzinárodnej stupnice 2012–2026",
+      "kto": "International Commission on Stratigraphy",
+      "odkaz": "https://stratigraphy.org/ICSchart/ChangeLog2012-2026.txt",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Hadean and Archean",
+      "kto": "University of California Museum of Paleontology",
+      "odkaz": "https://ucmp.berkeley.edu/precambrian/archean_hadean.php",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Hadean and Archean Eons",
+      "kto": "EBSCO Research Starters",
+      "odkaz": "https://ebsco.com/research-starters/geology/hadean-and-archean-eons",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "The Great Oxidation Event",
+      "kto": "American Society for Microbiology",
+      "odkaz": "https://asm.org/articles/2022/february/the-great-oxidation-event-how-cyanobacteria-change",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Paleozoic",
+      "kto": "U.S. Geological Survey",
+      "odkaz": "https://www.usgs.gov/youth-and-education-in-science/paleozoic",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "The Ordovician Period",
+      "kto": "University of California Museum of Paleontology",
+      "odkaz": "https://ucmp.berkeley.edu/ordovician/ordovician.php",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "The Silurian",
+      "kto": "University of California Museum of Paleontology",
+      "odkaz": "https://ucmp.berkeley.edu/silurian/silurian.php",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "The Devonian Period",
+      "kto": "University of California Museum of Paleontology",
+      "odkaz": "https://ucmp.berkeley.edu/devonian/devonian.php",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "When did dinosaurs live?",
+      "kto": "Natural History Museum, London",
+      "odkaz": "https://www.nhm.ac.uk/discover/when-did-dinosaurs-live.html?gad_source=1",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "How an asteroid ended the age of the dinosaurs",
+      "kto": "Natural History Museum, London",
+      "odkaz": "https://www.nhm.ac.uk/discover/how-an-asteroid-caused-extinction-of-dinosaurs.html",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Cenozoic",
+      "kto": "U.S. Geological Survey",
+      "odkaz": "https://www.usgs.gov/youth-and-education-in-science/cenozoic",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Neogene Period",
+      "kto": "National Geographic",
+      "odkaz": "https://www.nationalgeographic.com/science/article/neogene",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Quaternary Period",
+      "kto": "National Geographic",
+      "odkaz": "https://www.nationalgeographic.com/science/article/quaternary",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Stromatolity a najstaršie stopy života",
+      "kto": "Natural History Museum, London",
+      "odkaz": "https://www.nhm.ac.uk/discover/news/2022/november/oldest-evidence-life-earth-could-help-discover-ancient-life-mars.html",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Dickinsonia",
+      "kto": "Natural History Museum, London",
+      "odkaz": "https://www.nhm.ac.uk/discover/news/2018/september/fat-molecules-preserved-in-a-558-million-year-old-fossil-help-se.html",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "How trilobites conquered prehistoric oceans",
+      "kto": "Natural History Museum, London",
+      "odkaz": "https://www.nhm.ac.uk/discover/how-trilobites-conquered-prehistoric-oceans.html",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Endoceras",
+      "kto": "Wikipedia",
+      "odkaz": "https://en.wikipedia.org/wiki/Endoceras",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Eurypterus",
+      "kto": "Wikipedia",
+      "odkaz": "https://en.wikipedia.org/wiki/Eurypterus",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Dunkleosteus",
+      "kto": "American Museum of Natural History",
+      "odkaz": "https://www.amnh.org/exhibitions/permanent/vertebrate-origins/dunkleosteus",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Cleveland's famous sea monster gets a scientific update",
+      "kto": "Case Western Reserve University",
+      "odkaz": "https://case.edu/news/clevelands-famous-sea-monster-gets-scientific-update",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Getting a Leg Up on Land (Acanthostega)",
+      "kto": "Scientific American",
+      "odkaz": "https://www.scientificamerican.com/article/getting-a-leg-up-on-land/",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Giant dragonflies of the Paleozoic (Meganeura)",
+      "kto": "The Conversation",
+      "odkaz": "https://theconversation.com/are-the-paleozoic-eras-giant-dragonflies-still-among-us-102384",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Dimetrodon",
+      "kto": "Harvard Museum of Natural History",
+      "odkaz": "https://whatsinaname.hmnh.harvard.edu/dimetrodon",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Dimetrodon",
+      "kto": "EBSCO Research Starters",
+      "odkaz": "https://ebsco.com/research-starters/zoology/dimetrodon",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Plateosaurus",
+      "kto": "Natural History Museum, London",
+      "odkaz": "https://nhm.ac.uk/discover/dino-directory/plateosaurus.html",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Dinosaur footprints",
+      "kto": "Natural History Museum, London",
+      "odkaz": "https://www.nhm.ac.uk/discover/dinosaur-footprints.html",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "What is an ammonite?",
+      "kto": "Natural History Museum, London",
+      "odkaz": "https://nhm.ac.uk/discover/what-is-an-ammonite.html",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Brachiosaurus",
+      "kto": "Natural History Museum, London",
+      "odkaz": "https://nhm.ac.uk/discover/dino-directory/brachiosaurus.html",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Brachiosaurus, rozmery kostí",
+      "kto": "Wikipedia",
+      "odkaz": "https://en.wikipedia.org/wiki/Brachiosaurus",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Stegosaurus",
+      "kto": "Natural History Museum, London",
+      "odkaz": "https://www.nhm.ac.uk/discover/dino-directory/stegosaurus",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Under the Roof of Stegosaurus",
+      "kto": "Philip J. Currie Dinosaur Museum",
+      "odkaz": "https://dinomuseum.ca/?p=16788",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "World's most complete Stegosaurus",
+      "kto": "Natural History Museum, London",
+      "odkaz": "https://wifi.nhm.ac.uk/press-office/press-releases/world_s-most-complete-stegosaurus-goes-on-show.html",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Pteranodon longiceps",
+      "kto": "American Museum of Natural History",
+      "odkaz": "https://www.amnh.org/explore/ology/ology-cards/358-pteranodon-longiceps?view=modal",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "The truth about pterosaurs",
+      "kto": "Natural History Museum, London",
+      "odkaz": "https://nhm.ac.uk/discover/the-truth-about-pterosaurs.html",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Triceratops",
+      "kto": "Natural History Museum, London",
+      "odkaz": "https://nhm.ac.uk/discover/dino-directory/triceratops.html",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Tyrannosaurus",
+      "kto": "Natural History Museum, London",
+      "odkaz": "https://www.nhm.ac.uk/discover/dino-directory/tyrannosaurus.html",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Tyrannosaurus rex",
+      "kto": "American Museum of Natural History",
+      "odkaz": "https://amnh.org/dinosaurs/tyrannosaurus-rex",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "How did Tyrannosaurus use its arms?",
+      "kto": "Natural History Museum, London",
+      "odkaz": "https://www.nhm.ac.uk/discover/how-did-tyrannosaurus-use-its-arms.html",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Tyrannosaurus, počet prstov",
+      "kto": "Wikipedia pre školy, EPFL",
+      "odkaz": "https://dlab.epfl.ch/wikispeedia/wpcd/wp/t/Tyrannosaurus.htm",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Baltic amber",
+      "kto": "University of Waterloo, Earth Sciences Museum",
+      "odkaz": "https://uwaterloo.ca/earth-sciences-museum/educational-resources/articles/baltic-amber",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Megalodon",
+      "kto": "Natural History Museum, London",
+      "odkaz": "https://www.nhm.ac.uk/discover/megalodon--the-truth-about-the-largest-shark-that-ever-lived.html",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Were all mammoths woolly?",
+      "kto": "Natural History Museum, London",
+      "odkaz": "https://nhm.ac.uk/discover/were-all-mammoths-woolly.html",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Sabertooth cat",
+      "kto": "San Diego Natural History Museum",
+      "odkaz": "https://sdnhm.org/exhibitions/fossil-mysteries/fossil-field-guide-a-z/sabertooth-cat",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Laetoli Footprint Trails",
+      "kto": "Smithsonian National Museum of Natural History",
+      "odkaz": "https://humanorigins.si.edu/evidence/behavior/footprints/laetoli-footprint-trails",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Hearths & Shelters",
+      "kto": "Smithsonian National Museum of Natural History",
+      "odkaz": "https://humanorigins.si.edu/evidence/behavior/hearths-shelters",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Milestones in Human Evolution",
+      "kto": "Smithsonian Institution",
+      "odkaz": "https://www.si.edu/newsdesk/factsheets/milestones-human-evolution",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "An Evolutionary Timeline of Homo sapiens",
+      "kto": "Smithsonian Magazine",
+      "odkaz": "https://www.smithsonianmag.com/science-nature/essential-timeline-understanding-evolution-homo-sapiens-180976807/",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Australopithecus afarensis, Lucy's species",
+      "kto": "Natural History Museum, London",
+      "odkaz": "https://nhm.ac.uk/discover/australopithecus-afarensis-lucy-species.html",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Our mixed-up human family",
+      "kto": "Live Science",
+      "odkaz": "https://www.livescience.com/archaeology/our-mixed-up-human-family-8-human-relatives-that-went-extinct-and-1-that-didnt",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Who were the Neanderthals?",
+      "kto": "Natural History Museum, London",
+      "odkaz": "https://www.nhm.ac.uk/discover/who-were-the-neanderthals.html",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Our earliest technology? (handaxe)",
+      "kto": "Smarthistory, British Museum",
+      "odkaz": "https://smarthistory.org/?p=13567",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Hand stencil in Indonesia named oldest rock art",
+      "kto": "Archaeology Magazine",
+      "odkaz": "https://archaeology.org/news/2026/01/22/hand-stencil-in-indonesia-named-oldest-rock-art/",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "A Prehistoric Pottery Barn",
+      "kto": "Boston University",
+      "odkaz": "https://www.bu.edu/articles/2012/a-prehistoric-pottery-barn/",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Top items: cranium of a Neanderthal man (Gánovce)",
+      "kto": "Národní muzeum, Praha",
+      "odkaz": "https://muzeum3000.nm.cz/national-museum-news/top-items-–-cranium-of-a-neanderthal-man",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "The Neanderthal endocast from Gánovce",
+      "kto": "Národní lékařská knihovna",
+      "odkaz": "https://dev.nlk.cz/mdv/doc/pmid31589589?lang=en",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Gánovce",
+      "kto": "Slovakia Travel",
+      "odkaz": "https://slovakia.travel/en/ganovce",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Venus of Moravany",
+      "kto": "Wikipedia",
+      "odkaz": "https://en.wikipedia.org/wiki/Venus_of_Moravany",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Venus of Moravany, rozmery",
+      "kto": "Don's Maps",
+      "odkaz": "https://donsmaps.com/moravanyvenus.html",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Sandberg: ancient treasures in the sand",
+      "kto": "The Slovak Spectator",
+      "odkaz": "https://spectator.sme.sk/c/20051259/history-talks-ancient-treasures-in-the-sand.html",
+      "overene": "2027-01-01"
+    }
+  ],
+  "robot": [
+    {
+      "nazov": "Python (Glossary)",
+      "kto": "MDN Web Docs, Mozilla",
+      "odkaz": "https://developer.mozilla.org/en-US/docs/Glossary/Python",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "What is JavaScript?",
+      "kto": "MDN Web Docs, Mozilla",
+      "odkaz": "https://developer.mozilla.org/en/docs/Learn_web_development/Core/Scripting/What_is_JavaScript",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "TypeScript for the New Programmer",
+      "kto": "TypeScript, Microsoft",
+      "odkaz": "https://www.typescriptlang.org/docs/handbook/typescript-from-scratch",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "What is Structured Query Language (SQL)?",
+      "kto": "IBM",
+      "odkaz": "https://www.ibm.com/think/topics/structured-query-language",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "What is C++?",
+      "kto": "TechTarget",
+      "odkaz": "https://www.techtarget.com/news/C/843233/",
+      "overene": "2027-01-01"
+    }
+  ],
+  "meteorolog": [
+    {
+      "nazov": "International Cloud Atlas: Levels",
+      "kto": "World Meteorological Organization",
+      "odkaz": "https://cloudatlas.wmo.int/en/some-useful-concepts-levels.html",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Lightning Safety",
+      "kto": "National Weather Service",
+      "odkaz": "https://www.weather.gov/safety/lightning",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Slovenský hydrometeorologický ústav",
+      "kto": "SHMÚ",
+      "odkaz": "https://www.shmu.sk/",
+      "overene": "neoverene"
+    }
+  ],
+  "remeselnik": [
+    {
+      "nazov": "Ústredie ľudovej umeleckej výroby",
+      "kto": "ÚĽUV",
+      "odkaz": "https://uluv.sk/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Drotárstvo, wire craft and art",
+      "kto": "UNESCO",
+      "odkaz": "https://ich.unesco.org/en/RL/drotarstvo-wire-craft-and-art-01478",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Blaudruck, Modrotisk, Kékfestés, Modrotlač",
+      "kto": "UNESCO",
+      "odkaz": "https://ich.unesco.org/en/RL/blaudruck-modrotisk-kekfestes-modrotla-resist-block-printing-and-indigo-dyeing-in-europe-01365",
+      "overene": "2027-01-01"
+    }
+  ],
+  "historik": [
+    {
+      "nazov": "Kelti z Bratislavy",
+      "kto": "TASR",
+      "odkaz": "https://www.teraz.sk/kultura/kelti-z-bratislavy-na-bratislavskom-hrad/233220-clanok.html",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Keltské mince, Zborník SNM – Archeológia",
+      "kto": "Slovenské národné múzeum",
+      "odkaz": "https://www.snm.sk/swift_data/source/archeologicke_muzeum/zborniky/z25/ZbornikSlovenskehoNarodnehoMuzeaArcheologia25_2015_195_209.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Praotec Sámo",
+      "kto": "Česká televize",
+      "odkaz": "https://ct24.ceskatelevize.cz/archiv/1157538-praotec-samo",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Časní Slované",
+      "kto": "Masarykova univerzita",
+      "odkaz": "https://is.muni.cz/el/phil/jaro2023/AEB_A14f/um/2_CasniSlovane.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Velká Morava",
+      "kto": "Masarykova univerzita",
+      "odkaz": "https://is.muni.cz/el/phil/jaro2023/AEB_A14f/um/6_VelkaMorava.pdf?lang=en",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Počátky křesťanství na našem území",
+      "kto": "Masarykova univerzita",
+      "odkaz": "https://is.muni.cz/el/ped/jaro2020/DEpSTR/um/POCATKY_KRESTANSTVI_NA_NASEM_UZEMI__Cyrilometodejska_mise_aj..pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "The Spiš Castle (UNESCO)",
+      "kto": "Košice Region Tourism",
+      "odkaz": "https://www.kosiceregion.com/en/poi/the-spis-castle-unesco/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Spis Castle and the Mongol invasion",
+      "kto": "Ancient Origins",
+      "odkaz": "https://www.ancient-origins.net/ancient-places-europe/castles-europe-resist-mongol-invasion-0010233",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Zlatá bula sicilská",
+      "kto": "Poslanecká sněmovna Parlamentu ČR",
+      "odkaz": "https://psp.cz/eknih/snemy/bula.htm",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "História mesta",
+      "kto": "Mesto Trnava",
+      "odkaz": "https://www.trnava.sk/en/article/history-1",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Karlova univerzita",
+      "kto": "CzechTourism",
+      "odkaz": "https://www.kudyznudy.cz/ceska-nej/historicke/karlova-univerzita",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "The beginnings of the Alma Mater Rudolphina",
+      "kto": "Universität Wien",
+      "odkaz": "https://geschichte.univie.ac.at/de/node/30360",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Před 660 lety začal vyrůstat Karlův most",
+      "kto": "Česká televize",
+      "odkaz": "https://ct24.ceskatelevize.cz/kultura/2175526-pred-660-lety-zacal-vyrustat-karluv-most-v-praze-nema-co-do-stari-konkurenci",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Jan Hus",
+      "kto": "Ministerstvo zahraničních věcí ČR",
+      "odkaz": "https://mzv.gov.cz/file/1445081/Jan_Hus_leaflet.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Husitská revoluce",
+      "kto": "Historický ústav AV ČR",
+      "odkaz": "https://www.hiu.cas.cz/user_uploads/badatelum_i_verejnosti/pro_ucitele_dejepisu/2021_11_5_panelova_vystava_dod_stredovek/10_husitska_revoluce_1.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Vozy, píšťaly a cepy v táborskom múzeu",
+      "kto": "Radio Prague International",
+      "odkaz": "https://english.radio.cz/node/8719426",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Korunovácie v Bratislave",
+      "kto": "Bratislava Tourist Board",
+      "odkaz": "https://www.visitbratislava.com/wp-content/uploads/2017/06/Korunovacia_6xDL_SK-EN_okt2023.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "História mesta Nové Zámky",
+      "kto": "Ústredný portál verejnej správy",
+      "odkaz": "https://www.slovensko.sk/sk/lokality/_92e199b1-18c9-4c74-ac73-dc8a2112be3a",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Krupina – Vartovka Watchtower",
+      "kto": "Medieval Heritage",
+      "odkaz": "https://medievalheritage.eu/en/main-page/heritage/slovakia/krupina-vartovka-watchtower/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Banícka a lesnícka akadémia v Banskej Štiavnici 1769 – 1918, katalóg",
+      "kto": "Štátny ústredný banský archív",
+      "odkaz": "https://www.minv.sk/swift_data/source/verejna_sprava/sba/doc/AS.pdf",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Objav, ktorý uľahčil prácu baníkom",
+      "kto": "The Slovak Spectator",
+      "odkaz": "https://spectator.sme.sk/c/20461505/discovery-made-hard-mining-work-more-efficient.html",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Na Slovensku máme 700-ročný podnik (Mincovňa Kremnica)",
+      "kto": "Pravda",
+      "odkaz": "https://cestovanie.pravda.sk/mesta/clanok/385417-tomu-sa-hovori-firma-na-slovensku-mame-700-rocny-podnik/",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Povinná školní docházka (Marie Terezie)",
+      "kto": "Česká televize",
+      "odkaz": "https://www.ceskatelevize.cz/porady/11258030360-marie-terezie/12570-casova-osa/69806-povinna-skolni-dochazka/",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Mária Terézia a školy v Uhorsku 1777",
+      "kto": "The Slovak Spectator",
+      "odkaz": "https://spectator.sme.sk/politics-and-society/c/maria-theresas-edict-introduced-compulsory-education-for-all-in-1777",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Columbian Exchange",
+      "kto": "World History Encyclopedia",
+      "odkaz": "https://www.worldhistory.org/Columbian_Exchange/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Štúrovci sa dohodli na spisovnej slovenčine",
+      "kto": "TASR",
+      "odkaz": "https://www.teraz.sk/slovensko/vyrocie-sturovci-sa-pred-175-rokmi/335992-clanok.html",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "V dejinách slovenského jazyka",
+      "kto": "TASR",
+      "odkaz": "https://www.teraz.sk/slovensko/v-dejinach-slovenskeho-jazyka-zaujal-stu/309020-clanok.html",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Košicko-bohumínská dráha",
+      "kto": "České dráhy",
+      "odkaz": "https://www.cd.cz/old/TCD2009/9_4kosic.htm",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Strieborná minca k prvému parnému vlaku",
+      "kto": "Národná banka Slovenska",
+      "odkaz": "https://nbs.sk/en/banknotes-and-coins/slovak-currency/slovak-commemorative-coins/silver-200sk-coin-commemorating-first-steam-train",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Historie Národního divadla",
+      "kto": "Národní divadlo",
+      "odkaz": "https://www.narodni-divadlo.cz/en/stages/the-national-theatre/history",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Slovenské vysťahovalectvo do Ameriky",
+      "kto": "Žilinská univerzita v Žiline",
+      "odkaz": "https://fhv.uniza.sk/mkd_revue/04_2015/04_2015_stolarik.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Den vzniku Československa",
+      "kto": "Ministerstvo zahraničních věcí ČR",
+      "odkaz": "https://mzv.gov.cz/jnp/cz/o_ministerstvu/prezentace_cr/den_vzniku_ceskoslovenska.html",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Česká vlajka zdobí stát už celé století",
+      "kto": "Česká televize",
+      "odkaz": "https://ct24.ceskatelevize.cz/domaci/3069172-ceska-vlajka-zdobi-stat-uz-cele-stoleti-modry-klin-doplnil-puvodni-cerveny-a-bily",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Milan Rastislav Štefánik",
+      "kto": "Úrad vlády ČR",
+      "odkaz": "https://vlada.gov.cz/en/media-centrum/tema/phdr--milan-rastislav-stefanik-scientist---soldier---politician-75236/tmplid-676",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Ústavní vývoj I. ČSR",
+      "kto": "Masarykova univerzita",
+      "odkaz": "https://is.muni.cz/el/law/jaro2015/MP201Zk/um/Ustavni_vyvoj_I._CSR.pdf?lang=cs",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Pred 79 rokmi sa začali deportácie Židov zo Slovenska",
+      "kto": "Holokaust.sk",
+      "odkaz": "https://www.holokaust.sk/pred-79-rokmi-sa-zacali-deportacie-zidov-zo-slovenska",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Prvá vlna deportácií Židov zo Slovenska v roku 1942 (štúdia)",
+      "kto": "Slovenský národopis 1/2022, SAV",
+      "odkaz": "https://www.sav.sk/journals/uploads/04031927SN.2022.1.04.pdf",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "The Holocaust in Slovakia",
+      "kto": "United States Holocaust Memorial Museum",
+      "odkaz": "https://encyclopedia.ushmm.org/content/en/article/the-holocaust-in-slovakia",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "The Holocaust in Bohemia and Moravia",
+      "kto": "United States Holocaust Memorial Museum",
+      "odkaz": "https://encyclopedia.ushmm.org/content/en/article/the-holocaust-in-bohemia-and-moravia",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Pomníky, pamätníky a pamätné tabule v Banskej Bystrici",
+      "kto": "Mesto Banská Bystrica",
+      "odkaz": "https://cdn.banskabystrica.sk/2022/09/6336a4e2a8c33-6336a4e2a8c34Publikacia-Pomniky-pamatniky-a-pamatne-tabule-v-Banskej-Bystrici.pdf.pdf",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "VE Day Fact Sheet",
+      "kto": "The National WWII Museum",
+      "odkaz": "https://www.nationalww2museum.org/sites/default/files/2017-07/ve-day-fact-sheet.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Paneláky po šedesátce",
+      "kto": "Česká televize",
+      "odkaz": "https://ct24.ceskatelevize.cz/clanek/domaci/panelaky-po-sedesatce-potrebuji-omladit-lide-v-nich-ale-stale-bydli-radi-340302",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "August 1968",
+      "kto": "Ústav pamäti národa",
+      "odkaz": "https://www.upn.gov.sk/data/files/SKL-1968-SK-web.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "December 1989 at Devín: the fall of the Iron Curtain",
+      "kto": "Hrad Devín, Mestské múzeum v Bratislave",
+      "odkaz": "https://hraddevin.mmb.sk/en/december-1989-at-devin-the-human-chain-and-the-fall-of-the-iron-curtain/",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Slovakia celebrates the 20th anniversary of the Velvet Split",
+      "kto": "The Slovak Spectator",
+      "odkaz": "https://spectator.sme.sk/politics-and-society/c/slovakia-celebrates-the-20th-anniversary-of-the-velvet-split",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Constitution of Slovakia",
+      "kto": "University of Bern (ICL)",
+      "odkaz": "https://servat.unibe.ch/icl/lo00000_.html",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Czechia – EU country profile",
+      "kto": "Európska únia",
+      "odkaz": "https://european-union.europa.eu/principles-countries-history/eu-countries/czechia_en",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "EU countries and the euro",
+      "kto": "Európska komisia",
+      "odkaz": "https://economy-finance.ec.europa.eu/euro/eu-countries-and-euro_en",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Inscription HD074312 (Laugaricio)",
+      "kto": "Epigraphic Database Heidelberg",
+      "odkaz": "https://edh-www.adw.uni-heidelberg.de/edh/inschrift/HD074312",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "1050 let pražského biskupství",
+      "kto": "Univerzita Karlova",
+      "odkaz": "https://cuni.cz/UK-12265-version1.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Stephen I, King of Hungary",
+      "kto": "Encyclopedia.com",
+      "odkaz": "https://encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/stephen-i-king-hungary-st",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Zoborské listiny, zberateľská minca",
+      "kto": "Národná banka Slovenska",
+      "odkaz": "https://nbs.sk/en/banknotes-and-coins/euro-coins/collector-coins/silver-collector-coin-10-euro-zobor-deeds/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "The Gutenberg Bible",
+      "kto": "Library of Congress",
+      "odkaz": "https://www.loc.gov/exhibits/bibles/interactives/gutenberg/index.html",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Prvá univerzita na území Slovenska",
+      "kto": "The Slovak Spectator",
+      "odkaz": "https://spectator.sme.sk/culture-and-lifestyle/c/first-university-on-slovak-territory-was-550-years-ago",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Out the Window: a Defenestration in Prague",
+      "kto": "Ohio State University",
+      "odkaz": "https://origins.osu.edu/milestones/may-2018-out-window-religion-politics-and-defenestration-prague",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "História",
+      "kto": "Trnavská univerzita",
+      "odkaz": "https://iuridica.truni.sk/en/history",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Orbis pictus",
+      "kto": "Národní pedagogické muzeum a knihovna J. A. Komenského",
+      "odkaz": "https://npmk.gov.cz/sites/default/files/soubory/2020/orbis_pictus-v-pk.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Matica slovenská 1863 – 2023",
+      "kto": "Matica slovenská",
+      "odkaz": "https://matica.sk/wp-content/uploads/2026/08/Výstava-Matica-slovenská-1863_2023.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Telephone and Light Bulb Patents",
+      "kto": "U.S. National Archives",
+      "odkaz": "https://www.archives.gov/education/lessons/telephone-light-patents",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Karl Benz",
+      "kto": "National Inventors Hall of Fame",
+      "odkaz": "https://www.invent.org/sites/default/files/2022-02/Benz_Fact_Sheet_2022.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "12 seconds that changed the world",
+      "kto": "U.S. National Park Service",
+      "odkaz": "https://www.nps.gov/places/12-12-seconds-that-changed-the-world.htm",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Štefan Banič",
+      "kto": "The Slovak Spectator",
+      "odkaz": "https://spectator.sme.sk/culture-and-lifestyle/c/stefan-banic-the-slovak-often-called-the-inventor-of-parachute",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "History of Czech Radio",
+      "kto": "Český rozhlas",
+      "odkaz": "https://www.czech.radio/history-9613195",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Únor 1948 v Československu",
+      "kto": "Ústav pro soudobé dějiny AV ČR",
+      "odkaz": "https://www.usd.cas.cz/wp-content/uploads/Unor_1948_v_Ceskoslovensku.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Česká televize si připomíná sedmdesát let v éteru",
+      "kto": "Česká televize",
+      "odkaz": "https://ct24.ceskatelevize.cz/kultura/3582934-ceska-televize-si-pripomina-sedmdesat-let-v-eteru",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Vostok 1, the First Human Spaceflight",
+      "kto": "The Planetary Society",
+      "odkaz": "https://planetary.org/space-missions/vostok-1",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Biggest Milestones of Human Spaceflight",
+      "kto": "Space.com",
+      "odkaz": "https://www.space.com/11329-human-spaceflight-biggest-moments-50th-anniversary.html",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Soyuz 28",
+      "kto": "Európska vesmírna agentúra (ESA)",
+      "odkaz": "https://esa.int/About_Us/ESA_history/50_years_of_humans_in_space/Vladimir_Remek",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Firearms: the earliest European image, 1326-7",
+      "kto": "University of Oxford",
+      "odkaz": "https://www.cabinet.ox.ac.uk/node/7215",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Spectacles, c. 1290",
+      "kto": "University of Oxford",
+      "odkaz": "https://www.cabinet.ox.ac.uk/node/10901",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "The Safety Bicycle and Beyond",
+      "kto": "Smithsonian Institution",
+      "odkaz": "https://dashboard.si.edu/spotlight/si-bikes/si-bikes-safety",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "First electric tram introduced in Prague",
+      "kto": "Radio Prague International",
+      "odkaz": "https://english.radio.cz/node/8723244",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "História MHD v Bratislave",
+      "kto": "imhd.sk",
+      "odkaz": "https://imhd.sk/ba/doc/en/10225/History-of-public-transport.html",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "From birth to ban: plastic shopping bag",
+      "kto": "UN Environment Programme",
+      "odkaz": "https://www.unep.org/en/news-and-stories/story/birth-ban-history-plastic-shopping-bag",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "The Niépce Heliograph",
+      "kto": "Harry Ransom Center, University of Texas",
+      "odkaz": "https://www.hrc.utexas.edu/niepce-heliograph/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Sholes & Glidden Type Writer",
+      "kto": "American Society of Mechanical Engineers",
+      "odkaz": "https://www.asme.org/About-ASME/Engineering-History/Landmarks/249-Sholes-Glidden-Type-Writer",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Electronic Calculators – Handheld",
+      "kto": "Smithsonian Institution",
+      "odkaz": "https://si.edu/spotlight/handheld-electronic-calculators/introduction?page=9",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Behaim Globe",
+      "kto": "Germanisches Nationalmuseum",
+      "odkaz": "https://www.gnm.de/your-museum-in-nuremberg/collections/behaim-globe",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Skateboards",
+      "kto": "Smithsonian Institution",
+      "odkaz": "https://music.si.edu/spotlight/skateboards?page=2",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Compact disc",
+      "kto": "Philips Museum",
+      "odkaz": "https://www.philips.nl/en/a-w/philips-museum/stories/compact-disc.html",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Early Portable Computers",
+      "kto": "University of Waterloo Computer Museum",
+      "odkaz": "https://uwaterloo.ca/computer-museum/early-portable-computers",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Envirorezort si pripomína udalosti pádu železnej opony",
+      "kto": "Ministerstvo životného prostredia SR",
+      "odkaz": "https://www.minzp.sk/spravy/envirorezort-si-pripomina-udalosti-padu-zeleznej-opony.html",
+      "overene": "2027-01-01"
+    }
+  ],
+  "rastliny": [
+    {
+      "nazov": "Otravy hubami: príznaky po 6 až 24 hodinách, amanitín poškodzuje pečeň",
+      "kto": "Národné toxikologické informačné centrum, TASR",
+      "odkaz": "https://www.teraz.sk/zdravie/minuly-tyzden-konzultovali-desat-ot/829204-clanok.html",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Aká je najúčinnejšia prvá pomoc pri otrave hubami: volať 155 alebo 112, odložiť zvyšky húb",
+      "kto": "SITA",
+      "odkaz": "https://sita.sk/vzdravotnictve/hubarska-sezona-prinasa-riziko-otrav-aka-je-najucinnejsia-forma-prvej-pomoci/",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Snowdrop",
+      "kto": "Woodland Trust",
+      "odkaz": "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/plants/wild-flowers/snowdrop",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Galanthus nivalis (Common Snowdrop)",
+      "kto": "NC State Extension",
+      "odkaz": "https://plants.ces.ncsu.edu/plants/galanthus-nivalis/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Floral color change and the attraction of insect pollinators in lungwort (Pulmonaria collina)",
+      "kto": "Oecologia, PubMed",
+      "odkaz": "https://pubmed.ncbi.nlm.nih.gov/28308328/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Cowslip (Primula veris)",
+      "kto": "Woodland Trust",
+      "odkaz": "https://www.woodlandtrust.org.uk/visiting-woods/trees-woods-and-wildlife/plants-and-fungi/woodland-wildflowers/cowslip/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Dandelion",
+      "kto": "Encyclopedia of Life",
+      "odkaz": "https://eol.org/pages/49106/articles?locale_code=show_all",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Bellis perennis L.",
+      "kto": "Royal Botanic Gardens, Kew",
+      "odkaz": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:184409-1/general-information",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Lily of the Valley",
+      "kto": "Bundesinstitut für Risikobewertung",
+      "odkaz": "https://www.bfr.bund.de/en/risk-communication/dialog-formats/bfr-poisonous-plants-garden/lily-of-the-valley/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Ako zbierať medvedí cesnak a neotráviť sa. Pozor na zámeny!",
+      "kto": "Národné toxikologické informačné centrum",
+      "odkaz": "https://www.ntic.sk/medvedi-cesnak/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Why Do Nettles Sting? Do Dock Leaves Help?",
+      "kto": "Woodland Trust",
+      "odkaz": "https://woodlandtrust.org.uk/blog/2019/05/why-do-nettles-sting",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Peacock (Aglais io)",
+      "kto": "Woodland Trust",
+      "odkaz": "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/animals/butterflies/peacock",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Oxeye daisy (Leucanthemum vulgare)",
+      "kto": "Woodland Trust",
+      "odkaz": "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/plants/wild-flowers/oxeye-daisy",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Papaver rhoeas L.",
+      "kto": "BOTANY.cz",
+      "odkaz": "https://botany.cz/cs/papaver-rhoeas/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Matricaria, Květena České republiky",
+      "kto": "Botanický ústav AV ČR",
+      "odkaz": "https://files.ibot.cas.cz/cevs/images/taxa/kvetena_cr/Matricaria.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Red clover",
+      "kto": "University of Missouri Extension",
+      "odkaz": "https://extension.missouri.edu/media/wysiwyg/Extensiondata/Pub/pdf/agguides/crops/g04638.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Plantago lanceolata",
+      "kto": "Royal Botanic Gardens Victoria",
+      "odkaz": "https://vicflora.rbg.vic.gov.au/flora/taxon/99cf228a-b007-4cc8-9751-16a9b81b7902",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "English Oak (Quercus robur)",
+      "kto": "Woodland Trust",
+      "odkaz": "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/english-oak",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Beech, common (Fagus sylvatica)",
+      "kto": "Woodland Trust",
+      "odkaz": "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/common-beech",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Zastúpenie drevín v lesoch SR",
+      "kto": "Enviroportál",
+      "odkaz": "https://www.enviroportal.sk/uploads/report/11205.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Small-leaved lime",
+      "kto": "Woodland Trust",
+      "odkaz": "https://woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/small-leaved-lime/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Silver Birch (Betula pendula)",
+      "kto": "Woodland Trust",
+      "odkaz": "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/silver-birch",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Norway Maple (Acer platanoides)",
+      "kto": "Woodland Trust",
+      "odkaz": "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/norway-maple",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Horse Chestnut (Aesculus hippocastanum)",
+      "kto": "Woodland Trust",
+      "odkaz": "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/horse-chestnut",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Is It Pine, Spruce, or Fir?",
+      "kto": "Ohio State University Extension",
+      "odkaz": "https://ohioline.osu.edu/factsheet/anr-80",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Scots pine",
+      "kto": "Science and Plants for Schools",
+      "odkaz": "https://saps.org.uk/trees/pinus.htm",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Poznávaj stromy",
+      "kto": "Metodicko-pedagogické centrum",
+      "odkaz": "https://archiv.mpc-edu.sk/sites/default/files/publikacie/ml_poznavaj_stromy.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Zoznam rastlín, Biologická olympiáda",
+      "kto": "NIVaM",
+      "odkaz": "https://nivam.sk/wp-content/uploads/BEmlbot25-aktualizovane.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Parts of a Mushroom",
+      "kto": "New England Botanic Garden",
+      "odkaz": "https://nebg.org/wp-content/uploads/2024/04/Parts-of-a-Mushroom-Handout.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Mushroom structure",
+      "kto": "David Moore, Fungi4Schools",
+      "odkaz": "https://www.davidmoore.org.uk/Assets/fungi4schools/Documentation/WORKSHOP/mushroom_structure_teachers-notes.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Boletus edulis",
+      "kto": "Beaty Biodiversity Museum",
+      "odkaz": "https://explore.beatymuseum.ubc.ca/mushroomsup/B_edulis.html",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Kozák brezový",
+      "kto": "Nahuby.sk",
+      "odkaz": "https://www.nahuby.sk/atlas-hub/Leccinum-scabrum/kozak-brezovy/kozak-brezovy/ID206",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Cantharellus, Hericium a Hydnum",
+      "kto": "First Nature",
+      "odkaz": "https://www.first-nature.com/fungi/~cantharellales.php",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Macrolepiota procera, Parasol Mushroom",
+      "kto": "First Nature",
+      "odkaz": "https://www.first-nature.com/fungi/macrolepiota-procera.php",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Agaricus campestris",
+      "kto": "MykoWeb",
+      "odkaz": "https://mykoweb.com/CAF/species/Agaricus_campestris.html",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Amanita muscaria, Fly Agaric",
+      "kto": "First Nature",
+      "odkaz": "https://www.first-nature.com/fungi/amanita-muscaria.php",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Muchotrávka zelená",
+      "kto": "Nahuby.sk",
+      "odkaz": "https://www.nahuby.sk/atlas-hub/Amanita-phalloides/muchotravka-zelena/muchomurka-zelena/ID304",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Pozor, jedovatá muchotrávka zelená sa mýli s bedľami či šampiňónmi",
+      "kto": "TASR",
+      "odkaz": "https://www.teraz.sk/zdravie/jedovatu-muchotravku-zelenu-si-ludia/158711-clanok.html",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Huby",
+      "kto": "Národné toxikologické informačné centrum",
+      "odkaz": "https://www.ntic.sk/huby/",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Podhríb žlčový",
+      "kto": "Nahuby.sk",
+      "odkaz": "https://www.nahuby.sk/atlas-hub/Tylopilus-felleus/podhrib-zlcovy/hrib-zlucnik/ID490",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Práchnovec kopytovitý",
+      "kto": "Nahuby.sk",
+      "odkaz": "https://www.nahuby.sk/atlas-hub/Fomes-fomentarius/prachnovec-kopytovity/troudnatec-kopytovity/ID516",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "The Iceman’s fungi",
+      "kto": "Mycological Research, Cambridge",
+      "odkaz": "https://cambridge.org/core/journals/mycological-research/article/icemans-fungi/95A3560AB1CA97921C51349A758B4C35",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Ako postupovať pri rôznych otravách",
+      "kto": "Penta Hospitals",
+      "odkaz": "https://pentahospitals.sk/blog/ako-postupovat-pri-roznych-otravach/",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Factors affecting photosynthesis",
+      "kto": "Monash University",
+      "odkaz": "https://www.monash.edu/student-academic-success/biology/photosynthesis/factors-affecting-photosynthesis",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Seed and seedling biology",
+      "kto": "Penn State Extension",
+      "odkaz": "https://extension.psu.edu/seed-and-seedling-biology",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Why sunflowers face east",
+      "kto": "UC Davis",
+      "odkaz": "https://www.ucdavis.edu/curiosity/news/why-sunflowers-face-east",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Rastliny",
+      "kto": "Národné toxikologické informačné centrum",
+      "odkaz": "https://www.ntic.sk/rastliny/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Vlčí mák: jedovatý šperk našich polí",
+      "kto": "Masarykova univerzita, magazín em",
+      "odkaz": "https://www.em.muni.cz/vite/3805-vlci-mak-jedovaty-sperk-nasich-poli",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Klatschmohn: jedovaté sú najmä nezrelé makovice plné mliečnej šťavy",
+      "kto": "DocCheck Flexikon",
+      "odkaz": "https://flexikon.doccheck.com/de/Klatschmohn",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Intoxication due to Papaver rhoeas (Corn Poppy): Five Case Reports",
+      "kto": "PubMed Central",
+      "odkaz": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4444563/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Anthemis, Květena České republiky",
+      "kto": "Botanický ústav AV ČR",
+      "odkaz": "https://files.ibot.cas.cz/cevs/images/taxa/kvetena_cr/Anthemis.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Omphalotus olearius, hlívovník olivový",
+      "kto": "myko.cz",
+      "odkaz": "https://www.myko.cz/myko-atlas/Omphalotus-olearius/",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Bedla vysoká",
+      "kto": "Wikipédia",
+      "odkaz": "https://cs.wikipedia.org/wiki/Bedla_vysok%C3%A1",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Rubroboletus satanas, Devil’s Bolete",
+      "kto": "First Nature",
+      "odkaz": "https://www.first-nature.com/fungi/rubroboletus-satanas.php",
+      "overene": "neoverene"
+    }
+  ],
+  "ornitolog": [
+    {
+      "nazov": "Zoznam vtákov na Slovensku (slovenské mená)",
+      "kto": "Wikipédia",
+      "odkaz": "https://sk.wikipedia.org/wiki/Zoznam_vt%C3%A1kov_na_Slovensku",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Zoznam druhov, Atlas vtákov Slovenska",
+      "kto": "SOS/BirdLife Slovensko",
+      "odkaz": "https://atlas.vtaky.sk/atlasvtakov.php?id=main",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Kohlmeise",
+      "kto": "Vogelwarte Sempach",
+      "odkaz": "https://www.vogelwarte.ch/de/voegel-der-schweiz/kohlmeise/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Blaumeise",
+      "kto": "Vogelwarte Sempach",
+      "odkaz": "https://www.vogelwarte.ch/de/voegel-der-schweiz/blaumeise/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Haussperling",
+      "kto": "NABU",
+      "odkaz": "https://www.nabu.de/natur-und-artenwissen/voegel/vogelportraets/haussperling",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Vogelsteckbriefe (Amsel)",
+      "kto": "NABU",
+      "odkaz": "https://www.nabu.de/imperia/md/images/nabude/naju/vogelsteckbriefe.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Robin",
+      "kto": "British Trust for Ornithology",
+      "odkaz": "https://www.bto.org/learn/about-birds/birdfacts/robin",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Goldfinch",
+      "kto": "British Trust for Ornithology",
+      "odkaz": "https://www.bto.org/learn/about-birds/birdfacts/goldfinch",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Chaffinch Bird Facts",
+      "kto": "RSPB",
+      "odkaz": "https://www.rspb.org.uk/birds-and-wildlife/chaffinch",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Magpie",
+      "kto": "British Trust for Ornithology",
+      "odkaz": "https://www.bto.org/learn/about-birds/birdfacts/magpie",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Jay",
+      "kto": "British Trust for Ornithology",
+      "odkaz": "https://www.bto.org/learn/about-birds/birdfacts/jay",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Great Spotted Woodpecker",
+      "kto": "RSPB",
+      "odkaz": "https://www.rspb.org.uk/birds-and-wildlife/great-spotted-woodpecker",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Nuthatch Bird Facts",
+      "kto": "RSPB",
+      "odkaz": "https://www.rspb.org.uk/birds-and-wildlife/nuthatch",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Kukučka obyčajná",
+      "kto": "Wikipédia",
+      "odkaz": "https://sk.wikipedia.org/wiki/Kuku%C4%8Dka_oby%C4%8Dajn%C3%A1",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Tawny Owl",
+      "kto": "Woodland Trust",
+      "odkaz": "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/animals/birds/tawny-owl",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Mallard",
+      "kto": "British Trust for Ornithology",
+      "odkaz": "https://www.bto.org/learn/about-birds/birdfacts/mallard",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Mute Swan Facts",
+      "kto": "RSPB",
+      "odkaz": "https://www.rspb.org.uk/birds-and-wildlife/mute-swan",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Grey Heron",
+      "kto": "British Trust for Ornithology",
+      "odkaz": "https://www.bto.org/learn/about-birds/birdfacts/grey-heron",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Kingfisher",
+      "kto": "British Trust for Ornithology",
+      "odkaz": "https://www.bto.org/learn/about-birds/birdfacts/kingfisher",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Weißstorch",
+      "kto": "LBV",
+      "odkaz": "https://www.lbv.de/ratgeber/naturwissen/artenportraits/detail/weissstorch/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Swallow",
+      "kto": "British Trust for Ornithology",
+      "odkaz": "https://www.bto.org/learn/about-birds/birdfacts/swallow",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Skylark Bird Facts",
+      "kto": "RSPB",
+      "odkaz": "https://www.rspb.org.uk/birds-and-wildlife/skylark",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Pták roku 2021: káně lesní",
+      "kto": "Česká společnost ornitologická",
+      "odkaz": "https://www.birdlife.cz/ptak-roku-2021-kane-lesni/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Golden Eagle Facts",
+      "kto": "RSPB",
+      "odkaz": "https://www.rspb.org.uk/birds-and-wildlife/golden-eagle",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Wanderfalke",
+      "kto": "LBV",
+      "odkaz": "https://www.lbv.de/ratgeber/naturwissen/artenportraits/detail/wanderfalke/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Výr skalný (Bubo bubo)",
+      "kto": "Ochrana dravcov na Slovensku",
+      "odkaz": "https://www.dravce.sk/web/index.php/sk/vyr-skalny-97220",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Co nasypat do krmítka a jak o něj pečovat",
+      "kto": "Česká společnost ornitologická",
+      "odkaz": "https://www.birdlife.cz/co-nasypat-do-krmitka-a-jak-o-nej-pecovat/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Zimná starostlivosť o vtáctvo",
+      "kto": "Štátna ochrana prírody SR",
+      "odkaz": "https://www.sopsr.sk/zimna-starostlivost-o-vtactvo/",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Vtáčia prvá pomoc",
+      "kto": "Štátna ochrana prírody SR, CHKO Záhorie",
+      "odkaz": "https://chkozahorie.sopsr.sk/wp-content/uploads/2022/07/Vtacia_prva_pomoc_2022.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Sú nájdené mláďatá naozaj opustené?",
+      "kto": "Štátna ochrana prírody SR",
+      "odkaz": "https://rcoppresov.sopsr.sk/su-najdene-mladata-naozaj-opustene/",
+      "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Nistkästen im Winter: Ein Platz zum Kuscheln",
+      "kto": "NABU",
+      "odkaz": "https://www.nabu.de/tiere-und-pflanzen/voegel/helfen/nistkaesten/13134.html",
+      "overene": "neoverene"
+    }
+  ]
+}

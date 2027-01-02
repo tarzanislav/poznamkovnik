@@ -4,9 +4,12 @@
   import type { Recept } from '@poznamkovnik/jadro'
   import type { Snippet } from 'svelte'
   import { chod } from '../../lib/cesta.svelte'
+  import { vzhlad } from '../../lib/vzhlad.svelte'
+  import { zCohoJe } from './nakup'
   import ObrazokJedla from './ObrazokJedla.svelte'
 
   let { recept, children }: { recept: Pick<Recept, 'id' | 'nazov' | 'suroviny' | 'kopia_z' | 'prilohy'>; children: Snippet } = $props()
+  const zCoho = $derived(zCohoJe(recept.suroviny, vzhlad.teraz.jazyk))
 </script>
 
 <button class="harok karta" onclick={() => chod('recepty', recept.id)}>
@@ -14,7 +17,7 @@
     <ObrazokJedla {recept} />
     <span class="text">
       <b>{recept.nazov}</b>
-      {#if recept.suroviny.length > 0}<span class="z">{recept.suroviny.map((s) => s.nazov).join(', ')}</span>{/if}
+      {#if zCoho}<span class="z">{zCoho}</span>{/if}
       <span class="male">{@render children()}</span>
     </span>
   </span>

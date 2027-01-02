@@ -23,10 +23,10 @@
   import { strateny, zameraj } from './lib/zameraj'
   import { MODULY, najdiModul, obrazovka } from './moduly/register'
   import { platforma } from './platforma'
+  import { prijate, prijmi } from './lib/prijate.svelte'
   import Ikona from './prvky/Ikona.svelte'
   import Motiv from './prvky/Motiv.svelte'
   import Obzor from './prvky/Obzor.svelte'
-  import Vychod from './prvky/Vychod.svelte'
   import Otazka from './prvky/Otazka.svelte'
   import Prazdne from './prvky/Prazdne.svelte'
   import { premietanie } from './lib/premietanie.svelte'
@@ -37,7 +37,6 @@
 
   let stav = $state.raw<StavZariadenia | { stav: 'otvara' | 'plocha' | 'chyba' | 'zablokovane' | 'novsie_ulozisko' }>({ stav: 'otvara' })
   let zapis = $state(false)
-  let zdielane = $state('')
   /** Priestor, ktorý jeho vlastník zmazal na serveri; o miestnych dátach rozhodne človek. */
   let zmazany = $state<string>()
   /** Otvorené okno „Napísať o tom“. */
@@ -191,7 +190,7 @@
     zrusPripravu = pripravujHladanie(jadro)
     zrusDorucovanie?.()
     void pripojDorucovanie(jadro).catch(() => {})
-    void nacitajVopred([nacitajPruh, ...MODULY.filter((m) => !m.predvoleneVypnuty).map((m) => async () => obrazovka(m)), () => import('./moduly/poznamky/editor/Editor.svelte'), () => import('./moduly/pripomienky/nacitaj').then((m) => m.pripravRozpoznanie()), () => import('./kostra/nacitaj').then((m) => m.nacitajCiele())])
+    void nacitajVopred([nacitajPruh, ...MODULY.filter((m) => !m.predvoleneVypnuty).map((m) => async () => obrazovka(m)), () => import('./moduly/poznamky/editor/Editor.svelte'), () => import('./moduly/pripomienky/nacitaj').then((m) => m.pripravRozpoznanie()), () => import('./kostra/nacitaj').then((m) => m.nacitajCiele()), () => import('./kostra/nacitaj').then((m) => m.nacitajPocuvanie()).then((p) => p())])
     if (!UKAZKA && platforma.platforma === 'web') {
       const nova = await strazUloziska('poznamkovnik').catch(() => undefined)
       if (stav.stav === 'pripravene' && stav.jadro === jadro) {
@@ -324,7 +323,7 @@
 
   // ── nová verzia ── kedy sa smie použiť sama a kedy sa len ponúkne, rozhoduje lib/aktualizacia.ts
   $effect(() => ohlasObrazovku(() => {
-    if (stav.stav === 'pripravene') return !zapis && !zmazany && modul.pokoj?.(casti) === true
+    if (stav.stav === 'pripravene') return !zapis && !prijate.teraz && !zmazany && modul.pokoj?.(casti) === true
     // Tu sa nič písať nedá a nová verzia môže byť práve oprava.
     return stav.stav === 'plocha' || stav.stav === 'chyba' || stav.stav === 'novsie_ulozisko' || stav.stav === 'uz_otvorene'
   }))
@@ -436,22 +435,10 @@
     obnovPosuny()
   })
 
-  // Text poslaný z inej aplikácie sa otvorí v rýchlom zápise; kam patrí, povie človek. Fotky majú vlastnú poznámku.
+  // Čo poslala iná aplikácia, počká, kým sa táto otvorí; kam to patrí, povie človek (kostra/pridat).
   $effect(() =>
-    platforma.priZdielanomTexte?.(({ nazov, text, fotky }) => {
-      const co = [nazov, text].filter(Boolean).join('\n')
-      if (fotky) return void (prijate = { text: co, fotky })
-      zdielane = co
-      zapis = true
-    }),
+    platforma.priZdielanomTexte?.(({ nazov, text, fotky }) => prijmi({ text: [nazov, text].filter(Boolean).join('\n'), ...(fotky ? { fotky } : {}) })),
   )
-  let prijate = $state.raw<{ text: string; fotky: Promise<readonly File[]> }>()
-  $effect(() => {
-    if (stav.stav !== 'pripravene' || !prijate) return
-    const { text, fotky } = prijate
-    prijate = undefined
-    void skus(async () => (await import('./moduly/poznamky/fotky/prijate')).zalozPoznamku(text, fotky))
-  })
 
   // Klávesnica na telefóne vyskočí, len ak sa pole zaostrí priamo pri ťuknutí.
   const zapisat = () => {
@@ -485,7 +472,7 @@
 
 <svelte:window onkeydown={klaves} />
 
-{#if vzhlad.teraz.farba === 'pastel'}<Motiv />{:else if vzhlad.teraz.farba === 'vychod'}<Obzor />{:else if vzhlad.teraz.farba === 'vychod-kresba'}<Vychod />{/if}
+{#if vzhlad.teraz.farba === 'pastel'}<Motiv />{:else if vzhlad.teraz.farba === 'vychod'}<Obzor />{:else if vzhlad.teraz.farba === 'vychod-kresba'}{#await import('./prvky/Vychod.svelte') then { default: Vychod }}<Vychod />{:catch}{/await}{:else if vzhlad.teraz.farba === 'krajina'}{#await import('./prvky/Krajina.svelte') then { default: Krajina }}<Krajina />{:catch}{/await}{/if}
 
 {#if UKAZKA}<p class="ukazka netlacit" role="note">{txt().spolocne.ukazka}</p>{/if}
 
@@ -518,7 +505,7 @@
       </main>
       {#if !cela}<Navigacia {modul} {zapisat} {bezListy} />{/if}
     </div>
-    {#if zapis}<OknoZapisu {zdielane} zavri={() => ((zapis = false), (zdielane = ''))} />{/if}
+    {#if zapis || prijate.teraz}<OknoZapisu pise={zapis} pis={() => (zapis = true)} zavri={() => (zapis = false)} />{/if}
     {#if zmazany}
       {@const { jadro } = stav}
       {@const priestor = zmazany}
@@ -623,15 +610,10 @@
     min-height: 56px;
     padding: 0 22px 0 18px;
     border: 0;
-    border-radius: 18px;
-    background: var(--pero);
+    border-radius: 20px;
     color: var(--na-pere);
-    box-shadow: var(--tien-2);
     font-size: var(--p-3);
     font-weight: 640;
-  }
-  .zapisat:active {
-    background: var(--pero-silne);
   }
   .preskoc {
     position: fixed;

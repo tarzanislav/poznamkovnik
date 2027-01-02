@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // Nástenka bez obrazovky a bez jadra: poradie, platnosť a z čoho je aká kartička.
 
-import type { Datum, DenRoka, DruhPripnutej, Id, Karticka, TypKodu } from '@poznamkovnik/jadro'
+import type { Clen, Datum, DenRoka, DruhPripnutej, Id, Karticka, TypKodu } from '@poznamkovnik/jadro'
 import { adresaOdkazu } from '@poznamkovnik/jadro/nastenka'
 import { nazovDlazdice, odkazZTextu } from '../../lib/dlazdice'
 import type { MenoSymbolu } from '../../lib/symboly'
@@ -14,6 +14,9 @@ export const jePlatna = (k: Pick<Karticka, 'do'>, dnes: Datum): boolean => k.do 
 /** Nová je prvá: poradie rastie a ukazuje sa od konca. */
 export const zoradKarticky = (karticky: readonly Karticka[]): readonly Karticka[] =>
   [...karticky].sort((a, b) => (a.poradie > b.poradie ? -1 : a.poradie < b.poradie ? 1 : a.id < b.id ? 1 : -1))
+
+/** Pochváliť sa dá každý v rodine okrem mňa; tablet v kuchyni nie je človek. */
+export const kohoPochvalit = (clenovia: readonly Clen[]): readonly Clen[] => clenovia.filter((c) => c.odobrany === undefined && !c.somToJa && c.rola !== 'zariadenie')
 
 export type DruhZapisu = 'oznam' | 'odkaz' | 'kod'
 /** Čo je napísaný alebo naskenovaný text. Dlhé číslo bez medzier je číslo karty, nie oznam. */

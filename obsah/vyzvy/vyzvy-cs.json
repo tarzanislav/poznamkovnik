@@ -1,0 +1,255 @@
+{
+ "foto": {
+  "nazov": "Lov na fotky",
+  "veta": "Stačí telefon a zvědavé oči. Fotky zůstanou u tebe.",
+  "zaver": "Kdo se jednou naučí dívat, vidí obrázky všude.",
+  "ulohy": {
+   "1": "Vyfoť tři věci stejné barvy vedle sebe.",
+   "2": "Najdi věc, která vypadá, že se usmívá: zásuvku, auto nebo starou tašku.",
+   "3": "Vyfoť svůj stín tak, aby vypadal jako obr.",
+   "4": "Vyfoť obyčejnou lžičku tak zblízka, že ji nikdo nepozná.",
+   "5": "Lehni si na zem a vyfoť pokoj očima kočky.",
+   "6": "Najdi odraz v kaluži, okně nebo pokličce a vyfoť ho.",
+   "7": "Vyfoť stejné místo ráno a večer a porovnej světlo.",
+   "8": "Poskládej z věcí na stole obličej a vyfoť jeho portrét.",
+   "9": "Vyfoť něco maličkého, kolem čeho denně chodíš bez povšimnutí.",
+   "10": "Udělej fotku skrz něco: sklenici, sítko nebo dírku v papíru.",
+   "11": "Najdi písmeno ze svého jména, které nikdo nenapsal, jen tak vypadá.",
+   "12": "Zachyť pohyb: kapku, padající list nebo skákající míč.",
+   "13": "Vyfoť ruce někoho z rodiny při oblíbené činnosti.",
+   "14": "Vyber ze svých fotek jednu a dej jí název jako v galerii.",
+   "15": "Vyfoť pět kruhů, které najdeš doma.",
+   "16": "Vyfoť mrak, který se něčemu podobá, a nech ostatní hádat."
+  }
+ },
+ "kreslenie": {
+  "nazov": "Kreslení a čmárání",
+  "veta": "Umět kreslit nemusíš. Stačí papír a cokoli, co píše.",
+  "zaver": "Papír snese všechno a tvoje ruka umí víc, než se zdálo.",
+  "ulohy": {
+   "1": "Zavři oči a nakresli kočku. Podívej se, až když má ocas.",
+   "2": "Udělej na papír velkou čmáranici a najdi v ní zvíře.",
+   "3": "Nakresli svou dnešní náladu jako počasí.",
+   "4": "Nakresli svou ruku jednou čarou, bez zvednutí tužky.",
+   "5": "Vymysli zvíře ze tří jiných a dej mu jméno.",
+   "6": "Nakresli oblíbené jídlo, jako by mělo ruce, nohy a názor.",
+   "7": "Nakresli dům druhou rukou, než kterou píšeš.",
+   "8": "Obkresli hrneček a udělej z kruhu něco, co kruh není.",
+   "9": "Nakresli mapu svého pokoje pro piráta a vyznač poklad.",
+   "10": "Vyplň celý papír vzorem z teček, vlnek a čtverečků.",
+   "11": "Nakresli dnešní den jako komiks se čtyřmi okénky.",
+   "12": "Dívej se jen na předmět, ne na papír, a nakresli ho.",
+   "13": "Navrhni poštovní známku o své rodině.",
+   "14": "Nakresli vejce a potom to nejpodivnější, co se z něj vylíhne.",
+   "15": "Popros někoho o tři slova a dostaň je do jednoho obrázku.",
+   "16": "Nakresli dům, ve kterém by chtěl bydlet mrak."
+  }
+ },
+ "tvorive-ruky": {
+  "nazov": "Tvořivé ruce",
+  "veta": "Malé výrobky z věcí, které už doma jsou.",
+  "zaver": "Z obyčejných věcí je najednou něco, co nikdo jiný nemá.",
+  "ulohy": {
+   "1": "Poskládej z papíru lodičku a zjisti, kolik mincí unese v misce s vodou.",
+   "2": "Vyrob záložku do knihy ze staré pohlednice nebo obalu.",
+   "3": "Udělej z ponožky bez páru příšerku a dej jí jméno.",
+   "4": "Postav z papíru co nejvyšší věž bez lepidla.",
+   "5": "Spleť náramek ze tří kousků provázku nebo vlny.",
+   "6": "Proměň prázdný kelímek ve stojánek na tužky.",
+   "7": "Vystřihni z papíru vločku nebo hvězdu a pověs ji na okno.",
+   "8": "Poskládej ze starých novin a letáků krajinu, která neexistuje.",
+   "9": "Zabal do novin něco malého tak hezky, že to vypadá jako dárek.",
+   "10": "Vyrob někomu kartičku a nech ji tam, kde ji určitě najde.",
+   "11": "Postav z kartonu garáž, domeček nebo trůn pro nějakou hračku.",
+   "12": "Udělej z papírové ruličky dalekohled a ozdob ho."
+  }
+ },
+ "pohyb": {
+  "nazov": "Pohyb pro radost",
+  "veta": "Pár minut, při kterých je dobře. Nic se nepočítá.",
+  "zaver": "Radost z pohybu ti zůstává. Písničku si můžeš pustit kdykoli.",
+  "ulohy": {
+   "1": "Pusť si oblíbenou písničku a tancuj, dokud neskončí.",
+   "2": "Rozlož po zemi polštáře a přejdi po nich. Podlaha je láva.",
+   "3": "Jdi s někým na procházku cestou, kterou běžně nechodíte.",
+   "4": "Protáhni se jako kočka po spánku, od prstů až po záda.",
+   "5": "Vymysli pozdrav z pěti pohybů a nauč ho někoho.",
+   "6": "Stůj na jedné noze, než řekneš celou abecedu. Potom na druhé.",
+   "7": "Házej srolované ponožky do koše z čím dál větší dálky.",
+   "8": "Přejdi přes pokoj jako tučňák, krab a žirafa.",
+   "9": "Skákej přes čáru na zemi do rytmu hudby.",
+   "10": "Zkus žonglovat se dvěma páry ponožek.",
+   "11": "Postav si doma malou překážkovou dráhu a pozvi na ni někoho.",
+   "12": "Zahraj si s někým na zrcadlo: jeden se hýbe, druhý opakuje.",
+   "13": "Udrž balonek nebo papírovou kouli ve vzduchu, co nejdéle to půjde.",
+   "14": "Utři prach tanečním krokem.",
+   "15": "Vyjdi na kopeček nebo po schodech jako na nejvyšší horu světa.",
+   "16": "Vyťukej prsty na stole písničku. Uhodne ji někdo?"
+  }
+ },
+ "priroda": {
+  "nazov": "Ven do přírody",
+  "veta": "Stačí park, dvůr nebo strom u zastávky.",
+  "zaver": "Strom se jménem tam bude i zítra. Běž ho pozdravit.",
+  "ulohy": {
+   "1": "Najdi pět různých listů, jehliček nebo semínek a seřaď je podle velikosti.",
+   "2": "Postůj minutu potichu a spočítej, kolik různých zvuků slyšíš.",
+   "3": "Vyber si strom, dej mu jméno a pozdrav ho vždycky, když půjdeš kolem.",
+   "4": "Pozoruj pět minut oblohu a najdi v ní zvíře.",
+   "5": "Najdi stopu po zvířeti: pírko, otisk nebo ohlodanou šišku.",
+   "6": "Poskládej na zemi obrázek z kamínků a větviček a nech ho tam.",
+   "7": "Ukaž někomu své oblíbené místo venku.",
+   "8": "Zjisti bez telefonu, odkud dnes fouká vítr.",
+   "9": "Najdi rostlinu, která roste na nemožném místě: ve zdi nebo v asfaltu.",
+   "10": "Zavři oči a po hmatu najdi rozdíl mezi kůrou tří stromů.",
+   "11": "Sleduj pět minut ptáka nebo brouka a zjisti, co má v plánu.",
+   "12": "Přines domů jeden kámen a vymysli, co všechno už zažil.",
+   "13": "Podívej se večer na měsíc a nakresli, jaký má dnes tvar.",
+   "14": "Vezmi si sáček a posbírej tři papírky, které tam nepatří.",
+   "15": "Najdi venku všechny barvy duhy.",
+   "16": "Přivoň ke třem věcem a popiš každou vůni jedním slovem."
+  }
+ },
+ "citanie": {
+  "nazov": "Čtení jinak",
+  "veta": "Kniha, komiks i návod k pračce. Počítá se všechno.",
+  "zaver": "Jeden příběh skončil, další už čeká na poličce.",
+  "ulohy": {
+   "1": "Přečti první stranu ze tří knih a vyber si tu, která tě nepustí.",
+   "2": "Čti deset minut na místě, kde ještě nikdy nikdo nečetl.",
+   "3": "Přečti někomu stránku tak, aby každá postava měla jiný hlas.",
+   "4": "Najdi v knize hezké slovo a použij ho dnes třikrát.",
+   "5": "Přečti recept nebo návod jako napínavou pohádku.",
+   "6": "Otevři knihu na straně 33 a vymysli, co se stalo předtím.",
+   "7": "Zeptej se někoho z rodiny na knihu, na kterou se nezapomíná.",
+   "8": "Najdi doma nejstarší knihu a prolistuj ji.",
+   "9": "Nakresli ke knize obálku, která by jí slušela víc.",
+   "10": "Vyprávěj někomu příběh z knihy, ale s vlastním koncem.",
+   "11": "Napiš na papírek vzkaz a nech ho v knize pro dalšího čtenáře.",
+   "12": "Přečti jednu báseň dvakrát: potichu a potom nahlas."
+  }
+ },
+ "dobre-skutky": {
+  "nazov": "Malé dobré skutky",
+  "veta": "Drobnosti, které někomu udělají den.",
+  "zaver": "Někdo měl díky tobě lepší den. Možná víc lidí, než tušíš.",
+  "ulohy": {
+   "1": "Napiš někomu blízkému jednu věc, kterou na něm obdivuješ.",
+   "2": "Udělej doma něco, co obvykle dělá někdo jiný, a nic neprozraď.",
+   "3": "Schovej někomu z rodiny milý vzkaz do boty nebo do kapsy.",
+   "4": "Zavolej prarodičům nebo někomu, kdo bude mít radost.",
+   "5": "Poděkuj dnes třem lidem, každému za něco konkrétního.",
+   "6": "Připrav někomu malou svačinu a hezky ji naservíruj.",
+   "7": "Poslouchej někoho celých pět minut a neskoč mu do řeči.",
+   "8": "Vyber hračku nebo knihu, která by mohla potěšit někoho jiného.",
+   "9": "Pochval někoho za něco, čeho si ostatní nevšimli.",
+   "10": "Pusť dnes někoho před sebe, ve dveřích nebo ve frontě.",
+   "11": "Zalij rostlinu, otři jí listy a řekni jí něco hezkého.",
+   "12": "Nauč někoho něco, co ti jde.",
+   "13": "Nachystej někomu věci na ráno, aby se nemusely hledat.",
+   "14": "Napiš si tři věci, které se ti dnes povedly. I to se počítá.",
+   "15": "Rozesměj někoho, kdo má dnes těžší den.",
+   "16": "Nech poslední koláček někomu jinému."
+  }
+ },
+ "kuchyna-sveta": {
+  "nazov": "Kuchyně světa",
+  "veta": "Cesta kolem světa s tím, co je doma.",
+  "zaver": "Kolem světa a bez kufru! Dobrou chuť všude, kam přijdeš.",
+  "ulohy": {
+   "1": "Itálie: polož na chleba rajče, bylinku a pár kapek oleje.",
+   "2": "Japonsko: naaranžuj jídlo tak hezky, že je ho škoda sníst.",
+   "3": "Mexiko: zabal do placky nebo chleba tři různé barvy.",
+   "4": "Řecko: smíchej jogurt s ovocem a ozdob ho jako ostrov.",
+   "5": "Indie: přivoň ke koření a uhodni ho se zavřenýma očima.",
+   "6": "Francie: prostři k obyčejné snídani jako v kavárně v Paříži.",
+   "7": "Etiopie: dejte si doma něco malého ze společného talíře.",
+   "8": "Čína: zkus jíst hůlkami. Poslouží i dvě lžičky otočené naopak.",
+   "9": "Švédsko: pozvi někoho na „fiku“, přestávku s něčím dobrým.",
+   "10": "Tvůj stát: vymysli mu název, vlajku a národní jídlo z ledničky.",
+   "11": "Turecko: naservíruj snídani do spousty malých mističek.",
+   "12": "Španělsko: připrav tapas, pět maličkých chuťovek na jedno kousnutí."
+  }
+ },
+ "pokusy": {
+  "nazov": "Pokusy doma",
+  "veta": "Malá věda s vodou, papírem a zvědavostí.",
+  "zaver": "Nejlepší věta ve vědě zní: „To je divné, zkusme to znovu.“",
+  "ulohy": {
+   "1": "Nasyp na vodu mletý pepř a dotkni se hladiny prstem od mýdla.",
+   "2": "Tipni si, které z deseti věcí budou plavat, a ověř to v misce.",
+   "3": "Dej mezi plnou a prázdnou sklenici papírovou utěrku a sleduj, jak voda cestuje.",
+   "4": "Postav z jednoho papíru most a zjisti, kolik mincí unese.",
+   "5": "Přejeď balonkem nebo hřebenem po svetru a zvedni jím kousky papíru.",
+   "6": "Nakresli šipku, postav před ni sklenici vody a podívej se skrz.",
+   "7": "Poskládej tři různé vlaštovky a zjisti, která doletí nejdál.",
+   "8": "Zjisti, kolik kapek vody se vejde na jednu minci.",
+   "9": "Spoj dva kelímky provázkem a zavolej do vedlejšího pokoje.",
+   "10": "Polož kostky ledu na tři místa a tipni si, kde roztaje první.",
+   "11": "Obkresli stín tužky na okně a za hodinu se podívej, kam se posunul.",
+   "12": "Zavři oči a řekni, kdy uplynula minuta. O kolik to bylo vedle?"
+  }
+ },
+ "bez-obrazovky": {
+  "nazov": "Bez obrazovky",
+  "veta": "Sedm chvil, kdy si telefon odpočine.",
+  "zaver": "Sedm chvil, které ti nikdo neposlal. Jsou jen tvoje.",
+  "ulohy": {
+   "1": "Odlož telefon na dvacet minut do jiného pokoje a dělej, co tě napadne.",
+   "2": "Dej si jedno jídlo bez obrazovky a u něj si s někým povídej.",
+   "3": "Zahraj si s někým karty nebo stolní hru.",
+   "4": "Napiš někomu vzkaz rukou místo zprávy.",
+   "5": "Poslechni si písničku od začátku do konce a nedělej u toho nic jiného.",
+   "6": "Dívej se deset minut z okna a najdi pět věcí, které jsou pro tebe nové.",
+   "7": "Nakresli zpaměti mapu okolí a cestou ven ji zkontroluj.",
+   "8": "Vymysli hru, na kterou stačí papír a tužka, a nauč ji někoho.",
+   "9": "Řekni někomu příběh, který ještě nezná."
+  }
+ },
+ "poriadok": {
+  "nazov": "Pořádek po kouskách",
+  "veta": "Vždycky jen jeden koutek a pak se můžeš svalit na gauč.",
+  "zaver": "Koutek po koutku a doma se hned líp dýchá.",
+  "ulohy": {
+   "1": "Vyprázdni jednu zásuvku a vrať do ní jen to, co tam patří.",
+   "2": "Najdi pět věcí, které se zatoulaly, a odnes je domů.",
+   "3": "Vyzkoušej všechna pera a fixy a rozluč se s těmi, co nepíšou.",
+   "4": "Ukliď jednu plochu: stůl, nebo tu v počítači.",
+   "5": "Smaž z telefonu dvacet nepovedených fotek.",
+   "6": "Vyrovnej boty u dveří jako na výstavě.",
+   "7": "Seřaď jednu poličku s knihami podle barvy nebo výšky.",
+   "8": "Najdi ponožkám páry. Osamělé dostanou nové poslání.",
+   "9": "Vylešti jedno zrcadlo a nakonec se na sebe usměj.",
+   "10": "Vyprázdni tašku nebo batoh až na dno. Co nejdivnějšího tam bylo?",
+   "11": "Pusť si tři písničky a uklízej, jen dokud hrají.",
+   "12": "Vyber jednu věc, kterou nepotřebuješ, a vymysli, komu poslouží.",
+   "13": "Udělej na stole místo pro něco, co tě těší.",
+   "14": "Sedni si do koutku, který se ti povedl, a patnáct minut nic nedělej.",
+   "15": "Podívej se do jedné police v ledničce: co je potřeba sníst jako první?",
+   "16": "Seber zatoulané provázky, gumičky a sponky a dej jim jednu krabičku."
+  }
+ },
+ "odvaha": {
+  "nazov": "Odvaha a nové věci",
+  "veta": "Malá poprvé. Stačí, že je to nové pro tebe.",
+  "zaver": "Tolik věcí poprvé! Odvaha roste potichu a už ti zůstane.",
+  "ulohy": {
+   "1": "Ochutnej něco, co na talíři obvykle obcházíš.",
+   "2": "Zeptej se na něco, co ti už dlouho vrtá hlavou.",
+   "3": "Nauč se pozdravit ve třech nových jazycích.",
+   "4": "Zazpívej si celou písničku nahlas, a to nejen ve sprše.",
+   "5": "Sedni si dnes ke stolu na jiné místo a podívej se na svět odtamtud.",
+   "6": "Řekni dnes jednou „nevím“ a potom to běž zjistit.",
+   "7": "Navrhni doma program na večer a vezmi si ho na starost.",
+   "8": "Popros o pomoc s něčím, co ti nejde.",
+   "9": "Nauč se jeden trik: s kartami, mincí nebo provázkem.",
+   "10": "Řekni u stolu vtip, i kdyby pointa nevyšla.",
+   "11": "Věnuj deset minut něčemu, co ti prý nejde.",
+   "12": "Řekni svůj názor, až se dnes bude o něčem rozhodovat.",
+   "13": "Nauč se zpaměti čtyři verše a někomu je přednes.",
+   "14": "Napiš si dopis, který otevřeš za rok.",
+   "15": "Vymysli slovo, které ještě neexistuje, a používej ho celý den.",
+   "16": "Udělej jednu běžnou věc úplně jinak než obvykle."
+  }
+ }
+}

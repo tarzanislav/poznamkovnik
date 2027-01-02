@@ -11,6 +11,7 @@
   import { platforma } from '../../platforma'
   import Ikona from '../../prvky/Ikona.svelte'
   import Okno from '../../prvky/Okno.svelte'
+  import Kresba from '../../prvky/Kresba.svelte'
 
   let { zavri }: { zavri: () => void } = $props()
 
@@ -76,7 +77,7 @@
       {#if krok === 'novy'}
         <p class="novy" use:nadpisKroku><Ikona meno="fajka" velkost={22} /><span>{txt().rodina.kodNovyHotovo}</span></p>
       {:else}
-        <p>{txt().rodina.kodText}</p>
+        <div class="uvod"><p>{txt().rodina.kodText}</p><span><Kresba meno="zaciatok-kod" velkost={96} scena /></span></div>
       {/if}
       <div class="kod" role="group" aria-label={txt().rodina.kodNadpis}>
         {#each skupiny as s, i (i)}<span class="cisla">{s}</span>{/each}
@@ -103,6 +104,21 @@
 </Prenos>
 
 <style>
+  .uvod {
+    display: flex;
+    gap: var(--m-3);
+    align-items: center;
+    justify-content: space-between;
+  }
+  .uvod p {
+    min-width: 0;
+  }
+  /* Kde by textu nenechala dosť miesta, tam kresba nie je. */
+  .uvod span {
+    flex: none;
+    width: clamp(0px, calc((100% - 17rem) * 1000), 116px);
+    overflow: hidden;
+  }
   .obsah {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

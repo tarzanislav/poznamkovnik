@@ -1406,4 +1406,24 @@ describe('rodina, roly a kľúče', () => {
       expect(await pockaj(rodinny(z).poznamky.zosity.jeden('zosit-domov').pripravene())).toMatchObject({ nazov: 'Doma', farba: 4 })
     }
   })
+
+  test('zvieratko člena: vyberie si ho každý sebe a hlavný účet inému, dá sa odobrať, zmena mena ho nechá; neznáme pole tiež', async () => {
+    const { a, b } = await rodina({ b: 'dieta' })
+    const id = (z: Zariadenie): string => z.jadro.rodina.ja.hodnota()!.id
+    const vidno = (z: Zariadenie): unknown[] => z.jadro.rodina.clenovia.hodnota().map((c) => [c.meno, c.zviera])
+    await pockaj(b.jadro.rodina.upravClena(id(b), { zviera: 'liska' }))
+    // Obrázok z novšej verzie sa uloží aj prečíta, inak zapísaná hodnota nie.
+    await pockaj(a.jadro.rodina.upravClena(id(a), { zviera: 'jednorozec' }))
+    for (const zle of ['Líška', '', 'x'.repeat(41)]) await expect(pockaj(a.jadro.rodina.upravClena(id(a), { zviera: zle }))).rejects.toMatchObject({ kod: 'neplatne' })
+    await zosynchronizovane(a, b)
+    for (const z of [a, b]) expect(vidno(z)).toEqual([['Mama', 'jednorozec'], ['Osoba b', 'liska']])
+    const surove = (): Record<string, Record<string, unknown>> => a.jadro.zlozkaRodiny!.clenovia!.d.doc.getMap('clenovia').toJSON() as never
+    // Verzia 0.5.0 zapisuje len `meno` a `farba`; čo nepozná, ostane.
+    await pockaj(a.jadro.rodina.upravClena(id(b), { meno: 'Janko', farba: 3 }))
+    expect(surove()[id(b)]).toMatchObject({ meno: 'Janko', farba: 3, zviera: 'liska' })
+    await pockaj(a.jadro.rodina.upravClena(id(b), { zviera: null }))
+    await zosynchronizovane(a, b)
+    for (const z of [a, b]) expect(vidno(z)).toEqual([['Mama', 'jednorozec'], ['Janko', undefined]])
+    expect(b.jadro.ucet.profil.hodnota()).toMatchObject({ meno: 'Osoba b' })
+  })
 })

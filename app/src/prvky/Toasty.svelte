@@ -115,7 +115,7 @@
     border-radius: 14px;
     background: var(--opak);
     color: var(--na-opaku);
-    box-shadow: var(--tien-2);
+    box-shadow: var(--tien-3);
     pointer-events: auto;
     animation: prilet var(--pohyb) var(--krivka);
   }

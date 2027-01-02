@@ -1,0 +1,471 @@
+{
+ "pojmy": {
+  "postupnost": {
+   "nazov": "Sequence",
+   "veta": "Commands run one by one, from top to bottom."
+  },
+  "cyklus": {
+   "nazov": "Loop",
+   "veta": "Write only once what repeats."
+  },
+  "podmienka": {
+   "nazov": "Condition",
+   "veta": "The robot looks and decides by itself."
+  },
+  "funkcia": {
+   "nazov": "Your own command",
+   "veta": "Teach the robot a new word."
+  },
+  "premenna": {
+   "nazov": "Variable",
+   "veta": "The robot remembers a number."
+  },
+  "spolu": {
+   "nazov": "All together",
+   "veta": "Big islands that need everything."
+  },
+  "ladenie": {
+   "nazov": "Debugging",
+   "veta": "The program is written, but it does something else. Change as little as you can."
+  },
+  "text": {
+   "nazov": "Python",
+   "veta": "Programs written for real. Buttons are enough, too."
+  }
+ },
+ "karty": {
+  "postupnost": "A program is a sequence of commands. A computer runs them exactly in the order they are written.",
+  "cyklus": "A loop repeats the commands inside it. The program gets shorter, and a number is changed in one place only.",
+  "podmienka": "A condition is a question answered yes or no. Thanks to it one program can handle different situations.",
+  "funkcia": "A function is your own command. You write it once, give it a name, and call it whenever you like.",
+  "premenna": "A variable is a named place for a value. The program can change it and use it later.",
+  "ladenie": "Everyone makes mistakes. Debugging means going step by step, finding the spot where it breaks, and fixing just that."
+ },
+ "ulohy": {
+  "krok": {
+   "nazov": "First steps",
+   "co": "Bring the robot to the flag.",
+   "tip": "Count the tiles from the robot to the flag. That is how many times it goes forward."
+  },
+  "zakruta": {
+   "nazov": "Around the corner",
+   "co": "The flag is around the corner. Go, turn and go on.",
+   "tip": "Turning does not move the robot, it only changes the way it faces."
+  },
+  "most": {
+   "nazov": "Over the bridge",
+   "co": "Cross the bridge to the other island.",
+   "tip": "Imagine walking behind the robot. Its left and right change with the way it faces."
+  },
+  "suciastka": {
+   "nazov": "A part",
+   "co": "Take the part and go to the flag.",
+   "tip": "Take works only when the robot stands right on the part."
+  },
+  "brana": {
+   "nazov": "Locked gate",
+   "co": "Take the key, open the gate and go to the flag.",
+   "tip": "The gate opens when it is right in front of the robot and the robot has the key."
+  },
+  "dlhy-most": {
+   "nazov": "Long bridge",
+   "co": "Cross the whole bridge, but there is room for 3 blocks only.",
+   "tip": "Put Forward into the Repeat block and set how many times it repeats."
+  },
+  "zber": {
+   "nazov": "Harvest",
+   "co": "Collect all the parts and go to the flag.",
+   "tip": "One round has two things: a step and a take. The last step to the flag is outside the loop."
+  },
+  "schody": {
+   "nazov": "Stairs",
+   "co": "Take the stairs all the way to the flag.",
+   "tip": "One stair is four commands. Find them and repeat them as many times as there are stairs."
+  },
+  "rohy": {
+   "nazov": "Four corners",
+   "co": "Go around the tree and take the parts in the corners.",
+   "tip": "Every side is the same: two steps, take, turn. There are four sides."
+  },
+  "okolo-jazera": {
+   "nazov": "Around the lake",
+   "co": "There is a part on every tile around the lake.",
+   "tip": "A loop can sit inside a loop. The inner one walks one side, the outer one repeats it four times."
+  },
+  "kym-volno": {
+   "nazov": "While there is a way",
+   "co": "The islands differ in length. Always go to the very end.",
+   "tip": "You cannot know the number of steps in advance. Use Repeat while the way ahead is clear."
+  },
+  "kym-ciel": {
+   "nazov": "Unknown stairs",
+   "co": "How many stairs are here? It is different every time.",
+   "tip": "Repeat one stair while you are not at the goal. No need to count them."
+  },
+  "mozno": {
+   "nazov": "Maybe something is here",
+   "co": "The parts lie somewhere else each time. Take them all.",
+   "tip": "After every step ask: does something lie here? Take it only if it does."
+  },
+  "kopy": {
+   "nazov": "Whole piles",
+   "co": "Pick up the piles and put everything into the crate.",
+   "tip": "You do not know how many are in a pile. Take while something lies here, then put in while you have parts."
+  },
+  "do-stredu": {
+   "nazov": "To the middle",
+   "co": "The path keeps turning right until it reaches the flag.",
+   "tip": "If the way is clear, go. Otherwise turn. That is what If, else is for."
+  },
+  "kam": {
+   "nazov": "Left or right",
+   "co": "Some bends go left, some go right.",
+   "tip": "Inside Else ask once more: is the left clear? If not, turn right."
+  },
+  "bludisko": {
+   "nazov": "Maze",
+   "co": "Find the goal in two different mazes.",
+   "tip": "Follow your right hand: if the right is clear, go there. Otherwise try straight on, and only then turn left."
+  },
+  "vrecka": {
+   "nazov": "Three side paths",
+   "co": "Take the parts from three identical side paths.",
+   "tip": "Teach the robot the side path once as My command: in, take, turn around, out. Then just call it three times."
+  },
+  "kaluze": {
+   "nazov": "Around the puddles",
+   "co": "Get around three puddles and stay dry.",
+   "tip": "Going around a puddle is always the same. Make it My command, and let the robot end up facing the way it did before."
+  },
+  "hlbky": {
+   "nazov": "Different depths",
+   "co": "The side paths differ in length, but the job in them is the same.",
+   "tip": "Inside your command use Repeat while the way is clear. Once on the way in, once on the way out."
+  },
+  "tam-a-spat": {
+   "nazov": "There and back",
+   "co": "Take the part and return exactly to the flag.",
+   "tip": "On the way there add 1 to the counter with every step. On the way back go n times."
+  },
+  "spirala": {
+   "nazov": "Spiral",
+   "co": "Every side is one step longer.",
+   "tip": "At the start of every side add 1 to the counter, then go forward n times."
+  },
+  "debna": {
+   "nazov": "Count and put in",
+   "co": "Take the parts and put exactly that many into the crate.",
+   "tip": "Every time you take a part, add 1 to the counter. At the end put in n times."
+  },
+  "strazena-cesta": {
+   "nazov": "Key and gate",
+   "co": "The key and the gate are somewhere else each time.",
+   "tip": "Two questions before every step: does something lie here? Is a gate ahead?"
+  },
+  "uroda": {
+   "nazov": "Bringing in the harvest",
+   "co": "Walk all the rows and take what lies there.",
+   "tip": "One row: turn into it, walk to its end, come back and go one tile down."
+  },
+  "velka-vyprava": {
+   "nazov": "The great expedition",
+   "co": "A maze, a key, a gate and parts. Use everything you know.",
+   "tip": "Take the right-hand rule from the maze and add two questions before each step: about a thing and about a gate."
+  },
+  "dopis": {
+   "nazov": "Write the ending",
+   "co": "The program ends too soon. Add what is missing.",
+   "tip": "A right turn and two steps are missing. Every command has its own line and ends with brackets."
+  },
+  "oprav-cislo": {
+   "nazov": "The right number",
+   "co": "The bridge is longer. Change just one number.",
+   "tip": "The number in the brackets after range says how many times the loop repeats. Count the tiles to the flag."
+  },
+  "vlastny-cyklus": {
+   "nazov": "Your first loop",
+   "co": "Take all five parts. You write from scratch.",
+   "tip": "Start with the line for i in range(5): and indent two commands below it."
+  },
+  "dva-cykly": {
+   "nazov": "How many bends",
+   "co": "The length of the sides and the number of bends change.",
+   "tip": "Put the whole beginning into another loop: while not at_goal():"
+  },
+  "dopln-inak": {
+   "nazov": "A missing branch",
+   "co": "At a bend the robot does not know what to do. Add it.",
+   "tip": "Under if add elif path_left(): and else: with the right turn in each branch."
+  },
+  "vlastna-funkcia": {
+   "nazov": "Finish the function",
+   "co": "The robot takes the part but never leaves the side path.",
+   "tip": "The way back is missing in the function: turn twice, one step, and left once more."
+  },
+  "pocitaj": {
+   "nazov": "The counter",
+   "co": "The crate stays empty because n never changes.",
+   "tip": "Right under take() belongs the line n = n + 1 with the same indent."
+  },
+  "parameter": {
+   "nazov": "A function with a number",
+   "co": "go(3) walks three tiles. Finish the way to the flag.",
+   "tip": "Turn between the calls of the function. One number in the brackets is enough for a whole side."
+  },
+  "porovnaj": {
+   "nazov": "More or less",
+   "co": "If the robot has more than 2 parts, the goal is on the left. Otherwise it is on the right.",
+   "tip": "The condition n > 0 is true whenever the robot took something. Compare with another number."
+  },
+  "od-nuly": {
+   "nazov": "From scratch",
+   "co": "Two mazes and an empty page.",
+   "tip": "The right-hand rule: if path_right(): …, elif path_ahead(): …, else: … and all of it in a while loop."
+  },
+  "o-krok": {
+   "nazov": "One step too far",
+   "co": "The robot should stop at the flag, but it fell into the water.",
+   "tip": "Count the tiles to the flag and compare them with the number in the loop."
+  },
+  "zla-strana": {
+   "nazov": "The wrong side",
+   "co": "One of the turns is the other way round.",
+   "tip": "Step through the program and watch which block turns the robot the wrong way."
+  },
+  "poradie": {
+   "nazov": "Swapped order",
+   "co": "The commands are right, just not in the right order.",
+   "tip": "Nothing lies at the start. What has to come first: taking or going?"
+  },
+  "mimo-cyklu": {
+   "nazov": "One turn too many",
+   "co": "The robot turns too soon. One block is in the wrong loop.",
+   "tip": "It should turn only at the corner, after the whole inner loop. Pull the turn one level out."
+  },
+  "otocena": {
+   "nazov": "Condition upside down",
+   "co": "The robot does not even move. Why?",
+   "tip": "A loop runs only while its condition is true. What is true at the start?"
+  },
+  "odsadenie": {
+   "nazov": "Wrong indent",
+   "co": "The robot stands still and keeps thinking.",
+   "tip": "The step forward happens only when something lies here. Move it one level left so that it always happens."
+  },
+  "hranica": {
+   "nazov": "On the edge",
+   "co": "It looks fine, and still it is one step too many.",
+   "tip": "Write down the value of n in every round. With <= 4 there are five of them."
+  },
+  "nula-v-cykle": {
+   "nazov": "The forgetful counter",
+   "co": "The robot took three parts but put in only one.",
+   "tip": "The line n = 0 runs again in every round. Where does it belong so that it runs only once?"
+  },
+  "opacne-vetvy": {
+   "nazov": "To and fro",
+   "co": "At the first bend the robot just turns to and fro.",
+   "tip": "When the right is clear, the robot turns left. The condition and the command have to match."
+  },
+  "dve-chyby": {
+   "nazov": "Two bugs at once",
+   "co": "Python will not even start the program. Find both bugs.",
+   "tip": "Read the message and the line number. Once you fix the first bug, the second one shows up."
+  }
+ },
+ "kod": {
+  "znak": "The character “{znak}” does not belong here.",
+  "dvojbodka": "The colon at the end is missing.",
+  "zatvorka": "The brackets do not match. Every opened one must be closed.",
+  "nerozumiem": "The robot gets lost at “{slovo}”. Check whether something is missing or extra.",
+  "podpora": "Python has the word {meno}, but this robot does not know it.",
+  "rovnaSa": "A single = stores a value. To compare, use two: ==",
+  "chybaOdsadenie": "The line below a colon has to be indented.",
+  "odsadenieNavyse": "This line is indented for no reason.",
+  "odsadenieNesedi": "The indent matches none of the lines above.",
+  "inakSamo": "{slovo} needs an if above it with the same indent.",
+  "meno": "{meno} is unknown. Did you mean {podobne}?",
+  "prazdnaPremenna": "{meno} has no value yet. Give it one first.",
+  "bezZatvoriek": "{meno} needs brackets: {meno}()",
+  "argumenty": "{meno}: the number of values in the brackets should be {kolko}.",
+  "cislo": "A number is expected here.",
+  "nula": "You cannot divide by zero, and the step of a loop must not be zero.",
+  "rekurzia": "{meno} keeps calling itself forever.",
+  "velke": "That number is too big.",
+  "mimoCyklu": "{slovo} makes sense only inside a loop or a function."
+ },
+ "jazyky": {
+  "uvod": "Sequence, loop, condition and function work alike in most languages. What differs is the notation and what the language is good for.",
+  "zoznam": [
+   {
+    "id": "python",
+    "naco": "A general-purpose language with short notation. Used for working with data, for automation and for websites."
+   },
+   {
+    "id": "javascript",
+    "naco": "Brings web pages to life: it reacts to clicks and changes what you see. TypeScript is JavaScript with types added, which reveal some mistakes before the program runs."
+   },
+   {
+    "id": "sql",
+    "naco": "A language for asking databases questions. You say which data you want, and the database finds it in its tables."
+   },
+   {
+    "id": "cpp",
+    "naco": "For places where speed and every bit of memory matter: game engines, operating systems and the control of devices."
+   }
+  ],
+  "zaver": "Start with any of them. Once you understand the principles, the next language comes more easily."
+ },
+ "kviz": [
+  {
+   "id": "program",
+   "otazka": "What is a program?",
+   "moznosti": [
+    "Exact commands in the order they should run",
+    "The cable that charges the robot",
+    "A computer password"
+   ],
+   "preco": "A computer does only what the program says, and exactly in that order."
+  },
+  {
+   "id": "otocenie",
+   "otazka": "The robot faces right. It does turn_left() and then forward(). Which way does it go?",
+   "moznosti": [
+    "Up, away from you",
+    "Left",
+    "Right"
+   ],
+   "preco": "Left is seen from the robot. When it faces right, its left is up."
+  },
+  {
+   "id": "kolko",
+   "otazka": "The loop for i in range(4): has two forward() commands inside. How many steps does the robot take?",
+   "moznosti": [
+    "8",
+    "4",
+    "6"
+   ],
+   "preco": "Four rounds of two steps make eight."
+  },
+  {
+   "id": "vnoreny",
+   "otazka": "A loop repeats 3 times, and inside it another one does take() 2 times. How many times does the robot take?",
+   "moznosti": [
+    "6 times",
+    "5 times",
+    "2 times"
+   ],
+   "preco": "The whole inner loop repeats in every round of the outer one: 3 × 2."
+  },
+  {
+   "id": "dokedy",
+   "otazka": "How long does a while loop run?",
+   "moznosti": [
+    "As long as its condition is true",
+    "Exactly ten times",
+    "Until you turn on the light"
+   ],
+   "preco": "The condition is checked before every round. Once it stops being true, the program goes on below the loop."
+  },
+  {
+   "id": "dookola",
+   "otazka": "What does while True: with a single turn_left() do?",
+   "moznosti": [
+    "The robot keeps turning forever",
+    "The robot turns once",
+    "Nothing, that cannot be written"
+   ],
+   "preco": "True is always true, so the loop never ends by itself. It is called an infinite loop."
+  },
+  {
+   "id": "inak",
+   "otazka": "The condition after if is false and the program has an else. What runs?",
+   "moznosti": [
+    "The commands under else",
+    "The commands under if",
+    "Both at once"
+   ],
+   "preco": "Exactly one of the two branches always runs."
+  },
+  {
+   "id": "funkcia",
+   "otazka": "Why is it worth making your own function?",
+   "moznosti": [
+    "You write it once and use it many times",
+    "The battery lasts longer",
+    "A program cannot start without it"
+   ],
+   "preco": "And if you find a bug in it, you fix it in one single place."
+  },
+  {
+   "id": "volanie",
+   "otazka": "A program has def wave(): with three commands. When do they run?",
+   "moznosti": [
+    "Only when you write wave() somewhere",
+    "As soon as the program reaches def",
+    "Never, def is just a note"
+   ],
+   "preco": "Def only teaches the function. It runs when you call it by its name with brackets."
+  },
+  {
+   "id": "premenna",
+   "otazka": "n = 2 and then n = n + 3. What is n?",
+   "moznosti": [
+    "5",
+    "23",
+    "3"
+   ],
+   "preco": "First the right side is worked out, 2 + 3, and the result is stored in n."
+  },
+  {
+   "id": "range",
+   "otazka": "Which values does i take in for i in range(3)?",
+   "moznosti": [
+    "0, 1, 2",
+    "1, 2, 3",
+    "3, 3, 3"
+   ],
+   "preco": "Counting starts at zero, so the last value is one less."
+  },
+  {
+   "id": "rovnasa",
+   "otazka": "What does == do in the condition n == 3?",
+   "moznosti": [
+    "Asks whether n equals three",
+    "Stores three in n",
+    "Adds three to n"
+   ],
+   "preco": "A single = stores, a double == compares."
+  },
+  {
+   "id": "odsadenie",
+   "otazka": "What does the indent of a line tell you in Python?",
+   "moznosti": [
+    "Which loop or condition it belongs to",
+    "Which line is more important",
+    "Nothing, it just looks nice"
+   ],
+   "preco": "Indented lines belong to the line with a colon above them."
+  },
+  {
+   "id": "ladenie",
+   "otazka": "A program does something else than it should. What helps most?",
+   "moznosti": [
+    "Going through it step by step",
+    "Running it ten times in a row",
+    "Writing it in bigger letters"
+   ],
+   "preco": "Stepping shows you the exact line where things start to differ."
+  },
+  {
+   "id": "sql",
+   "otazka": "Which language is made for asking databases questions?",
+   "moznosti": [
+    "SQL",
+    "JavaScript",
+    "C++"
+   ],
+   "preco": "In SQL you describe which data you want, and the database finds it."
+  }
+ ]
+}

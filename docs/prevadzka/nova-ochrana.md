@@ -1,6 +1,6 @@
 # Zapnutie novej ochrany
 
-Nová ochrana (rozhodnutie [0026](../rozhodnutia/0026-hybridne-sifrovanie.md)) je vo verzii 0.6.0 pripravená a **vypnutá**. Zapína ju každý účet sám, tlačidlom v Nastaveniach. Časy sú odhad.
+Nová ochrana (rozhodnutie [0026](../rozhodnutia/0026-hybridne-sifrovanie.md)) je vo verzii 0.6.0 pripravená a **vypnutá**. Zapína ju každý účet sám, tlačidlom v Nastaveniach. Prvý účet ju má od 1. 1. 2027, preto sa **server už nesmie vrátiť pred verziu 0.6.0**. Časy sú odhad.
 
 ## Čo sa dá vrátiť a čo nie
 

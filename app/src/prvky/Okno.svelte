@@ -79,7 +79,7 @@
     border-radius: var(--r-okno);
     background: var(--papier);
     color: var(--text);
-    box-shadow: var(--tien-2);
+    box-shadow: var(--hrana), var(--tien-3);
     overflow: hidden;
   }
   dialog[open] {

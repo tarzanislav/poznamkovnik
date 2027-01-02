@@ -27,6 +27,9 @@
   import Skratky from './Skratky.svelte'
   import Verzia from './Verzia.svelte'
   import ZmazanieUctu from './ZmazanieUctu.svelte'
+  import ZnakCasti from '../../prvky/ZnakCasti.svelte'
+  import Nastroj from '../../prvky/Nastroj.svelte'
+  import { krajina } from '../../lib/krajina'
 
   /** Slová aj logika patria k Pripomienkam a načítajú sa s nimi. */
   let Upozornenia = $state.raw<Component>()
@@ -111,7 +114,7 @@
 </script>
 
 <div class="stranka">
-  <header><h1>{txt().moduly.nastavenia}</h1></header>
+  <header><ZnakCasti cast="nastavenia" hlava /><h1>{txt().moduly.nastavenia}</h1></header>
 
   <!-- Kým sa Poznámkovník často mení, je nová verzia hneď hore (vlastník 29. 12. 2026). -->
   <ul class="harok"><Verzia /></ul>
@@ -135,12 +138,12 @@
       />
     </div>
     <fieldset>
-      <legend>{txt().nastavenia.farba}</legend>
+      <legend class="s-nastrojom"><Nastroj meno="vzhlad" />{txt().nastavenia.farba}</legend>
       <div class="farby">
         {#each FARBY as f (f)}
           <label data-farba={f}>
             <input type="radio" name="{meno}-farba" checked={vzhlad.teraz.farba === f} onchange={() => nastavVzhlad({ farba: f })} />
-            <span class="vzorka vzorka-{f}" aria-hidden="true"></span>
+            <span class="vzorka vzorka-{f}" aria-hidden="true" style:--den={f === 'krajina' ? krajina('den', true) : undefined} style:--noc={f === 'krajina' ? krajina('noc', true) : undefined}></span>
             <span>{txt().nastavenia.farby[f]}</span>
           </label>
         {/each}
@@ -167,7 +170,7 @@
 
   {#if !['netreba', 'pridana', 'iny_prehliadac'].includes(instalacia)}
     <section class="harok karta plocha">
-      <div><h2>{txt().nastavenia.naPlochu}</h2><p class="male tlmene">{txt().nastavenia.naPlochuText}</p></div>
+      <div><h2 class="s-nastrojom"><Nastroj meno="zariadenia" ikona="telefon" />{txt().nastavenia.naPlochu}</h2><p class="male tlmene">{txt().nastavenia.naPlochuText}</p></div>
       <button class="tl" onclick={naPlochu}><Ikona meno="telefon" velkost={22} />{txt().nastavenia.naPlochu}</button>
     </section>
   {/if}
@@ -177,7 +180,7 @@
     <ul class="harok">
       {#if !spolocne}<li>
         <button class="riadok" onclick={() => (okno = 'kod')}>
-          <Ikona meno="kluc" /><span class="obsah stlpec"><b>{txt().rodina.kodNadpis}</b><span class="male" class:tlmene={odlozeny.hodnota} class:neodlozeny={!odlozeny.hodnota}>{odlozeny.hodnota ? txt().rodina.kodOdlozeny : txt().rodina.kodNeodlozeny}</span></span>
+          <Nastroj meno="kluc" ikona="kluc" /><span class="obsah stlpec"><b>{txt().rodina.kodNadpis}</b><span class="male" class:tlmene={odlozeny.hodnota} class:neodlozeny={!odlozeny.hodnota}>{odlozeny.hodnota ? txt().rodina.kodOdlozeny : txt().rodina.kodNeodlozeny}</span></span>
         </button>
       </li>
       <li>
@@ -187,14 +190,14 @@
       </li>{/if}
       <li>
         <button class="riadok" disabled={pripravuje} onclick={exportuj}>
-          <Ikona meno="ulozit" /><span class="obsah stlpec"><b>{pripravuje ? txt().nastavenia.exportPripravuje : txt().nastavenia.export}</b><span class="male tlmene">{txt().nastavenia.exportText}</span></span>
+          <Nastroj meno="zaloha" ikona="ulozit" /><span class="obsah stlpec"><b>{pripravuje ? txt().nastavenia.exportPripravuje : txt().nastavenia.export}</b><span class="male tlmene">{txt().nastavenia.exportText}</span></span>
         </button>
       </li>
       {#if !spolocne}<li>
-        <button class="riadok" onclick={() => vyberSuboru.click()}><Ikona meno="obnovit" /><span class="obsah"><b>{txt().nastavenia.import}</b></span></button>
+        <button class="riadok" onclick={() => vyberSuboru.click()}><Nastroj meno="obnova" /><span class="obsah"><b>{txt().nastavenia.import}</b></span></button>
       </li>
       <li>
-        <button class="riadok zmazat" onclick={() => (okno = 'zmazanie')}><Ikona meno="kos" /><span class="obsah"><b>{txt().nastavenia.zmazatUcet}</b></span></button>
+        <button class="riadok zmazat" onclick={() => (okno = 'zmazanie')}><Nastroj meno="kos" ikona="kos" /><span class="obsah"><b>{txt().nastavenia.zmazatUcet}</b></span></button>
       </li>{/if}
     </ul>
     <input class="len-citacka" type="file" accept=".zip,application/zip" tabindex="-1" aria-hidden="true" bind:this={vyberSuboru} onchange={importuj} />
@@ -205,7 +208,7 @@
       <ul class="harok">
         <li>
           <button class="riadok" onclick={() => chod('nastavenia', 'napis')}>
-            <Ikona meno="sprava" />
+            <Nastroj meno="napis" />
             <span class="obsah stlpec">
               <b>{txt().odkazy.nadpis}</b>
               {#if novaOdpoved.hodnota?.some((x) => x.odpoved?.videna === false)}<span class="male neodlozeny">{txt().odkazy.novaOdpoved}</span>{:else}<span class="male tlmene">{txt().odkazy.riadok}</span>{/if}
@@ -214,7 +217,7 @@
         </li>
         {#if odkazy.autor}<li>
           <button class="riadok" onclick={() => chod('nastavenia', 'odkazy')}>
-            <Ikona meno="rodina" />
+            <Nastroj symbol="bublina" farba={5} />
             <span class="obsah stlpec"><b>{txt().odkazy.autor.nadpis}</b>{#if neprecitane > 0}<span class="male neodlozeny">{txt().odkazy.autor.neprecitane(neprecitane)}</span>{/if}</span>
           </button>
         </li>{/if}
@@ -226,13 +229,13 @@
     <h2 id="{meno}-o">{txt().nastavenia.oAplikacii}</h2>
     <ul class="harok">
       <li>
-        <a class="riadok" href={__STRANKA__ + cestaStranky(vzhlad.teraz.jazyk)} target="_blank" rel="noopener noreferrer"><Ikona meno="info" /><span class="obsah"><b>{txt().nastavenia.navody}</b></span></a>
+        <a class="riadok" href={__STRANKA__ + cestaStranky(vzhlad.teraz.jazyk)} target="_blank" rel="noopener noreferrer"><Nastroj meno="navody" /><span class="obsah"><b>{txt().nastavenia.navody}</b></span></a>
       </li>
       {#if maKlavesnicu()}<li>
-        <button class="riadok" onclick={() => (okno = 'skratky')}><Ikona meno="pocitac" /><span class="obsah"><b>{txt().skratky.nadpis}</b></span></button>
+        <button class="riadok" onclick={() => (okno = 'skratky')}><Nastroj meno="klavesy" /><span class="obsah"><b>{txt().skratky.nadpis}</b></span></button>
       </li>{/if}
       <li>
-        <button class="riadok" onclick={() => (okno = 'licencie')}><Ikona meno="poznamky" /><span class="obsah"><b>{txt().nastavenia.licencie}</b></span></button>
+        <button class="riadok" onclick={() => (okno = 'licencie')}><Nastroj symbol="dokument" farba={3} /><span class="obsah"><b>{txt().nastavenia.licencie}</b></span></button>
       </li>
     </ul>
     <div class="male tlmene pata">
@@ -267,6 +270,11 @@
     padding: 0;
     font-size: var(--p-3);
     font-weight: 620;
+  }
+  .s-nastrojom {
+    display: flex;
+    gap: 10px;
+    align-items: center;
   }
   fieldset {
     min-width: 0;
@@ -319,6 +327,16 @@
       linear-gradient(var(--obrys), var(--obrys)) 12px 47px / 40% 4px no-repeat,
       var(--stol);
     box-shadow: 0 0 0 1px var(--linka);
+  }
+  .vzorka-krajina {
+    --dnes: var(--den);
+    background:
+      radial-gradient(circle at 18px 18px, var(--pero) 7px, transparent 7.5px),
+      linear-gradient(var(--text), var(--text)) 34px 15px / 42% 6px no-repeat,
+      var(--dnes) center / cover;
+  }
+  :global([data-rezim='noc']) .vzorka-krajina {
+    --dnes: var(--noc);
   }
   .vzorka-pastel {
     background:

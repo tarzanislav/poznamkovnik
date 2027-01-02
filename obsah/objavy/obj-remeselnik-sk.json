@@ -1,0 +1,192 @@
+{
+ "remesla": {
+  "kovac": {
+   "nazov": "Kováč",
+   "nastroj": "Nákova a kladivo.",
+   "text": "Kuje železo, kým žiari. Keď vychladne, musí znova do ohňa."
+  },
+  "hrnciar": {
+   "nazov": "Hrnčiar",
+   "nastroj": "Hrnčiarsky kruh.",
+   "text": "Hlina sa točí a ruky ju len vedú. Potom ide do pece."
+  },
+  "tkac": {
+   "nazov": "Tkáč",
+   "nastroj": "Člnok.",
+   "text": "Prenáša niť z jednej strany na druhú pomedzi napnuté nite."
+  },
+  "stolar": {
+   "nazov": "Stolár",
+   "nastroj": "Hoblík.",
+   "text": "Nožom zoberie tenkú hoblinu a doska ostane hladká."
+  },
+  "vcelar": {
+   "nazov": "Včelár",
+   "nastroj": "Dymák.",
+   "text": "Pri dyme sa včely napijú medu a sú pokojnejšie."
+  },
+  "mlynar": {
+   "nazov": "Mlynár",
+   "nastroj": "Mlynské kamene.",
+   "text": "Spodný stojí, horný sa točí a medzi nimi sa zrno mení na múku."
+  },
+  "rezbar": {
+   "nazov": "Rezbár",
+   "nastroj": "Dláto.",
+   "text": "Odoberá ním drevo po kúskoch, až ostane socha."
+  },
+  "kosikar": {
+   "nazov": "Košikár",
+   "nastroj": "Vŕbové prútie.",
+   "text": "Pred pletením sa namočí, aby sa ohýbalo a nelámalo."
+  },
+  "pekar": {
+   "nazov": "Pekár",
+   "nastroj": "Pekárska lopata.",
+   "text": "S dlhou rúčkou posunie chlieb hlboko do horúcej pece."
+  },
+  "debnar": {
+   "nazov": "Debnár",
+   "nastroj": "Sud s obručami.",
+   "text": "Drží bez lepidla: dosky zovrú železné obruče."
+  },
+  "sklar": {
+   "nazov": "Sklár",
+   "nastroj": "Sklárska píšťala.",
+   "text": "Dutou rúrou fúka do žeravého skla ako do bubliny."
+  },
+  "obuvnik": {
+   "nazov": "Obuvník",
+   "nastroj": "Kopyto a kladivko.",
+   "text": "Kopyto má tvar nohy a topánka sa na ňom šije."
+  }
+ },
+ "kviz": [
+  {
+   "id": "q1",
+   "otazka": "Prečo kováč kuje železo, kým žiari?",
+   "moznosti": [
+    "Horúce sa dá tvarovať",
+    "Vyzerá krajšie",
+    "Je vtedy ľahšie"
+   ],
+   "preco": "Studené železo len zvoní a môže prasknúť.",
+   "obrazok": "remeslo-kovac"
+  },
+  {
+   "id": "q2",
+   "otazka": "Čo urobí s hlinou pec?",
+   "moznosti": [
+    "Natrvalo ju stvrdí",
+    "Roztopí ju na vodu",
+    "Po vychladnutí znova zmäkne"
+   ],
+   "preco": "Vypálená hlina je keramika. Vo vode sa už nerozmočí.",
+   "obrazok": "remeslo-hrnciar"
+  },
+  {
+   "id": "q3",
+   "otazka": "Čo je osnova?",
+   "moznosti": [
+    "Nite napnuté po dĺžke látky",
+    "Farba na látku",
+    "Ozdobný okraj"
+   ],
+   "preco": "Cez osnovu ide krížom druhá niť, volá sa útok.",
+   "obrazok": "remeslo-tkac"
+  },
+  {
+   "id": "q4",
+   "otazka": "Z čoho sa vyrába sklo?",
+   "moznosti": [
+    "Najmä z piesku",
+    "Z ľadu",
+    "Z priehľadnej hliny"
+   ],
+   "preco": "Piesok sa s ďalšími prísadami roztaví pri vyše tisíc stupňoch.",
+   "obrazok": "remeslo-sklar"
+  },
+  {
+   "id": "q5",
+   "otazka": "Čo drží drevený sud pokope?",
+   "moznosti": [
+    "Železné obruče",
+    "Lepidlo",
+    "Klince"
+   ],
+   "preco": "Mokré drevo navyše napučí a škáry sa uzavrú.",
+   "obrazok": "remeslo-debnar"
+  },
+  {
+   "id": "q6",
+   "otazka": "Na čo je na hrnci glazúra?",
+   "moznosti": [
+    "Aby neprepúšťal vodu",
+    "Aby bol ľahší",
+    "Aby sa nedal rozbiť"
+   ],
+   "preco": "Je to tenká vrstva skla, ktorá sa v peci roztečie po hline."
+  },
+  {
+   "id": "q7",
+   "otazka": "Prečo sa prútie pred pletením namáča?",
+   "moznosti": [
+    "Aby sa ohýbalo a nelámalo",
+    "Aby bolo ťažšie",
+    "Aby bolo zelené"
+   ],
+   "preco": "Keď košík vyschne, ostane pevný v tvare, aký dostal.",
+   "obrazok": "remeslo-kosikar"
+  },
+  {
+   "id": "q8",
+   "otazka": "Ako vzniká modrotlač?",
+   "moznosti": [
+    "Vzor sa zakryje a zvyšok látky zmodrie",
+    "Modrou farbou sa nakreslí vzor",
+    "Vzor sa vyšije modrou niťou"
+   ],
+   "preco": "Tam, kam sa natlačila ochranná hmota, ostane látka biela. Modrotlač je v zozname dedičstva UNESCO."
+  },
+  {
+   "id": "q9",
+   "otazka": "Čo robil drotár?",
+   "moznosti": [
+    "Opravoval hrnce drôtom",
+    "Staval ploty",
+    "Vyrábal struny"
+   ],
+   "preco": "Drotári zo Slovenska chodili po celej Európe. Drotárstvo je v zozname dedičstva UNESCO."
+  },
+  {
+   "id": "q10",
+   "otazka": "Čo je kalenie?",
+   "moznosti": [
+    "Rýchle ochladenie rozžeravenej ocele",
+    "Čistenie železa",
+    "Natieranie farbou"
+   ],
+   "preco": "Oceľ tým stvrdne."
+  },
+  {
+   "id": "q11",
+   "otazka": "Kto bol tovariš?",
+   "moznosti": [
+    "Vyučený remeselník, ktorý ešte nebol majstrom",
+    "Majiteľ dielne",
+    "Zákazník, ktorý platil vopred"
+   ],
+   "preco": "Najprv bol človek učňom, potom tovarišom a po skúške majstrom."
+  },
+  {
+   "id": "q12",
+   "otazka": "Prečo sú džínsy zvnútra svetlejšie?",
+   "moznosti": [
+    "Modré sú len nite osnovy",
+    "Vybledli od nosenia",
+    "Farbili sa iba zvonka"
+   ],
+   "preco": "Útok je biely a pri keprovej väzbe ho vidno najmä na rube."
+  }
+ ]
+}

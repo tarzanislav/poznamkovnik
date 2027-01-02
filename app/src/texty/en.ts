@@ -52,6 +52,7 @@ export const en: Texty = {
     dni: 'Special days',
     rozpocet: 'Budget',
     napady: 'Ideas',
+    hry: 'Free time',
     ucitel: 'For teachers',
     nastavenia: 'Settings',
     viac: 'More',
@@ -67,6 +68,7 @@ export const en: Texty = {
 
   zapis: {
     tlacidlo: 'Write',
+    kam: 'Where should this go?',
     nadpis: 'Quick note',
     pole: 'What do you want to write down?',
     doPoznamok: 'Save as a note',
@@ -578,7 +580,7 @@ export const en: Texty = {
     rezim: 'Day and night',
     rezimy: { auto: 'Auto', den: 'Day', noc: 'Night' },
     farba: 'Colour',
-    farby: { salvia: 'Sage', 'salvia-tmava': 'Sage, darker night', pastel: 'Abstract', vychod: 'Sunrise', 'vychod-kresba': 'Sunrise, drawn', klasik: 'Black and white', grafit: 'Graphite', slivka: 'Plum' },
+    farby: { salvia: 'Sage', 'salvia-tmava': 'Sage, darker night', krajina: 'Landscape', pastel: 'Abstract', vychod: 'Sunrise', 'vychod-kresba': 'Sunrise, drawn', klasik: 'Black and white', grafit: 'Graphite', slivka: 'Plum' },
     pismo: 'Text size',
     pisma: { bezne: 'Normal', vacsie: 'Larger', najvacsie: 'Largest' },
     riadky: 'Row height',

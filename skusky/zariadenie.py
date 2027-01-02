@@ -221,7 +221,7 @@ class Zariadenie:
         self.s.get_by_role("heading", name="Poznámky", exact=True).wait_for()
 
     def chod(self, modul: str) -> None:
-        nazov = {"prehlad": "Prehľad", "nastenka": "Nástenka", "poznamky": "Poznámky", "nakupy": "Nákupy", "pripomienky": "Pripomienky", "dni": "Dôležité dni", "rozpocet": "Rozpočet", "napady": "Nápady", "ucitel": "Pre učiteľov", "rodina": "Rodina", "recepty": "Recepty", "nastavenia": "Nastavenia"}[modul]
+        nazov = {"prehlad": "Prehľad", "nastenka": "Nástenka", "poznamky": "Poznámky", "nakupy": "Nákupy", "pripomienky": "Pripomienky", "dni": "Dôležité dni", "rozpocet": "Rozpočet", "napady": "Nápady", "hry": "Oddych", "ucitel": "Pre učiteľov", "rodina": "Rodina", "recepty": "Recepty", "nastavenia": "Nastavenia"}[modul]
         lista = self.s.get_by_role("navigation")
         priamo, viac = lista.get_by_text(nazov, exact=True), lista.get_by_text("Viac", exact=True)
         # Z otvorenej poznámky na telefóne vedie cesta cez Späť, lišta tam nie je.
@@ -456,9 +456,12 @@ class Zariadenie:
         cdp = self.ctx.new_cdp_session(self.s)
         registracie: list[str] = []
         cdp.on("ServiceWorker.workerRegistrationUpdated", lambda u: registracie.extend(r["registrationId"] for r in u["registrations"] if r["scopeURL"].startswith(WEB)))
+        # Kým sa aplikácia ešte ukladá do zariadenia, skript nebeží a správa by sa stratila; naozajstná služba ju vtedy ešte nepozná.
+        bezia: set[str] = set()
+        cdp.on("ServiceWorker.workerVersionUpdated", lambda u: bezia.update(v["registrationId"] for v in u["versions"] if v["status"] == "activated"))
         cdp.send("ServiceWorker.enable")
-        for _ in range(50):
-            if registracie:
+        for _ in range(600):
+            if registracie and registracie[0] in bezia:
                 break
             self.s.wait_for_timeout(100)
         cdp.send("ServiceWorker.deliverPushMessage", {"origin": WEB, "registrationId": registracie[0], "data": text})

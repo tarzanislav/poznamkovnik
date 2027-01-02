@@ -16,6 +16,7 @@
   import { sledujListu } from '../../lib/lista.svelte'
   import { postupne } from '../../lib/postupne.svelte'
   import { sleduj, sledujVsetky } from '../../lib/sleduj.svelte'
+  import { poznacNakup } from '../../lib/stopa-nakupu'
   import { oznam, oznamChybu, oznamSoSpat, oznamy, zavriToast } from '../../lib/toasty.svelte'
   import { skonciNakup, zapisNakup } from '../../lib/rozbehnuty-nakup'
   import { txt, vzhlad } from '../../lib/vzhlad.svelte'
@@ -39,6 +40,7 @@
   import type { Oddelenie } from './slovnik'
   import Vec from './Vec.svelte'
   import { nazovZoznamu, spojDvojnikov, zastupuje, zoradZoznamy } from './veci'
+  import ZnakCasti from '../../prvky/ZnakCasti.svelte'
 
   let { casti }: { casti: readonly string[] } = $props()
 
@@ -136,7 +138,9 @@
   }
 
   async function vymazKupene() {
-    const n = rozdelene.kupene.length
+    const { kupene } = rozdelene
+    const n = kupene.length
+    void poznacNakup(vybrany!.id, kupene, priestor!.nastenky.ja).catch(() => {})
     const v = await skus(() => priestor!.zoznamy.zmazOdskrtnute(vybrany!.id))
     if (v) oznamSoSpat(txt().nakupy.vyprazdnene(n), v)
   }
@@ -325,7 +329,7 @@
     <div class="nakupy">
       <div class="posun">
         <header>
-          <h1>{nazov(vybrany)}</h1>
+          <ZnakCasti cast="nakupy" hlava /><h1>{nazov(vybrany)}</h1>
           <span class="len-telefon"><StavOdosielania /></span>
           <Menu popis={txt().spolocne.viac} polozky={menu} />
         </header>
@@ -359,7 +363,7 @@
           {#if rozdelene.kupit.length > 0}<div class="harok">{@render skupiny()}</div>{/if}
           {#if rozdelene.kupene.length > 0 && vidno.kupitCele}
             <div class="kupene-hlava">
-              <h2>{txt().nakupy.odskrtnute}</h2>
+              <h2><Kresba meno="nakup-kupene" velkost={32} />{txt().nakupy.odskrtnute}</h2>
               <button class="tl tiche" onclick={vymazKupene}>{txt().nakupy.vyprazdnit}</button>
             </div>
             <ul class="harok">
@@ -429,8 +433,8 @@
   .zoznamy {
     display: flex;
     gap: 8px;
-    margin: 0 calc(-1 * var(--kraj)) 6px;
-    padding: 3px var(--kraj);
+    margin: 0 calc(-1 * var(--kraj)) -3px;
+    padding: 3px var(--kraj) 12px;
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -447,13 +451,15 @@
     color: var(--text-2);
     font-size: var(--p-2);
     font-weight: 550;
+    box-shadow: var(--hrana), var(--tien-2);
   }
   .zoznamy button[aria-pressed='true'] {
-    background: var(--pero);
+    background: var(--lesk-pera), var(--pero);
     color: var(--na-pere);
   }
   .zoznamy .novy {
     background: none;
+    box-shadow: none;
   }
   .zoznamy .nova {
     width: 9px;
@@ -487,6 +493,9 @@
     margin: var(--m-5) 0 4px;
   }
   .kupene-hlava h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     font-size: var(--p-3);
   }
   /* Obrázok stojí v stĺpci štvorčekov, názov oddelenia nad názvami vecí. */
@@ -520,7 +529,7 @@
   }
   .uzke {
     padding: 8px calc(var(--kraj) + var(--vpravo)) 8px calc(var(--kraj) + var(--vlavo));
-    background: var(--stol);
+    background: var(--stol-dole);
   }
 
   /* ── v obchode ── */

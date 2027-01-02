@@ -9,14 +9,18 @@
   import Ikona from '../../prvky/Ikona.svelte'
   import Symbol from '../../prvky/Symbol.svelte'
   import { menoWifi } from './logika'
+  import { nacitajKartickuVyzvy } from './nacitaj'
+  import Pochvala from './Pochvala.svelte'
   import PripnutaVec from './PripnutaVec.svelte'
   import { natxt } from './texty.svelte'
 
-  let { karticka: k, priestor, dnes, ukaz, otvorVec, uprav }: { karticka: Karticka; priestor: Priestor; dnes: Datum; ukaz: () => void; otvorVec: () => void; uprav: () => void } = $props()
+  let { karticka: k, priestor, dnes, ukaz, otvorVec, otvorVyzvu, uprav }: { karticka: Karticka; priestor: Priestor; dnes: Datum; ukaz: () => void; otvorVec: () => void; /** `miesto`: rovno jedna úloha. */ otvorVyzvu: (kto?: string, miesto?: string) => void; uprav: () => void } = $props()
 
   const nazov = $derived(k.nazov || (k.fotka ? natxt().fotka : k.druh === 'kod' ? (menoWifi(k.text ?? '') ?? natxt().druhy.kod) : k.adresa ? kamVedieOdkaz(k.adresa) : ''))
   const popis = $derived(k.druh === 'odkaz' ? kamVedieOdkaz(k.adresa!) : k.druh === 'kod' ? natxt().ukazatKod : (k.text ?? ''))
-  const siroka = $derived(k.vec_druh === 'zoznam' || k.vec_druh === 'jedalnicek' || (k.druh === 'oznam' && nazov.length + popis.length > 90))
+  const siroka = $derived(k.druh === 'vyzva' || k.vec_druh === 'zoznam' || k.vec_druh === 'jedalnicek' || (k.druh === 'oznam' && nazov.length + popis.length > 90))
+  let pokus = $state(0)
+  const nacitajVyzvu = () => (void pokus, nacitajKartickuVyzvy())
 </script>
 
 {#snippet obsah()}
@@ -30,6 +34,13 @@
   <span class="paska" aria-hidden="true"></span>
   {#if k.druh === 'vec'}
     <div class="telo"><PripnutaVec karticka={k} {priestor} {dnes} otvor={otvorVec} /></div>
+  {:else if k.druh === 'vyzva'}
+    <!-- Kto žiadnu výzvu nemá, jej obrazovku ani úlohy nesťahuje. -->
+    <div class="telo vyzva">
+      {#await nacitajVyzvu()}<b>{nazov}</b>{:then Vyzva}<Vyzva karticka={k} {priestor} {dnes} otvor={otvorVyzvu} />{:catch}<b>{nazov}</b><span class="popis">{natxt().vyzvaNejde}</span><button class="tl" onclick={() => pokus++}>{txt().start.skusitZnova}</button>{/await}
+    </div>
+  {:else if k.druh === 'pochvala'}
+    <button class="telo" onclick={ukaz}><Pochvala karticka={k} /></button>
   {:else if k.druh === 'odkaz'}
     <a class="telo" href={k.adresa} target={/^https?:/.test(k.adresa!) ? '_blank' : undefined} rel="noopener noreferrer">{@render obsah()}</a>
   {:else}
@@ -48,7 +59,7 @@
     min-width: 0;
     border-radius: 10px;
     background: var(--f-listok);
-    box-shadow: 0 1px 2px oklch(0% 0 0 / 0.14), 0 4px 12px oklch(0% 0 0 / 0.06);
+    box-shadow: var(--tien-1);
   }
   .siroka {
     grid-column: 1 / -1;
@@ -90,6 +101,9 @@
   .telo:focus-visible {
     outline: 3px solid var(--pero);
     outline-offset: -2px;
+  }
+  .vyzva {
+    padding-top: 18px;
   }
   .znak {
     width: 58px;

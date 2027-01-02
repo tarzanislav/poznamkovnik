@@ -133,7 +133,7 @@
         <div class="volby">
           <label class="volba"><input type="radio" name="komu" checked={komu === ''} onchange={() => (komu = '')} /><span>{rtxt().plan.nikto}</span></label>
           {#each ludia as c (c.id)}
-            <label class="volba"><input type="radio" name="komu" checked={komu === c.id} onchange={() => (komu = c.id)} /><Znak meno={c.meno} farba={c.farba} velkost={24} /><span>{c.meno}</span></label>
+            <label class="volba"><input type="radio" name="komu" checked={komu === c.id} onchange={() => (komu = c.id)} /><Znak meno={c.meno} farba={c.farba} zviera={c.zviera} velkost={24} /><span>{c.meno}</span></label>
           {/each}
         </div>
       </fieldset>

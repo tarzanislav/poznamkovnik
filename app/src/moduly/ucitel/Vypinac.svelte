@@ -8,6 +8,7 @@
   import Ikona from '../../prvky/Ikona.svelte'
   import Prepinac from '../../prvky/Prepinac.svelte'
   import { utxt } from './texty.svelte'
+  import ZnakCasti from '../../prvky/ZnakCasti.svelte'
 
   const lista = sledujListu()
 </script>
@@ -15,7 +16,7 @@
 <!-- V iných jazykoch, na spoločnom zariadení a dieťaťu sa neponúka. -->
 {#if lista.nacitane && lista.poradie.includes('ucitel')}
   <section class="harok" aria-label={txt().moduly.ucitel}>
-    <Prepinac nazov={txt().moduly.ucitel} popis={utxt().vypinac} zapnute={lista.zapnuty('ucitel')} zmena={(ano) => void skus(() => jadro().nastavenia.nastavModul('ucitel', ano))} />
+    <Prepinac nazov={txt().moduly.ucitel} popis={utxt().vypinac} zapnute={lista.zapnuty('ucitel')} zmena={(ano) => void skus(() => jadro().nastavenia.nastavModul('ucitel', ano))}>{#snippet znak()}<ZnakCasti cast="ucitel" velkost={36} />{/snippet}</Prepinac>
     {#if lista.zapnuty('ucitel')}<button class="tl" onclick={() => chod('ucitel')}><Ikona meno="skola" velkost={22} />{utxt().otvorit}</button>{/if}
   </section>
 {/if}

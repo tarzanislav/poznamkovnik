@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MPL-2.0
-"""Skutočný prechod na novú verziu (časti j12 a j13) a návrat servera (j14). Stará aplikácia aj starý server sa zostavia z kódu vydania, ktoré majú ľudia,
+"""Skutočný prechod na novú verziu (časti j12, j13 a j16), návrat servera (j14) a zapnutie novej ochrany (j15). Stará aplikácia aj starý server sa zostavia z kódu vydania, ktoré majú ľudia,
 nie z tohto stromu; všetko sa v nich vyrobí cez obrazovku a po prechode sa porovná telo každej poznámky a každá vec."""
 
 from __future__ import annotations
@@ -17,8 +17,10 @@ from zariadenie import (
 
 # Posledné vydanie, z ktorého ľudia prejdú: commit v `main`, nie značka, aby sa skúška nemenila sama. Po ďalšom vydaní sa prepíše
 # (docs/prevadzka/vydanie.md); ten istý commit má aj skúška v emulátore (.github/workflows/android.yml).
-STARA, COMMIT = "0.5.0", "f09cb18d1513cd7d6d5fa0d0844a022040113743"
-VYDANIA = {STARA: COMMIT}
+STARA, COMMIT = "0.6.0", "dc4e673f674709070ce79945a511edececc24edf"
+# Posledné vydanie, ktoré novú ochranu (0026) ešte nepozná. Zostáva: zariadenie s ním môže niekto zapnúť aj po mesiacoch.
+PRED_OCHRANOU = "0.5.0"
+VYDANIA = {STARA: COMMIT, PRED_OCHRANOU: "f09cb18d1513cd7d6d5fa0d0844a022040113743"}
 NOVA = json.loads((KOREN / "package.json").read_text())["version"]
 
 
@@ -58,9 +60,9 @@ def server(s, verzia: str, **nastavenia: str) -> None:
     ovladaj("novy", kam=str(s.priecinok / f"server-{s.meno}"), nastavenia=nastavenia, **vstup)
 
 
-def zacni_v_starej(s) -> None:
-    server(s, STARA)
-    nasad(zostava(s, STARA))
+def zacni_v_starej(s, verzia: str = STARA) -> None:
+    server(s, verzia)
+    nasad(zostava(s, verzia))
 
 
 # ───────── Čo má človek na obrazovke ─────────
@@ -541,19 +543,18 @@ def skuska_j13(s) -> None:
     cakaj(lambda: {"Múka", "Vajcia", "Mlieko", "Chlieb"} <= set(otec.veci()), f"suroviny u otca: {otec.veci()}", 60)
     s.over(len(otec.vsetky_veci()) == len(otec.veci()), "suroviny z receptu sú v starej verzii bežné veci na zozname, každá raz")
     otec.fot(str(s.priecinok / "j13-stara.png"))
-    if STARA == "0.5.0":
-        # Nástenku už má, len jeden druh kartičky nepozná: ostatné ukáže a vlastnú pridá.
-        otec.chod("nastenka")
-        otec.s.get_by_role("radio", name="Spoločná").check(force=True)
-        otec.s.locator(".karticka a[href='https://skola.example/jedalen']").wait_for(timeout=60_000)
-        otec.fot(str(s.priecinok / "j13-stara-nastenka.png"))
-        otec.tl("Pridať na nástenku").click()
-        o = otec.s.get_by_role("dialog")
-        o.locator("textarea").fill("Otcov oznam zo starej verzie")
-        o.get_by_role("button", name="Uložiť").click()
-        o.wait_for(state="detached")
-        otec.vsetko_odoslane()
-        otec.chod("nakupy")
+    # Nástenku už má, len jeden druh kartičky nepozná: ostatné ukáže a vlastnú pridá.
+    otec.chod("nastenka")
+    otec.s.get_by_role("radio", name="Spoločná").check(force=True)
+    otec.s.locator(".karticka a[href='https://skola.example/jedalen']").wait_for(timeout=60_000)
+    otec.fot(str(s.priecinok / "j13-stara-nastenka.png"))
+    otec.tl("Pridať na nástenku").click()
+    o = otec.s.get_by_role("dialog")
+    o.locator("textarea").fill("Otcov oznam zo starej verzie")
+    o.get_by_role("button", name="Uložiť").click()
+    o.wait_for(state="detached")
+    otec.vsetko_odoslane()
+    otec.chod("nakupy")
     pred = nove_moduly(mama)
 
     # Obaja naraz, bez spojenia medzi sebou, tie isté poznámky a veci.
@@ -784,8 +785,8 @@ def okno_ochrany(z: Zariadenie):
 
 
 def skuska_j15(s) -> None:
-    """Nová ochrana (0026) v rodine, kde má jedno zariadenie ešte vydanú verziu: nič sa nestratí, staré len čaká na aktualizáciu a rodina prejde, až keď môžu všetci."""
-    zacni_v_starej(s)
+    """Nová ochrana (0026) v rodine, kde jedno zariadenie ešte ochranu nepozná: nič sa nestratí, staré len čaká na aktualizáciu a rodina prejde, až keď môžu všetci."""
+    zacni_v_starej(s, PRED_OCHRANOU)
     mama = s.nove("mama").otvor()
     mama.zacni()
     zaloz_rodinu(mama, "Mama", "Doma")
@@ -867,4 +868,74 @@ def skuska_j15(s) -> None:
     s.bez_chyb()
 
 
-CASTI = [skuska_j12, skuska_j13, skuska_j14, skuska_j15]
+def skuska_j16(s) -> None:
+    """Účet aj rodina, ktoré majú ochranu zapnutú už vo vydanej verzii, prejdú na túto: nič sa nestratí, ochrana ostane a píše sa ďalej aj popri staršej verzii."""
+    zacni_v_starej(s)
+    mama = s.nove("mama").otvor()
+    mama.zacni()
+    mama.rychly_zapis("Spred ochrany\nprvé telo")
+    okno = okno_ochrany(mama)
+    okno.get_by_role("button", name="Zapnúť novú ochranu").click()
+    cakaj(lambda: "Tvoj účet ju má" in okno.inner_text(), "ochrana zapnutá vo vydanej verzii", 40)
+    mama.zavri_okno()
+    zaloz_rodinu(mama, "Mama", "Doma")
+    otec = s.nove("otec").otvor()
+    pridaj_clena(mama, otec, "Otec")
+    tablet = s.nove("tablet", telefon=False).otvor()
+    pripoj_zariadenie(mama, tablet)
+    mama.zavri_okno() if mama.s.get_by_role("dialog").count() else None
+    mama.rychly_zapis("Spoločná\ntelo")
+    mama.otvor_poznamku("Spoločná")
+    mama.menu("Ukázať rodine")
+    mama.vidi("Vidí rodina")
+    mama.zavri_poznamku()
+    mama.chod("nakupy")
+    mama.pridaj_vec("mlieko")
+    for z in (otec, tablet):
+        z.ma_poznamku("Spoločná", 60)
+    tablet.ma_poznamku("Spred ochrany", 60)
+    for z in (mama, otec, tablet):
+        z.vsetko_odoslane()
+        z.s.evaluate("navigator.serviceWorker.ready.then(() => 1)")
+        cakaj(lambda: z.s.evaluate("caches.keys().then((k) => k.length)") >= 2, "aplikácia je uložená")  # noqa: B023
+    # Čo v starej verzii ešte neodišlo.
+    mama.siet("odpojena")
+    mama.chod("poznamky")
+    mama.rychly_zapis("Neodoslaná\nzo starej verzie")
+
+    server(s, NOVA)
+    nasad(zostava(s, NOVA))
+    otec.chod("poznamky")
+    dopis(otec, "Spoločná", " od otca zo staršej aplikácie")
+    otec.vsetko_odoslane()
+    s.ok(f"aplikácia {STARA} so zapnutou ochranou pracuje ďalej s novým serverom")
+    mama.siet("ide")
+    for z in (mama, tablet):
+        stiahni_novu(z)
+        otvor_vo_verzii(z, NOVA)
+    for z in (mama, tablet):
+        for nazov in ("Spred ochrany", "Spoločná", "Neodoslaná"):
+            z.ma_poznamku(nazov, 60)
+        cakaj(lambda: "od otca zo staršej aplikácie" in poznamka(z, "Spoločná")["telo"], "otcova úprava v novej verzii", 60)  # noqa: B023
+    mama.chod("nakupy")
+    s.over("Mlieko" in mama.veci(), "nákup ostal")
+    okno = okno_ochrany(mama)
+    cakaj(lambda: "celá rodina" in okno.inner_text(), "ochrana účtu aj rodiny ostala zapnutá", 40)
+    mama.zavri_okno()
+    s.ok("po aktualizácii je všetko tam, kde bolo, aj neodoslaná poznámka, a ochrana ostala")
+
+    mama.chod("poznamky")
+    dopis(mama, "Spoločná", " a od mamy z novej")
+    cakaj(lambda: "a od mamy z novej" in poznamka(otec, "Spoločná")["telo"], "úprava z novej verzie v staršej", 60)
+    stiahni_novu(otec)
+    otvor_vo_verzii(otec, NOVA)
+    babka = s.nove("babka").otvor()
+    pridaj_clena(mama, babka, "Babka")
+    babka.ma_poznamku("Spoločná", 60)
+    for z in (mama, otec, tablet, babka):
+        z.vsetko_odoslane()
+    s.ok("staršia a nová verzia si rozumejú a do rodiny sa dá vstúpiť")
+    s.bez_chyb()
+
+
+CASTI = [skuska_j12, skuska_j13, skuska_j14, skuska_j15, skuska_j16]

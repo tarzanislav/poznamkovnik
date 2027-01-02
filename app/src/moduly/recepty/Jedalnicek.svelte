@@ -10,6 +10,7 @@
   import { txt } from '../../lib/vzhlad.svelte'
   import { platforma } from '../../platforma'
   import Ikona from '../../prvky/Ikona.svelte'
+  import Znak from '../../prvky/Znak.svelte'
   import Menu from '../../prvky/Menu.svelte'
   import { sledujDnes } from './dnes.svelte'
   import Casovace from './Casovace.svelte'
@@ -21,6 +22,8 @@
   import TlacPlanu from './TlacPlanu.svelte'
   import { dniTyzdna, jeDatum, kratkyDatum, menoDna, nazovJedla, planNaposledy, pondelok, posun, poznamkaJedla, rozsahTyzdna } from './tyzden'
   import type { ZdrojReceptov } from './zdroje.svelte'
+  import ZnakCasti from '../../prvky/ZnakCasti.svelte'
+  import Kresba from '../../prvky/Kresba.svelte'
 
   let { zdroj, tyzden }: { zdroj: ZdrojReceptov; /** Pondelok z adresy; chýba = tento týždeň. */ tyzden: string | undefined } = $props()
 
@@ -56,7 +59,7 @@
 
 <div class="posun">
   <header>
-    <h1>{rtxt().jedalnicek}</h1>
+    <ZnakCasti cast="recepty" hlava /><h1>{rtxt().jedalnicek}</h1>
     <span class="len-telefon"><StavOdosielania /></span>
     {#if menu.length > 0}<Menu popis={txt().spolocne.viac} polozky={menu} />{/if}
   </header>
@@ -74,7 +77,7 @@
     <h2 aria-live="polite">{#if nazovTyzdna}{nazovTyzdna}{' '}{/if}<span class="cisla">{rozsahTyzdna(prvy, txt().kod)}</span></h2>
     <button class="tl-ikona" aria-label={rtxt().plan.dalsi} onclick={() => kam(1)}><Ikona meno="dalej" /></button>
   </div>
-  {#if jedla.nacitane && zdroj.nacitane && jedla.hodnota?.length === 0}<p class="tlmene rada">{rtxt().plan.prazdny}</p>{/if}
+  {#if jedla.nacitane && zdroj.nacitane && jedla.hodnota?.length === 0}<div class="rada"><Kresba meno="zaciatok-tyzden" velkost={120} scena /><p class="tlmene">{rtxt().plan.prazdny}</p></div>{/if}
 
   <ul class="dni">
     {#each dni as d (d)}
@@ -93,8 +96,8 @@
               {@const vari = najdiClena(priestor === zdroj.rodina ? clenovia.hodnota : undefined, j.komu)}
               <li>
                 <button class="jedlo" onclick={() => (recept ? chod('recepty', recept.id) : (okno = { druh: 'jedlo', datum: d, jedlo: j }))}>
-                  <span class="nazov">{nazov}</span>
-                  <span class="male">{[rtxt().jedla[j.jedlo], vari && rtxt().plan.vari(vari.meno), poznamkaJedla(j)].filter(Boolean).join(' · ')}</span>
+                  <span class="nazov"><i aria-hidden="true"><Kresba meno="cast-{j.jedlo === 'desiata' ? 'olovrant' : j.jedlo}" velkost={34} /></i>{nazov}</span>
+                  <span class="male">{rtxt().jedla[j.jedlo]}{#if vari}{' · '}{#if vari.zviera}<Znak {...vari} vTexte />{/if}{rtxt().plan.vari(vari.meno)}{/if}{#if poznamkaJedla(j)}{' · '}{poznamkaJedla(j)}{/if}</span>
                 </button>
                 <button class="tl-ikona" aria-label={rtxt().plan.upravit(nazov)} onclick={() => (okno = { druh: 'jedlo', datum: d, jedlo: j })}><Ikona meno="viac" velkost={20} /></button>
               </li>
@@ -154,9 +157,10 @@
     color: var(--text-2);
     font-size: var(--p-2);
     font-weight: 550;
+    box-shadow: var(--hrana), var(--tien-2);
   }
   .ktory button[aria-pressed='true'] {
-    background: var(--pero);
+    background: var(--lesk-pera), var(--pero);
     color: var(--na-pere);
   }
   .tyzden {
@@ -177,6 +181,9 @@
   .rada {
     margin-bottom: var(--m-3);
     text-align: center;
+    display: grid;
+    gap: 8px;
+    justify-items: center;
   }
   .dni {
     display: grid;
@@ -227,6 +234,7 @@
     align-items: center;
     padding-right: 6px;
     border-top: 1px solid var(--linka);
+    container: jedlo / inline-size;
   }
   .jedlo {
     display: grid;
@@ -234,16 +242,31 @@
     align-content: center;
     min-width: 0;
     min-height: var(--riadok-2);
-    padding: var(--rv) 4px var(--rv) var(--m-4);
+    padding: var(--rv) 4px var(--rv) calc(var(--m-4) + 44px);
     border: 0;
     background: none;
     line-height: 1.3;
     text-align: left;
     overflow-wrap: anywhere;
+    position: relative;
   }
   .nazov {
     font-size: var(--p-3);
     font-weight: 590;
+  }
+  /* Druh jedla má vedľa oboch riadkov obrázok; pri veľkom písme na malom telefóne ustúpi slovám. */
+  .jedlo i {
+    position: absolute;
+    top: calc(50% - 17px);
+    left: var(--m-4);
+  }
+  @container jedlo (width < 14rem) {
+    .jedlo i {
+      display: none;
+    }
+    .jedlo.jedlo {
+      padding-left: var(--m-4);
+    }
   }
   .jedlo .male {
     color: var(--text-2);
@@ -266,6 +289,7 @@
       max-width: 26rem;
     }
     .rada {
+      justify-items: start;
       text-align: left;
     }
     .nakup {

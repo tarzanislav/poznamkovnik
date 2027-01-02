@@ -15,6 +15,7 @@
   import { type PlanVeci, planReceptov, scitajSuroviny, type VarenyRecept } from './nakup'
   import { posliNaZoznam } from './posli'
   import { rtxt } from './texty.svelte'
+  import Kresba from '../../prvky/Kresba.svelte'
 
   let { recepty, zavri }: { recepty: readonly VarenyRecept[]; zavri: () => void } = $props()
 
@@ -62,7 +63,7 @@
     {/if}
     {#if polozky.nacitane}
       {#if ponuka.length > 0}
-        <p class="tlmene">{rtxt().nakup.text}</p>
+        <div class="doma"><Kresba meno="cast-chladnicka" velkost={56} /><p class="tlmene">{rtxt().nakup.text}</p></div>
         <ul>
           {#each ponuka as p (p.vec.kluc)}
             <li>
@@ -87,6 +88,14 @@
 </Okno>
 
 <style>
+  .doma {
+    display: flex;
+    gap: var(--m-3);
+    align-items: center;
+  }
+  .doma p {
+    min-width: 0;
+  }
   .kam {
     display: block;
     margin-bottom: var(--m-4);

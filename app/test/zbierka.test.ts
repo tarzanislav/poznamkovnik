@@ -26,9 +26,9 @@ const cele = (r: ReceptZbierky) => [r.nazov, ...r.suroviny.flatMap((s) => [s.naz
 const slova = (t: string) => normalizuj(t).split(/[^\p{L}]+/u).filter(Boolean)
 
 describe('zbierka receptov', () => {
-  it('je ich asi sto, v oboch jazykoch tie isté, každý má porcie, čas, druh a štítok', () => {
+  it('je ich najviac dvesto, v oboch jazykoch tie isté, každý má porcie, čas, druh a štítok', () => {
     expect(zbierka.sk.length).toBeGreaterThanOrEqual(45)
-    expect(zbierka.sk.length).toBeLessThanOrEqual(110)
+    expect(zbierka.sk.length).toBeLessThanOrEqual(200)
     for (const j of ['sk', 'cs'] as const) expect(Object.keys(ZNENIA[j])).toEqual(Object.keys(udaje))
     for (const [k, u] of Object.entries(udaje)) {
       expect(k).toMatch(/^[a-z]+(?:-[a-z]+)*$/)
@@ -65,7 +65,7 @@ describe('zbierka receptov', () => {
     const SMIE: Readonly<Record<string, RegExp>> = {
       '': /^(?:vod|zelenin|prilo|utier|uter|papier|papir|cest|test|kost|platk|kus|semen|kol|para|par|obal|uden|uzen|mlet|kurac|kurec)/,
       'zb-kuraci-paprikas': /^(?:halusk|knedl|cestovin|testovin)/, 'zb-svieckova': /^knedl/, 'zb-lokse': /^(?:kapust|zel|mak)/, 'zb-leco': /^(?:chleb|zemiak|brambor)/,
-      'zb-prazenica': /^chleb/, 'zb-bryndzova-natierka': /^(?:chlieb|chleb)/, 'zb-vyprazany-syr': /^syr/, 'zb-kapustnica': /^s[ou]l/, 'zb-bryndzove-halusky': /^(?:mast|sadl)/, 'zb-knedle-s-udenym': /^(?:kapust|zel)/, 'zb-tortilla-so-syrom': /^syr/, 'zb-tvarohova-natierka': /^(?:chlieb|chleb)/, 'zb-velkonocna-plnka': /^bylink/,
+      'zb-prazenica': /^chleb/, 'zb-bryndzova-natierka': /^(?:chlieb|chleb)/, 'zb-vyprazany-syr': /^syr/, 'zb-kapustnica': /^s[ou]l/, 'zb-bryndzove-halusky': /^(?:mast|sadl)/, 'zb-knedle-s-udenym': /^(?:kapust|zel)/, 'zb-tortilla-so-syrom': /^syr/, 'zb-tvarohova-natierka': /^(?:chlieb|chleb)/, 'zb-velkonocna-plnka': /^bylink/, 'zb-cestoviny-s-pestom': /^pesto/, 'zb-cheesecake-bez-pecenia': /^krem/,
     }
     const slovo = (r: ReceptZbierky) => [r.nazov, ...r.suroviny.flatMap((s) => [s.nazov, s.poznamka ?? ''])].flatMap(slova).map((nazov) => ({ nazov }))
     expect(
@@ -123,7 +123,7 @@ describe('zbierka receptov', () => {
   it('na nákupný zoznam idú názvy tak, ako sa volajú v obchode, a voda nie', () => {
     const mena = (j: 'sk' | 'cs') => [...new Set(scitajSuroviny(zbierka[j].map((r) => ({ id: r.id, suroviny: r.suroviny, krat: 1 })), j, T[j].jednotky, 'sk-SK').map((v) => v.nazov))].sort((a, b) => a.localeCompare(b, 'sk'))
     const druhyPad = /(?:ého|ieho|ých|ích|(?<!ol)ej|ov|iek|ien|ů|ku|mu|[cč]e)(?= |$)|^(?:vod|celé|losos[a]|tu[nň]i?[aá]k[a]|lilku|fety|baklažánu|žĺt|žlout)/iu
-    expect(mena('sk').filter((x) => druhyPad.test(x))).toEqual(['Celé čierne korenie', 'Polievkové rezance'])
+    expect(mena('sk').filter((x) => druhyPad.test(x))).toEqual(['Ázijské rezance', 'Celé čierne korenie', 'Polievkové rezance'])
     expect(mena('cs').filter((x) => druhyPad.test(x))).toEqual(['Brokolice', 'Hořčice', 'Krupice', 'Mletá skořice', 'Sterilovaná kukuřice', 'Vejce'].sort((a, b) => a.localeCompare(b, 'sk')))
   })
   it('kópia je celý vlastný recept so zdrojom a licenciou', () => {

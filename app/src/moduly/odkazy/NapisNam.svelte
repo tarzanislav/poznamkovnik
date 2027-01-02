@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Napíš nám: nový odkaz autorovi a pod ním odkazy z tohto zariadenia s odpoveďami. -->
 <script lang="ts">
+  import Kresba from '../../prvky/Kresba.svelte'
   import type { DruhOdkazu, MojOdkaz, NovyOdkaz } from '@poznamkovnik/jadro'
   import { untrack } from 'svelte'
   import { jadro, skus } from '../../lib/app.svelte'
@@ -81,7 +82,7 @@
             <div class="obsah">
               <div class="text">
                 <p class="cudzi">{x.text || txt().odkazy.bezTextu}</p>
-                <p class="male tlmene">{stavOdkazu(x)}</p>
+                <p class="male tlmene stav"><Kresba meno="nastroj-{x.odoslane === undefined ? 'caka' : 'odoslane'}" velkost={22} />{stavOdkazu(x)}</p>
                 {#if x.odpoved}
                   <div class="odpoved">
                     <p class="male"><b>{txt().odkazy.odpoved}</b>{#if nove.has(x.id)}{' '}<span class="nove">{txt().odkazy.nove}</span>{/if}</p>
@@ -117,6 +118,11 @@
 </div>
 
 <style>
+  .stav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
   .karta {
     padding: var(--m-4);
   }

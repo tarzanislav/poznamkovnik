@@ -3,6 +3,8 @@
      ozdoba, vedľa vždy stojí slovo a čítačka ju preskočí. Bez internetu ostane jej miesto prázdne alebo naň príde `inak`. -->
 <script lang="ts" module>
   const SUBORY = import.meta.glob<string>('../obrazky/kresba-*.webp', { eager: true, query: '?url', import: 'default' })
+  /** Adresa kresby pre toho, kto ju kreslí sám (hry). */
+  export const suborKresby = (meno: string): string | undefined => SUBORY[`../obrazky/kresba-${meno}.webp`]
 </script>
 
 <script lang="ts">
@@ -10,7 +12,7 @@
   import { ulozNaNeskor } from '../lib/pismo'
 
   let { meno, velkost = 36, scena = false, inak }: { /** Skupina a id, napríklad `nakup-ovocie`. */ meno: string; velkost?: number; /** Väčší obrázok, širší než vyšší. */ scena?: boolean; inak?: Snippet } = $props()
-  const subor = $derived(SUBORY[`../obrazky/kresba-${meno}.webp`])
+  const subor = $derived(suborKresby(meno))
   let chyba = $state<string>()
 </script>
 
@@ -33,5 +35,9 @@
   .scena {
     width: auto;
     max-width: 100%;
+  }
+  /* Čiernobiely vzhľad je naozaj čiernobiely. */
+  :global([data-farba='klasik']) .kresba {
+    filter: grayscale(1);
   }
 </style>

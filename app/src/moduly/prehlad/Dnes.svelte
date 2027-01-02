@@ -6,6 +6,7 @@
   import { velkeZaciatocne } from '../../lib/text'
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
+  import Pozdrav from './Pozdrav.svelte'
   import { nacitajUpravu } from './nacitaj'
   import Lenivo from '../../prvky/Lenivo.svelte'
   import { meniny } from './meniny'
@@ -14,6 +15,8 @@
   import { popisSviatku } from './popis'
 
   let { spolocne, nazov }: { spolocne: Spolocne; nazov: string } = $props()
+
+  const hodina = $derived(new Date(spolocne.cas.teraz).getHours())
 
   const den = $derived(new Date(`${spolocne.dnes}T12:00:00`))
   const datum = $derived(velkeZaciatocne(new Intl.DateTimeFormat(txt().kod, { weekday: 'long', day: 'numeric', month: 'long' }).format(den)).replace(/(\d\.?) /g, '$1\u00a0'))
@@ -26,13 +29,18 @@
 </script>
 
 <section class="harok" aria-label={nazov}>
-  <p class="pozdrav">{htxt().pozdrav(new Date(spolocne.cas.teraz).getHours())}</p>
-  <h2><time datetime={spolocne.dnes}>{datum}</time></h2>
+  <div class="hlava">
+    <div>
+      <p class="pozdrav">{htxt().pozdrav(hodina)}</p>
+      <h2><time datetime={spolocne.dnes}>{datum}</time></h2>
+      {#if dnesMa}<p class="meniny">{htxt().meniny(dnesMa)}</p>{/if}
+      {#if zajtraMa}<p class="zajtra">{htxt().meninyZajtra(zajtraMa)}</p>{/if}
+    </div>
+    <Pozdrav dnes={spolocne.dnes} {hodina} narodeniny={spolocne.blizkeDni.some((v) => v.o === 0 && v.den.druh === 'narodeniny')} />
+  </div>
   {#each sviatkyDnes as s (s.id)}
     <p class="sviatok"><Ikona meno="hviezda" velkost={22} /><span><b>{htxt().sviatky[s.id]}</b><br />{popisSviatku(s, htxt())}</span></p>
   {/each}
-  {#if dnesMa}<p class="meniny">{htxt().meniny(dnesMa)}</p>{/if}
-  {#if zajtraMa}<p class="zajtra">{htxt().meninyZajtra(zajtraMa)}</p>{/if}
   {#if spolocne.krajina.nacitane && krajina === undefined}
     <button class="tl" onclick={() => (vyber = true)}><Ikona meno="kalendar" velkost={22} />{htxt().vybratKrajinu}</button>
   {/if}
@@ -51,6 +59,16 @@
   .pozdrav,
   .zajtra {
     color: var(--text-2);
+  }
+  .hlava {
+    display: flex;
+    gap: var(--m-3);
+    align-items: center;
+    justify-content: space-between;
+    justify-self: stretch;
+  }
+  .hlava > div {
+    min-width: 0;
   }
   h2 {
     font-size: min(var(--p-5), 9vw);

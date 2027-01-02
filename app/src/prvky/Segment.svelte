@@ -42,6 +42,7 @@
     border: 0;
     border-radius: calc(var(--r-ovladac) + 3px);
     background: var(--stlacene);
+    box-shadow: var(--vtlacene);
   }
   label {
     position: relative;
@@ -71,7 +72,7 @@
     background: var(--papier);
     color: var(--text);
     /* Vybranú možnosť spozná aj ten, kto rozdiel dvoch bledých plôch nevidí. */
-    box-shadow: inset 0 0 0 2px var(--pero);
+    box-shadow: inset 0 0 0 2px var(--pero), var(--tien-2);
     font-weight: 640;
   }
   label:has(:focus-visible) {

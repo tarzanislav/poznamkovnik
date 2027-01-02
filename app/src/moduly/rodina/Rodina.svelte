@@ -19,6 +19,7 @@
   import OknoMena from './OknoMena.svelte'
   import OknoPridania from './OknoPridania.svelte'
   import ZachrannyKod from './ZachrannyKod.svelte'
+  import ZnakCasti from '../../prvky/ZnakCasti.svelte'
 
   let { casti }: { casti: readonly string[] } = $props()
 
@@ -83,7 +84,7 @@
 
 <div class="stranka">
   <header>
-    <h1>{info.hodnota?.nazov || txt().moduly.rodina}</h1>
+    <ZnakCasti cast="rodina" hlava /><h1>{info.hodnota?.nazov || txt().moduly.rodina}</h1>
     {#if rodina.hodnota && spravujem}<button class="tl-ikona" aria-label={txt().rodina.premenovat} onclick={() => (okno = 'rodina')}><Ikona meno="pero" /></button>{/if}
   </header>
 
@@ -106,7 +107,7 @@
         {#each clenovia as c (c.id)}
           <li>
             <button class="riadok" onclick={() => (clen = c)}>
-              <Znak meno={c.meno} farba={c.farba} />
+              <Znak meno={c.meno} farba={c.farba} zviera={c.zviera} />
               <span class="obsah">
                 <span class="text"><span class="nazov">{c.meno}{#if c.somToJa}<span class="tlmene">, {spolocne ? txt().rodina.toto : txt().spolocne.ja}</span>{/if}</span><span class="male tlmene">{txt().rodina.roly[c.rola]}</span></span>
                 <Ikona meno="dalej" velkost={20} />

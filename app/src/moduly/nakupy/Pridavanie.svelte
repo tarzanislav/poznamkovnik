@@ -99,7 +99,9 @@
   }
   .naPocitaci .navrhy {
     flex-wrap: wrap;
-    max-height: 50px;
+    /* Tieň sa zmestí, druhý riadok ešte nevykukne. */
+    max-height: 53px;
+    margin-bottom: -3px;
     overflow: hidden;
   }
   .pole-pridat {
@@ -109,6 +111,7 @@
     padding: 4px;
     border-radius: 16px;
     background: var(--pole);
+    box-shadow: var(--hrana), var(--tien-1);
   }
   .pole-pridat:focus-within {
     outline: 2px solid var(--pero);
@@ -138,20 +141,22 @@
     height: 48px;
     border: 0;
     border-radius: 12px;
-    background: var(--pero);
+    background: var(--lesk-pera), var(--pero);
     color: var(--na-pere);
     transition: opacity var(--rychlo);
+    box-shadow: var(--hrana), var(--tien-2);
   }
   .pridat:disabled {
     background: var(--stlacene);
     color: var(--text-3);
     cursor: default;
+    box-shadow: none;
   }
   .navrhy {
     display: flex;
     gap: 8px;
-    margin: 0 calc(-1 * var(--kraj));
-    padding: 3px var(--kraj);
+    margin: 0 calc(-1 * var(--kraj)) -7px;
+    padding: 3px var(--kraj) 10px;
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -164,9 +169,10 @@
     padding: 0 14px 0 10px;
     border: 0;
     border-radius: 999px;
-    background: var(--pero-jemne);
+    background: var(--lesk), var(--pero-jemne);
     color: var(--pero);
     font-size: var(--p-2);
     font-weight: 590;
+    box-shadow: var(--hrana), var(--tien-2);
   }
 </style>

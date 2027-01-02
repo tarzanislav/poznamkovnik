@@ -11,6 +11,7 @@
   import Ikona from '../prvky/Ikona.svelte'
   import Logo from '../prvky/Logo.svelte'
   import Okno from '../prvky/Okno.svelte'
+  import ZnakCasti from '../prvky/ZnakCasti.svelte'
   import StavOdosielania from './StavOdosielania.svelte'
 
   let { modul, zapisat, bezListy }: { modul: Modul; zapisat: () => void; bezListy: boolean } = $props()
@@ -48,8 +49,8 @@
     {/each}
     {#if dalsie.length > 0}
       <li class="len-uzke">
-        <button class="polozka" aria-haspopup="dialog" aria-current={dalsie.some((m) => m.id === modul.id) ? 'true' : undefined} onclick={() => (viac = true)}>
-          <span class="ikona"><Ikona meno="dalsie" />{#if bodkaDalsich}<span class="bodka"></span>{/if}</span>
+        <button class="polozka c-viac" aria-haspopup="dialog" aria-current={dalsie.some((m) => m.id === modul.id) ? 'true' : undefined} onclick={() => (viac = true)}>
+          <span class="ikona"><ZnakCasti cast="viac" />{#if bodkaDalsich}<span class="bodka"></span>{/if}</span>
           <span class="nazov">{txt().moduly.viac}</span>
           {#if bodkaDalsich}<span class="len-citacka">{bodkaDalsich}</span>{/if}
         </button>
@@ -60,8 +61,8 @@
 </nav>
 
 {#snippet odkaz(m: Modul)}
-  <a class="polozka" href={zloz(m.id)} aria-current={m.id === modul.id ? 'page' : undefined} onclick={(e) => prejdi(e, m.id)}>
-    <span class="ikona"><Ikona meno={m.ikona} />{#if bodka(m)}<span class="bodka" class:s-cislom={cislo(m) !== ''} aria-hidden="true">{cislo(m)}</span>{/if}</span>
+  <a class="polozka c-{m.id}" href={zloz(m.id)} aria-current={m.id === modul.id ? 'page' : undefined} onclick={(e) => prejdi(e, m.id)}>
+    <span class="ikona"><ZnakCasti cast={m.id} />{#if bodka(m)}<span class="bodka" class:s-cislom={cislo(m) !== ''} aria-hidden="true">{cislo(m)}</span>{/if}</span>
     <span class="nazov">{m.nazov(txt())}</span>
     {#if bodka(m)}<span class="len-citacka">{bodka(m)}</span>{/if}
   </a>
@@ -78,7 +79,7 @@
 <style>
   nav {
     flex: none;
-    background: var(--stol);
+    background: var(--papier);
     padding: 0 var(--vpravo) var(--dole) var(--vlavo);
   }
   nav ul {
@@ -96,82 +97,114 @@
     width: 100%;
     flex-direction: column;
     align-items: center;
-    gap: 2px;
-    padding: 6px 1px 7px;
+    gap: 4px;
+    padding: 8px 1px 7px;
     border: 0;
     background: none;
-    color: var(--text-3);
+    color: var(--text-2);
     /* Názvy musia ostať vedľa seba celé aj pri dvojnásobnom písme na úzkom telefóne. */
-    font-size: min(0.8125rem, calc((100vw - 24px) / var(--sirka-nazvov, 17)));
+    font-size: min(0.8125rem, calc((100vw - 34px) / var(--sirka-nazvov, 17)));
     font-weight: 550;
     line-height: 1.2;
     text-decoration: none;
   }
   .ikona {
     position: relative;
-    display: grid;
-    place-items: center;
-    width: min(60px, 100%);
-    height: 32px;
-    border-radius: 999px;
-    transition: background-color var(--rychlo);
+    flex: none;
+    transition: transform var(--rychlo) var(--krivka);
   }
   .bodka {
     position: absolute;
-    top: 3px;
-    left: calc(50% + 7px);
-    width: 11px;
-    height: 11px;
-    border: 2px solid var(--stol);
+    top: -4px;
+    right: -4px;
+    width: 13px;
+    height: 13px;
+    border: 2px solid var(--papier);
     border-radius: 50%;
     background: var(--chyba);
   }
   .s-cislom {
-    top: -1px;
+    top: -7px;
+    right: -9px;
     display: grid;
     place-items: center;
     width: auto;
-    min-width: 1.25rem;
-    height: 1.25rem;
+    min-width: 1.375rem;
+    height: 1.375rem;
     padding: 0 4px;
     border-radius: 999px;
-    color: var(--stol);
+    color: var(--papier);
     font-size: 0.6875rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     line-height: 1;
   }
   .polozka[aria-current] {
-    color: var(--pero);
-    font-weight: 680;
+    color: var(--text);
+    font-weight: 700;
   }
-  .polozka[aria-current] .ikona {
-    background: var(--pero-jemne);
+  /* Vybraná časť sa pozná aj bez farby: tučný názov, prúžok a dlaždica, ktorá vystúpi. */
+  .polozka[aria-current]::before {
+    position: absolute;
+    border-radius: 999px;
+    background: oklch(var(--cl3) calc(var(--cc3) * var(--cs) * var(--cn, 1)) var(--hc));
+    content: '';
+  }
+  .polozka:active .ikona {
+    transform: scale(0.92);
   }
   .len-siroke {
     display: none;
   }
+  .dalsie {
+    display: grid;
+    gap: 2px;
+  }
   .dalsie .polozka {
     flex-direction: row;
     gap: var(--m-3);
-    min-height: var(--riadok-2);
+    min-height: 50px;
+    padding: 4px var(--m-3);
     border-radius: var(--r-ovladac);
     color: var(--text);
     font-size: var(--p-3);
     text-align: left;
   }
   .dalsie .polozka[aria-current] {
-    color: var(--pero);
+    background: var(--papier-2);
   }
   .dalsie .nazov {
     min-width: 0;
   }
 
   @media (max-width: 899px) {
+    nav {
+      position: relative;
+      box-shadow: 0 -1px 0 var(--linka), 0 -10px 24px -14px oklch(20% 0.03 var(--h) / 0.28);
+    }
+    /* Bodka na poslednej dlaždici sa musí zmestiť na obrazovku. */
+    nav ul {
+      padding: 0 5px;
+    }
+    nav .polozka[aria-current]::before {
+      top: 0;
+      width: 34px;
+      height: 3px;
+      border-radius: 0 0 3px 3px;
+    }
+    nav .polozka[aria-current] .ikona {
+      transform: translateY(-1px) scale(1.09);
+    }
     .bez-listy,
     :global([data-klavesnica]) nav {
       display: none;
     }
+  }
+
+  .dalsie .polozka[aria-current]::before {
+    left: 0;
+    width: 4px;
+    height: 26px;
   }
 
   @media (min-width: 900px) {
@@ -181,7 +214,6 @@
       gap: var(--m-4);
       width: calc(236px + var(--vlavo));
       padding: calc(var(--m-4) + var(--hore)) var(--m-3) calc(var(--m-3) + var(--dole)) calc(var(--m-3) + var(--vlavo));
-      border-top: 0;
       background: none;
     }
     .znacka {
@@ -197,18 +229,13 @@
       display: flex;
       align-items: center;
       gap: var(--m-3);
-      min-height: 48px;
+      min-height: 50px;
       padding: 0 var(--m-4);
       border: 0;
       border-radius: var(--r-ovladac);
-      background: var(--pero);
       color: var(--na-pere);
       font-size: var(--p-3);
-      font-weight: 620;
-      transition: background-color var(--rychlo);
-    }
-    .zapis:hover {
-      background: var(--pero-silne);
+      font-weight: 640;
     }
     nav ul {
       flex-direction: column;
@@ -228,20 +255,24 @@
       flex-direction: row;
       gap: var(--m-3);
       min-height: var(--riadok-2);
-      padding: 0 var(--m-4);
+      padding: 5px var(--m-3);
       border-radius: var(--r-ovladac);
-      color: var(--text-2);
       font-size: var(--p-3);
     }
-    nav .ikona {
-      width: 24px;
+    .bodka {
+      border-color: var(--stol);
     }
     nav .polozka:hover {
       background: var(--stlacene);
     }
     nav .polozka[aria-current] {
-      background: var(--pero-jemne);
-      color: var(--pero);
+      background: var(--vystupena);
+      box-shadow: var(--hrana), var(--tien-1);
+    }
+    nav .polozka[aria-current]::before {
+      left: 0;
+      width: 4px;
+      height: 26px;
     }
     .stav {
       display: block;

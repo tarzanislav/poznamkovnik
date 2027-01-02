@@ -54,15 +54,32 @@ const DVOJICE: readonly (readonly [string, string, number])[] = [
   ['--obrys', '--stol', 3],
 ]
 
+type Farba = [number, number, number]
+const doGama = (x: number) => (x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055)
+const zGama = (x: number) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)
+/** Priesvitná biela alebo čierna nad farbou, ako ju skladá prehliadač. */
+const pod = (farba: Farba, svetlost: number, krytie: number) => farba.map((x) => zGama(doGama(x) * (1 - krytie) + svetlost * krytie)) as Farba
+/** Oba kraje prechodu bielej a čiernej: [svetlosť, krytie]. */
+const kraje = (prechod: string) => [...prechod.matchAll(/oklch\((\d+)% 0 0 \/ ([\d.]+)\)/g)].map((m) => [Number(m[1]) / 100, Number(m[2])] as const)
+
 it('nájdené slovo má hlavnú farbu textu; vedľajšia by na zvýraznení mala v troch vzhľadoch pod 4,5 : 1', () => {
   expect(/\nmark \{([^}]*)\}/.exec(zaklad)?.[1]).toContain('color: var(--text);')
 })
 
-describe.each(['salvia', 'salvia-tmava', 'pastel', 'vychod', 'klasik', 'grafit', 'slivka'])('farba %s', (farba) => {
+/** Krajina má základ zo šalvie (deň) a jej tmavej noci; čo má iné, je v jej vlastnom neskoršom bloku. */
+const zakladDna = (farba: string) => (farba === 'krajina' ? 'salvia' : farba.split('-')[0])
+const zakladNoci = (farba: string) => (farba === 'krajina' ? 'salvia-tmava' : farba)
+
+it('Krajina naozaj zdieľa bloky šalvie', () => {
+  expect(css).toContain("[data-farba='krajina'],\n[data-farba='salvia-tmava'],\n[data-farba='salvia'] {")
+  expect(css).toContain("[data-rezim='noc'] [data-farba='krajina'],\n[data-rezim='noc'][data-farba='salvia-tmava'],")
+})
+
+describe.each(['salvia', 'salvia-tmava', 'krajina', 'pastel', 'vychod', 'klasik', 'grafit', 'slivka'])('farba %s', (farba) => {
   it.each([['den'], ['noc']])('%s má dosť kontrastu', (rezim) => {
     const premenne = new Map([
-      ...blok(`[data-farba='${farba.split('-')[0]}'] {`),
-      ...(rezim === 'noc' ? blok(`[data-rezim='noc'] [data-farba='${farba}'] {`) : []),
+      ...blok(`[data-farba='${zakladDna(farba)}'] {`),
+      ...(rezim === 'noc' ? blok(`[data-rezim='noc'] [data-farba='${zakladNoci(farba)}'] {`) : []),
       ...blok(`[data-rezim='${rezim}'],`),
       // Vzhľad si smie spoločné hodnoty noci upraviť v neskoršom bloku.
       ...[`[data-rezim='${rezim}'][data-farba='${farba}'] {`, `[data-rezim='${rezim}'] [data-farba][data-farba='${farba}'] {`].flatMap((v) => (css.includes(v) ? [...blok(v)] : [])),
@@ -79,5 +96,39 @@ describe.each(['salvia', 'salvia-tmava', 'pastel', 'vychod', 'klasik', 'grafit',
       return k < aspon ? [`${popredie} na ${pozadie}: ${k.toFixed(2)} < ${aspon}`] : []
     })
     expect(slabe).toEqual([])
+  })
+  it.each([['den'], ['noc']])('%s má dosť kontrastu aj na prechodoch a leskoch', (rezim) => {
+    const premenne = new Map([
+      ...blok(`[data-farba='${zakladDna(farba)}'] {`),
+      ...(rezim === 'noc' ? blok(`[data-rezim='noc'] [data-farba='${zakladNoci(farba)}'] {`) : []),
+      ...blok(`[data-rezim='${rezim}'],`),
+      ...(css.includes(`[data-rezim='${rezim}'] [data-farba][data-farba='${farba}'] {`) ? blok(`[data-rezim='${rezim}'] [data-farba][data-farba='${farba}'] {`) : []),
+    ])
+    const f = (meno: string) => linearne(premenne.get(meno)!, premenne)
+    const kontrastDvoch = (a: Farba, b: Farba) => kontrast(jas(a), jas(b))
+    const zle: string[] = []
+    const over = (popis: string, a: Farba, b: Farba, aspon: number) => kontrastDvoch(a, b) < aspon && zle.push(`${popis}: ${kontrastDvoch(a, b).toFixed(2)} < ${aspon}`)
+    // Dolný okraj pozadia a karty leží medzi dvoma plochami, preto stačí tá nepriaznivejšia.
+    for (const plocha of ['--stlacene', '--papier-2']) over(`--chyba na ${plocha}`, f('--chyba'), f(plocha), 4.5)
+    // Presný dolný okraj pozadia (--stol-dole); color-mix v oklab mieša tretie odmocniny jasu.
+    if (rezim === 'den' && farba !== 'grafit') {
+      const podiel = Number(/^color-mix\(in oklab, var\(--stol\), var\(--stlacene\) (\d+)%\)$/.exec(premenne.get('--stol-dole')!)![1]) / 100
+      const dole = ((1 - podiel) * Math.cbrt(jas(f('--stol'))) + podiel * Math.cbrt(jas(f('--stlacene')))) ** 3
+      if (kontrast(jas(f('--obrys')), dole) < 3) zle.push(`--obrys na --stol-dole: ${kontrast(jas(f('--obrys')), dole).toFixed(2)} < 3`)
+    }
+    expect(kraje(premenne.get('--lesk')!)).toHaveLength(2)
+    expect(kraje(premenne.get('--lesk-pera')!)).toHaveLength(2)
+    for (const [svetlost, krytie] of kraje(premenne.get('--lesk')!)) {
+      over(`tlačidlo, lesk ${svetlost}/${krytie}`, f('--pero'), pod(f('--pero-jemne'), svetlost, krytie), 4.5)
+      over(`mazanie, lesk ${svetlost}/${krytie}`, f('--chyba'), pod(f('--chyba-jemne'), svetlost, krytie), 4.5)
+    }
+    for (const [svetlost, krytie] of kraje(premenne.get('--lesk-pera')!)) for (const p of ['--pero', '--pero-silne']) over(`hlavné tlačidlo ${p}, lesk ${svetlost}/${krytie}`, f('--na-pere'), pod(f(p), svetlost, krytie), 4.5)
+    // Prúžok vybranej časti v menu, všetky odtiene častí.
+    const sytost = farba === 'klasik' ? 0 : 1
+    for (const [, id, odtien] of css.matchAll(/^\.c-(\w+) \{ --hc: (\d+)/gm)) {
+      const pruzok = linearne(`oklch(${premenne.get('--cl3')} ${Number(premenne.get('--cc3')) * sytost} ${odtien})`, premenne)
+      for (const p of ['--papier', '--papier-2']) over(`prúžok ${id} na ${p}`, pruzok, f(p), 3)
+    }
+    expect(zle).toEqual([])
   })
 })

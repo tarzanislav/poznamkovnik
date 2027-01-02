@@ -24,6 +24,7 @@
   import { jePripomienka, type Uloha } from './ukony'
   import Zapis from './Zapis.svelte'
   import { sledujCas, sledujClenov, sledujUlohy } from './zdroje.svelte'
+  import ZnakCasti from '../../prvky/ZnakCasti.svelte'
 
   let { casti }: { casti: readonly string[] } = $props()
 
@@ -71,7 +72,7 @@
 <div class="pripomienky">
   <div class="posun">
     <header>
-      <h1>{ptxt().pripomienky}</h1>
+      <ZnakCasti cast="pripomienky" hlava /><h1>{ptxt().pripomienky}</h1>
       <span class="len-telefon"><StavOdosielania /></span>
       <Menu popis={txt().spolocne.viac} polozky={[...(listky ? [listky.polozkaMenu('pripomienky', listky.VSETKO)] : []), { text: ptxt().ticho.nadpis, ikona: 'mesiac', akcia: () => (okno = { druh: 'ticho' }) }, { text: txt().poznamky.kos, ikona: 'obnovit', akcia: () => chod('poznamky', 'kos') }]} />
     </header>
@@ -112,7 +113,7 @@
       {#if vybavene.length > 0}
         <Prazdne obraz="vybavene" nadpis={ptxt().vsetkoVybavene} />
       {:else}
-        <Prazdne obraz="vybavene" nadpis={terminova ? ptxt().prazdneTerminyNadpis : ptxt().prazdneNadpis} text={terminova ? ptxt().prazdneTerminyText : ptxt().prazdneText} />
+        <Prazdne obraz="pripomienky" nadpis={terminova ? ptxt().prazdneTerminyNadpis : ptxt().prazdneNadpis} text={terminova ? ptxt().prazdneTerminyText : ptxt().prazdneText} />
       {/if}
     {/if}
 
@@ -196,7 +197,7 @@
   }
   .uzke {
     padding: 8px calc(12px + var(--vpravo)) 8px calc(12px + var(--vlavo));
-    background: var(--stol);
+    background: var(--stol-dole);
   }
   @media (min-width: 900px) {
     .len-telefon,

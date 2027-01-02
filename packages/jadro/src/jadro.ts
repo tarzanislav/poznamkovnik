@@ -1535,6 +1535,7 @@ export async function kopirujPriestor(zdroj: PriestorJadra, ciel: PriestorJadra,
   const kopie = new Map([[predvoleny, cielovyPredvoleny], [PRIPNUTY_JEDALNICEK, PRIPNUTY_JEDALNICEK], ...recepty, ...poznamky, ...zoznamy])
   await ciel.nastenky.prepojZRodiny(kopie)
   await zdroj.nastenky.kopirujDo(ciel.nastenky, kopie)
+  await zdroj.zahrada.kopirujDo(ciel.zahrada)
   nove.push(...zoznamy.values(), ...poznamky.values(), ...recepty.values())
   return nove
 }

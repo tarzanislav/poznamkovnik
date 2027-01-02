@@ -22,7 +22,7 @@
     max-width: 100%;
     border-radius: var(--r-ovladac);
     background: var(--papier);
-    box-shadow: inset 0 0 0 1px var(--obrys);
+    box-shadow: inset 0 0 0 1px var(--obrys), var(--tien-2);
   }
   span {
     min-width: 5.4em;

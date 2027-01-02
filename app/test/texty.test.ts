@@ -22,6 +22,11 @@ import { de as fde } from '../src/texty/fotky/de'
 import { en as fen } from '../src/texty/fotky/en'
 import { ru as fru } from '../src/texty/fotky/ru'
 import { sk as fsk, type TextyFotiek } from '../src/texty/fotky/sk'
+import { cs as gcs } from '../src/texty/hry/cs'
+import { de as gde } from '../src/texty/hry/de'
+import { en as gen } from '../src/texty/hry/en'
+import { ru as gru } from '../src/texty/hry/ru'
+import { sk as gsk, type TextyHier } from '../src/texty/hry/sk'
 import { cs as ncs } from '../src/texty/napady/cs'
 import { de as nde } from '../src/texty/napady/de'
 import { en as nen } from '../src/texty/napady/en'
@@ -71,8 +76,9 @@ const DNI: Readonly<Record<Jazyk, TextyDni>> = { sk: dsk, cs: dcs, en: den, de: 
 const NAPADY: Readonly<Record<Jazyk, TextyNapadov>> = { sk: nsk, cs: ncs, en: nen, de: nde, ru: nru }
 const FOTKY: Readonly<Record<Jazyk, TextyFotiek>> = { sk: fsk, cs: fcs, en: fen, de: fde, ru: fru }
 const ROZPOCET: Readonly<Record<Jazyk, TextyRozpoctu>> = { sk: bsk, cs: bcs, en: ben, de: bde, ru: bru }
+const HRY: Readonly<Record<Jazyk, TextyHier>> = { sk: gsk, cs: gcs, en: gen, de: gde, ru: gru }
 const WINDOWS: Readonly<Record<Jazyk, TextyWindows>> = { sk: wsk, cs: wcs, en: wen, de: wde, ru: wru }
-const L = Object.fromEntries(JAZYKY.map((j) => [j, listy({ ...VSETKY[j], m2: FOTKY[j], m7: PRIPOMIENKY[j], m8: DNI[j], m9: NAPADY[j], m12: WINDOWS[j], m13: RECEPTY[j], m14: ROZPOCET[j], m15: PREHLAD[j] } as unknown as Strom)])) as Record<Jazyk, Map<string, unknown>>
+const L = Object.fromEntries(JAZYKY.map((j) => [j, listy({ ...VSETKY[j], m2: FOTKY[j], m7: PRIPOMIENKY[j], m8: DNI[j], m9: NAPADY[j], m12: WINDOWS[j], m13: RECEPTY[j], m14: ROZPOCET[j], m15: PREHLAD[j], m17: HRY[j] } as unknown as Strom)])) as Record<Jazyk, Map<string, unknown>>
 const PREKLADY = JAZYKY.filter((j) => j !== 'sk')
 const text = (h: unknown): string => {
   if (typeof h === 'function') return String((h as (...a: unknown[]) => unknown)(3, '1. 1. 2026', '1. 1. 2026'))
@@ -133,14 +139,14 @@ describe('preklady', () => {
     for (const [k, h] of L.en) expect(bezMena(h), k).not.toMatch(/[^\p{Script=Common}a-zA-Z]/u)
     for (const [k, h] of L.de) expect(bezMena(h), k).not.toMatch(/[^\p{Script=Common}a-zA-ZäöüßÄÖÜ]/u)
     // V ruštine smie byť latinkou len meno zariadenia, systému alebo služby, kláves, súbor a značka jazyka.
-    for (const [k, h] of L.ru) if (!['kod', 'rodina.kodSubor'].includes(k)) expect(bezMena(h).replace(/iPhone|iPad|Safari|Chrome|Poznámkovník|\bDock\b|Open-Meteo(\.com)?|Google|Windows( и H\b)?|Win \+ Shift \+ T|\b(Shift|Ctrl|Alt|Esc)\b/g, ''), k).not.toMatch(/\p{Script=Latin}/u)
+    for (const [k, h] of L.ru) if (!['kod', 'rodina.kodSubor'].includes(k)) expect(bezMena(h).replace(/iPhone|iPad|Safari|Chrome|Poznámkovník|\bDock\b|Open-Meteo(\.com)?|Google|Windows( и H\b)?|Win \+ Shift \+ T|\b(Shift|Ctrl|Alt|Esc|Tab)\b/g, ''), k).not.toMatch(/\p{Script=Latin}/u)
   })
   it('text zhodný so slovenčinou je vedomý, nie zabudnutý', () => {
     /** Každá zhoda bola posúdená. Nová zhoda tu test zhodí: buď ju preložte, alebo sem pribudne. */
     const VEDOME: Readonly<Record<'en' | 'de' | 'ru', readonly string[]>> = {
-      en: ['aplikacia', 'm13.jednotky.cl', 'm13.jednotky.dl', 'm13.jednotky.g', 'm13.jednotky.kg', 'm13.jednotky.l', 'm13.jednotky.lb', 'm13.jednotky.ml', 'm13.jednotky.oz', 'm14.nastavenie.eur', 'nakupy.jednotky.g', 'nakupy.jednotky.kg', 'nakupy.jednotky.l', 'nakupy.jednotky.ml'],
-      de: ['aplikacia', 'm13.jednotky.cl', 'm13.jednotky.dl', 'm13.jednotky.g', 'm13.jednotky.kg', 'm13.jednotky.l', 'm13.jednotky.lb', 'm13.jednotky.ml', 'm13.jednotky.oz', 'm14.nastavenie.eur', 'nakupy.jednotky.g', 'nakupy.jednotky.kg', 'nakupy.jednotky.l', 'nakupy.jednotky.ml'],
-      ru: ['aplikacia'],
+      en: ['aplikacia', 'm13.jednotky.cl', 'm13.jednotky.dl', 'm13.jednotky.g', 'm13.jednotky.kg', 'm13.jednotky.l', 'm13.jednotky.lb', 'm13.jednotky.ml', 'm13.jednotky.oz', 'm14.nastavenie.eur', 'm17.dielna.level', 'm17.elektrina.meranie', 'm17.elektrina.meranieMili', 'm17.elektrina.suciastky.led', 'm17.elektrina.zadania.led.nazov', 'm17.genetik.pismena.A', 'm17.genetik.pismena.C', 'm17.genetik.pismena.G', 'm17.genetik.pismena.T', 'm17.hry.go.nazov', 'm17.hry.mahjong.nazov', 'm17.hry.reversi.nazov', 'm17.hry.robot.nazov', 'm17.hry.sudoku.nazov', 'm17.hudba.nastroje.marimba', 'm17.hudba.tempo', 'm17.hydraulika.kg', 'm17.hydraulika.stop', 'm17.mestecko.stavby.park.nazov', 'm17.meteorolog.atlas', 'm17.remeselnik.kovacSprava.para', 'm17.robot.polica.nula', 'm17.robot.polica.plus', 'm17.robot.program', 'm17.sedmove.znaky.h6', 'm17.vysivka.stehov', 'm17.zahradka.album', 'nakupy.jednotky.g', 'nakupy.jednotky.kg', 'nakupy.jednotky.l', 'nakupy.jednotky.ml'],
+      de: ['aplikacia', 'm13.jednotky.cl', 'm13.jednotky.dl', 'm13.jednotky.g', 'm13.jednotky.kg', 'm13.jednotky.l', 'm13.jednotky.lb', 'm13.jednotky.ml', 'm13.jednotky.oz', 'm14.nastavenie.eur', 'm17.dielna.level', 'm17.dielna.suciastky.domino', 'm17.elektrina.meranie', 'm17.elektrina.meranieMili', 'm17.elektrina.suciastky.led', 'm17.elektrina.zadania.led.nazov', 'm17.genetik.pismena.A', 'm17.genetik.pismena.C', 'm17.genetik.pismena.G', 'm17.genetik.pismena.T', 'm17.hry.go.nazov', 'm17.hry.mahjong.nazov', 'm17.hry.reversi.nazov', 'm17.hry.sudoku.nazov', 'm17.hudba.nastroje.marimba', 'm17.hudba.tempo', 'm17.hydraulika.kg', 'm17.hydraulika.suciastky.ventil', 'm17.mestecko.stavby.park.nazov', 'm17.meteorolog.atlas', 'm17.pohladnice.casti.papier', 'm17.pohladnice.casti.text', 'm17.remeselnik.kovacSprava.para', 'm17.remeselnik.latky.atlas.nazov', 'm17.remeselnik.latky.panama.nazov', 'm17.robot.polica.nula', 'm17.robot.polica.plus', 'm17.robot.tempo', 'm17.sedmove.znaky.h6', 'm17.vysivka.stehov', 'm17.zahradka.album', 'nakupy.jednotky.g', 'nakupy.jednotky.kg', 'nakupy.jednotky.l', 'nakupy.jednotky.ml'],
+      ru: ['m17.vysivka.stehov', 'aplikacia'],
     }
     for (const j of ['en', 'de', 'ru'] as const) {
       const zhodne = [...L[j]].filter(([k, h]) => text(h) === text(L.sk.get(k))).map(([k]) => k)
@@ -174,7 +180,7 @@ describe('preklady', () => {
   it('krátke miesta majú krátke texty', () => {
     /** Najviac znakov, ktoré sa na najužšom telefóne (360 px) zmestia do jedného riadku. */
     const miesta: readonly (readonly [number, (t: Texty) => readonly string[]])[] = [
-      [13, (t) => [t.moduly.prehlad, t.moduly.poznamky, t.moduly.nakupy, t.moduly.pripomienky, t.moduly.rodina, t.moduly.recepty, t.moduly.dni, t.moduly.rozpocet, t.moduly.napady, t.moduly.nastavenia]],
+      [13, (t) => [t.moduly.prehlad, t.moduly.poznamky, t.moduly.nakupy, t.moduly.pripomienky, t.moduly.rodina, t.moduly.recepty, t.moduly.dni, t.moduly.rozpocet, t.moduly.napady, t.moduly.hry, t.moduly.nastavenia]],
       // „Viac“ je na lište piate, navyše k štyrom častiam.
       [5, (t) => [t.moduly.viac]],
       [12, (t) => [t.zapis.tlacidlo, t.spolocne.spat, t.spolocne.vziatSpat, t.nakupy.koniecNakupu, t.verzia.obnovit, t.zapis.otvorit]],

@@ -54,6 +54,7 @@ export const ru: Texty = {
     dni: 'Важные дни',
     rozpocet: 'Бюджет',
     napady: 'Идеи',
+    hry: 'Отдых',
     ucitel: 'Для учителей',
     nastavenia: 'Настройки',
     viac: 'Ещё',
@@ -69,6 +70,7 @@ export const ru: Texty = {
 
   zapis: {
     tlacidlo: 'Записать',
+    kam: 'Куда это положить?',
     nadpis: 'Быстрая запись',
     pole: 'Что хочешь записать?',
     doPoznamok: 'Сохранить заметку',
@@ -276,7 +278,7 @@ export const ru: Texty = {
     textNikde: 'Текст этой заметки не найден ни на устройстве, ни на сервере. Посмотри, нет ли его на другом твоём устройстве или в скачанном файле с копией. Если его больше нигде нет, заметку можно удалить.',
     niet: 'Этой заметки здесь больше нет. Возможно, она в корзине.',
     fotka: 'Добавить фото',
-    odfotit: 'Сфотографировать',
+    odfotit: 'Снять фото',
     fotkaNadpis: 'Фото',
     pridavaSaFotka: (n) => (n === 1 ? 'Фото добавляется…' : `Фото добавляются, осталось ${n}…`),
     upravene: (kedy) => `Изменено: ${kedy}`,
@@ -580,7 +582,7 @@ export const ru: Texty = {
     rezim: 'День и ночь',
     rezimy: { auto: 'Авто', den: 'День', noc: 'Ночь' },
     farba: 'Цвет',
-    farby: { salvia: 'Шалфей', 'salvia-tmava': 'Шалфей, ночь темнее', pastel: 'Абстракция', vychod: 'Рассвет', 'vychod-kresba': 'Рассвет, рисунок', klasik: 'Чёрно-белый', grafit: 'Графит', slivka: 'Слива' },
+    farby: { salvia: 'Шалфей', 'salvia-tmava': 'Шалфей, ночь темнее', krajina: 'Пейзаж', pastel: 'Абстракция', vychod: 'Рассвет', 'vychod-kresba': 'Рассвет, рисунок', klasik: 'Чёрно-белый', grafit: 'Графит', slivka: 'Слива' },
     pismo: 'Размер текста',
     pisma: { bezne: 'Обычный', vacsie: 'Крупнее', najvacsie: 'Самый крупный' },
     riadky: 'Высота строк',

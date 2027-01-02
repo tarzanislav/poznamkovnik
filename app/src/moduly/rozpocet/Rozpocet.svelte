@@ -33,6 +33,7 @@
   import Zapis from './Zapis.svelte'
   import { sledujRozpocet, sledujZapisy } from './zdroje.svelte'
   import ZoznamZapisov from './ZoznamZapisov.svelte'
+  import ZnakCasti from '../../prvky/ZnakCasti.svelte'
 
   let { casti }: { casti: readonly string[] } = $props()
 
@@ -132,7 +133,7 @@
   <div class="rozpocet">
     <div class="posun">
       <header>
-        <h1>{txt().moduly.rozpocet}</h1>
+        <ZnakCasti cast="rozpocet" hlava /><h1>{txt().moduly.rozpocet}</h1>
         <span class="len-telefon"><StavOdosielania /></span>
         <Menu
           popis={txt().spolocne.viac}
@@ -276,7 +277,7 @@
   }
   .uzke {
     padding: 8px calc(12px + var(--vpravo)) 8px calc(12px + var(--vlavo));
-    background: var(--stol);
+    background: var(--stol-dole);
   }
   @media (min-width: 900px) {
     .len-telefon,

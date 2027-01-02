@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: MPL-2.0
  *
- * Vzhľady s kresbou v pozadí (Pastel, Východ slnka).
+ * Vzhľady s kresbou v pozadí (Abstrakcia, Krajina, Východ slnka).
  * Pravidlo: kresba je okolo textu, nikdy pod ním. Všetko, čo sa číta, má nepriehľadnú plochu.
  * Na telefóne dostane kresba vlastný pás nad nadpisom (--obraz), ktorý sa odsunie spolu s obsahom.
  */
-:root:is([data-farba='pastel'], [data-farba^='vychod']) {
+:root:is([data-farba='pastel'], [data-farba='krajina'], [data-farba^='vychod']) {
   --obraz: 88px;
   &:is([data-farba='vychod'], [data-farba='pastel']) {
     --obraz: 104px;
@@ -31,7 +31,7 @@
     width: fit-content;
     padding-right: var(--m-4);
   }
-  .posun .nadpis-casti {
+  :is(.posun, .stranka) .nadpis-casti {
     width: fit-content;
     max-width: 100%;
     padding: 6px var(--m-4);
@@ -43,6 +43,7 @@
   }
   .nevybrate.nevybrate {
     background: none;
+    box-shadow: none;
   }
   .nevybrate > .prazdne,
   .posun > .prazdne,
@@ -96,7 +97,7 @@
   }
 }
 
-/* Biele karty na bielom plátne: oddelí ich jemný tieň. */
-:root[data-rezim='den'][data-farba='pastel'] :is(.harok, .stranka > header, .posun > header, .stranka > section:not(.harok) > h2, .nadpis-casti, .kupene-hlava, .stav-zoznamu, .hladanie, .cita, .zosit, .novy, .stitky > button, .zoznamy > button, nav :is(.znacka, .stav), .detail .obsah > .detail, .nevybrate > .prazdne, .posun > .prazdne, .kos > .prazdne, .sam > .prazdne, .kos > header, .kos > p, .stranka .pata, .stranka .pod, .stranka > .tl.tiche, .obchod > header) {
-  box-shadow: 0 0 0 1px oklch(20% 0.02 265 / 0.06), 0 10px 28px -14px oklch(20% 0.03 265 / 0.35);
+/* Plochy, ktoré sú kartou len v týchto vzhľadoch, majú hĺbku ako ostatné karty. */
+:root:is([data-farba='pastel'], [data-farba='krajina'], [data-farba^='vychod']) :is(.stranka > header, .posun > header, .stranka > section:not(.harok) > h2, .nadpis-casti, .kupene-hlava, .stav-zoznamu, nav.netlacit > :is(.znacka, .stav), .nevybrate > .prazdne, .posun > .prazdne, .kos > .prazdne, .sam > .prazdne, .kos > header, .kos > p, .stranka .pata, .stranka .pod, .stranka > .tl.tiche, .obchod > header) {
+  box-shadow: var(--hrana), var(--tien-1);
 }

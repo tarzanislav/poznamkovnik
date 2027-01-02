@@ -6,7 +6,7 @@ Robí sa raz, na vašom počítači s Windows, asi 20 minút. Skript sa skúša 
 
 **Heslo ani súbory kľúčov nikdy nedávajte do rozhovoru s pomocníkom**, do e-mailu ani do repozitára. Pomocník potrebuje jedinú vec: dva riadky z kroku 9.
 
-Pripravte si správcu hesiel a dva USB kľúče. Skript je vo vetve `main` až po prvom zlúčení.
+Pripravte si dva USB kľúče a správcu hesiel, alebo namiesto neho papier a dve obálky (časť „Bez správcu hesiel“). Skript je vo vetve `main` až po prvom zlúčení.
 
 ## Predtým: vlastné prostredie `release-android` (5 minút)
 
@@ -36,7 +36,20 @@ Keď niečo z toho chýba, beh **Android a Windows (ostré vydanie)** to napíš
     `powershell -ExecutionPolicy Bypass -File podpisovy-kluc.ps1 -Over E:\`
 13. **Upracte.** Oba súbory kľúčov z počítača zmažte a vysypte Kôš. Zálohy raz za rok otvorte krokom 12.
 
-**Čo si teda zálohovať:** dva súbory (dvakrát, každý raz na inom mieste) a jedno heslo (v správcovi hesiel a na papieri). Ak chýba čo len jedno z toho, nová verzia pre Windows sa podpísať nedá.
+## Bez správcu hesiel
+
+Heslo môže byť len na papieri. Postup je rovnaký, len na koniec riadka z kroku 3 aj z kroku 12 pridajte ` -Papier`:
+
+`powershell -ExecutionPolicy Bypass -File podpisovy-kluc.ps1 -Papier`
+
+- Namiesto krokov 4 a 5 skript ukáže heslo v okne, osem štvoríc veľkých písmen a číslic. Prepíšte ho **na dva papiere** a stlačte Enter, heslo z okna zmizne.
+- Potom heslo opíšte z papiera späť do okna. Skript povie, ktorá štvorica nesedí; na slovo `ukaz` heslo ukáže znova. Kľúče vzniknú, až keď je na papieri správne.
+- Každý papier dajte do zalepenej obálky: jeden doma, druhý inde. Nikdy nie k USB kľúču, kto má oboje, má aj kľúč.
+- Okno s heslom nefoťte a heslo neprepisujte do počítača.
+
+## Čo si zálohovať
+
+Dva súbory (dvakrát, každý raz na inom mieste) a jedno heslo (v správcovi hesiel a na papieri, alebo na dvoch papieroch). Ak chýba čo len jedno z toho, nová verzia pre Windows sa podpísať nedá.
 
 ## Keď niečo nesedí
 

@@ -1,0 +1,787 @@
+{
+ "povedzNadpis": "What to say",
+ "kedyNadpis": "When to call at once",
+ "upozornenie": "This does not replace a first aid course or the operator’s instructions.",
+ "zahranicie": "112 works everywhere in the European Union. Outside it, call the local emergency number.",
+ "podla": "The steps follow the 2025 guidelines of the European Resuscitation Council (ERC). What they do not cover comes from the Slovak Red Cross, the Slovak ambulance service, the World Health Organization, the British NHS and the Merck Manual. None of these organisations published or approved this app.",
+ "povedz": [
+  {
+   "id": "kde",
+   "nazov": "Where help is needed",
+   "text": "Town, street, number, entrance, floor. Outdoors, say what you can see around you."
+  },
+  {
+   "id": "co",
+   "nazov": "What happened",
+   "text": "Whether they respond, breathe normally and are bleeding heavily."
+  },
+  {
+   "id": "kolko",
+   "nazov": "How many people",
+   "text": "And roughly how old they are."
+  },
+  {
+   "id": "ostan",
+   "nazov": "Stay on the line",
+   "text": "Help as the operator tells you and let them end the call. If anything changes, call again."
+  }
+ ],
+ "kedy": [
+  "not responding",
+  "not breathing normally",
+  "choking",
+  "heavy bleeding",
+  "signs of a stroke or heart attack",
+  "drowning",
+  "serious injury or burn",
+  "suspected poisoning",
+  "seizures",
+  "childbirth"
+ ],
+ "situacie": [
+  {
+   "id": "nereaguje",
+   "nazov": "Breathing check and CPR",
+   "kratko": "Not responding",
+   "kroky": [
+    {
+     "id": "bezpecie",
+     "text": "First look around. Is it safe here for you too?",
+     "pozn": "Watch out for cars, electricity, fire, water and chemicals. If it is not safe, stay clear and call 112."
+    },
+    {
+     "id": "oslov",
+     "text": "Talk to them loudly and gently touch their shoulder.",
+     "pozn": "Never shake a baby. No response? Shout for help."
+    },
+    {
+     "id": "volaj",
+     "text": "No response? Call 112 at once and put the phone on speaker.",
+     "pozn": "Not alone? One person calls, another fetches a defibrillator (AED). A seizure? Check breathing as soon as it stops."
+    },
+    {
+     "id": "dych",
+     "text": "Tilt the head back, lift the chin and check for normal breathing for no more than 10 seconds.",
+     "pozor": "Gasping, snoring with long gaps or slow, laboured breathing is not normal.",
+     "pozn": "Watch the chest, listen and feel for breath on your cheek. Keep a baby’s head straight, not tilted back, and lift the chin.",
+     "volby": [
+      "Not breathing normally, or I’m not sure",
+      "Breathing normally"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vek",
+   "nazov": "Who you are helping",
+   "kratko": "CPR",
+   "kroky": [
+    {
+     "id": "kto",
+     "text": "Who are you helping?",
+     "pozor": "Nobody has called yet? Call 112, put it on speaker and carry on.",
+     "volby": [
+      "An adult",
+      "A child aged 1 or over",
+      "A baby under 1",
+      "An adult who was drowning"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vekvoda",
+   "nazov": "Who you are helping",
+   "kratko": "CPR",
+   "kroky": [
+    {
+     "id": "kto",
+     "text": "Who are you helping?",
+     "volby": [
+      "An adult",
+      "A child aged 1 or over",
+      "A baby under 1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kpr",
+   "nazov": "Chest compressions",
+   "kratko": "CPR for an adult",
+   "kroky": [
+    {
+     "id": "topenie",
+     "text": "If you know how to give breaths, give 5 first. Then start chest compressions at once.",
+     "pozn": "Tilt the head back, pinch the nose and cover their mouth with yours. Don’t know how? Go straight to compressions."
+    },
+    {
+     "id": "ruky",
+     "text": "Put the heel of one hand in the middle of the chest and your other hand on top. Keep your arms straight.",
+     "pozn": "They should be on their back. If they are on a bed, leave them there and start at once."
+    },
+    {
+     "id": "stlac",
+     "text": "Push hard, 5 to 6 centimetres deep.",
+     "pozn": "After each push, let the chest come all the way back up and don’t lean on it."
+    },
+    {
+     "id": "rytmus",
+     "text": "Push to this beat, 100 to 120 times a minute.",
+     "pozn": "Do you know how to give breaths? After 30 pushes give 2 and go straight back to pushing. Pause for no more than 10 seconds."
+    }
+   ]
+  },
+  {
+   "id": "kprdieta",
+   "nazov": "5 breaths and chest compressions",
+   "kratko": "CPR for a child",
+   "kroky": [
+    {
+     "id": "vdychy",
+     "text": "Tilt the head back, pinch the nose, cover their mouth with yours and give 5 breaths.",
+     "pozn": "Each takes about a second, just until the chest rises. It doesn’t? Adjust the head. Don’t know how? Go straight to compressions."
+    },
+    {
+     "id": "ruky",
+     "text": "Put the heel of one hand on the lower half of the breastbone.",
+     "pozn": "For a bigger child use both hands, as for an adult."
+    },
+    {
+     "id": "stlac",
+     "text": "Push down at least a third of the depth of the chest, but no more than 6 centimetres.",
+     "pozn": "After each push, let the chest come all the way back up."
+    },
+    {
+     "id": "rytmus",
+     "text": "Alternate 30 pushes and 2 breaths. Push at a rate of 100 to 120 a minute.",
+     "pozn": "Can’t give breaths? Keep pushing without a break."
+    }
+   ]
+  },
+  {
+   "id": "kprdojca",
+   "nazov": "5 breaths and chest compressions",
+   "kratko": "CPR for a baby",
+   "kroky": [
+    {
+     "id": "vdychy",
+     "text": "Cover the baby’s mouth and nose with your mouth and give 5 gentle breaths.",
+     "pozor": "Nobody has called yet? Call 112, put it on speaker and carry on.",
+     "pozn": "Keep the head straight, not tilted back, and lift the chin. Each takes about a second, until the chest rises. Don’t know how? Go straight to compressions."
+    },
+    {
+     "id": "palce",
+     "text": "Put both hands around the chest and press the lower half of the breastbone with your two thumbs.",
+     "pozn": "At least a third of the depth of the chest. After each push, let it come all the way back up."
+    },
+    {
+     "id": "rytmus",
+     "text": "Alternate 30 pushes and 2 breaths. Push at a rate of 100 to 120 a minute.",
+     "pozn": "Can’t give breaths? Keep pushing without a break."
+    }
+   ]
+  },
+  {
+   "id": "aed",
+   "nazov": "Defibrillator and when to stop",
+   "kratko": "CPR",
+   "kroky": [
+    {
+     "id": "aed",
+     "text": "Is there a defibrillator (AED)? Switch it on and do what it says.",
+     "pozn": "Stick the pads on a bare, dry chest as the pictures show while someone else keeps pushing. For a child under 25 kg, up to about age 8, use child mode if it has one."
+    },
+    {
+     "id": "vyboj",
+     "text": "While it checks the heart or gives a shock, nobody may touch them.",
+     "pozn": "Then start pushing again at once, even if it says no shock is needed."
+    },
+    {
+     "id": "dokedy",
+     "text": "Don’t stop until the ambulance crew takes over or they start breathing normally.",
+     "pozn": "If there are more of you, take turns. You may also stop if you can’t go on or you are in danger.",
+     "odbocka": "Breathing normally"
+    }
+   ]
+  },
+  {
+   "id": "dusenie",
+   "nazov": "Adult or child aged 1 or over",
+   "kratko": "Choking",
+   "kroky": [
+    {
+     "id": "kasli",
+     "text": "Ask: Are you choking? How do they cough?",
+     "volby": [
+      "Strong cough, can breathe in",
+      "Weak cough, can’t speak or can’t breathe"
+     ]
+    },
+    {
+     "id": "volaj",
+     "text": "Have someone call 112 at once. Alone? Put the phone on speaker and start helping straight away.",
+     "pozn": "Don’t wait for an answer."
+    },
+    {
+     "id": "chrbat",
+     "text": "Lean them forward, support them and give up to 5 firm blows between the shoulder blades with the heel of your hand.",
+     "pozn": "Check after each blow. As soon as they cough strongly or breathe, stop."
+    },
+    {
+     "id": "brucho",
+     "text": "Still choking? Put your arms around them from behind, place your fist between the navel and the breastbone and pull sharply inwards and upwards, no more than 5 times.",
+     "pozor": "Pregnant, or too big to reach around? Press the lower half of the breastbone, not the belly.",
+     "pozn": "Hold your fist with your other hand. Use less force on a child."
+    },
+    {
+     "id": "striedaj",
+     "text": "Alternate up to 5 blows and up to 5 thrusts until they cough or breathe.",
+     "pozn": "Never feel around in their mouth with a finger. They stop responding? Start CPR at once."
+    },
+    {
+     "id": "lekar",
+     "text": "Has it cleared? A doctor should check them, even if they feel fine.",
+     "pozn": "The thrusts may have caused an injury inside that you can’t see."
+    }
+   ]
+  },
+  {
+   "id": "kasle",
+   "nazov": "Encourage and watch",
+   "kratko": "Strong cough",
+   "kroky": [
+    {
+     "id": "povzbud",
+     "text": "Let them cough and encourage them. Don’t hit their back.",
+     "pozn": "Stay with them and watch whether the cough gets weaker.",
+     "volby": [
+      "The cough is getting weaker",
+      "It’s fine now"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dojca",
+   "nazov": "Under 1 year old",
+   "kratko": "Baby choking",
+   "kroky": [
+    {
+     "id": "kasli",
+     "text": "How does the baby cough?",
+     "volby": [
+      "Coughs strongly or cries loudly",
+      "Coughs weakly or is silent"
+     ]
+    },
+    {
+     "id": "volaj",
+     "text": "Have someone call 112 at once. Alone? Put the phone on speaker and start helping straight away.",
+     "pozn": "Don’t wait for an answer."
+    },
+    {
+     "id": "poloha",
+     "text": "Lay the baby face down along your forearm, resting on your thigh. The head should be lower than the chest.",
+     "pozn": "Support the head and don’t press on the throat."
+    },
+    {
+     "id": "chrbat",
+     "text": "Give up to 5 blows between the shoulder blades with the heel of your hand.",
+     "pozn": "Check after each one. As soon as the baby coughs strongly or cries, stop."
+    },
+    {
+     "id": "hrudnik",
+     "text": "Still choking? Turn the baby face up on your thighs. Put your hands around the chest and press the lower half of the breastbone sharply with both thumbs, up to 5 times.",
+     "pozor": "Never press a baby’s belly.",
+     "pozn": "Keep supporting the head."
+    },
+    {
+     "id": "striedaj",
+     "text": "Alternate up to 5 blows and up to 5 chest thrusts.",
+     "pozn": "Take the object out only if you can see it clearly. The baby stops responding? Start CPR at once."
+    },
+    {
+     "id": "lekar",
+     "text": "Has it cleared? A doctor should check the baby, even if everything looks fine."
+    }
+   ]
+  },
+  {
+   "id": "krvacanie",
+   "nazov": "Blood is spurting or pouring out",
+   "kratko": "Heavy bleeding",
+   "kroky": [
+    {
+     "id": "tlac",
+     "text": "Press hard straight on the wound, right now.",
+     "pozor": "Something sticking out of it? Don’t pull it out. Press beside it.",
+     "pozn": "Best with gloves and a clean cloth. While you look for them, let the person press it themselves.",
+     "odbocka": "Chest wound"
+    },
+    {
+     "id": "volaj",
+     "text": "Call 112 and put the phone on speaker. Don’t stop pressing.",
+     "pozn": "Someone else can make the call."
+    },
+    {
+     "id": "drz",
+     "text": "Press hard without a break. What is the blood doing?",
+     "volby": [
+      "It’s stopping",
+      "Still pouring from an arm or leg",
+      "Still pouring from somewhere else"
+     ]
+    },
+    {
+     "id": "skrtidlo",
+     "text": "Do you have a tourniquet and know how to use it? Put it 5 to 7 cm above the wound, on the side nearer the body, not on a joint, and tighten it until the bleeding stops.",
+     "pozn": "Write down the time and don’t loosen it. No tourniquet, or not sure? Keep pressing and tell the operator at once."
+    },
+    {
+     "id": "obvaz",
+     "text": "Wrap the wound tightly with a pressure bandage.",
+     "pozn": "Bleeding heavily again? Press with your hand at once and, on an arm or leg, put a tourniquet above the wound."
+    },
+    {
+     "id": "teplo",
+     "text": "Cover them, keep them calm and watch that they respond and breathe. Nothing to eat or drink.",
+     "pozor": "Still pressing on the wound? Don’t stop. Someone else can cover them.",
+     "pozn": "If they get worse, tell the operator or call again."
+    }
+   ]
+  },
+  {
+   "id": "tlacdalej",
+   "nazov": "Wound on the body or neck",
+   "kratko": "Heavy bleeding",
+   "kroky": [
+    {
+     "id": "tlac",
+     "text": "Keep pressing and don’t stop until the ambulance arrives. Tell the operator.",
+     "pozn": "If the cloth soaks through, press harder."
+    }
+   ]
+  },
+  {
+   "id": "hrudrana",
+   "nazov": "When air passes through it",
+   "kratko": "Chest wound",
+   "kroky": [
+    {
+     "id": "nechaj",
+     "text": "Call 112. Is air going through the wound? Leave it uncovered and don’t bandage it.",
+     "pozn": "If it bleeds, press only on the bleeding edge. If no air passes through, press on it like any other wound."
+    }
+   ]
+  },
+  {
+   "id": "topenie",
+   "nazov": "In the water or just pulled out",
+   "kratko": "Drowning",
+   "kroky": [
+    {
+     "id": "nechod",
+     "text": "Call 112. Don’t go into the water unless you are trained for it.",
+     "pozn": "From the bank, hold out a pole or branch, or throw something that floats."
+    },
+    {
+     "id": "dych",
+     "text": "Are they out of the water? Talk to them and check for normal breathing for no more than 10 seconds.",
+     "pozor": "Gasping or slow, laboured breathing is not normal. If you’re not sure, start CPR.",
+     "pozn": "No response? Tilt the head back and lift the chin. Don’t tilt a baby’s head back, only lift the chin.",
+     "volby": [
+      "Not breathing normally, or I’m not sure",
+      "Breathing normally"
+     ]
+    },
+    {
+     "id": "teplo",
+     "text": "Cover them, stay with them and watch their breathing until the ambulance arrives.",
+     "pozn": "Breathing but not responding? Put them in the recovery position.",
+     "odbocka": "Recovery position"
+    }
+   ]
+  },
+  {
+   "id": "popalenina",
+   "nazov": "Burned or scalded",
+   "kratko": "Burn",
+   "kroky": [
+    {
+     "id": "prec",
+     "text": "Get them away from the fire or hot object, but don’t put yourself in danger.",
+     "pozor": "Electricity or a chemical? Don’t touch them and call 112."
+    },
+    {
+     "id": "volaj",
+     "text": "Is it serious? Call 112 at once and start cooling at the same time.",
+     "pozn": "It is serious on the face, neck, hands or genitals, if it is large or deep, and always when breathing is difficult. Not sure? Call."
+    },
+    {
+     "id": "chlad",
+     "text": "Put the burn under cold running water at once, for at least 20 minutes.",
+     "pozn": "Take off rings, watches and loose clothing right away. Cool only the burn and keep the rest of the body warm, especially with children."
+    },
+    {
+     "id": "prstene",
+     "text": "Take off rings, watches and loose clothing around the burn.",
+     "pozn": "Don’t pull off anything stuck to the skin."
+    },
+    {
+     "id": "nie",
+     "text": "No ice, ointment, oil or butter, and don’t burst blisters."
+    },
+    {
+     "id": "prikry",
+     "text": "After cooling, cover it loosely with a sterile dressing or clean cling film.",
+     "pozn": "Just lay the film on, don’t wrap it round, and never on the face. Blisters, a small child, or you’re not sure? See a doctor."
+    }
+   ]
+  },
+  {
+   "id": "mrtvica",
+   "nazov": "Drooping face, weak arm, slurred speech",
+   "kratko": "Stroke",
+   "kroky": [
+    {
+     "id": "volaj",
+     "text": "Drooping mouth, weak arm or odd speech? One sudden sign is enough: call 112 at once.",
+     "pozn": "Call even if it has already passed."
+    },
+    {
+     "id": "tvar",
+     "text": "Ask them to smile. Does one corner of the mouth droop?"
+    },
+    {
+     "id": "ruky",
+     "text": "Ask them to hold both arms out in front. Does one sink?"
+    },
+    {
+     "id": "rec",
+     "text": "Ask them to say a simple sentence. Does it sound odd, or don’t they understand you?"
+    },
+    {
+     "id": "ine",
+     "text": "Sudden trouble with sight or balance, or sudden strong dizziness, can also be a warning."
+    },
+    {
+     "id": "cas",
+     "text": "Remember when it started and tell the operator.",
+     "pozn": "Don’t know? Say when they were last definitely fine."
+    },
+    {
+     "id": "poloz",
+     "text": "Let them rest however they are comfortable, ideally lying down with the head supported.",
+     "pozn": "Don’t let them walk. Nothing to eat or drink, and no medicines."
+    },
+    {
+     "id": "sleduj",
+     "text": "Stay with them and watch that they respond and breathe normally."
+    }
+   ]
+  },
+  {
+   "id": "infarkt",
+   "nazov": "Pressure, tightness, possible heart attack",
+   "kratko": "Chest pain",
+   "kroky": [
+    {
+     "id": "bolest",
+     "text": "New pressure, tightness or pain in the chest? Call 112 at once.",
+     "pozn": "It doesn’t have to hurt badly. Don’t wait to see if it passes."
+    },
+    {
+     "id": "kam",
+     "text": "It can spread to the arms, shoulders, jaw, neck or back. Sometimes it is only hard to breathe.",
+     "pozn": "They are often pale, sweaty, weak or feel sick."
+    },
+    {
+     "id": "posad",
+     "text": "Let them sit or lie however feels best and avoid any effort. Loosen their clothes.",
+     "pozn": "They must not drive, and don’t take them to hospital yourself. Ask the operator about medicines."
+    },
+    {
+     "id": "sleduj",
+     "text": "Stay with them and watch that they respond and breathe normally.",
+     "pozn": "If they get worse, tell the operator or call again."
+    }
+   ]
+  },
+  {
+   "id": "odpadnutie",
+   "nazov": "Fainted or feeling dizzy",
+   "kratko": "Fainting",
+   "kroky": [
+    {
+     "id": "ako",
+     "text": "Talk to them. Do they respond?",
+     "volby": [
+      "No response",
+      "They have come round",
+      "Just feeling dizzy"
+     ]
+    },
+    {
+     "id": "lahni",
+     "text": "Help them lie or sit down at once so that they don’t fall.",
+     "pozn": "Nowhere to sit? They should cross their legs, tense their muscles and hold on to you."
+    },
+    {
+     "id": "vstat",
+     "text": "Let them stay lying down and not get up quickly. Sit them up only when they feel better."
+    },
+    {
+     "id": "volaj",
+     "text": "Call 112 if they fainted during exercise or while lying down, hurt themselves, faint again or haven’t fully recovered.",
+     "pozn": "Also call for chest pain, a pounding heart, trouble breathing, odd speech or a weak arm or leg. Otherwise, a doctor should see them."
+    }
+   ]
+  },
+  {
+   "id": "teplo",
+   "nazov": "Unwell from heat or sun",
+   "kratko": "Overheating",
+   "kroky": [
+    {
+     "id": "ako",
+     "text": "Do they talk normally and know where they are?",
+     "volby": [
+      "Yes",
+      "Confused, having a seizure or very drowsy",
+      "No response"
+     ]
+    },
+    {
+     "id": "tien",
+     "text": "Take them somewhere cool, remove extra clothing, wet their skin and fan them."
+    },
+    {
+     "id": "voda",
+     "text": "Let them drink in small sips, if they can swallow without trouble.",
+     "pozn": "Still no better after 30 minutes, or getting confused? Call 112.",
+     "odbocka": "Getting confused"
+    }
+   ]
+  },
+  {
+   "id": "upal",
+   "nazov": "Dangerous overheating",
+   "kratko": "Heatstroke",
+   "kroky": [
+    {
+     "id": "volaj",
+     "text": "This may be heatstroke. Call 112 at once and start cooling them."
+    },
+    {
+     "id": "chlad",
+     "text": "Move them into the shade, take off their clothes, pour cold water over them and fan them.",
+     "pozn": "Keep going until the ambulance arrives or they start acting normally. Don’t give them anything to drink."
+    }
+   ]
+  },
+  {
+   "id": "nos",
+   "nazov": "Blood is running from the nose",
+   "kratko": "Nosebleed",
+   "kroky": [
+    {
+     "id": "predklon",
+     "text": "Sit them down leaning slightly forward. They should breathe through the mouth and spit out the blood.",
+     "pozor": "Bleeding very heavily, weak, short of breath or after a blow to the head? Call 112 at once.",
+     "pozn": "Don’t tilt the head back, the blood would run down the throat."
+    },
+    {
+     "id": "stlac",
+     "text": "Pinch both soft sides of the nose just below the bone and hold for 10 minutes without letting go.",
+     "pozn": "Don’t check in between whether it has stopped."
+    },
+    {
+     "id": "nie",
+     "text": "Don’t put anything in the nose, not even gauze."
+    },
+    {
+     "id": "volaj",
+     "text": "Still bleeding after 10 to 15 minutes of pinching? They need to go to the emergency department.",
+     "pozn": "Getting stronger, feeling unwell, or you’re not sure? Call 112."
+    },
+    {
+     "id": "potom",
+     "text": "Has it stopped? For 24 hours no nose blowing, no picking and no hard effort.",
+     "pozn": "No hot drinks or alcohol either."
+    }
+   ]
+  },
+  {
+   "id": "stabilizovana",
+   "nazov": "Not responding but breathing normally",
+   "kratko": "Recovery position",
+   "kroky": [
+    {
+     "id": "volaj",
+     "text": "Call 112 and put the phone on speaker.",
+     "pozor": "Gasping, or you’re not sure they are breathing normally? Start CPR at once."
+    },
+    {
+     "id": "uraz",
+     "text": "Could they be badly injured, for example in an accident or a fall from a height?",
+     "volby": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "nohy",
+     "text": "Kneel beside them and straighten their legs."
+    },
+    {
+     "id": "blizsia",
+     "text": "Put the arm nearest you out at a right angle to the body.",
+     "pozn": "It can be straight or bent at the elbow."
+    },
+    {
+     "id": "dalsia",
+     "text": "Bring the other arm across the chest. Hold the back of that hand against the cheek nearest you."
+    },
+    {
+     "id": "koleno",
+     "text": "Bend the far leg at the knee. Keep the foot on the ground."
+    },
+    {
+     "id": "otoc",
+     "text": "Pull on the knee and roll them towards you onto their side.",
+     "pozn": "Keep holding the hand against the cheek."
+    },
+    {
+     "id": "hlava",
+     "text": "Bend the top leg to a right angle. Tilt the head back a little, with the face towards the ground.",
+     "pozn": "The airway stays open and fluid can run out. Don’t tilt a baby’s head back."
+    },
+    {
+     "id": "sleduj",
+     "text": "Don’t leave and keep watching that they breathe normally.",
+     "pozn": "They stop, or you’re not sure? Turn them onto their back and start CPR."
+    }
+   ]
+  },
+  {
+   "id": "uraz",
+   "nazov": "Breathing normally",
+   "kratko": "Not responding after an injury",
+   "kroky": [
+    {
+     "id": "nehyb",
+     "text": "Don’t turn them. Move them only if they are in danger here, are being sick or can’t breathe.",
+     "pozn": "Gently lift the chin to keep the airway open and follow the operator."
+    },
+    {
+     "id": "dych",
+     "text": "Keep watching that they breathe normally.",
+     "pozn": "They stop, or you’re not sure? Start CPR at once."
+    }
+   ]
+  }
+ ],
+ "kviz": [
+  {
+   "id": "rytmus",
+   "otazka": "How fast do you push on the chest during CPR?",
+   "moznosti": [
+    "100 to 120 times a minute",
+    "40 to 60 times a minute",
+    "200 times a minute"
+   ],
+   "preco": "That is almost two pushes a second. Let the chest come back up after each one."
+  },
+  {
+   "id": "pomer",
+   "otazka": "You are giving CPR to an adult and know how to give breaths. How many after 30 pushes?",
+   "moznosti": [
+    "2",
+    "5",
+    "10"
+   ],
+   "preco": "Anyone who can’t or doesn’t want to give breaths keeps pushing without a break."
+  },
+  {
+   "id": "lapa",
+   "otazka": "Someone is not responding and only gasps now and then. You are already calling 112. What do you do?",
+   "moznosti": [
+    "Start CPR at once",
+    "Turn them on their side",
+    "Wait for them to wake up"
+   ],
+   "preco": "Gasping is not normal breathing. Only someone who breathes normally goes on their side."
+  },
+  {
+   "id": "kasel",
+   "otazka": "Your friend has something stuck. They cough strongly and can breathe in. What do you do?",
+   "moznosti": [
+    "Encourage them to cough and watch them",
+    "Put a finger down their throat",
+    "Lay them on their back"
+   ],
+   "preco": "A strong cough is the best help. If it weakens, call for help and start back blows."
+  },
+  {
+   "id": "popal",
+   "otazka": "Someone got scalded with hot water. How do you cool it?",
+   "moznosti": [
+    "At least 20 minutes under cold running water",
+    "One minute with ice",
+    "Put butter on it"
+   ],
+   "preco": "Keep the rest of the body warm. For a serious burn, call at once and cool at the same time."
+  },
+  {
+   "id": "krv",
+   "otazka": "Blood is pouring from a forearm and nothing sticks out of the wound. What comes first?",
+   "moznosti": [
+    "Press hard straight on the wound",
+    "Wash the wound under water",
+    "Look for a plaster"
+   ],
+   "preco": "And call for help at once. If pressing isn’t enough, a tourniquet comes next, as soon as possible."
+  },
+  {
+   "id": "tvar",
+   "otazka": "Grandma’s mouth suddenly drooped, but soon she smiles normally again. What do you do?",
+   "moznosti": [
+    "Call an ambulance at once",
+    "Wait until morning",
+    "Give her something to eat"
+   ],
+   "preco": "Even a sign that has passed can mean a stroke. Remember the time."
+  },
+  {
+   "id": "nos",
+   "otazka": "A nosebleed. How should you hold your head?",
+   "moznosti": [
+    "Leaning slightly forward",
+    "Tilted back",
+    "Lying on one side"
+   ],
+   "preco": "Tilted back, the blood would run down the throat. Pinch the soft part of the nose for 10 minutes."
+  },
+  {
+   "id": "kde",
+   "otazka": "What does the operator need to know first?",
+   "moznosti": [
+    "Exactly where help is needed",
+    "Your home address",
+    "Where the nearest hospital is"
+   ],
+   "preco": "Say the entrance and floor too. You may be somewhere else than the injured person."
+  },
+  {
+   "id": "cislo",
+   "otazka": "Which emergency number works across the whole European Union?",
+   "moznosti": [
+    "112",
+    "911",
+    "100"
+   ],
+   "preco": "It is the shared European number and calls are free."
+  }
+ ]
+}

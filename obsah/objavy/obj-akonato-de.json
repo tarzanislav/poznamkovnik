@@ -1,0 +1,801 @@
+{
+ "skupiny": [
+  {
+   "id": "obliekanie",
+   "nazov": "Anziehen"
+  },
+  {
+   "id": "oblecenie",
+   "nazov": "Kleidung"
+  },
+  {
+   "id": "domacnost",
+   "nazov": "Haushalt"
+  },
+  {
+   "id": "cesty",
+   "nazov": "Unterwegs"
+  },
+  {
+   "id": "praca",
+   "nazov": "Für den Job"
+  }
+ ],
+ "rady": [
+  {
+   "id": "kravata",
+   "nazov": "Krawatte: einfacher Knoten",
+   "veta": "Ein einfacher Knoten, passt immer",
+   "kroky": [
+    {
+     "text": "Stell den Kragen hoch und leg die Krawatte um den Hals. Das breite Ende ist rechts und länger.",
+     "pozn": "Es hängt etwa 30 Zentimeter tiefer als das schmale."
+    },
+    {
+     "text": "Leg das breite Ende über das schmale nach links."
+    },
+    {
+     "text": "Führ es unter dem schmalen Ende zurück nach rechts."
+    },
+    {
+     "text": "Führ es vorn noch einmal über alles nach links.",
+     "pozn": "So entsteht das vordere Band. Dort ziehst du das Ende später durch."
+    },
+    {
+     "text": "Zieh es von unten durch die Schlaufe am Hals nach oben."
+    },
+    {
+     "text": "Steck es nach unten durch das vordere Band."
+    },
+    {
+     "text": "Zieh am breiten Ende und schieb den Knoten sanft zum Kragen hoch. Klapp den Kragen um.",
+     "pozn": "Die Spitze reicht ungefähr bis zum Gürtel."
+    }
+   ]
+  },
+  {
+   "id": "windsor",
+   "nazov": "Krawatte: halber Windsor",
+   "veta": "Breiter, gleichmäßiger Knoten für Feste",
+   "kroky": [
+    {
+     "text": "Stell den Kragen hoch. Das breite Ende ist rechts und länger."
+    },
+    {
+     "text": "Leg das breite Ende über das schmale nach links."
+    },
+    {
+     "text": "Führ es unter dem schmalen Ende nach rechts."
+    },
+    {
+     "text": "Heb es vorn über die Schlaufe am Hals."
+    },
+    {
+     "text": "Steck es von oben durch die Schlaufe und zieh es links heraus.",
+     "pozn": "Eine Seite ist nun umwickelt, deshalb wird der Knoten breiter."
+    },
+    {
+     "text": "Führ es vorn über alles nach rechts."
+    },
+    {
+     "text": "Zieh es von unten durch die Schlaufe am Hals nach oben."
+    },
+    {
+     "text": "Steck es nach unten durch das vordere Band."
+    },
+    {
+     "text": "Zieh den Knoten fest, schieb ihn zum Kragen und klapp den Kragen um."
+    }
+   ]
+  },
+  {
+   "id": "motylik",
+   "nazov": "Fliege",
+   "veta": "Geht fast wie eine Schleife am Schuh",
+   "kroky": [
+    {
+     "text": "Leg die Fliege um den Hals. Das rote Ende rechts ist etwas länger."
+    },
+    {
+     "text": "Leg das längere Ende über das kürzere."
+    },
+    {
+     "text": "Zieh es von unten am Hals nach oben."
+    },
+    {
+     "text": "Falt das kürzere Ende quer zu einer Schleife."
+    },
+    {
+     "text": "Lass das längere Ende vorn über die Mitte fallen."
+    },
+    {
+     "text": "Falt auch das längere Ende und schieb es hinter der vorderen Schleife durch.",
+     "pozn": "Nur bis zur Hälfte, so entsteht der zweite Flügel."
+    },
+    {
+     "text": "Zieh an beiden Flügeln und richte die Fliege aus."
+    }
+   ]
+  },
+  {
+   "id": "satka-pariz",
+   "nazov": "Schal: Pariser Knoten",
+   "veta": "Zehn Sekunden, und er hält",
+   "kroky": [
+    {
+     "text": "Falt den Schal der Länge nach zur Hälfte. Eine Seite ist eine Schlaufe, die andere hat zwei Enden."
+    },
+    {
+     "text": "Leg ihn um den Hals, Schlaufe auf der einen, Enden auf der anderen Seite."
+    },
+    {
+     "text": "Zieh beide Enden durch die Schlaufe."
+    },
+    {
+     "text": "Zieh ihn sanft fest und zupf ihn zurecht."
+    }
+   ]
+  },
+  {
+   "id": "satka-dookola",
+   "nazov": "Schal: einmal herum",
+   "veta": "Der wärmste, wenn es windet",
+   "kroky": [
+    {
+     "text": "Leg den Schal um den Hals, ein Ende viel länger."
+    },
+    {
+     "text": "Wickle das lange Ende einmal um den Hals."
+    },
+    {
+     "text": "Lass beide Enden vorn hängen und lockere den Schal."
+    }
+   ]
+  },
+  {
+   "id": "satka-uzol",
+   "nazov": "Schal: vorn übergelegt",
+   "veta": "Füllt den Ausschnitt im Mantel schön aus",
+   "kroky": [
+    {
+     "text": "Leg den Schal um den Hals, ein Ende länger."
+    },
+    {
+     "text": "Leg das längere Ende über das kürzere."
+    },
+    {
+     "text": "Zieh es von unten am Hals nach oben."
+    },
+    {
+     "text": "Lass es nach vorn fallen und breite es über dem kürzeren aus."
+    }
+   ]
+  },
+  {
+   "id": "vreckovka",
+   "nazov": "Einstecktuch",
+   "veta": "Gerade Kante oder eine Spitze",
+   "kroky": [
+    {
+     "text": "Leg das Tuch mit der Rückseite nach oben und falte es zur Hälfte, von rechts nach links.",
+     "pozn": "Gebügelt lässt es sich am besten falten."
+    },
+    {
+     "text": "Noch einmal zur Hälfte, von oben nach unten. So entsteht ein Quadrat."
+    },
+    {
+     "text": "Gerade Kante: Klapp beide Seiten nach hinten, bis es so breit ist wie die Tasche.",
+     "pozn": "Ist es zu lang, klapp auch den unteren Teil nach hinten."
+    },
+    {
+     "text": "Steck es in die Tasche. Ein gerader Streifen schaut heraus, etwa ein Zentimeter."
+    },
+    {
+     "text": "Eine Spitze: Falte wieder das Quadrat und dreh es mit einer Ecke nach oben.",
+     "pozn": "Nach oben kommt die Ecke ohne offene Kanten."
+    },
+    {
+     "text": "Klapp die linke und die rechte Ecke nach hinten."
+    },
+    {
+     "text": "Steck es so in die Tasche, dass eine Spitze herausschaut.",
+     "pozn": "Es muss nicht genau wie die Krawatte aussehen. Die Farben sollen nur zusammenpassen."
+    }
+   ]
+  },
+  {
+   "id": "gombik",
+   "nazov": "Einen Knopf annähen",
+   "veta": "Fünf Minuten, und das Hemd ist gerettet",
+   "kroky": [
+    {
+     "text": "Fädle den Faden ein, nimm ihn doppelt und mach am Ende einen Knoten.",
+     "pozn": "Nimm etwa so viel Faden wie bis zum Ellbogen und zurück."
+    },
+    {
+     "text": "Stich von unten dort nach oben, wo der Knopf sitzen soll."
+    },
+    {
+     "text": "Leg den Knopf auf und oben darüber ein Streichholz oder einen Zahnstocher.",
+     "pozn": "So bleibt unter dem Knopf Platz für den Stoff."
+    },
+    {
+     "text": "Näh durch die Löcher auf und ab, etwa fünfmal je Richtung."
+    },
+    {
+     "text": "Zieh das Streichholz heraus, heb den Knopf an und wickle den Faden darunter fest herum."
+    },
+    {
+     "text": "Stich nach unten, mach auf der Rückseite einen Knoten und schneide den Faden ab."
+    }
+   ]
+  },
+  {
+   "id": "tricko",
+   "nazov": "T-Shirt falten",
+   "veta": "Gleiche Stapel im ganzen Schrank",
+   "kroky": [
+    {
+     "text": "Leg das T-Shirt mit dem Rücken nach oben und streich es glatt."
+    },
+    {
+     "text": "Falt eine Seite zur Mitte. Den überstehenden Ärmel klappst du zurück."
+    },
+    {
+     "text": "Mach dasselbe mit der anderen Seite."
+    },
+    {
+     "text": "Falt den unteren Teil zum Kragen hoch."
+    },
+    {
+     "text": "Und noch einmal zur Hälfte."
+    },
+    {
+     "text": "Dreh es um. Fertig, vorn ist es schön glatt."
+    }
+   ]
+  },
+  {
+   "id": "kosela",
+   "nazov": "Ein Hemd bügeln",
+   "veta": "In dieser Reihenfolge knittert nichts neu",
+   "kroky": [
+    {
+     "text": "Kragen: von den Ecken zur Mitte, erst innen, dann außen.",
+     "pozn": "Stell die Temperatur nach dem Etikett ein. Leicht feucht geht es einfacher."
+    },
+    {
+     "text": "Schultern: zieh sie über die Spitze des Bügelbretts."
+    },
+    {
+     "text": "Manschetten: aufknöpfen und beidseitig bügeln."
+    },
+    {
+     "text": "Ärmel: an der Naht glatt legen und von der Schulter zur Manschette bügeln."
+    },
+    {
+     "text": "Vorderteile: um die Knöpfe nur mit der Spitze."
+    },
+    {
+     "text": "Der Rücken zuletzt, in langen Zügen von oben nach unten."
+    },
+    {
+     "text": "Häng es auf und lass es abkühlen. Schalte das Bügeleisen aus."
+    }
+   ]
+  },
+  {
+   "id": "znacky",
+   "nazov": "Pflegezeichen",
+   "veta": "Was deine Kleidung verträgt",
+   "kroky": [
+    {
+     "text": "Der Bottich bedeutet Waschen. Die Zahl ist die höchste Wassertemperatur."
+    },
+    {
+     "text": "Hand im Bottich: nur Handwäsche."
+    },
+    {
+     "text": "Das Dreieck steht für Bleichen.",
+     "pozn": "Durchgestrichen heißt: nicht bleichen."
+    },
+    {
+     "text": "Der Kreis im Quadrat ist der Wäschetrockner.",
+     "pozn": "Mehr Punkte bedeuten mehr Hitze."
+    },
+    {
+     "text": "Das Bügeleisen steht für Bügeln. Auch hier: mehr Punkte, mehr Hitze."
+    },
+    {
+     "text": "Der Kreis mit Buchstabe ist für die Reinigung."
+    },
+    {
+     "text": "Ein Balken heißt Schonprogramm, zwei Balken heißen besonders schonend."
+    },
+    {
+     "text": "Ein Kreuz über dem Zeichen heißt: nicht machen."
+    }
+   ]
+  },
+  {
+   "id": "flaky",
+   "nazov": "Welcher Fleck, welches Mittel",
+   "veta": "Frisch geht er am leichtesten raus",
+   "kroky": [
+    {
+     "text": "Teste jedes Mittel zuerst an einer versteckten Stelle.",
+     "pozn": "Nicht verreiben, sondern vom Rand zur Mitte arbeiten."
+    },
+    {
+     "text": "Blut: kaltes Wasser und Seife. Nie heißes Wasser."
+    },
+    {
+     "text": "Fett: ein Tropfen Spülmittel, einwirken lassen und ausspülen."
+    },
+    {
+     "text": "Kaffee und Tee: kalt ausspülen, dann Spülmittel."
+    },
+    {
+     "text": "Rotwein und Saft: sofort mit einem Tuch abtupfen und kalt ausspülen."
+    },
+    {
+     "text": "Gras: Wasch- oder Spülmittel und eine weiche Bürste."
+    },
+    {
+     "text": "Kaugummi: Eis auflegen oder ins Gefrierfach. Hart geworden lässt er sich ablösen."
+    },
+    {
+     "text": "Misch nie Putzmittel. Vor allem nicht Chlorreiniger mit Essig oder anderen Säuren.",
+     "pozn": "Dabei entsteht ein giftiges Gas."
+    }
+   ]
+  },
+  {
+   "id": "dierka",
+   "nazov": "Ein Loch in der Socke stopfen",
+   "veta": "Aus Garn webst du einen kleinen Flicken",
+   "kroky": [
+    {
+     "text": "Steck einen Stopfpilz in die Socke, direkt unter das Loch.",
+     "pozn": "Ein Tennisball geht auch. Nimm Garn, das etwa so dick ist wie die Socke."
+    },
+    {
+     "text": "Näh kleine Stiche rund um das Loch, ein Stück vom Rand entfernt.",
+     "pozn": "Zieh den Faden nicht fest, sonst zieht sich die Socke zusammen."
+    },
+    {
+     "text": "Spann Fäden nebeneinander über das Loch, auf und ab."
+    },
+    {
+     "text": "Dann geht es quer: über einen Faden, unter dem nächsten hindurch."
+    },
+    {
+     "text": "Auf dem Rückweg umgekehrt. Wo der Faden oben lag, geht er jetzt unten durch."
+    },
+    {
+     "text": "Mach weiter, bis das Loch gefüllt ist. Zieh das Ende durch die Socke und schneide es ab.",
+     "pozn": "Mach keinen Knoten, der würde im Schuh drücken."
+    }
+   ]
+  },
+  {
+   "id": "topanky",
+   "nazov": "Lederschuhe putzen",
+   "veta": "Creme schützt das Leder und bringt den Glanz zurück",
+   "kroky": [
+    {
+     "text": "Stell die Schuhe auf Zeitungspapier und zieh die Schnürsenkel heraus."
+    },
+    {
+     "text": "Bürste Staub und trockenen Schmutz mit einer festen Bürste ab."
+    },
+    {
+     "text": "Wisch den Rest mit einem feuchten Tuch ab und lass die Schuhe trocknen.",
+     "pozn": "Nicht auf der Heizung. Dort wird das Leder hart und rissig."
+    },
+    {
+     "text": "Reib mit einem Tuch eine dünne Schicht Schuhcreme ein.",
+     "pozn": "Die Farbe soll passen, sonst nimm farblose. Wildleder bekommt keine Creme."
+    },
+    {
+     "text": "Warte zehn Minuten, bis die Creme eingezogen ist."
+    },
+    {
+     "text": "Polier mit einer weichen Bürste und kurzen Strichen, bis das Leder glänzt."
+    },
+    {
+     "text": "Fädle die Schnürsenkel wieder ein. Zerknülltes Zeitungspapier hält die Schuhe in Form."
+    }
+   ]
+  },
+  {
+   "id": "stol",
+   "nazov": "Den Tisch decken",
+   "veta": "Wie im Restaurant, nur zu Hause",
+   "kroky": [
+    {
+     "text": "Stell den Teller in die Mitte, etwas vom Tischrand weg."
+    },
+    {
+     "text": "Die Gabel liegt links."
+    },
+    {
+     "text": "Das Messer rechts, die Schneide zum Teller."
+    },
+    {
+     "text": "Der Suppenlöffel rechts neben dem Messer.",
+     "pozn": "Man nimmt sie von außen nach innen, wie die Gänge kommen."
+    },
+    {
+     "text": "Das Glas steht über dem Messer."
+    },
+    {
+     "text": "Leg die Serviette neben die Gabel oder auf den Teller."
+    }
+   ]
+  },
+  {
+   "id": "obrusok",
+   "nazov": "Serviettentasche",
+   "veta": "Das Besteck steckt darin",
+   "kroky": [
+    {
+     "text": "Leg die Serviette mit der Rückseite nach oben und falt sie von unten nach oben zur Hälfte."
+    },
+    {
+     "text": "Noch einmal zur Hälfte, von links nach rechts. Es entsteht ein Quadrat."
+    },
+    {
+     "text": "Die offenen Ecken sind oben rechts. Falt nur die oberste schräg zur gegenüberliegenden Ecke."
+    },
+    {
+     "text": "Klapp beide Seiten nach hinten."
+    },
+    {
+     "text": "Steck das Besteck in die Tasche."
+    }
+   ]
+  },
+  {
+   "id": "darcek",
+   "nazov": "Ein Geschenk einpacken",
+   "veta": "Glatte Ecken und eine Schleife obendrauf",
+   "kroky": [
+    {
+     "text": "Leg das Papier mit dem Muster nach unten und die Schachtel in die Mitte. Es muss einmal ganz herumreichen.",
+     "pozn": "An den Seiten bleibt etwas mehr als die halbe Höhe der Schachtel stehen."
+    },
+    {
+     "text": "Schlag beide langen Seiten über die Schachtel, zieh sie straff und kleb sie fest."
+    },
+    {
+     "text": "An den kurzen Seiten drückst du das Papier von links und rechts nach innen."
+    },
+    {
+     "text": "Klapp das obere und untere Dreieck übereinander und kleb sie fest."
+    },
+    {
+     "text": "Bind ein Band darum und oben eine Schleife."
+    }
+   ]
+  },
+  {
+   "id": "kanvica",
+   "nazov": "Den Wasserkocher entkalken",
+   "veta": "Zitronensäure erledigt das von selbst",
+   "kroky": [
+    {
+     "text": "Zieh den Stecker und lass den Kocher abkühlen.",
+     "pozn": "Schau auch in die Anleitung, manche Geräte haben eigene Regeln."
+    },
+    {
+     "text": "Füll so viel Wasser ein, dass der Kalk bedeckt ist."
+    },
+    {
+     "text": "Gib pro Liter Wasser einen Esslöffel Zitronensäure dazu und lass sie sich auflösen."
+    },
+    {
+     "text": "Erwärm das Wasser, schalte aus und lass es 20 Minuten wirken.",
+     "pozn": "Sag zu Hause Bescheid, dass das kein Teewasser ist."
+    },
+    {
+     "text": "Das Wasser ist noch heiß, gieß es vorsichtig weg. Spül den Kocher gut aus."
+    },
+    {
+     "text": "Koch einmal klares Wasser auf und gieß es weg. Fertig."
+    }
+   ]
+  },
+  {
+   "id": "odpad",
+   "nazov": "Müll trennen in der Slowakei",
+   "veta": "Welche Farbe wofür ist",
+   "kroky": [
+    {
+     "text": "Blau: Papier. Zeitungen, Hefte und flach gelegte Kartons."
+    },
+    {
+     "text": "Gelb: Kunststoff. Flaschen, Becher und Folien."
+    },
+    {
+     "text": "Grün: Glas. Flaschen und Gläser ohne Deckel."
+    },
+    {
+     "text": "Rot: Metall. Konserven, Dosen und Deckel."
+    },
+    {
+     "text": "Orange: Getränkekartons von Milch und Saft.",
+     "pozn": "In vielen Orten kommen Metall und Kartons zum Kunststoff. Der Aufkleber entscheidet."
+    },
+    {
+     "text": "Braun: Bioabfall. Kerngehäuse, Schalen, Laub und Gras."
+    },
+    {
+     "text": "Leer die Verpackungen, drück Flaschen zusammen, leg Kartons flach. So passt viel mehr hinein.",
+     "pozn": "Pfandflaschen und Pfanddosen nicht zerdrücken, sondern im Laden abgeben."
+    }
+   ]
+  },
+  {
+   "id": "okna",
+   "nazov": "Fenster putzen ohne Streifen",
+   "veta": "Abzieher, wenig Schaum und trockenes Gummi",
+   "kroky": [
+    {
+     "text": "Wisch zuerst Rahmen und Fensterbank ab, damit kein Staub aufs Glas kommt.",
+     "pozn": "Lehn dich nicht hinaus und steig nicht auf die Fensterbank. Hohe Fenster putzt ein Erwachsener."
+    },
+    {
+     "text": "Gib ein paar Tropfen Spülmittel in einen Eimer mit lauwarmem Wasser.",
+     "pozn": "Mehr braucht es nicht. Gerade zu viel Schaum macht Streifen."
+    },
+    {
+     "text": "Wasch die ganze Scheibe mit einem Schwamm, auch die Ecken.",
+     "pozn": "Nicht in der prallen Sonne, da trocknet das Wasser, bevor du es abziehst."
+    },
+    {
+     "text": "Setz den Abzieher oben am Rand an und zieh ihn gerade nach unten."
+    },
+    {
+     "text": "Wisch das Gummi nach jedem Zug trocken. Die nächste Bahn soll die letzte ein Stück überdecken."
+    },
+    {
+     "text": "Wisch Ränder und Unterkante mit einem trockenen Tuch nach."
+    }
+   ]
+  },
+  {
+   "id": "kufor",
+   "nazov": "Den Koffer packen",
+   "veta": "Mehr Platz und nichts knittert",
+   "kroky": [
+    {
+     "text": "Schweres und Schuhe kommen nach unten zu den Rollen.",
+     "pozn": "So kippt der Koffer nicht um."
+    },
+    {
+     "text": "Roll T-Shirts und Hosen zusammen und leg sie nebeneinander."
+    },
+    {
+     "text": "Füll Lücken und Schuhe mit Socken."
+    },
+    {
+     "text": "Hemd und knitterige Sachen kommen obenauf."
+    },
+    {
+     "text": "Kosmetik kommt in einen verschlossenen Beutel, damit nichts ausläuft."
+    },
+    {
+     "text": "Ausweise, Medikamente und Ladegerät behältst du im kleinen Rucksack bei dir."
+    }
+   ]
+  },
+  {
+   "id": "osmicka",
+   "nazov": "Achterknoten",
+   "veta": "Ein Stopper, der nicht durchrutscht",
+   "kroky": [
+    {
+     "text": "Leg das Ende über das Seil, es entsteht eine Schlaufe."
+    },
+    {
+     "text": "Führ es hinten um das Seil herum."
+    },
+    {
+     "text": "Steck es von oben durch die Schlaufe. Siehst du die liegende Acht?"
+    },
+    {
+     "text": "Zieh an beiden Enden fest.",
+     "pozn": "So rutscht ein Seilende nicht heraus. Klettern lernst du mit einem Trainer."
+    }
+   ]
+  },
+  {
+   "id": "lodny",
+   "nazov": "Webeleinstek",
+   "veta": "Macht ein Seil schnell an einer Stange fest",
+   "kroky": [
+    {
+     "text": "Leg das Seil über die Stange und einmal herum."
+    },
+    {
+     "text": "Führ das Ende schräg über die erste Windung."
+    },
+    {
+     "text": "Wickle es in derselben Richtung noch einmal herum und steck es unter den schrägen Teil."
+    },
+    {
+     "text": "Schieb die Windungen zusammen und zieh fest.",
+     "pozn": "Er hält, solange Zug auf dem Seil ist. Ohne Zug kann er sich lösen."
+    }
+   ]
+  },
+  {
+   "id": "dracia",
+   "nazov": "Palstek",
+   "veta": "Ein festes Auge, das sich nicht zuzieht",
+   "kroky": [
+    {
+     "text": "Leg ein kleines Auge ins Seil. Das Ende liegt oben.",
+     "pozn": "Das Hauptseil ist der Teil, der wegführt, hier nach oben."
+    },
+    {
+     "text": "Führ das Ende herum und von unten durch das kleine Auge.",
+     "pozn": "Der Hase kommt aus dem Bau…"
+    },
+    {
+     "text": "Führ es hinten um das Hauptseil und durch dasselbe Auge wieder nach unten.",
+     "pozn": "…läuft um den Baum und springt zurück."
+    }
+   ]
+  },
+  {
+   "id": "ambulancny",
+   "nazov": "Kreuzknoten",
+   "veta": "Ein flacher Knoten für Verband und Tuch",
+   "kroky": [
+    {
+     "text": "Leg das rote Ende über das blaue, wickle es herum und zieh es nach oben."
+    },
+    {
+     "text": "Jetzt andersherum: wieder Rot über Blau und noch einmal herum.",
+     "pozn": "Oben liegt immer dasselbe Ende."
+    },
+    {
+     "text": "Zieh fest. Beide Teile einer Farbe liegen nebeneinander, der Knoten ist flach.",
+     "pozn": "Ist er schief? Bind die zweite Hälfte andersherum. Nicht für Lasten geeignet."
+    }
+   ]
+  },
+  {
+   "id": "balik",
+   "nazov": "Ein Paket verschnüren",
+   "veta": "Schnur über Kreuz hält von allen Seiten",
+   "kroky": [
+    {
+     "text": "Leg die Schnur längs über die Mitte des Pakets. Beide Enden hängen herunter.",
+     "pozn": "Nimm lieber mehr: Sie geht einmal längs und einmal quer herum, und der Knoten braucht auch etwas."
+    },
+    {
+     "text": "Dreh das Paket um. Häng die Enden ineinander und führ sie zu den beiden Seiten."
+    },
+    {
+     "text": "Dreh es zurück. Hol beide Enden von den Seiten nach oben in die Mitte."
+    },
+    {
+     "text": "Wickle ein Ende um die Schnur, die schon auf dem Paket liegt.",
+     "pozn": "So verrutscht das Kreuz nicht."
+    },
+    {
+     "text": "Zieh fest und mach zwei Knoten übereinander.",
+     "pozn": "Jemand kann den ersten Knoten mit dem Finger halten, während du den zweiten machst."
+    },
+    {
+     "text": "Binde den Rest zur Schleife. Das Paket hält.",
+     "pozn": "Du verschickst es? Frag vorher, ob eine Schnur erlaubt ist."
+    }
+   ]
+  },
+  {
+   "id": "adresa",
+   "nazov": "Eine Adresse schreiben",
+   "veta": "Wohin Empfänger, Absender und Postleitzahl gehören",
+   "vzor": [
+    "Erika Beispiel",
+    "Musterstraße 12",
+    "00000 Musterstadt",
+    "Max Muster",
+    "Beispielweg 5",
+    "00000 Beispielstadt"
+   ],
+   "kroky": [
+    {
+     "text": "Schreib unten rechts, an wen es geht: Vorname und Nachname."
+    },
+    {
+     "text": "Unter den Namen kommen Straße und Hausnummer.",
+     "pozn": "Schreib deutlich, am besten in Druckbuchstaben."
+    },
+    {
+     "text": "In die letzte Zeile kommen die Postleitzahl und dahinter der Ort.",
+     "pozn": "Die Postleitzahl hat fünf Ziffern, zum Beispiel 00000 Musterstadt. Du findest sie auf der Seite der Post."
+    },
+    {
+     "text": "Oben links stehen kleiner dein Name und deine Adresse. Das ist der Absender.",
+     "pozn": "Kommt die Sendung nicht an, geht sie an dich zurück."
+    },
+    {
+     "text": "Kleb die Briefmarke oben rechts auf.",
+     "pozn": "Ins Ausland? Dann kommt das Land in Großbuchstaben unter die Adresse des Empfängers."
+    },
+    {
+     "text": "Beim Paket genauso. Das Etikett kommt auf die größte Seite, nicht über eine Kante.",
+     "pozn": "Zieh alte Aufkleber ab. Schreib auch die Telefonnummer dazu."
+    }
+   ]
+  },
+  {
+   "id": "pohovor",
+   "nazov": "Vorstellungs­gespräch vorbereiten",
+   "veta": "Gut vorbereitet bist du ruhiger",
+   "kroky": [
+    {
+     "text": "Schreib dir den Termin gleich auf: Tag, Uhrzeit, Ort und wen du treffen sollst."
+    },
+    {
+     "text": "Sieh nach, was die Firma macht und wen sie sucht.",
+     "pozn": "Die Webseite und die Anzeige reichen."
+    },
+    {
+     "text": "Überleg dir drei Beispiele für das, was du kannst.",
+     "pozn": "Schule, Verein, Ferienjob und Hilfe zu Hause zählen auch. Sag sie dir laut vor."
+    },
+    {
+     "text": "Schreib zwei Fragen auf, die du selbst stellst.",
+     "pozn": "Zum Beispiel: Wie sieht ein normaler Tag aus? Wer arbeitet mich ein?"
+    },
+    {
+     "text": "Leg am Abend vorher saubere Kleidung, Lebenslauf und Stift bereit."
+    },
+    {
+     "text": "Schau dir den Weg vorher an und sei zehn Minuten früher da."
+    },
+    {
+     "text": "Stell das Handy stumm, grüß und stell dich vor. Antworte ruhig und ehrlich.",
+     "pozn": "Verstehst du eine Frage nicht, frag nach. Bedank dich am Ende."
+    }
+   ]
+  },
+  {
+   "id": "ziadost",
+   "nazov": "Eine Bewerbung schreiben",
+   "veta": "Gilt auch für das Motivationsschreiben",
+   "kroky": [
+    {
+     "text": "Oben stehen dein Name, deine Adresse, Telefon und E-Mail."
+    },
+    {
+     "text": "Darunter, an wen du schreibst: Firma oder Schule mit Adresse."
+    },
+    {
+     "text": "Dann kommen das Datum und in einem Satz, worum es geht.",
+     "pozn": "Zum Beispiel: Bewerbung um einen Ferienjob in der Buchhandlung."
+    },
+    {
+     "text": "Beginn mit der Anrede. Kennst du den Namen, dann verwende ihn.",
+     "pozn": "Sonst heißt es: Sehr geehrte Damen und Herren."
+    },
+    {
+     "text": "Erster Absatz: warum du gerade ihnen schreibst. Zweiter: was du kannst und wie du hilfst."
+    },
+    {
+     "text": "Am Ende bedankst du dich, grüßt und unterschreibst."
+    },
+    {
+     "text": "Bleib auf einer Seite und lass den Text von jemandem lesen.",
+     "pozn": "Fremde Augen finden Fehler, die du übersiehst. Dann speicher ihn als PDF."
+    }
+   ]
+  }
+ ]
+}

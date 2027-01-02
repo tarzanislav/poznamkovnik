@@ -225,4 +225,90 @@ describe('Nástenka', () => {
       expect(await vidi(z, u.fotka!, u.vec_id), `${kde}: obrázok je pri kópii`).toEqual(await bajty(z === c ? plagat.velka : plagat.nahlad))
     }
   })
+
+  test('N8 pochvala: koho a akým obrázkom, vidí ju celá rodina; verzia, ktorá ju nepozná, má názov; prežije úpravu, odchod aj zálohu', async () => {
+    const { a, b, c } = await rodina({ b: 'dospely', c: 'dieta' })
+    const komu = b.jadro.rodina.ja.hodnota()!.id
+    const f = rodinny(a).nastenky.karticky
+    const pochvala = (navyse: Partial<Karticka> = {}): Novy<Karticka> => karticka('Pochvala · Osoba b', { druh: 'pochvala', komu, pochvala: 'dakujem', text: 'Ďakujem za pomoc', symbol: 'kvet', do: '2027-01-07', ...navyse })
+    for (const zle of [{ komu: '' }, { komu: undefined as never }, { pochvala: undefined as never }, { pochvala: 'Nie je Id' }, { komu: 'x'.repeat(101) }]) await expect(pockaj(f.pridaj(pochvala(zle)))).rejects.toMatchObject({ kod: 'neplatne' })
+    const k = await pockaj(f.pridaj(pochvala()))
+    // Obrázok z novšej verzie sa uloží aj prečíta; čo s ním, rozhodne obrazovka.
+    await pockaj(f.pridaj(pochvala({ nazov: 'nová', pochvala: 'z-buducnosti' })))
+    await zosynchronizovane(a, b, c)
+    for (const z of [b, c]) expect((await pockaj(rodinny(z).nastenky.karticky.vsetky.pripravene())).map((x) => [x.druh, x.komu, x.pochvala]).sort()).toEqual([['pochvala', komu, 'dakujem'], ['pochvala', komu, 'z-buducnosti']])
+    await pockaj(rodinny(c).nastenky.karticky.uprav(k.id, { text: 'Skvelá práca' }))
+    await zosynchronizovane(a, b, c)
+    const zip = await pockaj(b.jadro.zaloha.exportuj())
+    await pockaj(b.jadro.rodina.opusti({ kopia: true }))
+    const d = new Zariadenie('D', new ServerVPamati())
+    await d.novyUcet()
+    await pockaj(d.jadro.zaloha.importuj(zip))
+    for (const z of [b, d]) expect((await pockaj(sukromny(z).nastenky.karticky.vsetky.pripravene())).find((x) => x.pochvala === 'dakujem')).toMatchObject({ druh: 'pochvala', komu, nazov: 'Pochvala · Osoba b', text: 'Skvelá práca', do: '2027-01-07' })
+    // Bez toho, komu patrí, je to len oznam s názvom.
+    await pockaj(f.zmenZaznam(k.id, 'uprav', (m) => m.delete('komu')))
+    const bez = (await pockaj(f.vsetky.pripravene())).find((x) => x.id === k.id)
+    expect(bez).toMatchObject({ druh: 'oznam', nazov: 'Pochvala · Osoba b' })
+    expect(bez).not.toHaveProperty('pochvala')
+  })
+
+  test('N9 výzva: každý má vlastné nálepky, súbežné sa spoja; verzia, ktorá ju nepozná, nič nepokazí; prežije odchod aj zálohu a je malá', async () => {
+    const { a, b, c } = await rodina({ b: 'dospely', c: 'dieta' })
+    const n = (z: Zariadenie) => rodinny(z).nastenky
+    const vyzva = (navyse: Partial<Karticka> = {}): Novy<Karticka> => karticka('Výzva · Foto', { druh: 'vyzva', vyzva: 'foto', text: 'Úlohy ukáže novšia verzia.', symbol: 'fotoaparat', ...navyse })
+    for (const zle of [{ vyzva: undefined as never }, { vyzva: 'Nie je Id' }, { vyzva: 'vlastna', text: '' }]) await expect(pockaj(n(a).karticky.pridaj(vyzva(zle)))).rejects.toMatchObject({ kod: 'neplatne' })
+    const k = await pockaj(n(a).karticky.pridaj(vyzva()))
+    const velkost = async (): Promise<number> => {
+      const { k: kde, kam } = n(a).karticky
+      return (await pockaj(kde.spravca.otvor(kam))).doc.export({ mode: 'snapshot' }).length
+    }
+    const prazdna = await velkost()
+    await zosynchronizovane(a, b, c)
+    // Traja naraz a bez siete; jeden človek na dvoch miestach cestičky.
+    for (const z of [a, b, c]) z.vypniSiet()
+    for (const z of [a, b, c]) await pockaj(n(z).nalep(k.id, n(z).ja, '1', 'hviezda'))
+    await pockaj(n(b).nalep(k.id, n(b).ja, '2', 'motyl'))
+    await pockaj(n(c).vymenUlohu(k.id, n(c).ja, '2', '15'))
+    // Tablet v kuchyni zapíše dieťaťu, ktoré telefón nemá.
+    await pockaj(n(a).nalep(k.id, n(c).ja, '3', 'raketa'))
+    for (const z of [a, b, c]) z.zapniSiet()
+    await zosynchronizovane(a, b, c)
+    const priebeh = { nalepky: { [n(a).ja]: { 1: 'hviezda' }, [n(b).ja]: { 1: 'hviezda', 2: 'motyl' }, [n(c).ja]: { 1: 'hviezda', 3: 'raketa' } }, vymenene: { [n(c).ja]: { 2: '15' } } }
+    const karta = async (z: Zariadenie): Promise<Karticka | undefined> => (await pockaj(n(z).karticky.vsetky.pripravene())).find((x) => x.id === k.id)
+    for (const z of [a, b, c]) expect(await karta(z)).toMatchObject({ druh: 'vyzva', vyzva: 'foto', ...priebeh })
+    // Odlepiť, vrátiť pôvodnú úlohu a zmeniť nálepku.
+    await pockaj(n(b).nalep(k.id, n(b).ja, '2', null))
+    await pockaj(n(b).nalep(k.id, n(b).ja, '1', 'z-buducnosti'))
+    await pockaj(n(c).vymenUlohu(k.id, n(c).ja, '2', null))
+    for (const [clen, miesto, co] of [['__proto__', '1', 'hviezda'], [n(a).ja, '', 'hviezda'], [n(a).ja, '1', 'Zlá'], ['', '1', null]] as const) await expect(pockaj(n(a).nalep(k.id, clen, miesto, co))).rejects.toMatchObject({ kod: 'neplatne' })
+    const oznam = await pockaj(n(a).karticky.pridaj(karticka('Oznam')))
+    await expect(pockaj(n(a).nalep(oznam.id, n(a).ja, '1', 'hviezda'))).rejects.toMatchObject({ kod: 'neplatne' })
+    // Verzia 0.5.0 pri úprave zapíše len polia, ktoré pozná.
+    await pockaj(n(c).karticky.uprav(k.id, { nazov: 'Naša výzva', symbol: 'slnko' }))
+    await zosynchronizovane(a, b, c)
+    const po = await karta(a)
+    expect(po).toMatchObject({ nazov: 'Naša výzva', nalepky: { [n(b).ja]: { 1: 'z-buducnosti' } } })
+    expect(po!.nalepky![n(b).ja]).toEqual({ 1: 'z-buducnosti' })
+    expect(po).not.toHaveProperty('vymenene')
+    // Celá výzva štyroch ľudí po štrnásť úloh s históriou má do dvoch kB.
+    for (let i = 1; i <= 14; i++) for (const clen of [n(a).ja, n(b).ja, n(c).ja, 'd'.repeat(32)]) await pockaj(n(a).nalep(k.id, clen, String(i), ['hviezda', 'motyl', 'duha'][i % 3]!))
+    expect((await velkost()) - prazdna).toBeLessThan(2500)
+    await zosynchronizovane(a, b, c)
+    // Po odchode s kópiou aj po obnove zo zálohy v novom účte sú moje nálepky stále moje.
+    const zip = await pockaj(b.jadro.zaloha.exportuj())
+    await pockaj(b.jadro.rodina.opusti({ kopia: true }))
+    const d = new Zariadenie('D', new ServerVPamati())
+    await d.novyUcet()
+    await pockaj(d.jadro.zaloha.importuj(zip))
+    for (const z of [b, d]) {
+      const moja = (await pockaj(sukromny(z).nastenky.karticky.vsetky.pripravene())).find((x) => x.druh === 'vyzva')
+      expect(Object.keys(moja?.nalepky?.[sukromny(z).nastenky.ja] ?? {}).length, z === b ? 'odchod' : 'záloha').toBe(14)
+    }
+    // Vlastná výzva má úlohy v texte; pokazená je len oznam.
+    const vlastna = await pockaj(n(a).karticky.pridaj(vyzva({ vyzva: 'vlastna', nazov: 'Leto', text: 'Jedna\nDva' })))
+    expect(vlastna).toMatchObject({ vyzva: 'vlastna', text: 'Jedna\nDva' })
+    await pockaj(n(a).karticky.zmenZaznam(k.id, 'uprav', (m) => m.delete('vyzva')))
+    expect(await karta(a)).toMatchObject({ druh: 'oznam', nazov: 'Naša výzva' })
+    expect(await karta(a)).not.toHaveProperty('nalepky')
+  })
 })

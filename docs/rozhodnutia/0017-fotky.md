@@ -8,7 +8,7 @@
 ## Čo človek dostane
 
 - Fotku v poznámke **prečíta každý, kto vidí poznámku**: na 1 600 bodov, do 80 kB. Väčšia (do 2 048 bodov a 1 MB) ostáva zašifrovaná v zariadení, kde vznikla.
-- Pridá ju fotoaparátom, zo súborov, cez Ctrl + V, pretiahnutím a na Androide aj **zdieľaním z inej aplikácie**. Naraz najviac 5, v poznámke 10.
+- Pridá ju fotoaparátom, zo súborov, cez Ctrl + V, pretiahnutím a na Androide aj **zdieľaním z inej aplikácie** (kam pôjde, sa vyberie v okne „Kam to dáme?“, 0025). Naraz najviac 5, v poznámke 10.
 - Ťuknutie ju otvorí na celú obrazovku: priblíženie prstami, dvojitým ťuknutím, kolieskom aj klávesmi, ďalšia a predošlá, **otočenie pre všetkých**, uloženie ako JPEG (na iPhone cez okno zdieľania, odkiaľ sa dá aj rovno poslať) a odstránenie.
 - V zozname poznámok je malý štvorec. Vypočíta sa v zariadení a nikam sa neposiela.
 - Pod fotkami je raz napísané, kto čo uvidí. Keď ešte neodišla alebo pre ňu nie je miesto, je tam namiesto toho pravda o tom.
@@ -77,9 +77,9 @@ Vyrobené fotky 12 Mpx (bloček, školský oznam, husto písaný text, rukopis, 
 ## Zdieľanie z inej aplikácie (Android)
 
 - Bez nového povolenia: prečítať práve tú fotku dovolí aplikácia, ktorá ju posiela. Zoznam povolení v APK stráži `skontroluj_apk.py`.
-- Fotky dostanú novú poznámku, ktorú vidí len jej autor; komu ju ukázať, povie človek až v nej. Text, ktorý prišiel s nimi, je v poznámke.
+- Kam pôjdu, povie človek ťuknutím v okne „Kam to dáme?“ (0025): na nástenku, do novej poznámky alebo k novému receptu. Novú poznámku vidí len jej autor a je v nej aj text, ktorý prišiel s fotkami.
 - Prečíta ich systém (`ImageDecoder`), takže prejde aj HEIC. Android 8 ho nemá, tam ide súbor tak, ako je.
-- Kto z novej poznámky odíde skôr, než sa fotky prečítajú, nájde ju v zozname aj s fotkami. Prázdna sa zmaže, až keď je isté, že do nej nič nepribudlo.
+- Kým sa fotky čítajú, okno čaká a povie to. Keď sa nedá otvoriť ani jedna, nevznikne nič.
 - Prijme sa len adresa `content://`, ktorá nepatrí nám. Cudzia aplikácia tak nepodstrčí naše vlastné súbory.
 - Vo webovej aplikácii na iPhone zdieľanie do aplikácie nie je; Apple ho pre ne neponúka.
 

@@ -161,6 +161,6 @@ describe('lišta', () => {
     expect(ids(zoradModuly([{ id: 'a' }, { id: 'nove' }, { id: 'b' }], ['b', 'zaniknute', 'a']))).toEqual(['b', 'a', 'nove'])
   })
   it('vypnúť sa nedá to, bez čoho by sa človek nedostal k poznámkam, účtu a nastaveniam', () => {
-    expect(ids(MODULY.filter((m) => m.daSaVypnut))).toEqual(['nakupy', 'pripomienky', 'nastenka', 'recepty', 'dni', 'rozpocet', 'napady', 'ucitel'])
+    expect(ids(MODULY.filter((m) => m.daSaVypnut))).toEqual(['nakupy', 'pripomienky', 'nastenka', 'recepty', 'dni', 'rozpocet', 'napady', 'hry', 'ucitel'])
   })
 })

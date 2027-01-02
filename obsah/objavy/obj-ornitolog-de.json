@@ -1,0 +1,428 @@
+{
+ "vtaky": {
+  "sykorka": {
+   "nazov": "Kohlmeise",
+   "znaky": "Schwarzer Kopf, weiße Wangen und ein schwarzer Streifen über dem gelben Bauch.",
+   "potrava": "Im Sommer Raupen und andere Insekten, im Winter Samen und Talg.",
+   "kedy": "Das ganze Jahr.",
+   "pravda": "Ein Paar bringt seinen Jungen in einem Frühling Tausende Raupen."
+  },
+  "belasa": {
+   "nazov": "Blaumeise",
+   "znaky": "Blaue Kappe, weißes Gesicht mit dunklem Augenstreif und gelber Bauch.",
+   "potrava": "Kleine Insekten und deren Eier, im Winter Samen.",
+   "kedy": "Das ganze Jahr.",
+   "pravda": "Sie wiegt etwa 11 Gramm und hängt bei der Suche nach Insekten auch kopfüber an den Zweigen."
+  },
+  "vrabec": {
+   "nazov": "Haussperling",
+   "znaky": "Das Männchen hat einen grauen Scheitel, braune Kopfseiten und einen schwarzen Latz. Das Weibchen ist graubraun.",
+   "potrava": "Samen und Getreide, die Jungen bekommen Insekten.",
+   "kedy": "Das ganze Jahr.",
+   "pravda": "Er lebt fast überall, wo Menschen wohnen, und badet gern im Staub."
+  },
+  "drozd": {
+   "nazov": "Amsel",
+   "znaky": "Das Männchen ist schwarz, Schnabel und Augenring sind orangegelb. Das Weibchen ist braun.",
+   "potrava": "Regenwürmer, Insekten und Beeren.",
+   "kedy": "Das ganze Jahr, ein Teil zieht im Winter nach Süden.",
+   "pravda": "Früher lebte sie nur im Wald, heute singt sie auch mitten in der Stadt."
+  },
+  "cervienka": {
+   "nazov": "Rotkehlchen",
+   "znaky": "Orangerotes Gesicht, orangerote Brust, brauner Rücken und große dunkle Augen.",
+   "potrava": "Insekten, Spinnen und Würmer, im Winter auch Beeren.",
+   "kedy": "Das ganze Jahr, ein Teil zieht im Winter nach Süden.",
+   "pravda": "Es singt auch im Herbst und im Winter, und zwar Männchen und Weibchen."
+  },
+  "stehlik": {
+   "nazov": "Stieglitz",
+   "znaky": "Rotes Gesicht, schwarz-weißer Kopf und ein gelbes Band im Flügel.",
+   "potrava": "Samen von Disteln und anderen Wildpflanzen.",
+   "kedy": "Das ganze Jahr.",
+   "pravda": "Mit dem dünnen Schnabel zieht er Samen sogar aus stacheligen Disteln."
+  },
+  "pinka": {
+   "nazov": "Buchfink",
+   "znaky": "Das Männchen hat einen blaugrauen Scheitel, eine rostrosa Brust und zwei weiße Flügelbinden.",
+   "potrava": "Samen, Bucheckern und Insekten.",
+   "kedy": "Das ganze Jahr, viele ziehen im Winter nach Süden.",
+   "pravda": "Der lateinische Name coelebs bedeutet ledig: Die Weibchen ziehen öfter weg, die Männchen bleiben allein zurück."
+  },
+  "straka": {
+   "nazov": "Elster",
+   "znaky": "Schwarz-weiß, der lange Schwanz schimmert grün und blau.",
+   "potrava": "Insekten, Würmer, Beeren, Eier und Essensreste.",
+   "kedy": "Das ganze Jahr.",
+   "pravda": "Ihr Nest baut sie aus Zweigen und gibt ihm sogar ein Dach."
+  },
+  "sojka": {
+   "nazov": "Eichelhäher",
+   "znaky": "Rötlich braun mit schwarzem Bartstreif und einem blau gestreiften Feld im Flügel.",
+   "potrava": "Eicheln, Bucheckern und Insekten, manchmal Eier.",
+   "kedy": "Das ganze Jahr.",
+   "pravda": "Für den Winter vergräbt er Eicheln. Manche vergisst er, und daraus wachsen Eichen."
+  },
+  "datel": {
+   "nazov": "Buntspecht",
+   "znaky": "Schwarz-weiß, unter dem Schwanz rot. Das Männchen hat auch im Nacken einen roten Fleck.",
+   "potrava": "Insektenlarven aus dem Holz, im Winter Samen aus Zapfen.",
+   "kedy": "Das ganze Jahr.",
+   "pravda": "Wenn er trommelt, sucht er kein Futter. Er sagt: Dieses Revier gehört mir."
+  },
+  "brhlik": {
+   "nazov": "Kleiber",
+   "znaky": "Blaugrauer Rücken, orangefarbener Bauch und ein schwarzer Streifen durchs Auge.",
+   "potrava": "Insekten und Spinnen aus der Rinde, Samen und Nüsse.",
+   "kedy": "Das ganze Jahr.",
+   "pravda": "Er klettert am Stamm auch kopfüber abwärts. Den Eingang zur Höhle macht er mit Lehm kleiner."
+  },
+  "kukucka": {
+   "nazov": "Kuckuck",
+   "znaky": "Grau, der Bauch gestreift wie beim Sperber, ein gelber Ring ums Auge.",
+   "potrava": "Raupen, auch die haarigen, die andere Vögel meiden.",
+   "kedy": "Von April bis zum Spätsommer, den Winter verbringt er in Afrika.",
+   "pravda": "Er baut kein Nest. Das Weibchen legt sein Ei in ein fremdes Nest, und dort wird das Junge aufgezogen."
+  },
+  "sova": {
+   "nazov": "Waldkauz",
+   "znaky": "Großer runder Kopf, schwarze Augen und geflecktes Gefieder wie Baumrinde.",
+   "potrava": "Mäuse und andere kleine Tiere.",
+   "kedy": "Das ganze Jahr, am Tag schläft er auf einem Ast.",
+   "pravda": "Seine Augen kann er nicht bewegen, dafür dreht er den Kopf um drei Viertel eines Kreises."
+  },
+  "kacica": {
+   "nazov": "Stockente",
+   "znaky": "Der Erpel hat einen grünen Kopf und einen weißen Halsring, das Weibchen ist braun. Beide haben ein blau glänzendes Feld im Flügel.",
+   "potrava": "Wasserpflanzen, Samen, Schnecken und Insekten.",
+   "kedy": "Das ganze Jahr.",
+   "pravda": "Laut quakt das Weibchen. Der Erpel ist viel leiser."
+  },
+  "labut": {
+   "nazov": "Höckerschwan",
+   "znaky": "Weiß, langer Hals und orangefarbener Schnabel mit schwarzem Höcker.",
+   "potrava": "Wasserpflanzen, die er mit dem langen Hals erreicht.",
+   "kedy": "Das ganze Jahr.",
+   "pravda": "Er gehört zu den schwersten Vögeln, die fliegen können. Ein Männchen wiegt oft über 10 Kilogramm."
+  },
+  "volavka": {
+   "nazov": "Graureiher",
+   "znaky": "Groß und grau, ein schwarzer Streifen hinter dem Auge und ein langer gelber Schnabel.",
+   "potrava": "Fische, Frösche, Insekten und Mäuse.",
+   "kedy": "Das ganze Jahr, ein Teil zieht im Winter nach Süden.",
+   "pravda": "Im Flug legt er den Hals zu einem S zusammen. Der Storch streckt ihn aus."
+  },
+  "rybarik": {
+   "nazov": "Eisvogel",
+   "znaky": "Leuchtend blauer Rücken, orangefarbener Bauch und ein langer gerader Schnabel.",
+   "potrava": "Kleine Fische und Wasserinsekten.",
+   "kedy": "Das ganze Jahr, im Winter an Gewässern, die nicht zufrieren.",
+   "pravda": "Er brütet am Ende einer Röhre, die er in ein Ufer aus Erde gräbt."
+  },
+  "bocian": {
+   "nazov": "Weißstorch",
+   "znaky": "Weiß, die Flügelenden sind schwarz, Schnabel und Beine rot.",
+   "potrava": "Mäuse, Frösche, Insekten und Regenwürmer.",
+   "kedy": "Von März bis August, den Winter verbringt er in Afrika.",
+   "pravda": "Er singt nicht. Seinen Partner begrüßt er mit Schnabelklappern."
+  },
+  "lastovicka": {
+   "nazov": "Rauchschwalbe",
+   "znaky": "Dunkelblauer Rücken, rote Kehle und ein langer gegabelter Schwanz.",
+   "potrava": "Insekten, die sie im Flug fängt.",
+   "kedy": "Von April bis September, den Winter verbringt sie in Afrika.",
+   "pravda": "Ihr Nest klebt sie aus Lehmklümpchen, am liebsten im Stall oder im Schuppen."
+  },
+  "skovranok": {
+   "nazov": "Feldlerche",
+   "znaky": "Braun gestrichelt, mit einer kurzen Haube, die sie aufstellen kann.",
+   "potrava": "Insekten, Samen und grüne Blättchen.",
+   "kedy": "Von Ende Februar bis zum Herbst.",
+   "pravda": "Sie singt hoch in der Luft, manchmal minutenlang ohne Pause."
+  },
+  "mysiak": {
+   "nazov": "Mäusebussard",
+   "znaky": "Ein brauner Greifvogel mit breiten Flügeln, der über den Feldern kreist.",
+   "potrava": "Mäuse und andere kleine Tiere, auch tote Tiere.",
+   "kedy": "Das ganze Jahr.",
+   "pravda": "Er gehört zu unseren häufigsten Greifvögeln. Sein Ruf klingt wie das Miauen einer Katze."
+  },
+  "orol": {
+   "nazov": "Steinadler",
+   "znaky": "Groß und dunkelbraun, der Nacken golden, die Beine bis zu den Zehen befiedert.",
+   "potrava": "Murmeltiere, Hasen und tote Tiere.",
+   "kedy": "Das ganze Jahr, im Gebirge.",
+   "pravda": "Seine Flügel spannen sich etwa zwei Meter weit."
+  },
+  "sokol": {
+   "nazov": "Wanderfalke",
+   "znaky": "Blaugrauer Rücken, dunkler Bartstreif unter dem Auge und gestreifter Bauch.",
+   "potrava": "Vögel, die er im Flug fängt.",
+   "kedy": "Das ganze Jahr.",
+   "pravda": "Im Sturzflug auf die Beute ist er schneller als 300 Kilometer pro Stunde. Kein Vogel ist schneller."
+  },
+  "vyr": {
+   "nazov": "Uhu",
+   "znaky": "Unsere größte Eule, mit orangefarbenen Augen und Federohren.",
+   "potrava": "Mäuse, Igel, Hasen und Vögel.",
+   "kedy": "Das ganze Jahr, am Tag ruht er.",
+   "pravda": "Die Federohren sind keine Ohren. Die echten liegen seitlich am Kopf unter den Federn."
+  }
+ },
+ "ulohy": {
+  "volavka": {
+   "zadanie": "Er soll im flachen Wasser stehen und auf Fische warten.",
+   "preco": "Auf langen Beinen bleibt das Gefieder trocken, und der lange Schnabel packt den Fisch blitzschnell."
+  },
+  "datel": {
+   "zadanie": "Er soll am Stamm klettern und Larven aus dem Holz holen.",
+   "preco": "Zwei Zehen nach oben und zwei nach unten halten ihn an der Rinde, der Schnabel hackt ein Loch."
+  },
+  "kacica": {
+   "zadanie": "Er soll schwimmen und im Wasser kleine Nahrung suchen.",
+   "preco": "Schwimmhäute wirken wie Paddel, und der flache Schnabel siebt das Wasser durch."
+  },
+  "orol": {
+   "zadanie": "Er soll im Gebirge Murmeltiere und Hasen jagen.",
+   "preco": "Die Krallen halten die Beute fest, der Hakenschnabel zerteilt sie."
+  },
+  "vrabec": {
+   "zadanie": "Er soll auf Zweigen sitzen und Samen knacken.",
+   "preco": "Die Zehen greifen um den Zweig, und der kurze dicke Schnabel knackt den Samen."
+  },
+  "lastovicka": {
+   "zadanie": "Er soll stundenlang fliegen und Fliegen fangen.",
+   "preco": "Der kleine Schnabel öffnet sich sehr weit. Kurze Beine reichen, am Boden läuft er kaum."
+  }
+ },
+ "zobaky": {
+  "dyka": {
+   "nazov": "Lang und spitz",
+   "preco": "Er packt schnell einen Fisch oder Frosch."
+  },
+  "dlato": {
+   "nazov": "Fest wie ein Meißel",
+   "preco": "Er hackt ein Loch ins Holz."
+  },
+  "plochy": {
+   "nazov": "Breit und flach",
+   "preco": "Er siebt kleine Nahrung aus dem Wasser."
+  },
+  "hak": {
+   "nazov": "Gebogen wie ein Haken",
+   "preco": "Er zerteilt Fleisch in Stücke."
+  },
+  "kuzel": {
+   "nazov": "Kurz und dick",
+   "preco": "Er knackt Samen."
+  },
+  "kratky": {
+   "nazov": "Klein, geht weit auf",
+   "preco": "Er fängt Insekten im Flug."
+  }
+ },
+ "nohy": {
+  "brod": {
+   "nazov": "Lang und dünn",
+   "preco": "Sie waten durchs Wasser, und das Gefieder bleibt trocken."
+  },
+  "splh": {
+   "nazov": "Zwei Zehen hoch, zwei runter",
+   "preco": "Sie halten sich am senkrechten Stamm."
+  },
+  "plav": {
+   "nazov": "Mit Schwimmhäuten",
+   "preco": "Sie paddeln im Wasser."
+  },
+  "pazur": {
+   "nazov": "Mit großen Krallen",
+   "preco": "Sie packen die Beute."
+  },
+  "konar": {
+   "nazov": "Zehen um den Zweig",
+   "preco": "Sie greifen um den Zweig und lassen auch im Schlaf nicht los."
+  },
+  "mala": {
+   "nazov": "Kurz und klein",
+   "preco": "Sie reichen einem Vogel, der ständig fliegt."
+  }
+ },
+ "hlasy": {
+  "kukucka": "„Kuckuck“: zwei Töne, der zweite ist tiefer. So ruft das Männchen.",
+  "sykorka": "„Zi-zi-bäh“: zwei hohe Töne, dann ein tieferer, immer wieder.",
+  "drozd": "Ruhige Töne wie von einer Flöte und am Ende ein leises Zwitschern.",
+  "vrabec": "„Tschilp, tschilp“: kurzes Tschilpen ohne festen Rhythmus.",
+  "pinka": "Eine Tonreihe, die schnell fällt und mit einem kleinen Schnörkel endet.",
+  "skovranok": "Langes Trillern ohne Pause, hoch in der Luft.",
+  "sova": "Ein langes Heulen, Stille, dann ein zitterndes „Hu-hu-huuu“.",
+  "vyr": "Ein tiefes „U-hu“, das nachts weit zu hören ist.",
+  "datel": "Das ist keine Stimme. Der Specht trommelt mit dem Schnabel auf einen trockenen Ast.",
+  "kacica": "„Quak-quak-quak“, jedes leiser. So laut quakt das Weibchen.",
+  "bocian": "Schnabelklappern, das schneller und langsamer wird.",
+  "mysiak": "Ein langes, fallendes „Hiäh“, das wie Miauen klingt."
+ },
+ "pomoc": [
+  {
+   "id": "krmenie",
+   "nadpis": "Füttere nur im Winter",
+   "text": "Bei Frost oder Schnee gehören Sonnenblumenkerne, Haferflocken oder ungesalzener Talg ins Futterhaus. Brot, Salziges und Gewürztes schaden den Vögeln."
+  },
+  {
+   "id": "cistota",
+   "nadpis": "Halte das Futterhaus sauber",
+   "text": "Gib lieber weniger und dafür öfter und fege alte Reste heraus. Das Futterhaus gehört dorthin, wo sich keine Katze anschleichen kann."
+  },
+  {
+   "id": "voda",
+   "nadpis": "Gib ihnen Wasser",
+   "text": "Eine flache Schale mit sauberem Wasser ist gut zum Trinken und zum Baden. Wechsle das Wasser oft."
+  },
+  {
+   "id": "budka",
+   "nadpis": "Häng einen Nistkasten auf",
+   "text": "Am besten im Herbst oder Winter, damit ihn die Vögel bis zum Frühling finden. Reinige ihn erst, wenn niemand mehr darin wohnt."
+  },
+  {
+   "id": "hniezdo",
+   "nadpis": "Lass das Nest in Ruhe",
+   "text": "Fass es nicht an und bleib nicht in der Nähe. Gestörte Eltern füttern nicht, und die Jungen frieren."
+  },
+  {
+   "id": "mlada",
+   "nadpis": "Lass Jungvögel, wo sie sind",
+   "text": "Ein befiederter Jungvogel am Boden ist meist nicht verlassen, seine Eltern füttern ihn. Droht ein Auto oder eine Katze, setz ihn in einen nahen Busch. Einem verletzten Vogel hilft eine Auffangstation."
+  }
+ ],
+ "kviz": [
+  {
+   "id": "hniezdo",
+   "otazka": "Welcher Vogel baut kein Nest und legt sein Ei einem anderen ins Nest?",
+   "moznosti": [
+    "Kuckuck",
+    "Schwalbe",
+    "Storch"
+   ],
+   "preco": "Die fremden Eltern ziehen dann den jungen Kuckuck groß.",
+   "obrazok": "vajicka"
+  },
+  {
+   "id": "bubnovanie",
+   "otazka": "Warum trommelt der Specht auf einen trockenen Ast?",
+   "moznosti": [
+    "Er meldet sein Revier an",
+    "Er sucht darin Larven",
+    "Er schärft den Schnabel"
+   ],
+   "preco": "Das Trommeln ist sein Gesang. Auf Futtersuche klopft er leiser.",
+   "obrazok": "vtak-datel"
+  },
+  {
+   "id": "kedykrmit",
+   "otazka": "Wann ist es gut, Vögel zu füttern?",
+   "moznosti": [
+    "Im Winter bei Frost oder Schnee",
+    "Den ganzen Sommer",
+    "Im Frühling, wenn sie Junge haben"
+   ],
+   "preco": "Im Winter ist Futter schwer zu finden. Junge brauchen Insekten, keine Körner.",
+   "obrazok": "vtak-sykorka"
+  },
+  {
+   "id": "nekrmit",
+   "otazka": "Was gehört nicht ins Futterhaus?",
+   "moznosti": [
+    "Salziges Brot",
+    "Sonnenblumenkerne",
+    "Ungesalzener Talg"
+   ],
+   "preco": "Salz schadet Vögeln, und Brot gibt ihnen nicht, was sie im Winter brauchen.",
+   "obrazok": "titul-krmidlo"
+  },
+  {
+   "id": "mlada",
+   "otazka": "Ein befiederter Jungvogel sitzt am Boden. Was ist am besten?",
+   "moznosti": [
+    "Ihn dort lassen, die Eltern sind in der Nähe",
+    "Ihn nach Hause mitnehmen",
+    "Ihm Brot geben"
+   ],
+   "preco": "Junge verlassen das Nest oft, bevor sie gut fliegen können. Die Eltern füttern sie weiter.",
+   "obrazok": "hniezdo"
+  },
+  {
+   "id": "nohy",
+   "otazka": "Wozu hat der Graureiher lange Beine?",
+   "moznosti": [
+    "Er watet im Wasser und bleibt trocken",
+    "Er rennt damit schnell",
+    "Er klettert damit auf Bäume"
+   ],
+   "preco": "Er steht still im flachen Wasser und wartet, bis ein Fisch vorbeischwimmt.",
+   "obrazok": "vtak-volavka"
+  },
+  {
+   "id": "afrika",
+   "otazka": "Welcher dieser Vögel fliegt im Winter nach Afrika?",
+   "moznosti": [
+    "Rauchschwalbe",
+    "Elster",
+    "Haussperling"
+   ],
+   "preco": "Im Winter fliegen bei uns keine Insekten, von denen die Schwalbe lebt."
+  },
+  {
+   "id": "sojka",
+   "otazka": "Woran erkennst du den Eichelhäher sofort?",
+   "moznosti": [
+    "Am blauen Feld im Flügel",
+    "An der roten Brust",
+    "Am grünen Schwanz"
+   ],
+   "preco": "Blaue Federn mit schwarzen Streifen hat bei uns kein anderer Vogel.",
+   "obrazok": "vtak-sojka"
+  },
+  {
+   "id": "rychly",
+   "otazka": "Welcher Vogel ist der schnellste?",
+   "moznosti": [
+    "Wanderfalke",
+    "Steinadler",
+    "Rauchschwalbe"
+   ],
+   "preco": "Im Sturzflug auf die Beute ist er schneller als 300 Kilometer pro Stunde."
+  },
+  {
+   "id": "duby",
+   "otazka": "Wie hilft der Eichelhäher dem Wald?",
+   "moznosti": [
+    "Er vergisst vergrabene Eicheln, und Eichen wachsen",
+    "Er gießt junge Bäume",
+    "Er vertreibt Rehe"
+   ],
+   "preco": "Für den Winter versteckt er sehr viele und findet nie alle wieder.",
+   "obrazok": "pero"
+  },
+  {
+   "id": "hlava",
+   "otazka": "Warum dreht der Waldkauz den Kopf so weit?",
+   "moznosti": [
+    "Er kann die Augen nicht bewegen",
+    "Ihm tut der Hals weh",
+    "Er will uns erschrecken"
+   ],
+   "preco": "Seine großen Augen sitzen fest, darum schaut er mit dem ganzen Kopf.",
+   "obrazok": "vtak-mysiarka"
+  },
+  {
+   "id": "bocian",
+   "otazka": "Was macht der Storch statt zu singen?",
+   "moznosti": [
+    "Er klappert mit dem Schnabel",
+    "Er pfeift",
+    "Er heult"
+   ],
+   "preco": "Die Paare begrüßen sich auf dem Nest mit Klappern.",
+   "obrazok": "vtak-bocian"
+  }
+ ]
+}

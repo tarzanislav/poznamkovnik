@@ -50,6 +50,7 @@ export const cs: Texty = {
     dni: 'Důležité dny',
     rozpocet: 'Rozpočet',
     napady: 'Nápady',
+    hry: 'Oddech',
     ucitel: 'Pro učitele',
     nastavenia: 'Nastavení',
     viac: 'Více',
@@ -65,6 +66,7 @@ export const cs: Texty = {
 
   zapis: {
     tlacidlo: 'Zapsat',
+    kam: 'Kam to dáme?',
     nadpis: 'Rychlý zápis',
     pole: 'Co si chceš zapsat?',
     doPoznamok: 'Uložit jako poznámku',
@@ -576,7 +578,7 @@ export const cs: Texty = {
     rezim: 'Den a noc',
     rezimy: { auto: 'Automaticky', den: 'Den', noc: 'Noc' },
     farba: 'Barva',
-    farby: { salvia: 'Šalvěj', 'salvia-tmava': 'Šalvěj, tmavší noc', pastel: 'Abstrakce', vychod: 'Východ slunce', 'vychod-kresba': 'Východ slunce, kreslený', klasik: 'Černobílá', grafit: 'Grafit', slivka: 'Švestka' },
+    farby: { salvia: 'Šalvěj', 'salvia-tmava': 'Šalvěj, tmavší noc', krajina: 'Krajina', pastel: 'Abstrakce', vychod: 'Východ slunce', 'vychod-kresba': 'Východ slunce, kreslený', klasik: 'Černobílá', grafit: 'Grafit', slivka: 'Švestka' },
     pismo: 'Velikost písma',
     pisma: { bezne: 'Běžné', vacsie: 'Větší', najvacsie: 'Největší' },
     riadky: 'Výška řádků',
