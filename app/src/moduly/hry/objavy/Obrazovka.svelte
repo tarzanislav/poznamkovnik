@@ -94,7 +94,7 @@
     <ol>{#each htxt().hry[id]!.pravidla as p (p)}<li>{p}</li>{/each}</ol>
     {#if zdroje.length > 0}
       <h3>{htxt().objavy.zdroje}</h3>
-      <ul>{#each zdroje as z (z.odkaz)}<li><a href={z.odkaz} target="_blank" rel="noopener noreferrer">{z.nazov}</a><span class="male tlmene">{z.kto}</span></li>{/each}</ul>
+      <ul>{#each zdroje as z (z.odkaz)}<li><a href={z.odkaz} target="_blank" rel="noopener noreferrer">{z.nazov}</a><span class="male tlmene">{z.citacia ?? z.kto}</span></li>{/each}</ul>
     {/if}
   </Okno>
 {/if}

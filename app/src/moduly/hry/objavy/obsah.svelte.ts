@@ -45,6 +45,10 @@ export interface Zdroj {
   readonly nazov: string
   /** Kto ho vydal. */
   readonly kto: string
+  /** Úplný bibliografický záznam odborného zdroja. */
+  readonly citacia?: string
+  /** Základ celej aktivity; prvá pomoc ho ukazuje aj na svojej prvej obrazovke. */
+  readonly hlavny?: true
   readonly odkaz: string
   /** Deň overenia, RRRR-MM-DD; `neoverene` sa neukáže a pred vydaním sa musí doplniť. */
   readonly overene: string

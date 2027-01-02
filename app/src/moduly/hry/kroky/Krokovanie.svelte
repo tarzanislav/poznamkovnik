@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Kroky po jednom: kresba, veľký text, vpred a späť. Displej nezhasne, ako pri varení. -->
 <script lang="ts">
-  import { type Snippet, tick, untrack } from 'svelte'
+  import { onMount, type Snippet, tick, untrack } from 'svelte'
   import { zameraj } from '../../../lib/zameraj'
   import { platforma } from '../../../platforma'
   import Ikona from '../../../prvky/Ikona.svelte'
@@ -10,20 +10,30 @@
   import type { Tvar } from './tvary'
   import Tvary from './Tvary.svelte'
 
-  let { spolu, krok = $bindable(0), text, pozn, tvary, zrkadlovo = false, odtien = 210, koniec, scena, pod, lista }: {
+  let { spolu, krok = $bindable(0), text, pozor, pozn, tvary, zrkadlovo = false, odtien = 210, koniec, naspat, inam, otazka = false, scena, pod, odpovede, lista }: {
     spolu: number
     krok: number
     text: string
+    /** Podmienka alebo výnimka, ktorú treba prečítať skôr než pokyn. */
+    pozor?: string | undefined
     pozn?: string | undefined
     tvary: readonly Tvar[]
     zrkadlovo?: boolean
     odtien?: number
     /** Za posledným krokom. */
     koniec: () => void
+    /** Z prvého kroku späť tam, odkiaľ sa do postupu prišlo. */
+    naspat?: (() => void) | undefined
+    /** Ďalej z tohto kroku vedie do iného postupu. */
+    inam?: (() => void) | undefined
+    /** Pokračuje sa odpoveďou pod textom, nie tlačidlom Ďalej. */
+    otazka?: boolean
     /** Namiesto kresby. */
     scena?: Snippet | undefined
     /** Pod textom: minútka, odkaz, legenda. */
     pod?: Snippet | undefined
+    /** Odpovede na otázku; sú vždy celé na obrazovke, posúva sa len text. */
+    odpovede?: Snippet | undefined
     /** Nad tlačidlami, stále viditeľné. */
     lista?: Snippet | undefined
   } = $props()
@@ -33,7 +43,8 @@
   const t = $derived(htxt().kroky)
 
   function chodNa(n: number) {
-    if (n < 0) return
+    if (n < 0) return naspat?.()
+    if (n > krok && inam) return inam()
     if (n >= spolu) return koniec()
     krok = n
     zahraj('vyber')
@@ -44,9 +55,11 @@
   }
   function klaves(e: KeyboardEvent) {
     if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return
-    if (e.key === 'ArrowRight') chodNa(Math.min(krok + 1, spolu - 1))
+    if (e.key === 'ArrowRight') !otazka && (inam || krok + 1 < spolu) && chodNa(krok + 1)
     else if (e.key === 'ArrowLeft') chodNa(krok - 1)
   }
+  // Tlačidlo, ktorým sa sem prišlo z iného postupu, už neexistuje.
+  onMount(() => naspat && zameraj(nadpis))
   $effect(() =>
     untrack(() => {
       let hotovo = false
@@ -62,21 +75,23 @@
 
 <svelte:window onkeydown={klaves} />
 
-<div class="krokovanie">
+<div class="krokovanie" class:otazka>
   <div class="scena" style:--o={odtien}>
     {#if scena}{@render scena()}{:else}{#key krok}<div class="kresba"><Tvary {tvary} {zrkadlovo} /></div>{/key}{/if}
   </div>
   <div class="spodok">
     <section class="harok karta" bind:this={karta}>
       <p class="kde" aria-hidden="true">{#each { length: spolu } as _, i (i)}<i class:bol={i < krok} class:je={i === krok}></i>{/each}</p>
+      {#if pozor}<p class="pozor">{pozor}</p>{/if}
       <p class="text" bind:this={nadpis}><span class="len-citacka">{t.krok(krok + 1, spolu)}:</span> {text}</p>
       {#if pozn}<p class="pozn">{pozn}</p>{/if}
       {@render pod?.()}
     </section>
+    {@render odpovede?.()}
     {@render lista?.()}
     <div class="chod">
-      <button type="button" class="tl" disabled={krok === 0} onclick={() => chodNa(krok - 1)}><Ikona meno="dozadu" />{t.spat}</button>
-      <button type="button" class="tl hlavne" onclick={() => chodNa(krok + 1)}>{krok + 1 === spolu ? t.hotovo : t.dalej}<Ikona meno={krok + 1 === spolu ? 'fajka' : 'dalej'} /></button>
+      <button type="button" class="tl" disabled={krok === 0 && !naspat} onclick={() => chodNa(krok - 1)}><Ikona meno="dozadu" />{t.spat}</button>
+      {#if !otazka}<button type="button" class="tl hlavne" onclick={() => chodNa(krok + 1)}>{krok + 1 === spolu && !inam ? t.hotovo : t.dalej}<Ikona meno={krok + 1 === spolu && !inam ? 'fajka' : 'dalej'} /></button>{/if}
     </div>
   </div>
 </div>
@@ -104,6 +119,9 @@
       radial-gradient(60% 60% at 24% 10%, oklch(100% 0 0 / 0.6), transparent),
       linear-gradient(165deg, oklch(var(--s1) calc(0.04 * var(--cs)) calc(var(--o) - 130)), oklch(var(--s2) calc(0.065 * var(--cs)) var(--o)));
     box-shadow: var(--hrana), var(--tien-1);
+  }
+  .otazka .scena {
+    min-height: 84px;
   }
   :global([data-rezim='noc']) .scena {
     --s1: 80%;
@@ -164,6 +182,20 @@
     font-weight: 620;
     line-height: 1.25;
     text-wrap: pretty;
+  }
+  .pozor {
+    padding: 8px 12px;
+    border-left: 5px solid #e9a91c;
+    border-radius: 12px;
+    background: #fff3cf;
+    color: #4a2c00;
+    font-size: var(--p-3);
+    font-weight: 620;
+    line-height: 1.3;
+  }
+  :global([data-rezim='noc']) .pozor {
+    background: #3a2a0c;
+    color: #ffe3a3;
   }
   .pozn {
     color: var(--text-2);
@@ -232,6 +264,10 @@
       flex: 1.25;
       gap: 6px;
     }
+    /* Otázka potrebuje výšku pre text aj všetky odpovede, kresba jej ju berie. */
+    .otazka .scena {
+      display: none;
+    }
     .karta {
       gap: 5px;
       padding: 8px 12px;
@@ -251,6 +287,13 @@
     }
   }
   @media (max-height: 620px) and (max-width: 420px) {
+    .scena {
+      min-height: 96px;
+    }
+    /* Pri otázke sú na najmenšom telefóne dôležitejšie slová a všetky odpovede. */
+    .otazka .scena {
+      display: none;
+    }
     .text {
       font-size: 1.2rem;
     }

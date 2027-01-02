@@ -14,6 +14,8 @@
 
   let { obsah, hotovo }: { obsah: ObsahRemesiel; hotovo: () => void } = $props()
   const t = $derived(htxt().remeselnik)
+  /** Na maľovanom obrázku týchto remesiel nástroj nie je: je tam úľ, krosná a bochník. */
+  const LEN_KRESBA: ReadonlySet<Remeslo> = new Set(['vcelar', 'tkac', 'pekar'])
   const r = nahodaZo(novyZarodok())
   const nove = () => zamiesaj(REMESLA, r).map((c) => ({ c, moznosti: zamiesaj([c, ...zamiesaj(REMESLA.filter((x) => x !== c), r).slice(0, 3)], r) }))
   let hra = $state.raw(untrack(nove))
@@ -38,7 +40,7 @@
 
 {#if s}
   <!-- Háda sa podľa nástroja; po odpovedi sa ukáže maľovaná dielňa toho remesla. -->
-  <div class="obraz">{#key `${s.c}${!!vybrane}`}{#if vybrane}<img src={obrazokHry(`remeslo-${s.c}`)} alt="" draggable="false" />{:else}<KresbaNastroja co={s.c} />{/if}{/key}</div>
+  <div class="obraz">{#key `${s.c}${!!vybrane}`}{#if vybrane || !LEN_KRESBA.has(s.c)}<img src={obrazokHry(`remeslo-${s.c}`)} alt="" draggable="false" />{:else}<KresbaNastroja co={s.c} />{/if}{/key}</div>
   <section class="harok otazka">
     <p class="hlavicka"><span>{t.komuPatri}</span><span class="cisla">{kolo + 1}/{hra.length}</span></p>
     <div class="moznosti">{#each s.moznosti as c (c)}<button type="button" disabled={!!vybrane} class:dobre={vybrane && c === s.c} class:zle={vybrane === c && c !== s.c} onclick={() => hadaj(c)}>{obsah.remesla[c].nazov}</button>{/each}</div>

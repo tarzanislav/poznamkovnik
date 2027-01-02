@@ -409,6 +409,8 @@ export const ru: TextyHier = {
     sVdychmi: 'с вдохами',
     lenStlacat: 'Только нажимать',
     ozivovat: 'Начать реанимацию',
+    nereaguje: 'Не реагирует',
+    hnedStlacam: 'коснись и нажимай',
     kvizVeta: 'Десять вопросов для спокойной минуты',
     prejdene: 'пройдено',
   },

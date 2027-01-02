@@ -409,6 +409,8 @@ export const cs: TextyHier = {
     sVdychmi: 's vdechy',
     lenStlacat: 'Jen stlačovat',
     ozivovat: 'Začít oživovat',
+    nereaguje: 'Nereaguje',
+    hnedStlacam: 'ťukni a stlačuj',
     kvizVeta: 'Deset otázek do klidné chvíle',
     prejdene: 'projité',
   },

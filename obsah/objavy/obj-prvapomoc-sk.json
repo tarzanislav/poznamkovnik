@@ -1,17 +1,19 @@
 {
  "povedzNadpis": "Čo povedať",
  "kedyNadpis": "Kedy volať hneď",
- "upozornenie": "Toto nenahrádza kurz prvej pomoci ani pokyny operátora 155.",
+ "upozornenie": "Toto nenahrádza kurz prvej pomoci ani pokyny operátora.",
+ "zahranicie": "155 platí na Slovensku a v Česku. Inde v Európskej únii volaj 112.",
+ "podla": "Postupy sa riadia odporúčaniami Európskej resuscitačnej rady (European Resuscitation Council, ERC) z roku 2025. Čo v nich nie je, dopĺňajú Slovenský Červený kríž, záchranná služba, Svetová zdravotnícka organizácia a britská NHS. Aplikáciu nevydala ani neschválila žiadna z týchto organizácií.",
  "povedz": [
   {
    "id": "kde",
-   "nazov": "Kde si",
-   "text": "Mesto, ulica, číslo, poschodie. Vonku povedz, čo vidíš okolo."
+   "nazov": "Kde treba pomoc",
+   "text": "Mesto, ulica, číslo, vchod, poschodie. Vonku povedz, čo vidíš okolo."
   },
   {
    "id": "co",
    "nazov": "Čo sa stalo",
-   "text": "Či odpovedá, dýcha a krváca."
+   "text": "Či reaguje, či normálne dýcha a či silno krváca."
   },
   {
    "id": "kolko",
@@ -21,82 +23,606 @@
   {
    "id": "ostan",
    "nazov": "Ostaň na linke",
-   "text": "Operátor ťa povedie krok za krokom."
+   "text": "Pomáhaj podľa operátora a počkaj, kým hovor ukončí on. Keď sa stav zmení, zavolaj znova."
   }
  ],
  "kedy": [
-  "porucha vedomia",
-  "nedýcha alebo ťažko dýcha",
-  "príznaky mozgovej príhody",
-  "bolesť na hrudníku",
-  "silné krvácanie",
+  "nereaguje",
+  "nedýcha normálne",
+  "dusí sa",
+  "silno krváca",
+  "príznaky mozgovej príhody alebo infarktu",
+  "topenie",
   "vážny úraz alebo popálenina",
-  "otrava",
+  "podozrenie na otravu",
   "kŕče",
   "pôrod"
  ],
  "situacie": [
   {
-   "id": "ozivovanie",
-   "nazov": "Neodpovedá a nedýcha normálne",
-   "kratko": "Oživovanie",
+   "id": "nereaguje",
+   "nazov": "Kontrola dychu a oživovanie",
+   "kratko": "Nereaguje",
    "kroky": [
     {
      "id": "bezpecie",
      "text": "Najprv sa poobzeraj. Je to tu bezpečné aj pre teba?",
-     "pozn": "Pozor na autá, spadnuté elektrické drôty, zapnuté spotrebiče a rozliate látky."
+     "pozn": "Pozor na autá, elektrinu, oheň, vodu a chemikálie. Ak to bezpečné nie je, ostaň bokom a volaj 112."
     },
     {
      "id": "oslov",
-     "text": "Nahlas ho oslov a jemne ním zatras.",
-     "pozn": "Nereaguje? Hlasno volaj o pomoc."
+     "text": "Nahlas ho oslov a jemne sa dotkni jeho pleca.",
+     "pozn": "Dojčaťom netras. Nereaguje? Hlasno volaj o pomoc."
     },
     {
      "id": "volaj",
-     "text": "Zavolaj 155 alebo 112 a daj hovor nahlas.",
-     "pozn": "Operátor ti povie, čo robiť, a ruky máš voľné."
+     "text": "Nereaguje? Hneď zavolaj 155 alebo 112 a daj hovor nahlas.",
+     "pozn": "Nie si sám? Jeden nech volá a druhý nech prinesie defibrilátor (AED)."
     },
     {
      "id": "dych",
-     "text": "Zakloň mu hlavu. Najviac 10 sekúnd sleduj, či normálne dýcha.",
-     "pozn": "Lapanie po dychu nie je normálne dýchanie. Keď si nemáš istotu, pomôže operátor."
+     "text": "Zakloň mu hlavu, nadvihni bradu a najviac 10 sekúnd sleduj, či normálne dýcha.",
+     "pozor": "Lapanie po dychu ani chrčanie s prestávkami nie je normálne dýchanie.",
+     "pozn": "Pozeraj na hrudník, počúvaj a vnímaj dych na líci. Dojčaťu hlavu nezakláňaj, len mu nadvihni bradu.",
+     "volby": [
+      "Nedýcha normálne alebo neviem",
+      "Dýcha normálne"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vek",
+   "nazov": "Komu pomáhaš",
+   "kratko": "Oživovanie",
+   "kroky": [
+    {
+     "id": "kto",
+     "text": "Komu pomáhaš?",
+     "volby": [
+      "Dospelému",
+      "Dieťaťu od 1 roka",
+      "Dojčaťu do 1 roka",
+      "Dospelému, ktorý sa topil"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vekvoda",
+   "nazov": "Komu pomáhaš",
+   "kratko": "Oživovanie",
+   "kroky": [
+    {
+     "id": "kto",
+     "text": "Komu pomáhaš?",
+     "volby": [
+      "Dospelému",
+      "Dieťaťu od 1 roka",
+      "Dojčaťu do 1 roka"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kpr",
+   "nazov": "Stláčanie hrudníka",
+   "kratko": "Oživovanie dospelého",
+   "kroky": [
+    {
+     "id": "topenie",
+     "text": "Ak vieš dávať vdychy, najprv mu daj 5 vdychov. Potom hneď stláčaj hrudník.",
+     "pozn": "Zakloň mu hlavu, stlač nos a ústami mu zakry ústa. Nevieš? Začni rovno stláčať."
     },
     {
      "id": "ruky",
-     "text": "Nedýcha normálne? Polož obe ruky na seba do stredu hrudníka.",
-     "pozn": "Má ležať na chrbte na pevnej zemi. Dieťaťu a pri utopení daj najprv 5 vdychov."
+     "text": "Pätu dlane polož do stredu hrudníka a druhú ruku na ňu. Lakte maj vystreté.",
+     "pozn": "Má ležať na chrbte. Ak je na posteli, nechaj ho tam a začni hneď."
     },
     {
      "id": "stlac",
      "text": "Stláčaj silno, do hĺbky 5 až 6 centimetrov.",
-     "pozn": "U dieťaťa do tretiny hrudníka. Dojčaťu stláčaj hrudník dvoma palcami, ruky okolo neho."
+     "pozn": "Po každom stlačení nechaj hrudník vrátiť sa a neopieraj sa oň."
     },
     {
      "id": "rytmus",
      "text": "Stláčaj v tomto rytme, 100 až 120-krát za minútu.",
-     "pozn": "Vieš dávať vdychy? Po 30 stlačeniach daj 2. Ak nie, len stláčaj bez prestávky."
+     "pozn": "Vieš dávať vdychy? Po 30 stlačeniach daj 2 a hneď stláčaj ďalej. Prestávka trvá najviac 10 sekúnd."
+    }
+   ]
+  },
+  {
+   "id": "kprdieta",
+   "nazov": "5 vdychov a stláčanie hrudníka",
+   "kratko": "Oživovanie dieťaťa",
+   "kroky": [
+    {
+     "id": "vdychy",
+     "text": "Zakloň mu hlavu, stlač nos, ústami mu zakry ústa a daj mu 5 vdychov.",
+     "pozn": "Každý trvá asi sekundu, len kým sa hrudník zdvihne. Nevieš to? Začni rovno stláčať."
     },
     {
+     "id": "ruky",
+     "text": "Pätu jednej dlane polož na dolnú polovicu hrudnej kosti.",
+     "pozn": "Väčšiemu dieťaťu stláčaj oboma rukami ako dospelému."
+    },
+    {
+     "id": "stlac",
+     "text": "Stláčaj aspoň do tretiny hĺbky hrudníka, najviac 6 centimetrov.",
+     "pozn": "Po každom stlačení nechaj hrudník vrátiť sa."
+    },
+    {
+     "id": "rytmus",
+     "text": "Striedaj 30 stlačení a 2 vdychy. Stláčaj rýchlosťou 100 až 120 za minútu.",
+     "pozn": "Nevieš dávať vdychy? Stláčaj bez prestávky."
+    }
+   ]
+  },
+  {
+   "id": "kprdojca",
+   "nazov": "5 vdychov a stláčanie hrudníka",
+   "kratko": "Oživovanie dojčaťa",
+   "kroky": [
+    {
+     "id": "vdychy",
+     "text": "Ústami mu zakry ústa aj nos a daj mu 5 jemných vdychov.",
+     "pozn": "Hlavičku nezakláňaj, len nadvihni bradu. Každý trvá asi sekundu, kým sa hrudník zdvihne. Nevieš to? Začni rovno stláčať."
+    },
+    {
+     "id": "palce",
+     "text": "Obopni mu hrudník rukami a oboma palcami stláčaj dolnú polovicu hrudnej kosti.",
+     "pozn": "Aspoň do tretiny hĺbky hrudníka. Po každom stlačení ho nechaj vrátiť sa."
+    },
+    {
+     "id": "rytmus",
+     "text": "Striedaj 30 stlačení a 2 vdychy. Stláčaj rýchlosťou 100 až 120 za minútu.",
+     "pozn": "Nevieš dávať vdychy? Stláčaj bez prestávky."
+    }
+   ]
+  },
+  {
+   "id": "aed",
+   "nazov": "Defibrilátor a dokedy pokračovať",
+   "kratko": "Oživovanie",
+   "kroky": [
+    {
      "id": "aed",
-     "text": "Je nablízku defibrilátor? Nech ho niekto prinesie, zapne a robte, čo hovorí.",
-     "pozn": "Elektródy patria na holú hruď. Kým nie sú nalepené, stláčaj ďalej."
+     "text": "Je tu defibrilátor (AED)? Zapni ho a rob, čo hovorí.",
+     "pozn": "Elektródy nalep na holú suchú hruď podľa obrázkov, druhý človek zatiaľ stláča. Dieťaťu do 25 kg, asi do 8 rokov, zapni detský režim, ak ho prístroj má."
+    },
+    {
+     "id": "vyboj",
+     "text": "Keď prístroj meria alebo dáva výboj, nikto sa ho nesmie dotýkať.",
+     "pozn": "Potom hneď znova stláčaj, aj keď povie, že výboj netreba."
+    },
+    {
+     "id": "dokedy",
+     "text": "Neprestávaj, kým ťa nevystriedajú záchranári alebo kým nezačne normálne dýchať.",
+     "pozn": "Ak ste viacerí, striedajte sa. Prestať môžeš, aj keď už nevládzeš alebo ti hrozí nebezpečenstvo."
+    }
+   ]
+  },
+  {
+   "id": "dusenie",
+   "nazov": "Dospelý alebo dieťa od 1 roka",
+   "kratko": "Dusenie",
+   "kroky": [
+    {
+     "id": "kasli",
+     "text": "Spýtaj sa: Dusíš sa? Ako kašle?",
+     "volby": [
+      "Kašle silno a nadýchne sa",
+      "Kašle slabo, nevie hovoriť alebo dýchať"
+     ]
+    },
+    {
+     "id": "volaj",
+     "text": "Nech niekto hneď volá 155 alebo 112. Si sám? Daj hovor nahlas a hneď pomáhaj.",
+     "pozn": "Nečakaj, kým sa dovoláš."
+    },
+    {
+     "id": "chrbat",
+     "text": "Predkloň ho, podopri a pätou dlane mu daj najviac 5 silných úderov medzi lopatky.",
+     "pozn": "Po každom údere pozri, či sa to uvoľnilo. Keď začne silno kašľať alebo dýchať, prestaň."
+    },
+    {
+     "id": "brucho",
+     "text": "Nepomohlo? Objím ho zozadu, päsť daj medzi pupok a hrudnú kosť a najviac 5-krát prudko stlač dovnútra a nahor.",
+     "pozor": "Je tehotná alebo sa nedá obopnúť? Nestláčaj brucho, ale stred hrudnej kosti.",
+     "pozn": "Druhou rukou si päsť chyť. Pri dieťati použi menšiu silu."
     },
     {
      "id": "striedaj",
-     "text": "Neprestávaj, kým nepríde záchranka. Ak môžete, striedajte sa.",
-     "pozn": "Je to namáhavé. Keď si sám, pokračuj, kým vládzeš."
+     "text": "Striedaj najviac 5 úderov a najviac 5 stlačení, kým nezačne kašľať alebo dýchať.",
+     "pozn": "Prstom mu do úst naslepo nesiahaj. Prestane reagovať? Hneď začni oživovať."
+    },
+    {
+     "id": "lekar",
+     "text": "Uvoľnilo sa to? Daj ho vyšetriť lekárovi, aj keď mu je dobre.",
+     "pozn": "Stláčanie ho mohlo poraniť vnútri, aj keď to nevidno."
+    }
+   ]
+  },
+  {
+   "id": "kasle",
+   "nazov": "Povzbudzuj a sleduj",
+   "kratko": "Silný kašeľ",
+   "kroky": [
+    {
+     "id": "povzbud",
+     "text": "Nechaj ho kašľať a povzbudzuj ho. Neudieraj ho do chrbta.",
+     "pozn": "Ostaň pri ňom a sleduj, či kašeľ neslabne.",
+     "volby": [
+      "Kašeľ slabne",
+      "Už je to dobré"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dojca",
+   "nazov": "Dieťa do 1 roka",
+   "kratko": "Dojča sa dusí",
+   "kroky": [
+    {
+     "id": "kasli",
+     "text": "Ako kašle?",
+     "volby": [
+      "Silno kašle alebo hlasno plače",
+      "Kašle slabo alebo je ticho"
+     ]
+    },
+    {
+     "id": "volaj",
+     "text": "Nech niekto hneď volá 155 alebo 112. Si sám? Daj hovor nahlas a hneď pomáhaj.",
+     "pozn": "Nečakaj, kým sa dovoláš."
+    },
+    {
+     "id": "poloha",
+     "text": "Polož ho tvárou nadol na predlaktie opreté o stehno. Hlavička má byť nižšie než hrudník.",
+     "pozn": "Hlavičku mu drž a netlač na krk."
+    },
+    {
+     "id": "chrbat",
+     "text": "Pätou dlane mu daj najviac 5 úderov medzi lopatky.",
+     "pozn": "Po každom pozri, či sa to uvoľnilo. Keď začne silno kašľať alebo plakať, prestaň."
+    },
+    {
+     "id": "hrudnik",
+     "text": "Nepomohlo? Otoč ho na chrbát na svoje stehná. Obopni mu hrudník a oboma palcami najviac 5-krát prudko stlač dolnú polovicu hrudnej kosti.",
+     "pozor": "Dojčaťu nikdy nestláčaj brucho.",
+     "pozn": "Hlavičku mu stále podopieraj."
+    },
+    {
+     "id": "striedaj",
+     "text": "Striedaj najviac 5 úderov a najviac 5 stlačení hrudníka.",
+     "pozn": "Predmet vyber, len keď ho jasne vidíš. Prestane reagovať? Hneď začni oživovať."
+    },
+    {
+     "id": "lekar",
+     "text": "Uvoľnilo sa to? Daj ho vyšetriť lekárovi, aj keď vyzerá v poriadku."
+    }
+   ]
+  },
+  {
+   "id": "krvacanie",
+   "nazov": "Krv strieka alebo rýchlo vyteká",
+   "kratko": "Silné krvácanie",
+   "kroky": [
+    {
+     "id": "tlac",
+     "text": "Hneď silno zatlač priamo na ranu.",
+     "pozor": "Trčí niečo z rany? Nevyťahuj to a tlač vedľa toho.",
+     "pozn": "Najlepšie v rukaviciach a cez čistú látku. Kým ich hľadáš, nech si ranu stlačí sám.",
+     "odbocka": "Rana na hrudníku"
+    },
+    {
+     "id": "volaj",
+     "text": "Zavolaj 155 alebo 112 a daj hovor nahlas. Tlačiť neprestávaj.",
+     "pozn": "Zavolať môže aj niekto iný."
+    },
+    {
+     "id": "drz",
+     "text": "Tlač silno a bez prestávky. Čo robí krv?",
+     "volby": [
+      "Prestáva tiecť",
+      "Z ruky alebo nohy stále silno tečie",
+      "Stále silno tečie z iného miesta"
+     ]
+    },
+    {
+     "id": "skrtidlo",
+     "text": "Máš škrtidlo a vieš ho použiť? Daj ho 5 až 7 cm nad ranu, nie na kĺb, a uťahuj, kým krv neprestane tiecť.",
+     "pozn": "Zapíš čas a už ho nepovoľuj. Nemáš ho alebo si nie si istý? Tlač ďalej a hneď to povedz operátorovi."
+    },
+    {
+     "id": "obvaz",
+     "text": "Ranu pevne obviaž tlakovým obväzom.",
+     "pozn": "Začala znova silno krvácať? Hneď na ňu opäť tlač rukou."
+    },
+    {
+     "id": "teplo",
+     "text": "Prikry ho, upokojuj a sleduj, či reaguje a dýcha. Nedávaj mu jesť ani piť.",
+     "pozn": "Keď sa zhorší, povedz to operátorovi alebo zavolaj znova."
+    }
+   ]
+  },
+  {
+   "id": "tlacdalej",
+   "nazov": "Rana na trupe alebo krku",
+   "kratko": "Silné krvácanie",
+   "kroky": [
+    {
+     "id": "tlac",
+     "text": "Tlač ďalej a neprestávaj, kým nepríde záchranka. Povedz to operátorovi.",
+     "pozn": "Keď látka presiakne, tlač silnejšie."
+    }
+   ]
+  },
+  {
+   "id": "hrudrana",
+   "nazov": "Keď cez ňu ide vzduch",
+   "kratko": "Rana na hrudníku",
+   "kroky": [
+    {
+     "id": "nechaj",
+     "text": "Ide cez ranu vzduch? Volaj 155 alebo 112 a ranu nezakrývaj ani neobväzuj.",
+     "pozn": "Ak krváca, tlač len na krvácajúci okraj. Keď cez ňu vzduch nejde, tlač na ňu ako na každú inú."
+    }
+   ]
+  },
+  {
+   "id": "topenie",
+   "nazov": "Topí sa alebo ho práve vytiahli",
+   "kratko": "Topenie",
+   "kroky": [
+    {
+     "id": "nechod",
+     "text": "Volaj 112. Do vody nechoď, ak na to nemáš výcvik.",
+     "pozn": "Z brehu mu podaj tyč alebo konár, alebo mu hoď niečo, čo pláva."
+    },
+    {
+     "id": "dych",
+     "text": "Je vonku z vody? Oslov ho a najviac 10 sekúnd sleduj, či normálne dýcha.",
+     "pozor": "Lapanie po dychu nie je normálne dýchanie. Keď nevieš, začni oživovať.",
+     "volby": [
+      "Nedýcha normálne alebo neviem",
+      "Dýcha normálne"
+     ]
+    },
+    {
+     "id": "teplo",
+     "text": "Prikry ho, ostaň pri ňom a sleduj, či dýcha, kým nepríde záchranka.",
+     "pozn": "Dýcha, ale nereaguje? Daj ho do stabilizovanej polohy.",
+     "odbocka": "Stabilizovaná poloha"
+    }
+   ]
+  },
+  {
+   "id": "popalenina",
+   "nazov": "Popálil alebo obaril sa",
+   "kratko": "Popálenina",
+   "kroky": [
+    {
+     "id": "prec",
+     "text": "Dostaň ho preč od ohňa alebo horúcej veci, ale neohroz seba.",
+     "pozor": "Elektrina alebo chemikália? Nedotýkaj sa ho a volaj 112."
+    },
+    {
+     "id": "volaj",
+     "text": "Je to vážne? Hneď volaj 155 alebo 112 a zároveň začni chladiť.",
+     "pozn": "Vážna je na tvári, krku, rukách alebo intímnom mieste, veľká alebo hlboká, a vždy, keď sa zle dýcha. Nevieš? Zavolaj."
+    },
+    {
+     "id": "chlad",
+     "text": "Popálené miesto hneď daj pod tečúcu studenú vodu aspoň na 20 minút.",
+     "pozn": "Chlaď len popálené miesto. Zvyšok tela drž v teple, hlavne pri deťoch."
+    },
+    {
+     "id": "prstene",
+     "text": "Zlož mu prstene, hodinky a voľné oblečenie okolo popáleniny.",
+     "pozn": "Čo sa prilepilo na kožu, nestrhávaj."
+    },
+    {
+     "id": "nie",
+     "text": "Nedávaj na ňu ľad, masť, olej ani maslo a neprepichuj pľuzgiere."
+    },
+    {
+     "id": "prikry",
+     "text": "Po chladení ju voľne prikry sterilným krytím alebo čistou potravinovou fóliou.",
+     "pozn": "Fóliu len polož, neomotávaj ju a nedávaj ju na tvár. Má pľuzgiere, ide o malé dieťa alebo si nie si istý? Choď k lekárovi."
+    }
+   ]
+  },
+  {
+   "id": "mrtvica",
+   "nazov": "Ovisnutá tvár, slabá ruka, zlá reč",
+   "kratko": "Mozgová príhoda",
+   "kroky": [
+    {
+     "id": "volaj",
+     "text": "Ovisnutý kútik úst, slabá ruka alebo zlá reč? Stačí jeden náhly príznak a hneď volaj 155 alebo 112.",
+     "pozn": "Volaj, aj keď to už prešlo."
+    },
+    {
+     "id": "tvar",
+     "text": "Popros ho, nech sa usmeje. Ovisol mu kútik úst?"
+    },
+    {
+     "id": "ruky",
+     "text": "Nech predpaží obe ruky. Klesá mu jedna?"
+    },
+    {
+     "id": "rec",
+     "text": "Nech povie jednoduchú vetu. Hovorí čudne alebo ti nerozumie?"
+    },
+    {
+     "id": "ine",
+     "text": "Varovať môže aj náhla porucha zraku, rovnováhy alebo prudký závrat."
+    },
+    {
+     "id": "cas",
+     "text": "Zapamätaj si, kedy sa to začalo, a povedz to operátorovi.",
+     "pozn": "Nevieš? Povedz, kedy bol naposledy určite v poriadku."
+    },
+    {
+     "id": "poloz",
+     "text": "Nech odpočíva tak, ako mu je pohodlne, najlepšie poležiačky s podloženou hlavou.",
+     "pozn": "Nenechaj ho chodiť. Nedávaj mu jesť, piť ani lieky."
+    },
+    {
+     "id": "sleduj",
+     "text": "Ostaň pri ňom a sleduj, či reaguje a normálne dýcha."
+    }
+   ]
+  },
+  {
+   "id": "infarkt",
+   "nazov": "Tlak, zvieranie, možný infarkt",
+   "kratko": "Bolesť na hrudníku",
+   "kroky": [
+    {
+     "id": "bolest",
+     "text": "Nový tlak, zvieranie alebo bolesť v hrudníku? Hneď volaj 155 alebo 112.",
+     "pozn": "Nemusí to silno bolieť. Nečakaj, či to prejde."
+    },
+    {
+     "id": "kam",
+     "text": "Môže to ísť do rúk, ramien, čeľuste, krku alebo chrbta. Niekedy sa len ťažko dýcha.",
+     "pozn": "Býva pri tom bledý, spotený, slabý alebo mu je na vracanie."
+    },
+    {
+     "id": "posad",
+     "text": "Nech sedí alebo leží, ako mu je najlepšie, a nenamáha sa. Uvoľni mu odev.",
+     "pozn": "Nech nešoféruje a ani ty ho do nemocnice nevez. O liekoch sa poraď s operátorom."
+    },
+    {
+     "id": "sleduj",
+     "text": "Ostaň pri ňom a sleduj, či reaguje a normálne dýcha.",
+     "pozn": "Keď sa zhorší, povedz to operátorovi alebo zavolaj znova."
+    }
+   ]
+  },
+  {
+   "id": "odpadnutie",
+   "nazov": "Odpadol alebo sa mu točí hlava",
+   "kratko": "Odpadnutie",
+   "kroky": [
+    {
+     "id": "ako",
+     "text": "Oslov ho. Reaguje na teba?",
+     "volby": [
+      "Nereaguje",
+      "Už sa prebral",
+      "Len sa mu točí hlava"
+     ]
+    },
+    {
+     "id": "lahni",
+     "text": "Pomôž mu hneď si ľahnúť alebo sadnúť, aby nespadol.",
+     "pozn": "Nemá kde? Nech prekríži nohy, napne svaly a pridržiava sa teba."
+    },
+    {
+     "id": "vstat",
+     "text": "Nech ešte leží a nevstáva prudko. Posaď ho, až keď sa cíti lepšie."
+    },
+    {
+     "id": "volaj",
+     "text": "Volaj 155 alebo 112, ak odpadol pri námahe alebo poležiačky, poranil sa, odpadáva znova alebo sa celkom neprebral.",
+     "pozn": "Volaj aj pri bolesti na hrudníku, búšení srdca, dýchavici, zlej reči alebo slabej ruke či nohe. Inak ho ukáž lekárovi."
+    }
+   ]
+  },
+  {
+   "id": "teplo",
+   "nazov": "Je mu zle z tepla alebo zo slnka",
+   "kratko": "Prehriatie",
+   "kroky": [
+    {
+     "id": "ako",
+     "text": "Rozpráva normálne a vie, kde je?",
+     "volby": [
+      "Áno",
+      "Je zmätený, má kŕče alebo je malátny",
+      "Nereaguje"
+     ]
+    },
+    {
+     "id": "tien",
+     "text": "Odveď ho do chládku, vyzleč mu zbytočné oblečenie, ovlažuj ho a ovievaj."
+    },
+    {
+     "id": "voda",
+     "text": "Nech pije po malých dúškoch, ak bez ťažkostí prehĺta.",
+     "pozn": "Nie je mu lepšie ani po 30 minútach alebo začne byť zmätený? Volaj 155 alebo 112."
+    }
+   ]
+  },
+  {
+   "id": "upal",
+   "nazov": "Nebezpečné prehriatie",
+   "kratko": "Úpal",
+   "kroky": [
+    {
+     "id": "volaj",
+     "text": "Môže to byť úpal. Hneď volaj 155 alebo 112 a začni ho ochladzovať."
+    },
+    {
+     "id": "chlad",
+     "text": "Presuň ho do tieňa, vyzleč, polievaj studenou vodou a ovievaj.",
+     "pozn": "Pokračuj, kým nepríde záchranka alebo kým sa nezačne správať normálne. Piť mu nedávaj."
+    }
+   ]
+  },
+  {
+   "id": "nos",
+   "nazov": "Tečie mu krv z nosa",
+   "kratko": "Krvácanie z nosa",
+   "kroky": [
+    {
+     "id": "predklon",
+     "text": "Posaď ho a mierne predkloň. Nech dýcha ústami a krv vypľúva.",
+     "pozor": "Tečie veľmi silno, je slabý, ťažko dýcha alebo dostal úder do hlavy? Hneď volaj 155 alebo 112.",
+     "pozn": "Hlavu nezakláňaj, krv by tiekla do hrdla."
+    },
+    {
+     "id": "stlac",
+     "text": "Stlač mu obe mäkké krídla nosa tesne pod kosťou a drž ich 10 minút bez povolenia.",
+     "pozn": "Nepozeraj sa medzitým, či to už prestalo."
+    },
+    {
+     "id": "nie",
+     "text": "Do nosa nič nevkladaj, ani gázu."
+    },
+    {
+     "id": "volaj",
+     "text": "Tečie ešte aj po 10 až 15 minútach stláčania? Treba ísť na pohotovosť.",
+     "pozn": "Silnie to, je mu zle alebo si nie si istý? Volaj 155 alebo 112."
+    },
+    {
+     "id": "potom",
+     "text": "Prestalo to? 24 hodín nech nesmrká, nečistí si nos a nenamáha sa.",
+     "pozn": "Ani horúce nápoje a alkohol."
     }
    ]
   },
   {
    "id": "stabilizovana",
-   "nazov": "Neodpovedá, ale normálne dýcha",
+   "nazov": "Nereaguje, ale normálne dýcha",
    "kratko": "Stabilizovaná poloha",
    "kroky": [
     {
      "id": "volaj",
      "text": "Zavolaj 155 alebo 112 a daj hovor nahlas.",
-     "pozn": "Stalo sa to pri páde alebo nehode? Nehýb ním a riaď sa operátorom."
+     "pozor": "Lapá po dychu alebo si nie si istý, či dýcha normálne? Hneď začni oživovať."
+    },
+    {
+     "id": "uraz",
+     "text": "Mohol sa zraniť, napríklad pri páde alebo nehode?",
+     "volby": [
+      "Áno",
+      "Nie"
+     ]
     },
     {
      "id": "nohy",
@@ -123,302 +649,29 @@
     {
      "id": "hlava",
      "text": "Hornú nohu ohni do pravého uhla. Hlavu mierne zakloň, tvár nech mieri k zemi.",
-     "pozn": "Dýchacie cesty ostanú voľné a tekutina môže vytiecť."
+     "pozn": "Dýchacie cesty ostanú voľné a tekutina môže vytiecť. Dojčaťu hlavu nezakláňaj."
     },
     {
      "id": "sleduj",
-     "text": "Neodchádzaj a stále sleduj, či dýcha.",
-     "pozn": "Prestal normálne dýchať? Otoč ho na chrbát a začni oživovať."
+     "text": "Neodchádzaj a stále sleduj, či normálne dýcha.",
+     "pozn": "Prestal alebo si nie si istý? Otoč ho na chrbát a začni oživovať."
     }
    ]
   },
   {
-   "id": "dusenie",
-   "nazov": "Dusí sa (dospelý a dieťa nad 1 rok)",
-   "kratko": "Dusenie",
+   "id": "uraz",
+   "nazov": "Normálne dýcha",
+   "kratko": "Nereaguje po úraze",
    "kroky": [
     {
-     "id": "kasli",
-     "text": "Spýtaj sa: Dusíš sa? Kým vie kašľať, povzbudzuj ho, nech kašle."
-    },
-    {
-     "id": "chrbat",
-     "text": "Nedá sa kašľať? Predkloň ho a daj mu najviac 5 úderov medzi lopatky.",
-     "pozn": "Druhou rukou ho podopieraj."
-    },
-    {
-     "id": "volaj",
-     "text": "Nepomohlo? Zavolaj 155 alebo 112 a daj hovor nahlas.",
-     "pozn": "Hneď pokračuj v pomoci."
-    },
-    {
-     "id": "brucho",
-     "text": "Postav sa zaňho a objím ho. Päsť daj medzi pupok a hrudnú kosť a najviac 5-krát prudko stlač dovnútra a nahor.",
-     "pozn": "Druhou rukou si päsť chyť. Pri dieťati stláčaj primerane jeho sile."
-    },
-    {
-     "id": "striedaj",
-     "text": "Striedaj 5 úderov a 5 stlačení, kým sa dych neuvoľní.",
-     "pozn": "Do úst mu prstom naslepo nesiahaj."
-    },
-    {
-     "id": "nereaguje",
-     "text": "Prestal reagovať? Začni oživovať."
-    },
-    {
-     "id": "lekar",
-     "text": "Uvoľnilo sa to? Po stláčaní brucha ho vždy musí vidieť lekár.",
-     "pozn": "Stláčanie môže poraniť brucho, aj keď to nevidno."
-    }
-   ]
-  },
-  {
-   "id": "dojca",
-   "nazov": "Dusí sa dojča (do 1 roka)",
-   "kratko": "Dojča sa dusí",
-   "kroky": [
-    {
-     "id": "poloha",
-     "text": "Nevie kašľať? Polož ho tvárou nadol na predlaktie opreté o stehno. Hlavička má byť nižšie než hrudník.",
-     "pozn": "Hlavičku mu pevne drž."
-    },
-    {
-     "id": "chrbat",
-     "text": "Daj mu najviac 5 úderov medzi lopatky."
-    },
-    {
-     "id": "volaj",
-     "text": "Nepomohlo? Zavolaj 155 alebo 112 a daj hovor nahlas.",
-     "pozn": "Hneď pokračuj v pomoci."
-    },
-    {
-     "id": "hrudnik",
-     "text": "Otoč ho na chrbát na svoje kolená. Chyť mu hrudník oboma rukami a dvoma palcami najviac 5-krát stlač jeho stred.",
-     "pozn": "Dojčaťu sa stláča hrudník, nie brucho."
-    },
-    {
-     "id": "striedaj",
-     "text": "Striedaj 5 úderov a 5 stlačení. Pozri mu do úst, či nevidíš uvoľnený predmet.",
-     "pozn": "Prstom naslepo nesiahaj. Keď sa to uvoľní, ukáž ho lekárovi."
-    },
-    {
-     "id": "nereaguje",
-     "text": "Prestalo reagovať? Začni oživovať, operátor ťa povedie. Najprv 5 vdychov.",
-     "pozn": "Potom striedaj 30 stlačení a 2 vdychy."
-    }
-   ]
-  },
-  {
-   "id": "krvacanie",
-   "nazov": "Silno krváca",
-   "kratko": "Silné krvácanie",
-   "kroky": [
-    {
-     "id": "poloz",
-     "text": "Si v bezpečí? Posaď ho alebo polož na zem.",
-     "pozn": "Ruky si chráň rukavicami alebo vrecúškom."
-    },
-    {
-     "id": "tlac",
-     "text": "Hneď silno zatlač priamo na ranu.",
-     "pozn": "Najlepšie cez čistú látku. Ak vládze, nech tlačí aj sám."
-    },
-    {
-     "id": "volaj",
-     "text": "Zavolaj 155 alebo 112 a daj hovor nahlas.",
-     "pozn": "Tlačiť pritom neprestávaj. Zavolať môže aj niekto iný."
-    },
-    {
-     "id": "drz",
-     "text": "Tlač aspoň 10 minút a tlak nepovoľuj.",
-     "pozn": "Z rany nič nevyťahuj."
-    },
-    {
-     "id": "obvaz",
-     "text": "Máš lekárničku? Urob tlakový obväz a pevne ho stiahni.",
-     "pozn": "Presakuje? Prvú vrstvu nechaj a pridaj na ňu ďalšiu."
-    },
-    {
-     "id": "skrtidlo",
-     "text": "Ruka alebo noha krváca ďalej aj cez tlak? Povedz to operátorovi.",
-     "pozn": "Kto vie použiť škrtidlo z lekárničky, zapíše čas a už ho nepovoľuje."
-    },
-    {
-     "id": "teplo",
-     "text": "Prikry ho, upokojuj a sleduj. Nedávaj mu piť ani jesť.",
-     "pozn": "Keď sa stav zmení, zavolaj znova."
-    }
-   ]
-  },
-  {
-   "id": "popalenina",
-   "nazov": "Popálil sa",
-   "kratko": "Popálenina",
-   "kroky": [
-    {
-     "id": "prec",
-     "text": "Dostaň ho preč od ohňa alebo horúcej veci."
-    },
-    {
-     "id": "chlad",
-     "text": "Popálené miesto hneď daj pod tečúcu studenú vodu aspoň na 20 minút.",
-     "pozn": "Pri malom dieťati alebo veľkej popálenine dávaj pozor, aby neprechladlo celé telo."
-    },
-    {
-     "id": "prstene",
-     "text": "Kým tečie voda, zlož z ruky prstene, retiazky a hodinky."
-    },
-    {
-     "id": "nie",
-     "text": "Nepoužívaj ľad a neprepichuj pľuzgiere."
-    },
-    {
-     "id": "prikry",
-     "text": "Popáleninu voľne prikry sterilným krytím alebo potravinovou fóliou.",
-     "pozn": "Neomotávaj ju dookola. Potom vyhľadaj lekára."
-    },
-    {
-     "id": "volaj",
-     "text": "Je na tvári, krku, prstoch alebo intímnom mieste, alebo je veľká? Zavolaj 155 alebo 112.",
-     "pozn": "Dlaň zraneného je asi 1 % tela. Veľká je nad 20 dlaní, pri deťoch do 10 rokov nad 10 a do 2 rokov nad 5."
-    }
-   ]
-  },
-  {
-   "id": "mrtvica",
-   "nazov": "Ovisnutá tvár, slabá ruka, zlá reč",
-   "kratko": "Mozgová príhoda",
-   "kroky": [
-    {
-     "id": "tvar",
-     "text": "Popros ho, nech sa usmeje. Ovisol mu kútik úst?"
-    },
-    {
-     "id": "ruky",
-     "text": "Nech zavrie oči a predpaží obe ruky. Klesá mu jedna?"
-    },
-    {
-     "id": "rec",
-     "text": "Nech povie jednoduchú vetu. Znie nezrozumiteľne alebo čudne?"
-    },
-    {
-     "id": "ine",
-     "text": "Varovať môže aj náhly závrat, strata rovnováhy alebo zraku."
-    },
-    {
-     "id": "volaj",
-     "text": "Máš podozrenie? Hneď zavolaj 155 alebo 112.",
-     "pozn": "Rozhoduje čas, preto nečakaj, či to prejde."
-    },
-    {
-     "id": "poloz",
-     "text": "Ulož ho pohodlne poležiačky, hlavu mu podlož a uvoľni mu odev pri krku.",
-     "pozn": "Nedávaj mu jesť ani piť a nedovoľ mu chodiť."
-    },
-    {
-     "id": "sleduj",
-     "text": "Ostaň pri ňom. Prestane reagovať, ale dýcha? Otoč ho na bok.",
-     "pozn": "Nedýcha normálne? Začni oživovať."
-    }
-   ]
-  },
-  {
-   "id": "infarkt",
-   "nazov": "Silná bolesť na hrudníku",
-   "kratko": "Infarkt",
-   "kroky": [
-    {
-     "id": "bolest",
-     "text": "Bolí ho, tlačí alebo zviera v strede hrudníka?"
-    },
-    {
-     "id": "kam",
-     "text": "Bolesť môže ísť do rúk, ramien, čeľuste, krku alebo chrbta.",
-     "pozn": "Často je pri tom bledý, spotený, zle sa mu dýcha alebo mu je na vracanie."
-    },
-    {
-     "id": "volaj",
-     "text": "Zavolaj 155 alebo 112 a daj hovor nahlas.",
-     "pozn": "Nečakaj, či to prejde, a do nemocnice ho nevez sám."
-    },
-    {
-     "id": "posad",
-     "text": "Posaď ho na zem k stene alebo do kresla a uvoľni mu odev. Nech sa nenamáha.",
-     "pozn": "O liekoch sa poraď s operátorom."
-    },
-    {
-     "id": "sleduj",
-     "text": "Upokojuj ho a ostaň pri ňom. Keď sa to zhorší, zavolaj znova.",
-     "pozn": "Nereaguje a nedýcha normálne? Začni oživovať."
-    }
-   ]
-  },
-  {
-   "id": "odpadnutie",
-   "nazov": "Točí sa mu hlava alebo odpadol",
-   "kratko": "Odpadnutie",
-   "kroky": [
-    {
-     "id": "krc",
-     "text": "Točí sa mu hlava? Nech si hneď čupne alebo sadne a napína svaly na nohách.",
-     "pozn": "Pomôže aj prekrížiť nohy. Drž ho, aby pri páde neutrpel úraz."
+     "id": "nehyb",
+     "text": "Neotáčaj ho. Hýb ním, len keď mu tu hrozí nebezpečenstvo alebo nemôže dýchať.",
+     "pozn": "Jemne mu nadvihni bradu, aby mal voľné dýchacie cesty, a riaď sa operátorom."
     },
     {
      "id": "dych",
-     "text": "Odpadol? Hneď zisti, či normálne dýcha.",
-     "pozn": "Obyčajne sa preberie do pár sekúnd. Nereaguje ďalej? Zavolaj záchranku a otoč ho na bok."
-    },
-    {
-     "id": "vstat",
-     "text": "Prebral sa? Nech ešte nevstáva. Posaď ho, až keď sa cíti lepšie.",
-     "pozn": "Vidí rozmazane? Nech si znova ľahne."
-    },
-    {
-     "id": "lahni",
-     "text": "Bolo to z tepla? Presuň ho do tieňa, ovlažuj ho a ovievaj.",
-     "pozn": "Môže ležať alebo pololežať."
-    },
-    {
-     "id": "voda",
-     "text": "Je pri vedomí a je mu lepšie? Ponúkni mu vodu po malých dúškoch.",
-     "pozn": "Z tepla radšej vlažnú, nie ľadovú."
-    },
-    {
-     "id": "volaj",
-     "text": "Nelepší sa to alebo odpadáva znova? Zavolaj 155 alebo 112.",
-     "pozn": "Prestal normálne dýchať? Začni oživovať."
-    }
-   ]
-  },
-  {
-   "id": "nos",
-   "nazov": "Tečie mu krv z nosa",
-   "kratko": "Krvácanie z nosa",
-   "kroky": [
-    {
-     "id": "predklon",
-     "text": "Posaď ho a mierne ho predkloň. Krv nech tečie do vreckovky.",
-     "pozn": "Hlavu nezakláňaj, krv by tiekla do hrdla."
-    },
-    {
-     "id": "stlac",
-     "text": "Stlač mu obe nosové krídla tesne pod kosťou a drž ich 5 až 10 minút.",
-     "pozn": "Nech nesmrká a nekašle."
-    },
-    {
-     "id": "nie",
-     "text": "Do nosa nič nevkladaj, ani gázu.",
-     "pozn": "Studený obklad na zátylok pomáha málo, je to strata času."
-    },
-    {
-     "id": "potom",
-     "text": "Prestalo to? Aspoň 2 hodiny kľud: nebehať, nečistiť si nos.",
-     "pozn": "Ani nič nejesť a nepiť horúce."
-    },
-    {
-     "id": "volaj",
-     "text": "Nedarí sa to zastaviť alebo sa to vrátilo silnejšie? Zavolaj 155 alebo 112.",
-     "pozn": "Nevieš posúdiť, či je to vážne? Radšej zavolaj."
+     "text": "Stále sleduj, či normálne dýcha.",
+     "pozn": "Prestal alebo si nie si istý? Hneď začni oživovať."
     }
    ]
   }
@@ -432,11 +685,11 @@
     "40 až 60-krát za minútu",
     "200-krát za minútu"
    ],
-   "preco": "Sú to skoro dve stlačenia za sekundu."
+   "preco": "Sú to skoro dve stlačenia za sekundu. Po každom nechaj hrudník vrátiť sa."
   },
   {
    "id": "pomer",
-   "otazka": "Koľko vdychov patrí po 30 stlačeniach?",
+   "otazka": "Oživuješ dospelého a vieš dávať vdychy. Koľko ich dáš po 30 stlačeniach?",
    "moznosti": [
     "2",
     "5",
@@ -445,54 +698,54 @@
    "preco": "Kto vdychy nevie alebo nechce dávať, stláča bez prestávky."
   },
   {
-   "id": "bok",
-   "otazka": "Človek neodpovedá, ale normálne dýcha. Čo s ním?",
+   "id": "lapa",
+   "otazka": "Človek nereaguje a len občas zalapá po dychu. Záchranku už voláš. Čo urobíš?",
    "moznosti": [
-    "Otočiť ho na bok a sledovať dych",
-    "Posadiť ho na stoličku",
-    "Dať mu napiť vody"
+    "Hneď začnem oživovať",
+    "Otočím ho na bok",
+    "Počkám, či sa preberie"
    ],
-   "preco": "Na boku má voľné dýchacie cesty. A nezabudni zavolať záchranku."
+   "preco": "Lapanie po dychu nie je normálne dýchanie. Na bok patrí ten, kto dýcha normálne."
   },
   {
    "id": "kasel",
-   "otazka": "Kamarátovi zabehlo a silno kašle. Čo urobíš najprv?",
+   "otazka": "Kamarátovi zabehlo. Silno kašle a dokáže sa nadýchnuť. Čo urobíš?",
    "moznosti": [
-    "Povzbudím ho, nech kašle ďalej",
+    "Povzbudím ho, nech kašle, a sledujem ho",
     "Siahnem mu prstom do hrdla",
     "Položím ho na chrbát"
    ],
-   "preco": "Kašeľ je najlepší pomocník. Údery prídu, až keď kašľať nejde."
+   "preco": "Silný kašeľ je najlepší pomocník. Keď zoslabne, volaj pomoc a začni údermi do chrbta."
   },
   {
    "id": "popal",
-   "otazka": "Ako dlho chladíš popáleninu?",
+   "otazka": "Obaril sa horúcou vodou. Ako to ochladíš?",
    "moznosti": [
-    "Aspoň 20 minút pod tečúcou vodou",
+    "Aspoň 20 minút pod tečúcou studenou vodou",
     "Jednu minútu ľadom",
-    "Vôbec, natriem ju maslom"
+    "Natriem to maslom"
    ],
-   "preco": "Pomáha studená tečúca voda, nie ľad."
+   "preco": "Zvyšok tela drž v teple. Pri vážnej popálenine volaj hneď a chlaď zároveň."
   },
   {
    "id": "krv",
-   "otazka": "Z rany silno tečie krv. Čo je prvé?",
+   "otazka": "Z predlaktia silno tečie krv a nič z rany netrčí. Čo je prvé?",
    "moznosti": [
-    "Silno tlačiť priamo na ranu",
+    "Silno zatlačiť priamo na ranu",
     "Umývať ranu pod vodou",
     "Hľadať náplasť"
    ],
-   "preco": "Tlak na ranu zachraňuje život. Drž ho aspoň 10 minút."
+   "preco": "A hneď volať pomoc. Keď tlak nestačí, čo najskôr prichádza na rad škrtidlo."
   },
   {
    "id": "tvar",
-   "otazka": "Babke ovisol kútik úst a nevie zdvihnúť ruku. Čo to môže byť?",
+   "otazka": "Babke náhle ovisol kútik úst, ale o chvíľu sa zas usmieva normálne. Čo urobíš?",
    "moznosti": [
-    "Mozgová príhoda, hneď volám záchranku",
-    "Únava, nech sa vyspí",
-    "Bolesť zuba"
+    "Hneď volám záchranku",
+    "Počkám do rána",
+    "Dám jej najesť"
    ],
-   "preco": "Všímaj si tvár, ruky a reč. Aj pri podozrení volaj hneď, rozhoduje čas."
+   "preco": "Aj príznak, ktorý prešiel, môže znamenať mozgovú príhodu. Zapamätaj si čas."
   },
   {
    "id": "nos",
@@ -502,17 +755,17 @@
     "Zaklonenú dozadu",
     "Položenú na boku"
    ],
-   "preco": "V záklone by krv tiekla do hrdla a mohlo by mu byť zle."
+   "preco": "V záklone by krv tiekla do hrdla. Mäkkú časť nosa treba stlačiť na 10 minút."
   },
   {
    "id": "kde",
-   "otazka": "Čo povieš operátorovi záchranky hneď na začiatku?",
+   "otazka": "Čo potrebuje operátor vedieť čo najskôr?",
    "moznosti": [
-    "Kde presne si",
-    "Svoj rodný dátum",
-    "Koľko je hodín"
+    "Presné miesto, kde treba pomoc",
+    "Kde máš trvalé bydlisko",
+    "Kde je najbližšia nemocnica"
    ],
-   "preco": "Presné miesto povedz vždy. Potom čo sa stalo."
+   "preco": "Povedz aj vchod a poschodie. Ty môžeš byť inde ako zranený."
   },
   {
    "id": "cislo",

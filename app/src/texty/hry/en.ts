@@ -409,6 +409,8 @@ export const en: TextyHier = {
     sVdychmi: 'with breaths',
     lenStlacat: 'Push only',
     ozivovat: 'Start CPR',
+    nereaguje: 'Not responding',
+    hnedStlacam: 'tap and push',
     kvizVeta: 'Ten questions for a quiet moment',
     prejdene: 'done',
   },

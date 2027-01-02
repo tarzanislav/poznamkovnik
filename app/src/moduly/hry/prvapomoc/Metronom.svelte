@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<!-- Rytmus stláčania: kruh sa stlačí s každým úderom a ráta do 30, potom nechá miesto na dva vdychy. -->
+<!-- Rytmus stláčania: kruh sa stlačí s každým úderom a ráta do 30, potom nechá miesto na dva vdychy. Kto ich dal skôr, ťukne a stláča hneď. -->
 <script lang="ts">
   import IkonaHry from '../IkonaHry.svelte'
   import { malyPohyb } from '../pohyb'
@@ -16,13 +16,13 @@
 </script>
 
 <div class="metronom" class:vdych>
-  <button type="button" class="kruh" aria-label={rytmus.bezi ? t.zastavit : t.spustit} onclick={() => (rytmus.bezi ? rytmus.zastav() : rytmus.spusti())}>
+  <button type="button" class="kruh" aria-label={rytmus.bezi ? (vdych ? t.hnedStlacam : t.zastavit) : t.spustit} onclick={() => (rytmus.bezi && !vdych ? rytmus.zastav() : rytmus.spusti())}>
     <svg viewBox="0 0 200 200" aria-hidden="true">
       <circle class="draha" cx="100" cy="100" r="92" />
       <circle class="ostava" cx="100" cy="100" r="92" stroke-dasharray={obvod} stroke-dashoffset={obvod * (1 - (rytmus.bezi ? (vdych ? u.cislo / 2 : u.cislo / 30) : 0))} transform="rotate(-90 100 100)" />
     </svg>
     <span class="vnutro" class:uder={rytmus.bezi && u.podiel < 0.3} style:transform="scale({mierka})">
-      {#if rytmus.bezi}<b class="cisla">{u.cislo}</b><span>{vdych ? t.vdych : t.stlac}</span>{:else}<IkonaHry meno="hrat" velkost={64} /><span>{t.spustit}</span>{/if}
+      {#if rytmus.bezi}<b class="cisla">{u.cislo}</b><span>{vdych ? t.vdych : t.stlac}</span>{#if vdych}<small>{t.hnedStlacam}</small>{/if}{:else}<IkonaHry meno="hrat" velkost={64} /><span>{t.spustit}</span>{/if}
     </span>
   </button>
   <div class="volba" role="group" aria-label={t.rytmus}>
@@ -97,6 +97,11 @@
     font-size: clamp(3rem, 30cqmin, 7rem);
     font-weight: 780;
     line-height: 1;
+  }
+  .vnutro small {
+    max-width: 11ch;
+    font-size: clamp(0.8rem, 4.6cqmin, 1rem);
+    font-weight: 600;
   }
   .volba {
     display: flex;

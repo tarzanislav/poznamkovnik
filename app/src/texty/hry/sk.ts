@@ -411,6 +411,8 @@ export const sk = {
     sVdychmi: 's vdychmi',
     lenStlacat: 'Len stláčať',
     ozivovat: 'Začať oživovať',
+    nereaguje: 'Nereaguje',
+    hnedStlacam: 'ťukni a stláčaj',
     kvizVeta: 'Desať otázok do pokojnej chvíle',
     prejdene: 'prejdené',
   },

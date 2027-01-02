@@ -409,6 +409,8 @@ export const de: TextyHier = {
     sVdychmi: 'mit Beatmung',
     lenStlacat: 'Nur drücken',
     ozivovat: 'Wiederbelebung starten',
+    nereaguje: 'Reagiert nicht',
+    hnedStlacam: 'tippen und drücken',
     kvizVeta: 'Zehn Fragen für einen ruhigen Moment',
     prejdene: 'durchgegangen',
   },

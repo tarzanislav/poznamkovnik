@@ -35,22 +35,35 @@
   ],
   "prvapomoc": [
     {
-      "nazov": "ERC Guidelines 2025: First Aid",
-      "kto": "European Resuscitation Council, Resuscitation 215 (2025)",
-      "odkaz": "https://certifico.com/component/attachments/download/45824",
-      "overene": "2027-01-01"
+      "nazov": "European Resuscitation Council Guidelines 2025 First Aid",
+      "kto": "European Resuscitation Council",
+      "citacia": "Djärv T, Rogers J, Semeraro F, et al. European Resuscitation Council Guidelines 2025 First Aid. Resuscitation. 2025;215(Suppl 1):110752. doi:10.1016/j.resuscitation.2025.110752",
+      "odkaz": "https://doi.org/10.1016/j.resuscitation.2025.110752",
+      "overene": "2027-01-02",
+      "hlavny": true
     },
     {
-      "nazov": "The ERC Guidelines 2025 on Resuscitation for Everyone",
+      "nazov": "European Resuscitation Council Guidelines 2025 Adult Basic Life Support",
       "kto": "European Resuscitation Council",
-      "odkaz": "https://certifico.com/component/attachments/download/45835",
-      "overene": "2027-01-01"
+      "citacia": "Smyth MA, van Goor S, Hansen CM, et al. European Resuscitation Council Guidelines 2025 Adult Basic Life Support. Resuscitation. 2025;215(Suppl 1):110771. doi:10.1016/j.resuscitation.2025.110771",
+      "odkaz": "https://doi.org/10.1016/j.resuscitation.2025.110771",
+      "overene": "2027-01-02",
+      "hlavny": true
     },
     {
-      "nazov": "ERC Guidelines 2025: Paediatric Life Support",
+      "nazov": "European Resuscitation Council Guidelines 2025 Paediatric Life Support",
       "kto": "European Resuscitation Council",
-      "odkaz": "https://www.resus.org.uk/cy/node/36439",
-      "overene": "2027-01-01"
+      "citacia": "Djakow J, Turner NM, Skellett S, et al. European Resuscitation Council Guidelines 2025 Paediatric Life Support. Resuscitation. 2025;215(Suppl 1):110767. doi:10.1016/j.resuscitation.2025.110767",
+      "odkaz": "https://doi.org/10.1016/j.resuscitation.2025.110767",
+      "overene": "2027-01-02",
+      "hlavny": true
+    },
+    {
+      "nazov": "Odporúčania ERC 2025, slovenské zhrnutie",
+      "kto": "Slovenská resuscitačná rada",
+      "odkaz": "https://app.sendio.cz/data/customer/185/web_srr/na-stiahnutie/ERCSRR_Odporucania_2025_Zhrnutie2.pdf",
+      "overene": "2027-01-02",
+      "hlavny": true
     },
     {
       "nazov": "Erste Hilfe: Leitlinien des European Resuscitation Council 2021",
@@ -59,21 +72,9 @@
       "overene": "2027-01-01"
     },
     {
-      "nazov": "Prvá pomoc, prehľad odporúčaní",
-      "kto": "European Resuscitation Council",
-      "odkaz": "https://www.cprguidelines.eu/assets/posters/First-aid-infographic-SVK.pdf",
-      "overene": "2027-01-01"
-    },
-    {
       "nazov": "Vlastná bezpečnosť",
       "kto": "Slovenský Červený kríž",
       "odkaz": "https://redcross.sk/online-prva-pomoc/chcem-sa-naucit/lekcia-1/",
-      "overene": "2027-01-01"
-    },
-    {
-      "nazov": "Prvotné vyšetrenie a KPR",
-      "kto": "Slovenský Červený kríž",
-      "odkaz": "https://redcross.sk/online-prva-pomoc/chcem-sa-naucit/lekcia-2/",
       "overene": "2027-01-01"
     },
     {
@@ -131,21 +132,9 @@
       "overene": "2027-01-01"
     },
     {
-      "nazov": "Ako si poradiť s krvácaním",
-      "kto": "Operačné stredisko záchrannej zdravotnej služby SR",
-      "odkaz": "https://155.sk/2017/05/18/ako-si-poradit-s-krvacanim/",
-      "overene": "2027-01-01"
-    },
-    {
       "nazov": "Na infarkt upozorní bolesť na hrudníku, prvou pomocou je záchranka",
       "kto": "Operačné stredisko záchrannej zdravotnej služby SR, TASR",
       "odkaz": "https://www.teraz.sk/slovensko/oszzs-na-infarkt-upozorni-bolest-na-h/569674-clanok.html",
-      "overene": "2027-01-01"
-    },
-    {
-      "nazov": "Záchranári pomáhali pri kolapsoch z tepla",
-      "kto": "Operačné stredisko záchrannej zdravotnej služby SR, TASR",
-      "odkaz": "https://www.teraz.sk/spravy/os-zzs-zdravotnicki-zachranari-poma/645106-clanok.html",
       "overene": "2027-01-01"
     },
     {
@@ -153,6 +142,42 @@
       "kto": "Slovenská resuscitačná rada a Operačné stredisko ZZS SR, TASR",
       "odkaz": "https://www.teraz.sk/zdravie/pri-naleze-cloveka-v-bezvedomi-je-pot/1000287-clanok.html",
       "overene": "2027-01-01"
+    },
+    {
+      "nazov": "Burns and scalds",
+      "kto": "NHS, Spojené kráľovstvo",
+      "odkaz": "https://www.nhs.uk/conditions/burns-and-scalds/",
+      "overene": "2027-01-02"
+    },
+    {
+      "nazov": "Nosebleed",
+      "kto": "NHS, Spojené kráľovstvo",
+      "odkaz": "https://www.nhs.uk/conditions/nosebleed/",
+      "overene": "2027-01-02"
+    },
+    {
+      "nazov": "Fainting",
+      "kto": "NHS, Spojené kráľovstvo",
+      "odkaz": "https://www.nhs.uk/symptoms/fainting/",
+      "overene": "2027-01-02"
+    },
+    {
+      "nazov": "Heat exhaustion and heatstroke",
+      "kto": "NHS, Spojené kráľovstvo",
+      "odkaz": "https://www.nhs.uk/conditions/heat-exhaustion-heatstroke/",
+      "overene": "2027-01-02"
+    },
+    {
+      "nazov": "Symptoms of a stroke",
+      "kto": "NHS, Spojené kráľovstvo",
+      "odkaz": "https://www.nhs.uk/conditions/stroke/symptoms",
+      "overene": "2027-01-02"
+    },
+    {
+      "nazov": "How To Do Abdominal Thrusts and Back Blows in the Conscious Adult or Child Who Is Choking",
+      "kto": "Merck Manual",
+      "odkaz": "https://www.merckmanuals.com/professional/critical-care-medicine/how-to-do-basic-airway-procedures/how-to-do-the-heimlich-maneuver-in-the-conscious-adult-or-child",
+      "overene": "2027-01-02"
     },
     {
       "nazov": "Stroke, fact sheet",
