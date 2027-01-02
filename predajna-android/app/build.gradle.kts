@@ -53,4 +53,5 @@ dependencies {
     implementation("androidx.activity:activity-ktx:1.10.1")
     // Len aby knižnice, ktoré si prinesú vyššie dve, mali verzie ako v Poznámkovníku; odtlačky máme práve tie.
     implementation("androidx.lifecycle:lifecycle-process:2.10.0")
+    implementation("androidx.versionedparcelable:versionedparcelable:1.1.1")
 }
