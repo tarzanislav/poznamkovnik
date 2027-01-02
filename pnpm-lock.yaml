@@ -32,6 +32,9 @@ importers:
       '@poznamkovnik/jadro':
         specifier: workspace:*
         version: link:../packages/jadro
+      '@poznamkovnik/predajna':
+        specifier: workspace:*
+        version: link:../packages/predajna
       '@tauri-apps/api':
         specifier: 2.13.0
         version: 2.13.0
@@ -109,6 +112,8 @@ importers:
       wrangler:
         specifier: 4.173.1
         version: 4.173.1(@types/node@26.6.12)(vitest@5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)))
+
+  packages/predajna: {}
 
   packages/protokol: {}
 

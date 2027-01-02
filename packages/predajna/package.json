@@ -1,0 +1,9 @@
+{
+  "name": "@poznamkovnik/predajna",
+  "version": "0.7.1",
+  "private": true,
+  "license": "MPL-2.0",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typy": "tsc -p tsconfig.json" }
+}

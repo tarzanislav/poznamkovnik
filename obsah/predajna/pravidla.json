@@ -1,0 +1,20 @@
+{
+  "tvar": 1,
+  "pravidla": [
+    { "id": "dph_sadzby", "hodnota": [23, 19, 5], "overene": "2027-01-02", "zdroj": "0032" },
+    { "id": "dph_sladkosti", "hodnota": 23, "overene": "2027-01-02", "zdroj": "0032" },
+    { "id": "hotovost_krok", "hodnota": 5, "overene": "2027-01-02", "zdroj": "0032" },
+    { "id": "bezhotovostne_nad", "hodnota": 100, "overene": "2027-01-02", "zdroj": "0032" },
+    { "id": "udaje_dokladu", "hodnota": ["kod_pokladnice", "qr", "cislo", "cas", "tovar", "sadzby", "zaokruhlenie", "spolu"], "overene": "2027-01-02", "zdroj": "0032" },
+    { "id": "zaloha_plast", "hodnota": 15, "overene": "2027-01-02", "zdroj": "0032" },
+    { "id": "zaloha_plech", "hodnota": 15, "overene": "2027-01-02", "zdroj": "0032" },
+    { "id": "zaloha_sklo", "hodnota": null, "overene": null, "zdroj": "0032" },
+    { "id": "mrazene_najviac", "hodnota": -18, "overene": "2027-01-02", "zdroj": "0032" },
+    { "id": "mrazene_odchylka", "hodnota": 3, "overene": "2027-01-02", "zdroj": "0032" },
+    { "id": "chladene_podla_obalu", "hodnota": true, "overene": "2027-01-02", "zdroj": "0032" },
+    { "id": "zlava_dni", "hodnota": 30, "overene": "2027-01-02", "zdroj": "0032" },
+    { "id": "reklamacia_dni", "hodnota": 30, "overene": "2027-01-02", "zdroj": "0032" },
+    { "id": "vek_alkohol_tabak", "hodnota": 18, "overene": null, "zdroj": "0032" },
+    { "id": "vek_energeticke", "hodnota": 16, "overene": null, "zdroj": "0032" }
+  ]
+}
